@@ -1,4 +1,4 @@
-# 06 · 特效资产池扩充：两条方向的可行性研究
+﻿# 06 · 特效资产池扩充：两条方向的可行性研究
 
 > **研究问题**（2026-12）：
 > ① **同风格、新形式**——沿用现在的像素风与 pixelfx 内核，做全新形式的特效（样例：万剑归宗）；
@@ -163,7 +163,7 @@
 - C 组性能来自 **RTX 5090 headless**，移动端 / 集显未测；WebGL 上下文丢失、兼容性未验证；
 - B 组未测移动端 `shadowBlur` 光栅时间；无 per-pixel bloom，写实级发光做不了；
 - B/C 目前只有截图证据，**没有自动验收**（无像素 diff 等价的机器质量门）；
-- 完整实验报告与原始数据在 `work/tmp/style-lab/report.md`（临时目录、.gitignore，不入库；需要时可用 `report.md §8` 的命令复现）。
+- 完整实验报告与原始数据见附录 [`06-appendix-style-lab-experiments.md`](06-appendix-style-lab-experiments.md)（实验临时文件在 `work/tmp/style-lab/`，gitignore；复现命令见附录 §8）。
 
 ---
 
