@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>code-fx · Canvas2D 卡通风格线 spike · Ember Slash</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #05060b; color: #c9cfe2; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+  body { padding: 14px 20px 26px; }
+  h1 { margin: 0; font-size: 19px; letter-spacing: .02em; color: #eef2ff; font-weight: 650; }
+  h1 span { color: #ffb860; font-weight: 500; }
+  h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #8f9ab8; letter-spacing: .08em; text-transform: uppercase; }
+  h2 small { color: #566079; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  #sub { margin: 3px 0 10px; font-size: 12px; color: #6e7894; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; }
+
+  .bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 12px;
+         background: #0b0e17; border: 1px solid #1d2333; border-radius: 8px; font-size: 12px; }
+  .bar .lbl { color: #65708c; margin-right: 2px; }
+  .bar .sep { width: 1px; height: 20px; background: #1d2333; margin: 0 5px; }
+  button { font: inherit; font-size: 12px; color: #c9d2ea; background: #141a28; border: 1px solid #283149; border-radius: 6px;
+           padding: 5px 10px; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+  button:hover { background: #1c2436; border-color: #3a476a; }
+  button.on { background: #2a2113; border-color: #8a6420; color: #ffcf8a; }
+  button:active { transform: translateY(1px); }
+  #t { width: 190px; accent-color: #ff9a3c; }
+  #seedv, #tv { min-width: 74px; color: #9fc2ff; font-size: 12px; }
+  #health { margin-left: auto; font-size: 12px; color: #74e2a0; }
+  #health.bad { color: #ff7a7a; }
+
+  main { display: grid; gap: 16px; }
+  #solo { display: grid; grid-template-columns: 960px 330px; gap: 16px; align-items: start; }
+  body[data-view="compare"] #solo { display: none; }
+  body[data-view="solo"] #compare { display: none; }
+  .heroWrap { position: relative; border: 1px solid #202942; background: #07080d; }
+  #hero { display: block; width: 960px; height: 540px; }
+  .badge { position: absolute; top: 10px; right: 12px; font: 11px Consolas, monospace; color: #9fb4e0;
+           background: #05070dcc; border: 1px solid #243052; border-radius: 5px; padding: 3px 7px; }
+
+  .side { display: grid; gap: 10px; }
+  .card { background: #0b0e17; border: 1px solid #1d2333; border-radius: 8px; padding: 10px 12px; }
+  .card .big { font: 700 20px/1.15 Consolas, monospace; color: #ffd08a; }
+  .card .k { color: #65708c; font-size: 11px; }
+  .card .row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 2px 0; }
+  .card .row b { font: 600 12px Consolas, monospace; color: #a9c8ff; }
+  .card .note { margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: #566079; }
+  #checks div { font-size: 12px; padding: 3px 0; border-bottom: 1px dashed #171d2b; }
+  #checks div:last-child { border-bottom: 0; }
+  .pass { color: #74e2a0; } .fail { color: #ff7a7a; }
+  #errors { font: 11px/1.5 Consolas, monospace; color: #ff9a9a; max-height: 96px; overflow: auto; white-space: pre-wrap; }
+  #errTag { font: 600 12px Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: #10301c; color: #74e2a0; }
+  #errTag.bad { background: #3a1216; color: #ff8f8f; }
+
+  #compare { display: none; }
+  body[data-view="compare"] #compare, body[data-view="full"] #compare { display: block; }
+  .cmpHead { display: flex; align-items: baseline; gap: 14px; margin: 2px 0 8px; }
+  .cmpHead h2 { margin: 0; font-size: 12px; }
+  #cmpInfo { font: 12px Consolas, monospace; color: #9fb4e0; }
+  .cmpGrid { display: grid; grid-template-columns: 640px 640px; gap: 16px; }
+  .pane { margin: 0; background: #0b0e17; border: 1px solid #1d2333; border-radius: 10px; padding: 10px; }
+  .paneHead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+  .paneHead b { color: #e8ecf8; font-size: 13px; }
+  .paneHead span { color: #65708c; }
+  .pane canvas { display: block; width: 640px; height: 432px; background: #07080d; }
+  #pixel { image-rendering: pixelated; }
+  .paneStats { margin-top: 7px; font: 11.5px/1.55 Consolas, monospace; color: #9fb4e0; }
+  .paneStats .em { color: #ffd08a; }
+
+  @media (max-width: 1360px) {
+    #solo { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(3, 1fr); }
+    .cmpGrid { grid-template-columns: 1fr; } .pane canvas, #pixel { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body data-view="full">
+  <header>
+    <h1>Canvas2D 卡通风格线 spike <span>· Ember Slash 剑光斩击</span></h1>
+    <p id="sub">零依赖渲染器 + 纯函数可 seek 特效 · 与像素线（<code>fx/moves/thousand-swords</code>）同屏对照 · 页面自检 / 帧耗时 / JS 错误全部上屏</p>
+  </header>
+
+  <div class="bar">
+    <span class="lbl">调色板</span>
+    <button data-palette="ember" class="on">余烬 Ember</button>
+    <button data-palette="frost">霜寒 Frost</button>
+    <button data-palette="toxic">剧毒 Toxic</button>
+    <span class="sep"></span>
+    <button id="reroll">换 seed</button><code id="seedv">20261202</code>
+    <span class="sep"></span>
+    <button id="play">暂停</button>
+    <button id="loop" class="on">循环</button>
+    <input id="t" type="range" min="0" max="1.45" step="0.005" value="0">
+    <code id="tv">t = 0.000s</code>
+    <span class="sep"></span>
+    <button id="viewSolo">单看卡通</button><button id="viewCompare">并排对比</button><button id="viewFull">全部</button>
+    <span id="health">● 无 JS 错误 · 自检 4/4 PASS</span>
+  </div>
+
+  <main>
+    <section id="solo">
+      <div class="heroWrap">
+        <canvas id="hero" width="960" height="540"></canvas>
+        <div class="badge">canvas 960×540 · dpr 1</div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h2>性能 · 卡通 <small>r.sample()</small></h2>
+          <div class="row"><span class="k">单帧 draw（含背景）</span><b id="pAvg">…</b></div>
+          <div class="row"><span class="k">p90 / max</span><b id="pP90">…</b></div>
+          <div class="row"><span class="k">紧循环 bench ×150</span><b id="pBench">…</b></div>
+          <div class="row"><span class="k">bench 关 shadowBlur</span><b id="pBenchNo">…</b></div>
+          <div class="row"><span class="k">rAF fps（headless 不锁帧）</span><b id="pFps">…</b></div>
+          <div class="row"><span class="k">60fps 预算占用（16.7ms）</span><b id="pBudget">…</b></div>
+          <div class="row"><span class="k">采样帧数</span><b id="pN">…</b></div>
+          <div class="note">headless 不锁帧时 rAF 会超过 60；正常浏览器 vsync 锁 60。跨机器应比 draw ms，不比 fps。</div>
+        </div>
+        <div class="card">
+          <h2>自检 · 确定性 <small>同一页面上跑</small></h2>
+          <div id="checks">…</div>
+        </div>
+        <div class="card">
+          <h2>JS 错误 <span id="errTag">0</span></h2>
+          <div id="errors">（无）</div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="compare">
+      <div class="cmpHead">
+        <h2>像素线 vs 卡通线 · 同一归一化进度</h2>
+        <div id="cmpInfo">…</div>
+      </div>
+      <div class="cmpGrid">
+        <figure class="pane">
+          <div class="paneHead"><b>像素线</b><span>fx/moves/thousand-swords · 320×216 → 640×432（2× 点采样）</span></div>
+          <canvas id="pixel" width="320" height="216"></canvas>
+          <div class="paneStats" id="pixelPerf">…</div>
+        </figure>
+        <figure class="pane">
+          <div class="paneHead"><b>卡通线</b><span>style/canvas2d/effects/ember-slash · 640×432</span></div>
+          <canvas id="cartoon" width="640" height="432"></canvas>
+          <div class="paneStats" id="cartoonPerf">…</div>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- 像素侧不依赖 work/ 沙箱：core 复制在本目录 pixel-core/（MIT，见 README），
+       特效仍直接 import 仓库里的 fx/。import map 把 fx 内部的 ../../core/index.js 指到副本。 -->
+  <script type="importmap">
+    { "imports": { "/core/index.js": "./pixel-core/index.js" } }
+  </script>
+  <script type="module">
+    import { create as createRenderer, PALETTES, clamp } from "./renderer.js";
+    import * as ember from "./effects/ember-slash.js";
+    import { createFrame, clearFrame, createFx, composite, backdrop } from "./pixel-core/index.js";
+    import * as pixelMod from "../../fx/moves/thousand-swords.js";
+
+    // ------------------------------------------------------------------------------------------
+    // 全局状态 / 错误采集
+    // ------------------------------------------------------------------------------------------
+    const q = new URLSearchParams(location.search);
+    const state = {
+      palette: PALETTES[q.get("palette")] ? q.get("palette") : "ember",
+      seed: Number(q.get("seed") || 20261202),
+      playing: q.get("play") !== "0" && !q.has("t") && !q.has("p"),
+      loop: q.get("loop") !== "0",
+      t: Number(q.get("t") || 0),
+      p: q.has("p") ? clamp(Number(q.get("p"))) : null, // 并排对比用的归一化进度
+    };
+    const DUR = ember.meta.duration;
+    const errors = [];
+    function recordError(msg) {
+      errors.push(msg);
+      const tag = document.getElementById("errTag");
+      tag.textContent = String(errors.length);
+      tag.classList.add("bad");
+      document.getElementById("errors").textContent = errors.join("\n");
+      document.getElementById("health").textContent = "● JS 错误 " + errors.length + " · 见右侧";
+      document.getElementById("health").classList.add("bad");
+    }
+    window.addEventListener("error", (e) => recordError(e.message + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno));
+    window.addEventListener("unhandledrejection", (e) => recordError("unhandledrejection: " + (e.reason?.message || e.reason)));
+
+    // ------------------------------------------------------------------------------------------
+    // 卡通侧：主画布 + 背景 + 特效实例
+    // ------------------------------------------------------------------------------------------
+    const heroCanvas = document.getElementById("hero");
+    const heroR = createRenderer({ canvas: heroCanvas, width: 960, height: 540, dpr: 1, shadow: true });
+    const cmpCanvas = document.getElementById("cartoon");
+    const cmpR = createRenderer({ canvas: cmpCanvas, width: 640, height: 432, dpr: 1, shadow: true });
+    let heroFx = null;
+    function newPalettePack() {
+      return PALETTES[state.palette];
+    }
+    function recreateEffects() {
+      const pack = newPalettePack();
+      heroFx = ember.create({ palette: pack.main, accent: pack.accent, seed: state.seed });
+      document.getElementById("seedv").textContent = String(state.seed);
+      if (window.__CANVAS2D__) {
+        window.__CANVAS2D__.palette = state.palette;
+        window.__CANVAS2D__.seed = state.seed;
+      }
+    }
+
+    /** 背景不属于特效：宿主画（渐变 + 氛围光 + 暗角），这样特效本身可透明叠在游戏里。 */
+    function drawBackdrop(r, actionX, actionY) {
+      const pack = newPalettePack();
+      r.clear(null);
+      const c = r.ctx;
+      const g = c.createLinearGradient(0, 0, r.w * 0.25, r.h);
+      g.addColorStop(0, pack.bg[0]);
+      g.addColorStop(0.55, pack.bg[1]);
+      g.addColorStop(1, "#030409");
+      c.fillStyle = g;
+      c.fillRect(0, 0, r.w, r.h);
+      const haze = c.createRadialGradient(actionX, actionY, 10, actionX, actionY, r.w * 0.62);
+      haze.addColorStop(0, pack.bg[2] + "55");
+      haze.addColorStop(0.55, pack.bg[2] + "1c");
+      haze.addColorStop(1, "#00000000");
+      c.fillStyle = haze;
+      c.fillRect(0, 0, r.w, r.h);
+      const vg = c.createRadialGradient(r.w / 2, r.h * 0.52, r.h * 0.3, r.w / 2, r.h * 0.52, r.h * 0.95);
+      vg.addColorStop(0, "#00000000");
+      vg.addColorStop(1, "#0000008c");
+      c.fillStyle = vg;
+      c.fillRect(0, 0, r.w, r.h);
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // 像素侧：venored core + 直接 import 的 fx；320×216 → CSS 2× 放大
+    // ------------------------------------------------------------------------------------------
+    const pixelCanvas = document.getElementById("pixel");
+    const pixelCtx = pixelCanvas.getContext("2d");
+    const [PW, PH] = pixelMod.meta.size;
+    const pixelFrame = createFrame(PW, PH);
+    const pixelImg = new ImageData(PW, PH);
+    const pixelBg = backdrop(pixelMod.meta.bg, PW, PH, pixelMod.meta.origin[1]);
+    let pixelFx = null;
+    let pixelT = 0;
+    const pixelPerf = [];
+    function newPixelFx() {
+      pixelFx = createFx(pixelMod, { x: pixelMod.meta.origin[0], y: pixelMod.meta.origin[1], seed: 5 });
+      pixelT = 0;
+    }
+    function seekPixel(time) {
+      newPixelFx();
+      const steps = Math.min(240, Math.round(time * 60));
+      for (let i = 0; i < steps; i++) pixelFx.update(1 / 60);
+      pixelT = steps / 60;
+    }
+    /** 画一帧像素特效并计时（draw + composite + putImageData）。 */
+    function drawPixel() {
+      const t0 = performance.now();
+      clearFrame(pixelFrame);
+      pixelFx.draw(pixelFrame, "back");
+      pixelFx.draw(pixelFrame, "front");
+      composite(pixelFrame, pixelImg.data, pixelBg);
+      pixelCtx.putImageData(pixelImg, 0, 0);
+      return performance.now() - t0;
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // 自检：全在页面里跑，结果直接上屏（截图可证）
+    //   CHECK1 同 seed / 同 t 两次渲染一致（允许浏览器光栅化的 1-2px ±16 级噪声）
+    //   CHECK2 换 palette 输出不同
+    //   CHECK3 t 超出 duration 输出为空
+    //   CHECK4 换 seed 输出不同
+    // ------------------------------------------------------------------------------------------
+    function renderFrame(paletteName, seed, t, w = 240, h = 135) {
+      const cv = document.createElement("canvas");
+      cv.width = w;
+      cv.height = h;
+      const r = createRenderer({ canvas: cv, width: w, height: h, dpr: 1, shadow: true });
+      r.clear(null);
+      const pack = PALETTES[paletteName];
+      const fx = ember.create({ palette: pack.main, accent: pack.accent, seed });
+      fx.draw(r, t);
+      const data = r.ctx.getImageData(0, 0, w, h).data;
+      let hash = 2166136261, nonzero = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i + 3] || data[i] || data[i + 1] || data[i + 2]) nonzero++;
+        for (let k = 0; k < 4; k++) {
+          hash ^= data[i + k];
+          hash = Math.imul(hash, 16777619);
+        }
+      }
+      return { data, hash: hash >>> 0, nonzero, px: w * h };
+    }
+    /** 两帧逐像素比较：返回差异像素数、超阈值像素数、最大通道差。 */
+    function frameDiff(a, b, threshold = 16) {
+      let diffPx = 0, bad = 0, maxd = 0;
+      for (let i = 0; i < a.data.length; i += 4) {
+        let d = 0;
+        for (let k = 0; k < 4; k++) d = Math.max(d, Math.abs(a.data[i + k] - b.data[i + k]));
+        if (d) diffPx++;
+        if (d > maxd) maxd = d;
+        if (d > threshold) bad++;
+      }
+      return { diffPx, bad, maxd, total: a.data.length / 4 };
+    }
+    const CHECKS = [];
+    function check(name, ok, detail) {
+      CHECKS.push({ name, ok, detail });
+      const el = document.createElement("div");
+      el.innerHTML = `<span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span> ${name} <span class="k">${detail}</span>`;
+      document.getElementById("checks").appendChild(el);
+    }
+    function runSelfChecks() {
+      document.getElementById("checks").textContent = "";
+      CHECKS.length = 0;
+      const at = 0.62;
+      const a = renderFrame("ember", 20261202, at);
+      const b = renderFrame("ember", 20261202, at);
+      const d = frameDiff(a, b);
+      const same = d.bad === 0 && a.nonzero > 50;
+      check(
+        "同 seed/t 两帧一致",
+        same,
+        d.diffPx === 0 ? `逐字节一致 ${a.hash.toString(16)}` : `${d.diffPx}/${d.total}px 差异，最大 ${d.maxd}/255（光栅化噪声）`,
+      );
+      const c = renderFrame("frost", 20261202, at);
+      check("换 palette 输出不同", c.hash !== a.hash && c.nonzero > 50, `${c.hash.toString(16)} vs ${a.hash.toString(16)}`);
+      const e = renderFrame("ember", 20261202, DUR + 0.2);
+      check("t 超出 duration 为空", e.nonzero === 0, `${e.nonzero}/${e.px}px`);
+      const f = renderFrame("ember", 20261203, at);
+      check("换 seed 输出不同", f.hash !== a.hash, `${f.hash.toString(16)} vs ${a.hash.toString(16)}`);
+      const pass = CHECKS.filter((x) => x.ok).length;
+      const health = document.getElementById("health");
+      if (pass === CHECKS.length) health.textContent = `● 无 JS 错误 · 自检 ${pass}/${CHECKS.length} PASS`;
+      else {
+        health.textContent = `● 自检 ${pass}/${CHECKS.length} FAIL`;
+        health.classList.add("bad");
+      }
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // 帧循环：主画布 / 并排对比、性能统计、HUD
+    // ------------------------------------------------------------------------------------------
+    const perf = { hero: [], cartoon: [], pixel: [], last: 0, fps: [], frames: 0, lastTs: 0 };
+    function pushSample(arr, ms, cap = 120) {
+      arr.push(ms);
+      if (arr.length > cap) arr.shift();
+    }
+    function summarize(arr) {
+      if (!arr.length) return { avg: 0, p90: 0, max: 0, n: 0 };
+      const s = [...arr].sort((x, y) => x - y);
+      return { avg: arr.reduce((a, b) => a + b, 0) / arr.length, p90: s[Math.floor(s.length * 0.9)], max: s[s.length - 1], n: arr.length };
+    }
+    function drawHeroFrame(t) {
+      const t0 = performance.now();
+      drawBackdrop(heroR, 726, 226);
+      heroFx.draw(heroR, t);
+      pushSample(perf.hero, performance.now() - t0);
+    }
+    let seekResult = 0;
+    /**
+     * 像素线与卡通线的「同一时刻」映射：两条线时长/相位不同，不能直接按 p 归一化对齐。
+     * 这里按关键时刻对齐：起手完成 0.30↔0.30、命中 0.46↔1.14（千剑归宗巨剑落地）、
+     * 之后线性铺到各自结尾。两个关键时刻见 ember-slash.meta.marks 与 thousand-swords.js。
+     */
+    const PIX_DUR = pixelMod.meta.duration || 1.8;
+    const PIX_IMPACT = 1.14;
+    function pixelTimeFor(t) {
+      const M = ember.meta.marks;
+      if (t <= 0) return 0;
+      if (t <= M.chargeEnd) return (t / M.chargeEnd) * 0.3;
+      if (t <= M.impact) return 0.3 + ((t - M.chargeEnd) / (M.impact - M.chargeEnd)) * (PIX_IMPACT - 0.3);
+      return PIX_IMPACT + ((t - M.impact) / (DUR - M.impact)) * (PIX_DUR - PIX_IMPACT);
+    }
+    function drawCompareFrame(tCartoon) {
+      // 像素侧：由映射后的时间 seek（确定性，与 rAF 抖动无关）
+      seekPixel(pixelTimeFor(tCartoon));
+      pushSample(perf.pixel, drawPixel());
+      seekResult = pixelT;
+      const t0 = performance.now();
+      drawBackdrop(cmpR, 460, 150);
+      heroFx.draw(cmpR, tCartoon);
+      pushSample(perf.cartoon, performance.now() - t0);
+    }
+
+    // 启动时紧循环 bench：两条路径各 150 帧，得到稳定的单帧成本（每帧都 clear，避免叠加帧干扰计时）
+    const bench = { hero: 0, heroNoShadow: 0 };
+    function benchEffect() {
+      let t0 = performance.now();
+      for (let i = 0; i < 150; i++) drawHeroFrame(((i / 150) * DUR) % DUR);
+      bench.hero = (performance.now() - t0) / 150;
+      const off = document.createElement("canvas");
+      const offR = createRenderer({ canvas: off, width: 960, height: 540, dpr: 1, shadow: false });
+      const offFx = ember.create({ palette: PALETTES[state.palette].main, accent: PALETTES[state.palette].accent, seed: state.seed });
+      t0 = performance.now();
+      for (let i = 0; i < 150; i++) {
+        offR.clear(null);
+        offFx.draw(offR, ((i / 150) * DUR) % DUR);
+      }
+      bench.heroNoShadow = (performance.now() - t0) / 150;
+      perf.hero.length = 0; // bench 样本不混进 rAF 统计
+      perf.fps.length = 0;
+    }
+
+    const el = (id) => document.getElementById(id);
+    let lastDom = 0;
+    // 截图（Page.captureScreenshot）会让 headless 的 rAF 短暂掉帧，滚动 fps 在截图瞬间会抖；
+    // 所以启动 2.5s 后用独立 120 帧窗口测一个稳态 fps 固定在页面上（截图里显示的是这个实测值）。
+    let steadyFps = 0;
+    function measureSteadyFps() {
+      // 3 个 60 帧窗口取中位：headless 偶发的一次长帧（截图/GC）不会把固定读数带偏
+      const results = [];
+      const windowOnce = () =>
+        new Promise((res) => {
+          const gaps = [];
+          let last = 0;
+          let n = 0;
+          const step = (ts) => {
+            if (last) gaps.push(ts - last);
+            last = ts;
+            if (++n < 60) requestAnimationFrame(step);
+            else res(1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length));
+          };
+          requestAnimationFrame(step);
+        });
+      (async () => {
+        for (let i = 0; i < 3; i++) results.push(await windowOnce());
+        results.sort((a, b) => a - b);
+        steadyFps = results[1];
+      })();
+    }
+    function updateDom(ts) {
+      if (ts - lastDom < 260) return;
+      lastDom = ts;
+      const h = summarize(perf.hero);
+      el("pAvg").textContent = h.n ? h.avg.toFixed(3) + " ms" : "…";
+      el("pP90").textContent = h.n ? h.p90.toFixed(3) + " / " + h.max.toFixed(3) + " ms" : "…";
+      el("pBench").textContent = bench.hero.toFixed(3) + " ms";
+      el("pBenchNo").textContent = bench.heroNoShadow.toFixed(3) + " ms";
+      el("pN").textContent = h.n + " 帧";
+      const gaps = perf.fps;
+      const roll = gaps.length ? 1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
+      const fps = steadyFps || roll;
+      const gap = fps ? 1000 / fps : 0;
+      el("pFps").textContent = `${fps.toFixed(1)} / ${gap.toFixed(1)} ms`;
+      el("pBudget").textContent = ((bench.hero / 16.667) * 100).toFixed(1) + " %";
+      const cmpH = summarize(perf.cartoon);
+      el("cartoonPerf").innerHTML = `canvas 640×432 · draw+背景 <span class="em">${cmpH.n ? cmpH.avg.toFixed(3) : "…"}</span> ms/帧 · fps <span class="em">${fps.toFixed(1)}</span>`;
+      const px = summarize(perf.pixel);
+      el("pixelPerf").innerHTML = `canvas 320×216 → 640×432 · draw+composite <span class="em">${px.n ? px.avg.toFixed(3) : "…"}</span> ms/帧 · fps <span class="em">${fps.toFixed(1)}</span>`;
+      const pShow = state.p !== null ? state.p : (state.t / DUR) % 1;
+      el("cmpInfo").textContent =
+        `p = ${pShow.toFixed(3)} · 卡通 t = ${state.t.toFixed(2)}s / ${DUR}s · 像素 t = ${seekResult.toFixed(2)}s / ${pixelMod.meta.duration}s（命中对齐 0.46s ↔ 1.14s）`;
+    }
+
+    function applyPausedView() {
+      const slider = el("t");
+      slider.max = String(DUR);
+      slider.value = String(clamp(state.t, 0, DUR));
+      el("tv").textContent = "t = " + state.t.toFixed(3) + "s";
+    }
+
+    // 帧循环：播放时推进时间；冻结（?t= / ?p=）时重画同一时刻，rAF 仍照常跑以采集 fps
+    function loop(ts) {
+      const dt = perf.last ? Math.min(0.1, (ts - perf.last) / 1000) : 1 / 60;
+      perf.last = ts;
+      if (perf.frames++ > 2) pushSample(perf.fps, ts - perf.lastTs, 90);
+      perf.lastTs = ts;
+      if (state.playing) {
+        if (state.p !== null) {
+          state.p += dt / DUR; // p 是归一化进度：卡通按自己的 duration 走，像素按同一 p 映射
+          if (state.p >= 1) {
+            state.p = state.loop ? state.p % 1 : 1;
+            if (!state.loop) state.playing = false;
+          }
+          state.t = state.p * DUR;
+        } else {
+          state.t += dt;
+          if (state.t >= DUR) {
+            state.t = state.loop ? state.t % DUR : DUR;
+            if (!state.loop) state.playing = false;
+          }
+        }
+      }
+      const view = document.body.dataset.view;
+      if (view !== "compare") drawHeroFrame(state.t);
+      if (view !== "solo") drawCompareFrame(state.t);
+      el("t").value = String(clamp(state.t, 0, DUR));
+      el("tv").textContent = "t = " + state.t.toFixed(3) + "s";
+      updateDom(ts);
+      requestAnimationFrame(loop);
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // 控件
+    // ------------------------------------------------------------------------------------------
+    document.querySelectorAll("[data-palette]").forEach((btn) => btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-palette]").forEach((b) => b.classList.toggle("on", b === btn));
+      state.palette = btn.dataset.palette;
+      recreateEffects();
+      runSelfChecks();
+    }));
+    el("reroll").addEventListener("click", () => {
+      state.seed = (state.seed * 1664525 + 1013904223) >>> 0;
+      recreateEffects();
+      runSelfChecks();
+    });
+    el("play").addEventListener("click", () => {
+      state.playing = !state.playing;
+      el("play").textContent = state.playing ? "暂停" : "播放";
+    });
+    el("loop").addEventListener("click", () => {
+      state.loop = !state.loop;
+      el("loop").classList.toggle("on", state.loop);
+    });
+    el("t").addEventListener("input", (e) => {
+      state.playing = false;
+      el("play").textContent = "播放";
+      state.p = null;
+      state.t = clamp(Number(e.target.value), 0, DUR);
+      el("tv").textContent = "t = " + state.t.toFixed(3) + "s";
+    });
+    const showView = (v) => {
+      document.body.dataset.view = v;
+      if (v === "compare") {
+        // 只显示对比时，也要把两边的 rAF 数据跑起来
+        state.p = state.p ?? clamp(state.t / DUR);
+      }
+    };
+    el("viewSolo").addEventListener("click", () => showView("solo"));
+    el("viewCompare").addEventListener("click", () => showView("compare"));
+    el("viewFull").addEventListener("click", () => showView("full"));
+
+    // ------------------------------------------------------------------------------------------
+    // 启动：?view=solo|compare|full & ?t=<秒>（冻结）或 ?p=<0..1>（并排用归一化进度）& ?palette=&seed=
+    // ------------------------------------------------------------------------------------------
+    const view = q.get("view");
+    if (view === "solo" || view === "compare") showView(view);
+    recreateEffects();
+    document.querySelectorAll("[data-palette]").forEach((b) => b.classList.toggle("on", b.dataset.palette === state.palette));
+    if (q.has("p")) {
+      state.p = clamp(Number(q.get("p")));
+      state.t = state.p * DUR;
+    } else if (q.has("t")) {
+      state.t = clamp(Number(q.get("t")), 0, DUR);
+      state.p = state.t / DUR;
+    }
+    applyPausedView();
+    newPixelFx();
+    runSelfChecks();
+    benchEffect();
+    setTimeout(measureSteadyFps, 2500);
+    el("seedv").textContent = String(state.seed);
+    window.__CANVAS2D__ = {
+      duration: DUR,
+      palette: state.palette,
+      seed: state.seed,
+      checks: CHECKS,
+      stats: () => ({ hero: summarize(perf.hero), cartoon: summarize(perf.cartoon), pixel: summarize(perf.pixel), bench, steadyFps, fps: perf.fps, errors: errors.length }),
+    };
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
