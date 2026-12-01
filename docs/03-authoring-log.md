@@ -148,11 +148,11 @@ ok    weather/cinder-drift
 
 ### 5.2 不好用 / 形同虚设的部分
 
-1. **运动与时序是最大盲区**：没有 ffmpeg，看不到 GIF/MP4。蓄力够不够、hit-stop 的时机、最后的淡出会不会 pop，全靠常量猜。**这是本次质量最大的不确定项**。
+1. **运动与时序是最大盲区**：没有 ffmpeg，看不到 GIF/MP4。蓄力够不够、hit-stop 的时机、最后的淡出会不会 pop，全靠常量猜。**这是本次质量最大的不确定项**（后来由[单文件画廊](../gallery/README.md)的实时播放弥补）
 2. **审美上限由「看过多少像素图」决定**：AI 能保证「有阶段、有对比、有光、有剪影」，但保证不了「每个像素都有信息量」。两个特效都停在「合格」而不是「惊艳」。
 3. **skill 的「先找现有特效」在原创任务里要反向用**：本次 `list.mjs` 是用来**避开**撞车，而不是复用。
 4. **「先画 3–5 个截然不同的草稿」在单上下文里成本过高**：时间都花在把一个方向改到能用上；对无角色特效，「先加 act 表演」也不适用。
-5. **`check.mjs` 只在有问题时输出，退出码永远是 0**：脚本化 CI 需要自己解析日志；「干净通过」要人工读。
+5. **`check.mjs` 只在有问题时输出，退出码永远是 0**：脚本化 CI 需要自己解析日志；「干净通过」要人工读。→ **已用 `--strict` patch 解决**（§6）。
 6. **`render.mjs` 没有「只渲染指定时刻」的能力**：想看 hero 帧（0.22s 那两帧）必须出整张联系表，浪费且看不清。
 7. **Windows 下 `--opts '{...}'` 的 JSON 引号被 shell 吃掉**（本次用 `node -e`/脚本绕过）：跨平台 CLI 传 JSON 需要转义约定。
 
@@ -165,31 +165,64 @@ ok    weather/cinder-drift
 
 ---
 
-## 6. 发现的 core bug（已独立复现）
+## 6. 发现的 core bug（已独立复现 → **已修复，作为 code-fx patch**）
 
-**位置**：`references/pixelfx/src/core/painter.js` 的 `Painter.line()`（约 139–153 行）。
+**位置**：`references/pixelfx/src/core/painter.js` 的 `Painter.line()`（上游 139–153 行）。
 
 **症状**：只要任一坐标是 `NaN`，`sx/ey/dx/dy/err` 全变 `NaN`，而收尾条件是 `if (sx === ex && sy === ey) break;` —— `NaN !== NaN` 永远不成立，`stepx/stepy` 也不会推进 → **无限循环**，进程 100% CPU、无异常无栈，`render.mjs` 直接挂起。
 
 **触发方式**（真实用例）：特效里旋转角字段 `a0` 未初始化（`undefined`），传入 `p.line(a0, ...)` 就触发。
 
-**复现**（本次新增，worker 线程 3 秒未返回即判定）：
+**修复**（本项目 `patches/painter.js`，由 `tools/setup.mjs` → `tools/apply-patches.mjs` 自动覆盖进沙箱）：
+
+```js
+line(x0, y0, x1, y1, c, a = 1) {
+  // code-fx patch (not upstream): with a non-finite coordinate the Bresenham loop below never satisfies
+  // `sx === ex && sy === ey` (NaN !== NaN), so it spins forever at 100% CPU with no stack. Fail loudly.
+  if (!Number.isFinite(x0 + y0 + x1 + y1)) throw new Error(`Painter.line: non-finite coordinate (${x0}, ${y0}) -> (${x1}, ${y1})`);
+  ...
+```
+
+`Painter.each()` 因为先给包围盒夹了画布范围，不会挂；唯独 `line()` 的 `for(;;)` 会。
+
+**修复验证**（同一个 worker 分别跑上游与打过补丁的 core，3 秒未返回即判定死循环）：
 
 ```
 $ node work/line-nan-runner.mjs
-{"hang_confirmed":true,"note":"Painter.line(NaN,...) 3s 未返回：确认死循环"}
+[
+ { "target": "upstream core (unpatched)", "hang_confirmed": true,
+   "note": "3s 未返回：死循环" },
+ { "target": "sandbox core (patched)", "hang_confirmed": false,
+   "result": "threw: Painter.line: non-finite coordinate (NaN, 0) -> (10, 10)" }
+]
+EXIT=0
 ```
 
 相关脚本：`work/line-nan-worker.mjs`、`work/line-nan-runner.mjs`。
 
-**建议修复**（上游可直接采纳）：
+**同批的第二个 patch：`check.mjs --strict`**（`patches/check.mjs`）
 
-```js
-// painter.js line() 开头
-if (!Number.isFinite(x0 + y0 + x1 + y1)) return;   // 或 throw new Error("line: non-finite coordinate")
+- 警告（warning）也返回非 0 → CI 可以拦；
+- 新增「结尾 pop」规则：**最后一帧**（`duration - 1/fps`，即游戏真正显示到的最后一帧）剩余的可读像素不能超过 **max(24, 峰值的 5%)**。
+  为什么不是"提前 0.15s 必须画空"：先做了一次全库实测——137 个一次性特效里，132 个最后一帧已 <0.5%（很干净），
+  但在 `duration-0.15s` 时大多还有一层正在变淡的烟/余烬，那是**健康淡出**，不是 pop。按"提前 0.15s 画空"会误杀 49 个；
+  按"最后一帧 vs 峰值"只会挑出真正会突然消失的。
+  实测排名前 5：`nature/boulder` 18.9%、`impacts/blunt-hit` 8.2%、`ice/frost-nova` 4.1%、`shadow/dark-explosion` 3.0%、`lightning/zap-hit` 2.3%
+  （规则会拦截前两个：boulder 751 px、blunt-hit 164 px 在最后一帧仍可见）。
+
+验证：`node tools/check.mjs --strict impacts/splinter-burst weather/cinder-drift` → `2 pass, 0 fail, 0 warnings [strict]`，退出码 0；
+`impacts/blunt-hit` → `164 px on the last frame (8.2% of peak, limit 100): the effect pops off`，退出码 1。
+
+**全库 `--strict` 实测**（`work/strict-report.txt`，246 个特效）：
+
+```
+246 effects: 244 pass, 2 fail, 4 with warnings  [strict]
+EXIT=1
 ```
 
-`Painter.each()` 因为先给包围盒夹了画布范围，不会挂；唯独 `line()` 的 `for(;;)` 会。
+- **2 个 fail**：`impacts/blunt-hit`、`nature/boulder` —— 上游自身的结尾 pop；
+- **4 个 warning**：`weather/{clouds,falling-leaves,god-rays,storm}` 单帧 4.1–4.8ms 的慢帧（作者预算 <2ms，check 在 4ms 报警）；
+- 说明这条规则确实能挑出"静态联系表看不出来"的问题，且不会误杀健康淡出（132/137 个一次性特效最后一帧已 <0.5%）。
 
 ---
 
@@ -200,8 +233,8 @@ if (!Number.isFinite(x0 + y0 + x1 + y1)) return;   // 或 throw new Error("line:
 | 1 | **先造验收工具，再造生成能力**：`check`（确定性/接缝/出画布/结束即空/性能）+ 联系表 | 没有机器可判的验收，AI 生成的特效无法收敛 |
 | 2 | **管线自带无 ffmpeg 的动图**（APNG / 动画 WebP） | 运动时序是当前唯一无法用静态图判断的质量维度 |
 | 3 | **`render --at 0.20,0.30,1.20 --zoom 4`** 定点/多帧渲染 | 看清 hero 帧与 pop，别为两帧出整张表 |
-| 4 | **`Painter` 入口加有限数守卫**，错误里带 `id/t` | 把「静默死循环」变成可诊断错误（本次真踩坑） |
-| 5 | **`check --strict`**：warning 也非 0 退出；强制 one-shot 在 `duration-0.15` 前已无可读像素 | 专治结尾 pop；让 CI 能拦 |
+| 4 | **`Painter` 入口加有限数守卫**，错误里带 `id/t` | 把「静默死循环」变成可诊断错误（本次真踩坑）→ ✅ 已做，`patches/painter.js` |
+| 5 | **`check --strict`**：warning 也非 0 退出；强制 one-shot 在 `duration-0.15` 前已无可读像素 | 专治结尾 pop；让 CI 能拦 → ✅ 已做，`patches/check.mjs` |
 | 6 | **`list.mjs --similar <draft>`**：按 tags/desc/core 助手打分提示撞车 | 原创任务里「找参考」容易变成「撞车」 |
 | 7 | **AUTHORING 增加「道具型 one-shot」约定**（道具只在释放前存在、销毁后靠碎屑淡出、t=duration 必空） | 本次木桩就属于该类，但文档没有明确规矩 |
 | 8 | **CLI 传 JSON 用文件/环境变量**，不靠 shell 引号 | Windows/quoted-JSON 是跨平台坑 |

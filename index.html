@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>code-fx · 纯代码像素特效</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="1; url=./gallery/index.html">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a10; color: #d9d5e6;
+    font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif; }
+  main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .5px; }
+  h1 span { color: #ff7a3c; }
+  p { color: #8d86a3; margin: 0; }
+  a.btn { display: inline-block; padding: 9px 18px; border-radius: 9px; text-decoration: none;
+    border: 1px solid #2a2438; background: #14121d; color: #d9d5e6; }
+  a.btn.primary { border-color: #ff7a3c; color: #ffc9a6; background: #2a1a12; }
+  a.btn:hover { border-color: #7fd1ff; }
+  .row { display: flex; gap: 10px; margin-top: 6px; }
+  small { color: #6f6885; }
+</style>
+</head>
+<body>
+<main>
+  <h1>code-<span>fx</span></h1>
+  <p>246 个纯代码像素特效 · 内核拆解 / 平台接入 / 自创特效 / 单文件画廊</p>
+  <div class="row">
+    <a class="btn primary" href="./gallery/index.html">进入画廊（1 秒后自动跳转）</a>
+    <a class="btn" href="https://github.com/wjy6290/code-fx">GitHub 仓库</a>
+  </div>
+  <small>画廊是自包含单文件，也可直接打开仓库里的 <code>gallery/index.html</code></small>
+</main>
+<script>setTimeout(() => (location.href = "./gallery/index.html"), 1000);</script>
+</body>
+</html>

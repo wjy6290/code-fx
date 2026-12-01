@@ -322,7 +322,7 @@ renderFrames   →  按 fps 逐帧：clearFrame → draw(bare) / draw(shown,"bac
 6. **`onBody` 依赖固定的 24×38 站立 sprite**：换成自己的角色尺寸，`NEAREST` 映射表和 `REST_MASK` 就得重建（`act.js` 顶部是硬编码 24/38）。
 7. **`rig` 的姿势是"美术调出来的"**：`act` 里的常数（`fx: 12, fy: -19`）都是按 24×38 手调的经验值，换体型/比例就要重调，不能自动适配。
 8. **palette 长度假设**：特效内部若直接 `palette[6]` 而不走 `fit()`，短色板会画出 undefined——`check.mjs` 专门抓这一条，说明这个坑很常见。
-9. **`Painter.line()` 遇到 NaN 会死循环（实测确认，core 真 bug）**：`line()` 用 `for(;;)` + `if (sx === ex && sy === ey) break` 收尾，一旦任一坐标是 `NaN`（例如姿势/旋转角字段忘了初始化），`NaN !== NaN` 永远不成立、步进也不推进 → 进程 100% CPU 挂死且无报错。`each()` 因为先夹了画布范围不会挂，唯独 `line()` 会。建议入口加 `if (!Number.isFinite(x0+y0+x1+y1)) return;`。复现脚本与细节见 [`03-authoring-log.md`](03-authoring-log.md) §6。
+9. **`Painter.line()` 遇到 NaN 会死循环（实测确认，core 真 bug；本项目已修复）**：`line()` 用 `for(;;)` + `if (sx === ex && sy === ey) break` 收尾，一旦任一坐标是 `NaN`（例如姿势/旋转角字段忘了初始化），`NaN !== NaN` 永远不成立、步进也不推进 → 进程 100% CPU 挂死且无报错。`each()` 因为先夹了画布范围不会挂，唯独 `line()` 会。**修复方式**：`patches/painter.js` 在入口加 `if (!Number.isFinite(...)) throw ...`，由 `tools/setup.mjs` 自动覆盖进沙箱；验证与细节见 [`03`](03-authoring-log.md) §6。
 
 ---
 

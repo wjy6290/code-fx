@@ -2,7 +2,10 @@
 
 研究**开源与自创的纯代码特效**（不依赖美术素材、由代码逐帧生成的像素 VFX）：它们怎么设计、能用在哪些平台、怎么用 AI 批量生产，并把研究成果落成一个**可以搜索/筛选/实时播放 246 个特效的单 HTML 画廊**。
 
-上游参考：[`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（244 个特效，MIT）。本项目另含 **2 个自创特效**，并发现/复现了 1 个上游 core bug。
+上游参考：[`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（244 个特效，MIT）。本项目另含 **2 个自创特效**，发现/复现并**修复了 1 个上游 core bug**，另加了一组**上游补丁**（`patches/`）。
+
+- **在线画廊**：<https://wjy6290.github.io/code-fx/>（GitHub Pages，push 到 `main` 自动更新）
+- **仓库**：<https://github.com/wjy6290/code-fx>（Public）
 
 ![画廊截图](docs/images/gallery.png)
 
@@ -14,6 +17,7 @@
 
 ```
 code-fx/
+├─ index.html                   Pages 首页（1 秒跳转到画廊）
 ├─ gallery/                    单文件画廊
 │  ├─ build.mjs                扫描全部特效 → 读 meta → esbuild 打包 → 内联成 index.html
 │  ├─ app.js                   画廊前端（懒加载渲染、搜索、标签筛选、换色、详情）
@@ -23,8 +27,12 @@ code-fx/
 ├─ fx/                         我们自己的原创特效（覆盖到 pixelfx 沙箱的 src/fx）
 │  ├─ impacts/splinter-burst.js   模拟型 one-shot：重击砸裂木桩
 │  └─ weather/cinder-drift.js     纯函数型 loop：篝火余烬
+├─ patches/                    上游补丁（整文件覆盖，MIT）
+│  ├─ painter.js               + Painter.line(NaN) 有限数守卫（修死循环）
+│  └─ check.mjs                + check --strict（warning 非 0 + 结尾 pop 规则）
 ├─ tools/
-│  ├─ setup.mjs                一次装好：克隆上游 + 建沙箱 + 覆盖 fx/
+│  ├─ setup.mjs                一次装好：克隆上游 + 建沙箱 + 覆盖 fx/ + 打 patches/
+│  ├─ apply-patches.mjs        应用/校验 patches（setup 自动调用）
 │  ├─ cdp-shot.mjs             通过 CDP 给页面截图/取控制台错误（本沙箱 chrome --screenshot 不可用）
 │  └─ …                        见「验证脚本」
 ├─ docs/                       研究文档（01–05）+ 文档用图
@@ -96,9 +104,35 @@ node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
 | `work/verify-core-node.mjs` | 纯 Node（无 DOM）下 import core 出帧 + 确定性 + 帧成本（frost-nova 中位 0.70ms/帧） |
 | `work/count.mjs` / `count-lines.mjs` / `count-tools.mjs` | 特效类型/行数口径/工具链规模统计 |
 | `work/palette-swap.mjs` | 绕开 Windows 命令行 JSON 引号问题，直接调 fxlib 做换色/换 seed 验证 |
-| `work/line-nan-*.mjs` | 复现上游 core 的 `Painter.line(NaN)` 死循环 bug |
+| `work/line-nan-*.mjs` | 复现上游 core 的 `Painter.line(NaN)` 死循环，并验证 `patches/painter.js` 修复后变成可诊断错误 |
+| `work/end-pop-analysis.mjs` | 全库一次性特效的「最后一帧残留 vs 峰值」分析，用来校准 `--strict` 的 end-pop 阈值 |
 | `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
+| `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |
+
+---
+
+## 上游补丁（`patches/`）
+
+启动时 `node tools/setup.mjs` 会自动把 `patches/` 里的两个整文件覆盖进沙箱（`work/pixelfx-sandbox`），
+因此渲染、质检、画廊构建用的都是打过补丁的版本；上游 `references/pixelfx` 保持原样，便于对比。
+
+| 补丁 | 改动 | 为什么 |
+|---|---|---|
+| `patches/painter.js` | `Painter.line()` 入口加 `Number.isFinite` 守卫，非有限坐标直接抛错 | 上游这里会 `for(;;)` 死循环（`NaN !== NaN` 永不收尾），进程 100% CPU 且无栈；本项目实测踩到 |
+| `patches/check.mjs` | 新增 `--strict`：warning 也非 0 退出；一次性特效「最后一帧」的可读像素不得超过 max(24, 峰值的 5%) | 原 check 只有 FAIL 才非 0，CI 拦不住警告；结尾「pop」是静态联系表看不出的质量坑（按"最后一帧 vs 峰值"判，避免误杀健康淡出） |
+
+```bash
+node tools/apply-patches.mjs            # 应用 + 校验
+node tools/apply-patches.mjs --check    # 只校验
+node work/pixelfx-sandbox/tools/check.mjs --strict ice/frost-nova
+```
+
+对全库 246 个特效跑 `--strict` 的实测结果：**244 pass / 2 fail / 4 warnings**（`work/strict-report.txt`）——
+2 个 fail 是上游自身的结尾 pop（`impacts/blunt-hit`、`nature/boulder`），4 个 warning 是天气类的慢帧（4.1–4.8ms/帧）。
+也就是说这条规则确实能挑出「静态联系表看不出来」的问题，而不会误杀健康的淡出。
+
+两个补丁都是上游文件的整文件副本（MIT，署名见 `NOTICE.md`），不做 `.patch` 文本拼接，避免半途失败。
 
 ---
 
@@ -107,12 +141,13 @@ node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
 本仓库**不入库**两类可再生内容：上游 checkout（`references/pixelfx`）与沙箱（`work/pixelfx-sandbox`）。新设备上：
 
 ```bash
-git clone <this-repo> code-fx && cd code-fx
-node tools/setup.mjs        # 自动装上游 + 沙箱 + 覆盖 fx/
+git clone https://github.com/wjy6290/code-fx.git code-fx && cd code-fx
+node tools/setup.mjs        # 装上游 + 沙箱 + 覆盖 fx/ + 打 patches
 cd gallery && npm install && node build.mjs   # 需要重新构建画廊时
 ```
 
-`gallery/index.html` 已提交，克隆后可直接打开；只有改了特效/新增特效才需要重新构建。
+`gallery/index.html` 已提交，克隆后可直接打开；push 到 `main` 后 GitHub Pages 会自动重新部署
+（在线画廊：<https://wjy6290.github.io/code-fx/>）。
 
 ### 首次建立 GitHub 远端（一次性）
 

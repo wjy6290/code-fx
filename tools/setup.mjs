@@ -77,6 +77,12 @@ for (const cat of readdirSync(FX)) {
 }
 say(`[setup] overlaid ${overlaid} of our effects into the sandbox` + (collisions.length ? `  ⚠ collisions: ${collisions.join(", ")}` : ""));
 
+// ---- 3b. apply our two upstream patches (painter NaN guard, check --strict)
+const { applyPatches } = await import("./apply-patches.mjs");
+const patched = applyPatches({ log: say });
+if (patched.missing.length) die("patches could not be applied:\n  " + patched.missing.join("\n  "));
+say(`[setup] patches: ${patched.applied.length} applied, ${patched.already.length} already in place`);
+
 // ---- 4. quick sanity: every overlay file loads and has meta
 const broken = [];
 for (const cat of readdirSync(FX)) {
