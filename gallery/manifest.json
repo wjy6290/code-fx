@@ -1,0 +1,7666 @@
+{
+ "generated": "2026-12-01T10:07:18.743Z",
+ "upstream": {
+  "repo": "https://github.com/patch-gg/pixelfx",
+  "license": "MIT"
+ },
+ "counts": {
+  "total": 246,
+  "ours": 2,
+  "simulated": 133,
+  "pure": 113,
+  "loop": 109,
+  "act": 73,
+  "categories": 21
+ },
+ "effects": [
+  {
+   "id": "arcane/arcane-beam",
+   "name": "Arcane beam",
+   "desc": "A beam fires right from the hand: a white core, strands twisting round it, pulses running down it, a flaring source and an end that sprays sparks.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "beam",
+    "laser",
+    "ray",
+    "magic",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    264,
+    100
+   ],
+   "origin": [
+    26,
+    84
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 120
+  },
+  {
+   "id": "arcane/arcane-missiles",
+   "name": "Arcane missiles",
+   "desc": "A volley of violet bolts fans out of the hand, curls round on twisting ribbons and pops on the target one after another.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "missile",
+    "projectile",
+    "homing",
+    "volley",
+    "magic",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    240,
+    116
+   ],
+   "origin": [
+    26,
+    88
+   ],
+   "duration": 1.75,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 195
+  },
+  {
+   "id": "arcane/arcane-orb",
+   "name": "Arcane orb",
+   "desc": "A floating orb of smoky violet glass with a swirl turning round a white-hot heart, two tilted rings of light orbiting behind and in front.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "orb",
+    "sphere",
+    "magic",
+    "floating",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    112
+   ],
+   "origin": [
+    68,
+    104
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 132
+  },
+  {
+   "id": "arcane/blink-in",
+   "name": "Blink in",
+   "desc": "Glittering bits spiral in to a point of light that opens into a line, then into a white silhouette that cools into the caster.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "blink",
+    "teleport",
+    "appear",
+    "movement",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    136,
+    96
+   ],
+   "origin": [
+    68,
+    80
+   ],
+   "duration": 1.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 137
+  },
+  {
+   "id": "arcane/blink-out",
+   "name": "Blink out",
+   "desc": "The caster crackles with gathering light, flashes white, squeezes into a line of light that collapses and pops away in sparks.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "blink",
+    "teleport",
+    "vanish",
+    "movement",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    136,
+    96
+   ],
+   "origin": [
+    68,
+    80
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 133
+  },
+  {
+   "id": "arcane/magic-circle-cast",
+   "name": "Magic circle cast",
+   "desc": "A circle draws itself on the floor, runes ignite one by one, it flashes, and a column of light fires up and breaks apart into glints.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "magic",
+    "circle",
+    "rune",
+    "cast",
+    "column",
+    "summon",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    200,
+    220
+   ],
+   "origin": [
+    100,
+    192
+   ],
+   "duration": 3.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 285
+  },
+  {
+   "id": "arcane/mana-burst",
+   "name": "Mana burst",
+   "desc": "Energy rushes into a point and blows out in a white flash and rings, flinging glowing runes that flare and pop into sparks one after another.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "burst",
+    "mana",
+    "rune",
+    "nova",
+    "magic",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    150
+   ],
+   "origin": [
+    104,
+    124
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 134
+  },
+  {
+   "id": "arcane/portal",
+   "name": "Portal",
+   "desc": "An upright rift: fibrous spiral arms wind down into the dark, a lit rim wobbles, motes and streaks are pulled in, the floor glows.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "portal",
+    "rift",
+    "teleport",
+    "magic",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    116
+   ],
+   "origin": [
+    76,
+    106
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 169
+  },
+  {
+   "id": "arcane/rune-circle",
+   "name": "Rune circle",
+   "desc": "A rune circle turns on the floor in perspective: a carousel of runes lit by chasing light, a turning square, ticks, motes rising off it.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "rune",
+    "circle",
+    "magic",
+    "aura",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    100
+   ],
+   "origin": [
+    68,
+    80
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 101
+  },
+  {
+   "id": "arcane/spell-charge",
+   "name": "Spell charge",
+   "desc": "Energy gathers in the caster's hand: streaks and motes spiral in, rings collapse into a swelling orb that crackles with arcs, ready to fire.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "charge",
+    "spell",
+    "orb",
+    "cast",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    120,
+    86
+   ],
+   "origin": [
+    44,
+    80
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 134
+  },
+  {
+   "id": "arcane/star-fall",
+   "name": "Star fall",
+   "desc": "Stars streak down on long trails across an area, each landing with a white flash, a ring across the floor and a kick of sparks.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "star",
+    "meteor",
+    "rain",
+    "aoe",
+    "magic",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    232,
+    172
+   ],
+   "origin": [
+    124,
+    150
+   ],
+   "duration": 2.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 118
+  },
+  {
+   "id": "arcane/time-stop",
+   "name": "Time stop",
+   "desc": "A clock face springs open, ticks slower and slower, freezes drained of colour, cracks, then shatters into falling shards.",
+   "cat": "arcane",
+   "tags": [
+    "arcane",
+    "time",
+    "clock",
+    "freeze",
+    "stop",
+    "shatter",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    196,
+    136
+   ],
+   "origin": [
+    98,
+    118
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 202
+  },
+  {
+   "id": "critters/bat",
+   "name": "Bat",
+   "desc": "A bat flaps in four snappy wing frames along a figure-eight, its body lifting on each downbeat, moonlight on its wing bones, red eyes glowing and glinting.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "bat",
+    "night",
+    "flying",
+    "spooky",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    80
+   ],
+   "origin": [
+    56,
+    40
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 107
+  },
+  {
+   "id": "critters/bird",
+   "name": "Bird",
+   "desc": "A songbird flies in place: bursts of wingbeats that lift its body on each downstroke, a glide on spread wings, its tail fanning, a loose feather drifting away.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "bird",
+    "flying",
+    "animal",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    80
+   ],
+   "origin": [
+    56,
+    40
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 125
+  },
+  {
+   "id": "critters/butterfly",
+   "name": "Butterfly",
+   "desc": "An iridescent butterfly wanders a loop in bursts of quick wingbeats and open-winged glides, its veined, spotted wings shedding a twinkling trail of glowing dust.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "butterfly",
+    "insect",
+    "flying",
+    "magic",
+    "glow",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    88
+   ],
+   "origin": [
+    64,
+    44
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 139
+  },
+  {
+   "id": "critters/eyeball",
+   "name": "Eyeball",
+   "desc": "A bloodshot eyeball floats in its fleshy lids: its glowing iris snaps from one look to the next, it blinks, and its nerve sways behind it as it bobs.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "eyeball",
+    "eye",
+    "monster",
+    "spooky",
+    "float",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    108
+   ],
+   "origin": [
+    48,
+    100
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 147
+  },
+  {
+   "id": "critters/fish-school",
+   "name": "Fish school",
+   "desc": "A school of fish holds station in two depth rows: bodies wag into swinging tails, one darts ahead now and then, bubbles rise and caustic light ripples over them.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "fish",
+    "school",
+    "sea",
+    "underwater",
+    "swim",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    80
+   ],
+   "origin": [
+    68,
+    40
+   ],
+   "duration": 4.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 114
+  },
+  {
+   "id": "critters/flying-skull",
+   "name": "Flying skull",
+   "desc": "A cracked bone skull bobs in the air, jaw chattering, eyes burning, a fire roaring off its crown that sheds flame puffs, embers and smoke and throws warm light.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "skull",
+    "undead",
+    "fire",
+    "flying",
+    "monster",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    132
+   ],
+   "origin": [
+    48,
+    120
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 222
+  },
+  {
+   "id": "critters/frog",
+   "name": "Frog",
+   "desc": "A frog puffs its throat, blinks, crouches and leaps to snap a buzzing fly out of the air, then lands with a squash and a puff of dust, gulps and settles.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "frog",
+    "animal",
+    "hop",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    88
+   ],
+   "origin": [
+    56,
+    80
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 168
+  },
+  {
+   "id": "critters/ghost",
+   "name": "Ghost",
+   "desc": "A sheet ghost bobs over the floor: its scalloped hem ripples and trails its drift, little arms flutter, it glances about and blinks, motes trickle off its hem.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "ghost",
+    "spirit",
+    "undead",
+    "spooky",
+    "float",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    100
+   ],
+   "origin": [
+    48,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 126
+  },
+  {
+   "id": "critters/jellyfish",
+   "name": "Jellyfish",
+   "desc": "A see-through jellyfish pulses: its bell squeezes to shove it up and relaxes as it sinks, frilled arms and long tentacles trailing, a glow inside, bubbles drifting by.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "jellyfish",
+    "sea",
+    "underwater",
+    "glow",
+    "swim",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    120
+   ],
+   "origin": [
+    48,
+    38
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 226
+  },
+  {
+   "id": "critters/slime",
+   "name": "Slime",
+   "desc": "A glossy slime hops in place: it squashes to wind up, stretches into the jump, rounds out in the air, splats down flinging droplets that creep back, then wobbles and blinks.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "slime",
+    "monster",
+    "hop",
+    "goo",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    88
+   ],
+   "origin": [
+    56,
+    72
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 275
+  },
+  {
+   "id": "critters/snake",
+   "name": "Snake",
+   "desc": "A snake slithers along the floor, head raised: humps rise and roll back down its patterned body to the tail, dust puffs where it touches down, its forked tongue flicks.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "snake",
+    "reptile",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    56
+   ],
+   "origin": [
+    68,
+    48
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 110
+  },
+  {
+   "id": "critters/wisp",
+   "name": "Wisp",
+   "desc": "A will-o'-the-wisp loops a figure-eight over the floor: a little soul-flame with a face, its flame tail licking up and streaming behind, shedding puffs and sparks.",
+   "cat": "critters",
+   "tags": [
+    "critter",
+    "wisp",
+    "spirit",
+    "flame",
+    "magic",
+    "flying",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    104
+   ],
+   "origin": [
+    64,
+    96
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 79
+  },
+  {
+   "id": "explosions/barrel-explosion",
+   "name": "Barrel explosion",
+   "desc": "An explosive barrel shudders, its lid bulging and spitting flame, then blows: a fireball column, staves and the lid flying, burning fuel splashed over the floor.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "barrel",
+    "fire",
+    "smoke",
+    "debris",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    300,
+    240
+   ],
+   "origin": [
+    150,
+    204
+   ],
+   "duration": 5.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 223
+  },
+  {
+   "id": "explosions/big-explosion",
+   "name": "Big explosion",
+   "desc": "A huge ground blast in three beats: a white dome, a rolling fireball that climbs into a mushrooming smoke column, heavy rocks, and fires left burning.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "fire",
+    "smoke",
+    "debris",
+    "mushroom",
+    "big",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    360,
+    300
+   ],
+   "origin": [
+    180,
+    262
+   ],
+   "duration": 7.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 194
+  },
+  {
+   "id": "explosions/cartoon-pow",
+   "name": "Cartoon POW",
+   "desc": "A comic-book hit: a jagged two-tone burst star slams in with a shake and boiling edges, POW! drops in letter by letter, action lines fly, then it all snaps away.",
+   "cat": "explosions",
+   "tags": [
+    "cartoon",
+    "comic",
+    "pow",
+    "hit",
+    "impact",
+    "text",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    144
+   ],
+   "origin": [
+    92,
+    72
+   ],
+   "duration": 1.05,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 97
+  },
+  {
+   "id": "explosions/dirt-explosion",
+   "name": "Dirt explosion",
+   "desc": "A buried charge goes off: a flash under the floor, a V of dirt clods and grit thrown high, a brown dust plume that billows and settles, and a crater left behind.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "dirt",
+    "earth",
+    "dust",
+    "debris",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    260,
+    240
+   ],
+   "origin": [
+    130,
+    206
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 106
+  },
+  {
+   "id": "explosions/firework-burst",
+   "name": "Firework burst",
+   "desc": "A shell climbs, slows and bursts into a sphere of coloured trailing stars round a gold core; they droop, crackle into white pops and fade, leaving glitter.",
+   "cat": "explosions",
+   "tags": [
+    "firework",
+    "celebration",
+    "sparkle",
+    "sky",
+    "burst",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    240,
+    248
+   ],
+   "origin": [
+    120,
+    100
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 147
+  },
+  {
+   "id": "explosions/firework-rocket",
+   "name": "Firework rocket",
+   "desc": "A rocket fizzes off the ground on a sparkling gold trail, coasts, and bursts into a palm: heavy gold fronds arc out, droop on glittering trails and crackle at the tips.",
+   "cat": "explosions",
+   "tags": [
+    "firework",
+    "rocket",
+    "celebration",
+    "sparkle",
+    "sky",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    300,
+    300
+   ],
+   "origin": [
+    150,
+    288
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 143
+  },
+  {
+   "id": "explosions/grenade",
+   "name": "Grenade",
+   "desc": "A grenade is lobbed in, bounces, rolls to a stop with its fuse fizzing, shudders, then blows: a white flash, shrapnel streaks, sparks, a small fireball and a scorch.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "grenade",
+    "shrapnel",
+    "fire",
+    "smoke",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    300,
+    200
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 4.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 186
+  },
+  {
+   "id": "explosions/implosion",
+   "name": "Implosion",
+   "desc": "Everything is sucked in: streaks and grit rush inward, rings contract and a dark sphere collapses onto a crushed white point; a beat of stillness, then a sharp pop.",
+   "cat": "explosions",
+   "tags": [
+    "implosion",
+    "energy",
+    "magic",
+    "collapse",
+    "pop",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    184
+   ],
+   "origin": [
+    104,
+    92
+   ],
+   "duration": 1.65,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 112
+  },
+  {
+   "id": "explosions/nuke",
+   "name": "Nuke",
+   "desc": "A blinding white frame, then a fireball lifts on a thin stem into a wide rolling cap that glows from inside; a white skirt flashes and a dust surge sweeps the floor.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "nuke",
+    "mushroom",
+    "cloud",
+    "big",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    400,
+    320
+   ],
+   "origin": [
+    200,
+    284
+   ],
+   "duration": 9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 182
+  },
+  {
+   "id": "explosions/plasma-explosion",
+   "name": "Plasma explosion",
+   "desc": "A blue-violet energy blast with no smoke: a white flash, a ball of plasma swelling into a thinning shell, shock rings in and out of depth, lightning arcs crackling off it.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "plasma",
+    "energy",
+    "electric",
+    "magic",
+    "sci-fi",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    224,
+    200
+   ],
+   "origin": [
+    112,
+    100
+   ],
+   "duration": 1.7,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 128
+  },
+  {
+   "id": "explosions/small-explosion",
+   "name": "Explosion",
+   "desc": "A ground blast: a white flash and shock rings, fire that cools into a rolling smoke column, sparks, burning brands that land and keep burning, tumbling rocks and a glowing scorch.",
+   "cat": "explosions",
+   "tags": [
+    "explosion",
+    "fire",
+    "smoke",
+    "debris",
+    "impact",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    300,
+    240
+   ],
+   "origin": [
+    150,
+    196
+   ],
+   "duration": 5.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 150
+  },
+  {
+   "id": "explosions/smoke-bomb",
+   "name": "Smoke bomb",
+   "desc": "A round canister clinks down, fuse sparking, and pops: thick grey-violet smoke gushes out, rolls along the floor, billows into a cloud that hides all, then thins to wisps.",
+   "cat": "explosions",
+   "tags": [
+    "smoke",
+    "smoke-bomb",
+    "ninja",
+    "vanish",
+    "escape",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    260,
+    176
+   ],
+   "origin": [
+    130,
+    156
+   ],
+   "duration": 5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 189
+  },
+  {
+   "id": "fire/brazier",
+   "name": "Brazier",
+   "desc": "An iron bowl on a tripod heaped with glowing coals and a big roaring fire, sparks and embers streaming up off it, light on the iron and the floor.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "brazier",
+    "prop",
+    "light",
+    "sparks",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    148
+   ],
+   "origin": [
+    56,
+    136
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 113
+  },
+  {
+   "id": "fire/campfire",
+   "name": "Campfire",
+   "desc": "Crossed logs on a bed of coals and a lively fire: tongues that lick and leap, popping sparks, embers drifting up, smoke curling off, a warm pool of light.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "campfire",
+    "prop",
+    "light",
+    "smoke",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    128
+   ],
+   "origin": [
+    64,
+    112
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 187
+  },
+  {
+   "id": "fire/candle",
+   "name": "Candle",
+   "desc": "A wax candle in a brass dish: a calm flame with a blue root that sways and stretches, a halo of light, motes drifting in it, a bead of wax running down a drip.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "candle",
+    "prop",
+    "light",
+    "calm",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    56,
+    76
+   ],
+   "origin": [
+    28,
+    64
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 120
+  },
+  {
+   "id": "fire/fire-breath",
+   "name": "Fire breath",
+   "desc": "A roaring cone of fire streaming right from the mouth: white-hot at the lips, billowing out and cooling to red and smoke at its edges, sparks thrown out ahead.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "breath",
+    "dragon",
+    "stream",
+    "cone",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    160,
+    116
+   ],
+   "origin": [
+    12,
+    72
+   ],
+   "duration": 1.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 100
+  },
+  {
+   "id": "fire/fire-ring",
+   "name": "Fire ring",
+   "desc": "A white flash at the feet, then flames race outward along the floor in a ring, flaring as the front passes and burning down behind it over a smouldering scorch.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "ring",
+    "nova",
+    "aoe",
+    "spell",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    224,
+    128
+   ],
+   "origin": [
+    112,
+    92
+   ],
+   "duration": 3.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 164
+  },
+  {
+   "id": "fire/fire-tornado",
+   "name": "Fire tornado",
+   "desc": "A spinning funnel of fire: spiral bands turning round it, licks flung off its sides, a ring of flame whirling at its foot, embers orbiting it in and out of view.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "tornado",
+    "vortex",
+    "spell",
+    "aoe",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    120,
+    152
+   ],
+   "origin": [
+    60,
+    136
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 103
+  },
+  {
+   "id": "fire/fireball",
+   "name": "Fireball",
+   "desc": "A fireball flying right: a churning white-hot head with a corona of flame, a long torn tail of flame puffs cooling into smoke, embers shed behind.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "fireball",
+    "projectile",
+    "magic",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    56
+   ],
+   "origin": [
+    112,
+    28
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 108
+  },
+  {
+   "id": "fire/flame-pillar",
+   "name": "Flame pillar",
+   "desc": "The floor cracks and glows, a column of fire erupts white-hot and roars, spewing embers and shedding flame, then collapses into rolling smoke.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "pillar",
+    "eruption",
+    "spell",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    256
+   ],
+   "origin": [
+    92,
+    232
+   ],
+   "duration": 5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 198
+  },
+  {
+   "id": "fire/flamethrower",
+   "name": "Flamethrower",
+   "desc": "A pressurised jet shooting right: a blue pilot at the nozzle, a tight stream with surges racing down it, a sputter, burning drops falling off, a tip that curls up into smoke.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "flamethrower",
+    "stream",
+    "weapon",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    104
+   ],
+   "origin": [
+    30,
+    60
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 129
+  },
+  {
+   "id": "fire/meteor",
+   "name": "Meteor",
+   "desc": "A burning rock streaks in from the upper left in a comet of fire and smashes into the floor: a white flash, a fireball, rocks and brands thrown, a glowing crater that cools.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "meteor",
+    "impact",
+    "explosion",
+    "spell",
+    "debris",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    272,
+    232
+   ],
+   "origin": [
+    150,
+    208
+   ],
+   "duration": 5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 197
+  },
+  {
+   "id": "fire/spirit-flame",
+   "name": "Spirit flame",
+   "desc": "A cold blue-teal ghost fire floating in the air: a bright rim round a hollow dark heart, a wave climbing its wispy tail, curls breaking off, cold sparks rising.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "spirit",
+    "ghost",
+    "magic",
+    "cold",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    80,
+    124
+   ],
+   "origin": [
+    40,
+    94
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 88
+  },
+  {
+   "id": "fire/torch",
+   "name": "Torch",
+   "desc": "A wall torch on an iron bracket: a licking flame leaping off a pitch-soaked wrap, licks and puffs torn off its tips, smoke, embers, a flickering light on the wall.",
+   "cat": "fire",
+   "tags": [
+    "fire",
+    "torch",
+    "prop",
+    "light",
+    "wall",
+    "dungeon",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    72,
+    120
+   ],
+   "origin": [
+    36,
+    94
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 91
+  },
+  {
+   "id": "holy/blessing",
+   "name": "Blessing",
+   "desc": "A soft cone of light rests on the character from above; sparkles drift down through it, twinkling, and wink out where they land on the head and shoulders.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "blessing",
+    "buff",
+    "light",
+    "sparkle",
+    "character",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    80,
+    128
+   ],
+   "origin": [
+    40,
+    108
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 127
+  },
+  {
+   "id": "holy/divine-shield",
+   "name": "Divine shield",
+   "desc": "A bubble of gold light round the character: a bright rim and a thin gold film, meridians turning like a slow globe, a sheen sweeping across and sparkles winking on it.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "shield",
+    "bubble",
+    "barrier",
+    "buff",
+    "character",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    88,
+    84
+   ],
+   "origin": [
+    44,
+    68
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 136
+  },
+  {
+   "id": "holy/feather-burst",
+   "name": "Feather burst",
+   "desc": "A white puff pops and throws feathers that brake hard, then rock from side to side as they sink and fade, with down drifting after them.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "feather",
+    "burst",
+    "poof",
+    "angel",
+    "bird",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    160,
+    160
+   ],
+   "origin": [
+    80,
+    60
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 91
+  },
+  {
+   "id": "holy/halo",
+   "name": "Halo",
+   "desc": "A ring of gold light floats over the head with a glint running round it; fine dust sifts down from it and the head catches its light.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "halo",
+    "saint",
+    "buff",
+    "glow",
+    "character",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    56,
+    80
+   ],
+   "origin": [
+    28,
+    70
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 76
+  },
+  {
+   "id": "holy/heal-aoe",
+   "name": "Healing ring",
+   "desc": "A seed of green light sinks into the floor and a soft ring rolls out from it; the floor glows where it passes and plus signs sprout and float up.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "heal",
+    "aoe",
+    "ring",
+    "plus",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    256,
+    136
+   ],
+   "origin": [
+    128,
+    104
+   ],
+   "duration": 2.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 156
+  },
+  {
+   "id": "holy/heal",
+   "name": "Heal",
+   "desc": "Petals of light bloom under the feet, a hoop of light rises up the body restoring its colour and leaving sparkles, and motes spiral up and pop into tiny hearts.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "heal",
+    "restore",
+    "buff",
+    "petals",
+    "hearts",
+    "character",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    80,
+    104
+   ],
+   "origin": [
+    40,
+    92
+   ],
+   "duration": 1.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 189
+  },
+  {
+   "id": "holy/holy-pillar",
+   "name": "Holy pillar",
+   "desc": "Light breaks through from above: a sun opens at the top and a fan of shafts converges on the mark, pulsing, while a sigil burns on the floor; then the fan folds shut.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "pillar",
+    "light",
+    "rays",
+    "aoe",
+    "sigil",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    192,
+    232
+   ],
+   "origin": [
+    96,
+    204
+   ],
+   "duration": 3.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 212
+  },
+  {
+   "id": "holy/resurrection",
+   "name": "Resurrection",
+   "desc": "Light pours down on the fallen and life climbs back up the body; wings of light unfold, a halo forms, one great wingbeat, then the wings scatter into feathers.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "revive",
+    "resurrect",
+    "wings",
+    "halo",
+    "light",
+    "character",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    192,
+    160
+   ],
+   "origin": [
+    96,
+    140
+   ],
+   "duration": 4.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 410
+  },
+  {
+   "id": "holy/smite",
+   "name": "Smite",
+   "desc": "A glint marks the spot, then a bolt of light drops like a hammer: a white flash, a shockwave over the floor, stone chips flying and cracks that glow and cool.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "smite",
+    "strike",
+    "impact",
+    "light",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    224,
+    176
+   ],
+   "origin": [
+    112,
+    148
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 179
+  },
+  {
+   "id": "holy/sunburst",
+   "name": "Sunburst",
+   "desc": "A white-hot core in a gold corona; long and short rays turn slowly round it, breathing, with glints running out along them that wink at the tips.",
+   "cat": "holy",
+   "tags": [
+    "holy",
+    "sun",
+    "radiant",
+    "rays",
+    "light",
+    "glow",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    128
+   ],
+   "origin": [
+    64,
+    64
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 70
+  },
+  {
+   "id": "ice/blizzard-vortex",
+   "name": "Blizzard vortex",
+   "desc": "A swirling snow tornado: wind bands spin up a leaning funnel, flakes and ice crystals orbit in front and behind, snow boils at its foot and cold light fills its throat.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "snow",
+    "blizzard",
+    "tornado",
+    "vortex",
+    "wind",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    116
+   ],
+   "origin": [
+    64,
+    102
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 130
+  },
+  {
+   "id": "ice/freeze",
+   "name": "Freeze",
+   "desc": "Frost races in and climbs the character, turning it to ice; a faceted block crystallizes round it pane by pane, glints, cracks and bursts, and the character thaws free.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "freeze",
+    "frozen",
+    "status",
+    "crowd-control",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    176,
+    128
+   ],
+   "origin": [
+    88,
+    108
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 409
+  },
+  {
+   "id": "ice/frost-breath",
+   "name": "Frost breath",
+   "desc": "A cone of icy wind blowing right: frost puffs billow out, swell and sink, wind streaks race through, ice crystals tumble and glint off a white-hot mouth.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "breath",
+    "frost",
+    "cone",
+    "wind",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    104
+   ],
+   "origin": [
+    12,
+    50
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 106
+  },
+  {
+   "id": "ice/frost-nova",
+   "name": "Frost nova",
+   "desc": "Frost spirals into a spinning snowflake, then a wave blooms three rings of ice crystals round the caster; snow drifts, frost creeps, and the ice melts back into the floor.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "nova",
+    "aoe",
+    "frost",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    288,
+    192
+   ],
+   "origin": [
+    144,
+    150
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 215
+  },
+  {
+   "id": "ice/ice-crystal",
+   "name": "Ice crystal",
+   "desc": "A floating ice crystal turning slowly in its own cold light: its facets brighten and darken as they turn, glints flash on them, frost motes circle it.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "crystal",
+    "gem",
+    "pickup",
+    "float",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    100
+   ],
+   "origin": [
+    48,
+    92
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 124
+  },
+  {
+   "id": "ice/ice-lance",
+   "name": "Ice lance",
+   "desc": "A faceted ice spear flying right: a light pulse runs through its core, rings of cold air shear off the tip, frost peels off into a wake and crystals shed behind it.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "lance",
+    "spear",
+    "projectile",
+    "directional",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    64
+   ],
+   "origin": [
+    146,
+    32
+   ],
+   "duration": 0.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 98
+  },
+  {
+   "id": "ice/ice-shatter",
+   "name": "Ice shatter",
+   "desc": "A block of ice takes a hit from the left: it jolts, cracks race over its faces, it flashes white and bursts into chunks that tumble, bounce and skid off in a roll of ice dust.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "shatter",
+    "break",
+    "destroy",
+    "impact",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    224,
+    112
+   ],
+   "origin": [
+    68,
+    90
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 237
+  },
+  {
+   "id": "ice/ice-spikes",
+   "name": "Ice spikes",
+   "desc": "A frost line races along the floor and clusters of jagged ice blades burst up behind it in a rising wave, glint, flash white together and shatter into toppling shards.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "spikes",
+    "ground",
+    "wave",
+    "directional",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    264,
+    112
+   ],
+   "origin": [
+    24,
+    96
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 219
+  },
+  {
+   "id": "ice/icicle-fall",
+   "name": "Icicle fall",
+   "desc": "An icicle drips and trembles, snaps off its frosted root, drops, stabs the floor and bursts into skidding shards, splinters and rolling frost.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "icicle",
+    "fall",
+    "trap",
+    "shatter",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    120
+   ],
+   "origin": [
+    76,
+    100
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 208
+  },
+  {
+   "id": "ice/snowflake-burst",
+   "name": "Snowflake burst",
+   "desc": "A cold pop: frost gathers and flashes white in a ring, then crisp six-armed snowflakes spin out, slow, twinkle and drift down to settle and melt.",
+   "cat": "ice",
+   "tags": [
+    "ice",
+    "snow",
+    "snowflake",
+    "burst",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    140,
+    120
+   ],
+   "origin": [
+    70,
+    106
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 130
+  },
+  {
+   "id": "impacts/blunt-hit",
+   "name": "Blunt hit",
+   "desc": "A heavy, soft thud: a white-hot lumpy blob cools to cream in a warm pool of light, inked wedges jab out and snap back, a squashed ring of dust puffs swells and drifts, clods drop.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "hit",
+    "blunt",
+    "punch",
+    "club",
+    "thump",
+    "dust",
+    "comic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    88
+   ],
+   "origin": [
+    64,
+    72
+   ],
+   "duration": 0.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 114
+  },
+  {
+   "id": "impacts/bullet-impact",
+   "name": "Bullet impact",
+   "desc": "A bullet hits a wall on the right: a hot half-star, sparks sprayed back in a cone, a puff of grit, chips that fall and bounce, a pock mark cooling to soot.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "bullet",
+    "gun",
+    "wall",
+    "sparks",
+    "debris",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    100
+   ],
+   "origin": [
+    116,
+    84
+   ],
+   "duration": 1.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 101
+  },
+  {
+   "id": "impacts/crit-hit",
+   "name": "Critical hit",
+   "desc": "A critical hit: a jagged starburst slams in white and overshoots, a ring breaks into flying arcs, sparks streak off, shards tumble to the floor under a big flare.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "hit",
+    "crit",
+    "critical",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    216,
+    136
+   ],
+   "origin": [
+    84,
+    106
+   ],
+   "duration": 0.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 114
+  },
+  {
+   "id": "impacts/ground-slam",
+   "name": "Ground slam",
+   "desc": "Something lands hard: the floor flashes and cracks, two crescent shock waves race out along it, a dust wave and a tall dust cloud rise, rocks erupt, bounce and settle.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "ground",
+    "slam",
+    "shockwave",
+    "quake",
+    "rocks",
+    "dust",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    288,
+    208
+   ],
+   "origin": [
+    144,
+    164
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 164
+  },
+  {
+   "id": "impacts/heavy-landing",
+   "name": "Heavy landing",
+   "desc": "A character lands hard: the floor dents and cracks under their feet, two rings of dust roll out along the floor one after the other, and pebbles hop away.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "landing",
+    "ground",
+    "stomp",
+    "dust",
+    "rocks",
+    "actor",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    176,
+    80
+   ],
+   "origin": [
+    88,
+    60
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 118
+  },
+  {
+   "id": "impacts/hit-flash",
+   "name": "Hit flash",
+   "desc": "The character takes damage: a white frame, then their own colors flushed red and blinking white, cooling off, while comic hit lines jab in at them.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "hit",
+    "damage",
+    "hurt",
+    "flash",
+    "blink",
+    "actor",
+    "comic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    80,
+    64
+   ],
+   "origin": [
+    40,
+    54
+   ],
+   "duration": 0.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 103
+  },
+  {
+   "id": "impacts/hit-spark",
+   "name": "Hit spark",
+   "desc": "The everyday hit: a sharp, lopsided cross flare with one long ray along the blow round a white diamond core, then a cone of sparks and hot chips that fall and bounce.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "hit",
+    "spark",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    80
+   ],
+   "origin": [
+    44,
+    64
+   ],
+   "duration": 0.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 98
+  },
+  {
+   "id": "impacts/impact-frame",
+   "name": "Impact frame",
+   "desc": "An anime impact: two frames of white with black burst lines rushing at the hit, two frames inverted, then the lines pull out past the edges and vanish.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "hit",
+    "anime",
+    "manga",
+    "flash",
+    "speed-lines",
+    "screen",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 0.3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 76
+  },
+  {
+   "id": "impacts/parry",
+   "name": "Parry",
+   "desc": "Two blades clash: their edges flash in an X, a white four-point star rings out, a ring breaks into arcs and a fan of gold sparks sprays up and rains down.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "parry",
+    "block",
+    "clash",
+    "sword",
+    "metal",
+    "sparks",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    96
+   ],
+   "duration": 1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 84
+  },
+  {
+   "id": "impacts/ricochet",
+   "name": "Ricochet",
+   "desc": "A tracer streaks down onto the floor, glances off with a white-hot star and skips away at an angle, leaving a glowing skid while sparks skitter along the ground.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "ricochet",
+    "bullet",
+    "tracer",
+    "sparks",
+    "ground",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    232,
+    84
+   ],
+   "origin": [
+    64,
+    60
+   ],
+   "duration": 1.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 112
+  },
+  {
+   "id": "impacts/shield-block",
+   "name": "Shield block",
+   "desc": "A blow is caught on a half-dome of energy in front of the character: its diamond lattice flashes, a ripple runs over it, sparks glance off, then it blinks out cell by cell.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "block",
+    "shield",
+    "barrier",
+    "energy",
+    "ripple",
+    "actor",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    148,
+    104
+   ],
+   "origin": [
+    40,
+    88
+   ],
+   "duration": 1.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 124
+  },
+  {
+   "id": "impacts/splinter-burst",
+   "name": "Splinter burst",
+   "desc": "A timber post takes a heavy blow: it shudders, the break glows white-hot, then it bursts into tumbling planks and splinters through a billow of sawdust that settles and thins.",
+   "cat": "impacts",
+   "tags": [
+    "impact",
+    "hit",
+    "wood",
+    "timber",
+    "splinter",
+    "sawdust",
+    "debris",
+    "prop",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    200,
+    136
+   ],
+   "origin": [
+    100,
+    118
+   ],
+   "duration": 1.5,
+   "fps": 30,
+   "source": "ours",
+   "lines": 311
+  },
+  {
+   "id": "lightning/ball-lightning",
+   "name": "Ball lightning",
+   "desc": "A crackling ball of plasma drifts on a wandering loop, spitting arcs off its skin and leaving a wake of fading motes, and zaps the floor when it dips low.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "plasma",
+    "orb",
+    "wisp",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    104
+   ],
+   "origin": [
+    68,
+    92
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 83
+  },
+  {
+   "id": "lightning/chain-lightning",
+   "name": "Chain lightning",
+   "desc": "A bolt leaps from the caster's hand through three targets in turn; each flashes, sparks and grounds itself to the floor while the arcs between them flicker, then the chain snaps.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "chain",
+    "spell",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    248,
+    104
+   ],
+   "origin": [
+    40,
+    82
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 193
+  },
+  {
+   "id": "lightning/charge-up",
+   "name": "Charge up",
+   "desc": "Sparks streak and arcs whip in to a crackling core at the caster's hand that swells and pulses faster, then it flashes and bursts: bolts every way, a ring, a spray of sparks.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "charge",
+    "spell",
+    "power-up",
+    "actor",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    272,
+    184
+   ],
+   "origin": [
+    124,
+    148
+   ],
+   "duration": 2.7,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 175
+  },
+  {
+   "id": "lightning/electrified",
+   "name": "Electrified",
+   "desc": "Current runs through a character: arcs crawl over and leap across the body, sparks spit off, the body flares to an electric silhouette on each jolt, and the feet ground out.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "status",
+    "shock",
+    "stun",
+    "actor",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    108,
+    92
+   ],
+   "origin": [
+    54,
+    76
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 116
+  },
+  {
+   "id": "lightning/lightning-strike",
+   "name": "Lightning strike",
+   "desc": "A targeted strike: a sigil charges on the floor, the scene darkens, a thick bolt slams into it, arcs race out along the cracks it splits, the channel crumbles to a scorch.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "strike",
+    "spell",
+    "target",
+    "impact",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    240,
+    264
+   ],
+   "origin": [
+    120,
+    228
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 259
+  },
+  {
+   "id": "lightning/plasma-ball",
+   "name": "Plasma ball",
+   "desc": "A glass globe on a dark pedestal: wandering plasma tendrils reach from the core to the glass and fan out in bright feet where they touch it, lighting the stand and floor.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "plasma",
+    "lamp",
+    "prop",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    104
+   ],
+   "origin": [
+    56,
+    96
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 101
+  },
+  {
+   "id": "lightning/spark-arc",
+   "name": "Spark arc",
+   "desc": "A climbing arc between two rods: it strikes white at their narrow foot, climbs on rising heat as it stretches and bows, sputters and snaps at the top, then strikes again.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "arc",
+    "jacobs-ladder",
+    "machine",
+    "prop",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    124,
+    120
+   ],
+   "origin": [
+    62,
+    108
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 95
+  },
+  {
+   "id": "lightning/storm-cloud",
+   "name": "Storm cloud",
+   "desc": "A storm cloud boils overhead, billows lit from inside by flickering discharges, ragged scud under its flat dark base; rain slants down and once a loop a bolt cracks to the floor.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "storm",
+    "weather",
+    "cloud",
+    "rain",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    168,
+    176
+   ],
+   "origin": [
+    84,
+    164
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 152
+  },
+  {
+   "id": "lightning/tesla-coil",
+   "name": "Tesla coil",
+   "desc": "A copper coil under a steel torus throws branching arcs that lash out in volleys and now and then strike the floor in a spray of sparks, lighting the metal and the ground.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "tesla",
+    "machine",
+    "prop",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    224,
+    136
+   ],
+   "origin": [
+    112,
+    120
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 205
+  },
+  {
+   "id": "lightning/thunderclap",
+   "name": "Thunderclap",
+   "desc": "A thunderclap round the caster: a white flash, forked bolts burst out and stab the floor, a heavy shock ring tears across the ground raising dust and grit, sparks streak away.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "nova",
+    "aoe",
+    "spell",
+    "shockwave",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    288,
+    156
+   ],
+   "origin": [
+    144,
+    124
+   ],
+   "duration": 1.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 149
+  },
+  {
+   "id": "lightning/zap-hit",
+   "name": "Zap hit",
+   "desc": "A contact zap: an arc snaps in from the left, the hit point overloads into a knot of tiny crackling zigzags, a fern of burn marks glows outward, sparks jink away, ozone puffs.",
+   "cat": "lightning",
+   "tags": [
+    "lightning",
+    "electric",
+    "hit",
+    "impact",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    144,
+    112
+   ],
+   "origin": [
+    76,
+    56
+   ],
+   "duration": 0.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 135
+  },
+  {
+   "id": "melee/claw-swipe",
+   "name": "Claw swipe",
+   "desc": "Three claw marks rake down one after another, white-hot, cooling through orange to red, then close up from both ends and leave a dotted scar, with hot flecks and drips.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "claw",
+    "swipe",
+    "beast",
+    "scratch",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    128,
+    96
+   ],
+   "origin": [
+    36,
+    84
+   ],
+   "duration": 0.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 117
+  },
+  {
+   "id": "melee/dagger-flurry",
+   "name": "Dagger flurry",
+   "desc": "A flurry of small quick crescents at every angle in front of the fighter, each with a flick of sparks, finished by one big cut that glints and bursts.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "slash",
+    "dagger",
+    "combo",
+    "flurry",
+    "fast",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    148,
+    104
+   ],
+   "origin": [
+    36,
+    86
+   ],
+   "duration": 0.95,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 113
+  },
+  {
+   "id": "melee/double-slash",
+   "name": "Double slash",
+   "desc": "A down cut, then an up cut that crosses it: the moment the X closes both strokes flash white, the crossing bursts with light and sparks, and a dotted X lingers.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "slash",
+    "combo",
+    "sword",
+    "cross",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    164,
+    108
+   ],
+   "origin": [
+    44,
+    92
+   ],
+   "duration": 0.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 122
+  },
+  {
+   "id": "melee/hammer-smash",
+   "name": "Hammer smash",
+   "desc": "A hammer drops in front in a wedge of motion: a white slam with rays, a dome of force, a dent with cracks, rocks thrown up that bounce and settle, and dust.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "smash",
+    "hammer",
+    "heavy",
+    "ground",
+    "shockwave",
+    "debris",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    208,
+    112
+   ],
+   "origin": [
+    80,
+    92
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 232
+  },
+  {
+   "id": "melee/heavy-cleave",
+   "name": "Heavy cleave",
+   "desc": "A glint over the head, then a thick ember arc accelerates over the top into the floor: a white slam, glowing cracks, dust rolling both ways, grit and rising embers.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "slash",
+    "cleave",
+    "axe",
+    "heavy",
+    "ground",
+    "fire",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    208,
+    116
+   ],
+   "origin": [
+    68,
+    96
+   ],
+   "duration": 1.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 209
+  },
+  {
+   "id": "melee/scythe-reap",
+   "name": "Scythe reap",
+   "desc": "A slow, huge dark crescent reaps round the front with a pale ghostly edge; it hangs, then tears away from the tail into curling wisps and cold vapour.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "scythe",
+    "reap",
+    "dark",
+    "ghost",
+    "death",
+    "slash",
+    "combat",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    184,
+    116
+   ],
+   "origin": [
+    84,
+    98
+   ],
+   "duration": 2.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 152
+  },
+  {
+   "id": "melee/spear-sweep",
+   "name": "Spear sweep",
+   "desc": "A wide low sweep at shin height: a long flat crescent swings from behind the legs round the front, and the wind of it kicks a wake of dust and grit along the floor.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "sweep",
+    "spear",
+    "polearm",
+    "low",
+    "aoe",
+    "ground",
+    "dust",
+    "combat",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    216,
+    84
+   ],
+   "origin": [
+    104,
+    70
+   ],
+   "duration": 1.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 95
+  },
+  {
+   "id": "melee/spin-slash",
+   "name": "Spin slash",
+   "desc": "The blade whirls once round the waist on a tilted plane, behind the body and back in front; the closed ring flares white, dissolves into a dotted trace and throws sparks.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "slash",
+    "spin",
+    "sword",
+    "aoe",
+    "combat",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    208,
+    104
+   ],
+   "origin": [
+    104,
+    84
+   ],
+   "duration": 0.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 161
+  },
+  {
+   "id": "melee/sword-slash",
+   "name": "Sword slash",
+   "desc": "A tilted crescent whips round in two frames, cools from white to deep blue as it trails off, glints at the tip and throws sparks.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "slash",
+    "sword",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    136,
+    104
+   ],
+   "origin": [
+    44,
+    92
+   ],
+   "duration": 0.75,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 138
+  },
+  {
+   "id": "melee/thrust",
+   "name": "Thrust",
+   "desc": "A piercing stab: a bundle of streaks shoots out from the hand to a point, a long four-point star flares at the tip with a pierce ring, sparks and speed lines.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "thrust",
+    "stab",
+    "spear",
+    "rapier",
+    "pierce",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    196,
+    76
+   ],
+   "origin": [
+    34,
+    62
+   ],
+   "duration": 0.75,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 133
+  },
+  {
+   "id": "melee/uppercut",
+   "name": "Uppercut",
+   "desc": "A crescent rises from the floor past the face, and at the top a comic impact star bursts: bold outline, hot core, burst lines, twinkles and sparks.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "uppercut",
+    "punch",
+    "rising",
+    "launcher",
+    "comic",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    132,
+    128
+   ],
+   "origin": [
+    48,
+    110
+   ],
+   "duration": 0.85,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 117
+  },
+  {
+   "id": "melee/whip-crack",
+   "name": "Whip crack",
+   "desc": "A whip rolls out to the right as a loop running down its length, faster and faster, until the tip flips over and cracks: a white pop, a ring of air, sparks and a puff of smoke.",
+   "cat": "melee",
+   "tags": [
+    "melee",
+    "whip",
+    "crack",
+    "lash",
+    "combat",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    192,
+    80
+   ],
+   "origin": [
+    30,
+    68
+   ],
+   "duration": 0.85,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 145
+  },
+  {
+   "id": "moves/arrow-shot",
+   "name": "Arrow shot",
+   "desc": "He raises the bow, draws to his cheek, holds his breath and looses: the string snaps forward, the arrow crosses the floor and thuds home.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "bow",
+    "arrow",
+    "projectile",
+    "ranged",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    300,
+    74
+   ],
+   "origin": [
+    38,
+    66
+   ],
+   "duration": 1.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 43
+  },
+  {
+   "id": "moves/dash-strike",
+   "name": "Dash strike",
+   "desc": "A crouch, then he's across the floor in a blur of after-images and already cutting: a critical hit, a beat, and he hops back to where he started.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "melee",
+    "sword",
+    "dash",
+    "crit",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    372,
+    156
+   ],
+   "origin": [
+    66,
+    136
+   ],
+   "duration": 2.3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 53
+  },
+  {
+   "id": "moves/earth-stomp",
+   "name": "Earth stomp",
+   "desc": "A knee comes up, the boot slams down, the floor heaves under the target and a stone spike rams up through it.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "earth",
+    "spell",
+    "stomp",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    290,
+    142
+   ],
+   "origin": [
+    50,
+    128
+   ],
+   "duration": 3.46,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 40
+  },
+  {
+   "id": "moves/fireball-throw",
+   "name": "Fireball throw",
+   "desc": "He gathers fire in his hand, leans back and hurls it: the ball flies, the target takes it in a blast and comes out charred.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "fire",
+    "spell",
+    "projectile",
+    "explosion",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    356,
+    244
+   ],
+   "origin": [
+    64,
+    198
+   ],
+   "duration": 6.8100000000000005,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 51
+  },
+  {
+   "id": "moves/ground-pound",
+   "name": "Ground pound",
+   "desc": "He coils, leaps out of frame height, hangs, and comes down like a rock: the floor cracks, shock waves race out and throw the target about as they pass.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "impact",
+    "jump",
+    "landing",
+    "shockwave",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    304,
+    204
+   ],
+   "origin": [
+    152,
+    168
+   ],
+   "duration": 3.8200000000000003,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 49
+  },
+  {
+   "id": "moves/holy-smite",
+   "name": "Holy smite",
+   "desc": "Both hands go up and a glint marks the target; he brings them down and a bolt of light drops like a hammer, leaving the target blanched.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "holy",
+    "spell",
+    "strike",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    252,
+    182
+   ],
+   "origin": [
+    42,
+    151
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 40
+  },
+  {
+   "id": "moves/ice-lance-throw",
+   "name": "Ice lance throw",
+   "desc": "Frost gathers into a spear in his hand, he throws it like a javelin, and the target ices over in a burst of snowflakes and shivers.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "ice",
+    "spell",
+    "projectile",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    310,
+    136
+   ],
+   "origin": [
+    86,
+    134
+   ],
+   "duration": 4.34,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 47
+  },
+  {
+   "id": "moves/lightning-call",
+   "name": "Lightning call",
+   "desc": "An arm goes up, a sigil lights under the target, and on the downswing a thick bolt comes down on it; the target jolts through the aftershocks.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "lightning",
+    "spell",
+    "strike",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    290,
+    266
+   ],
+   "origin": [
+    42,
+    231
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 42
+  },
+  {
+   "id": "moves/meteor-call",
+   "name": "Meteor call",
+   "desc": "A long chant: a circle draws itself round him, it flares, he points, and a burning rock comes down on the target and flattens the scene.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "fire",
+    "spell",
+    "meteor",
+    "ultimate",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    380,
+    240
+   ],
+   "origin": [
+    92,
+    212
+   ],
+   "duration": 6.43,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 50
+  },
+  {
+   "id": "moves/pistol-shots",
+   "name": "Pistol shots",
+   "desc": "Three aimed shots: the gun kicks up each time and settles, tracers cross the floor, and the target staggers under each hit.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "gun",
+    "pistol",
+    "projectile",
+    "ranged",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    378,
+    76
+   ],
+   "origin": [
+    111,
+    72
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 38
+  },
+  {
+   "id": "moves/rocket-launcher",
+   "name": "Rocket launcher",
+   "desc": "He drops to one knee, shoulders the tube and fires: the kick shoves him back along the floor, the rocket crawls out on its jet and the target goes up.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "gun",
+    "rocket",
+    "projectile",
+    "explosion",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    480,
+    244
+   ],
+   "origin": [
+    178,
+    198
+   ],
+   "duration": 6.5600000000000005,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 50
+  },
+  {
+   "id": "moves/sword-combo",
+   "name": "Sword combo",
+   "desc": "Three strokes walking forward: a slash, a crossing double cut, and a two-handed cleave into the floor that throws the target about.",
+   "cat": "moves",
+   "tags": [
+    "move",
+    "melee",
+    "sword",
+    "combo",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    264,
+    150
+   ],
+   "origin": [
+    72,
+    130
+   ],
+   "duration": 2.975,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 40
+  },
+  {
+   "id": "nature/acid-splash",
+   "name": "Acid splash",
+   "desc": "A gob of acid bursts into a crown and spatters; it eats a glowing, smoking pit into the floor and boils down into it, spitting bright beads, pale steam curling off.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "acid",
+    "poison",
+    "splash",
+    "liquid",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    116
+   ],
+   "origin": [
+    92,
+    100
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 207
+  },
+  {
+   "id": "nature/boulder",
+   "name": "Boulder",
+   "desc": "A spinning boulder arcs right shedding dust and pebbles, smashes into the floor in a white flash and bursts into tumbling chunks, gravel and rolling dust.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "earth",
+    "rock",
+    "projectile",
+    "impact",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    264,
+    120
+   ],
+   "origin": [
+    40,
+    104
+   ],
+   "duration": 2.3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 152
+  },
+  {
+   "id": "nature/earth-spike",
+   "name": "Earth spike",
+   "desc": "The floor cracks with light and heaves, a faceted stone spike rams up with two side shards in a burst of chips, grit and dust; rubble rains, then it splits and crumbles.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "earth",
+    "stone",
+    "spike",
+    "ground",
+    "attack",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    272,
+    150
+   ],
+   "origin": [
+    136,
+    132
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 227
+  },
+  {
+   "id": "nature/healing-bloom",
+   "name": "Healing bloom",
+   "desc": "A sprout pushes up and unfurls, a bud swells and opens round a glowing golden heart in a flare of healing light; its petals lift away one by one as motes.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "heal",
+    "flower",
+    "plant",
+    "buff",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    124,
+    120
+   ],
+   "origin": [
+    62,
+    108
+   ],
+   "duration": 3.3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 177
+  },
+  {
+   "id": "nature/leaf-storm",
+   "name": "Leaf storm",
+   "desc": "Leaves tumble up a rising spiral round the character, passing behind and in front, turning and flipping, wrapped in bright bands of wind; litter swirls at their feet.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "wind",
+    "leaves",
+    "buff",
+    "aura",
+    "actor",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    112,
+    104
+   ],
+   "origin": [
+    56,
+    92
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 107
+  },
+  {
+   "id": "nature/poison-cloud",
+   "name": "Poison cloud",
+   "desc": "A miasma hugging the floor: ragged sheets of gas lit yellow-green from within, fading to violet, creep out in tongues that curl over at their tips; plumes twist up as ribbons.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "poison",
+    "gas",
+    "cloud",
+    "miasma",
+    "toxic",
+    "area",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    256,
+    100
+   ],
+   "origin": [
+    128,
+    86
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 124
+  },
+  {
+   "id": "nature/quake",
+   "name": "Quake",
+   "desc": "The ground jolts three times: a rift tears out along the floor glowing deep inside, slabs of floor heave up and drop back askew, pebbles hop and dust bursts out of the split.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "earth",
+    "quake",
+    "rift",
+    "aoe",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    288,
+    104
+   ],
+   "origin": [
+    144,
+    88
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 136
+  },
+  {
+   "id": "nature/root-snare",
+   "name": "Root snare",
+   "desc": "The floor cracks and roots burst up round the character, spiralling round its legs; they cinch tight with a snap, hold, then crack and crumble into bark and dust.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "roots",
+    "plant",
+    "snare",
+    "root",
+    "status",
+    "actor",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    128,
+    96
+   ],
+   "origin": [
+    64,
+    78
+   ],
+   "duration": 2.7,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 186
+  },
+  {
+   "id": "nature/spore-burst",
+   "name": "Spore burst",
+   "desc": "A toadstool pushes up, swells and trembles as its gills glow, then squashes and puffs a lumpy cloud of glowing spores that billows up and drifts down twinkling.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "mushroom",
+    "spores",
+    "poison",
+    "cloud",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    212,
+    132
+   ],
+   "origin": [
+    106,
+    118
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 152
+  },
+  {
+   "id": "nature/thorns",
+   "name": "Thorns",
+   "desc": "A seam races along the floor and hooked thorns punch up out of it one after another, each bigger than the last, in bursts of dirt and green light; they hold, then sink.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "thorns",
+    "plant",
+    "spikes",
+    "ground",
+    "attack",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    232,
+    92
+   ],
+   "origin": [
+    48,
+    78
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 158
+  },
+  {
+   "id": "nature/tornado",
+   "name": "Tornado",
+   "desc": "A snaking funnel of spinning wind bands under a flared, churning top that flickers with lightning; leaves and debris whirl round it front and back, dust boils at its foot.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "wind",
+    "tornado",
+    "storm",
+    "hazard",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    196,
+    168
+   ],
+   "origin": [
+    98,
+    152
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 188
+  },
+  {
+   "id": "nature/toxic-puddle",
+   "name": "Toxic puddle",
+   "desc": "Black tar lit from inside by chartreuse veins and a glowing rim, an oily sheen drifting on it; glossy bubbles dome, stretch and pop, vapour curls up in fraying ribbons.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "poison",
+    "toxic",
+    "sludge",
+    "tar",
+    "puddle",
+    "hazard",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    100
+   ],
+   "origin": [
+    88,
+    86
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 148
+  },
+  {
+   "id": "nature/vine-whip",
+   "name": "Vine whip",
+   "desc": "A thorny vine bursts from the floor, rears back coiled, then lashes out right in a whip crack that sprays sap and tears off leaves, before sliding back into the ground.",
+   "cat": "nature",
+   "tags": [
+    "nature",
+    "vine",
+    "plant",
+    "whip",
+    "melee",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    216,
+    128
+   ],
+   "origin": [
+    60,
+    114
+   ],
+   "duration": 1.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 210
+  },
+  {
+   "id": "pickups/chest-open",
+   "name": "Chest open",
+   "desc": "A banded chest rattles with gold light leaking from its seam, the lid kicks open, rays fan up, and coins and gems arc out, bounce, glint and get collected.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "chest",
+    "treasure",
+    "loot",
+    "reward",
+    "gold",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    112
+   ],
+   "origin": [
+    88,
+    96
+   ],
+   "duration": 4.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 408
+  },
+  {
+   "id": "pickups/coin-spin",
+   "name": "Coin spin",
+   "desc": "A thick gold coin turning on its edge: an embossed star face, a reeded rim showing as it goes edge-on, a flash sweeping the face, bobbing over its shadow.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "coin",
+    "gold",
+    "money",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    56,
+    56
+   ],
+   "origin": [
+    28,
+    48
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 43
+  },
+  {
+   "id": "pickups/collect-burst",
+   "name": "Collect burst",
+   "desc": "The moment of pickup: a white flash and a cross of light, a thin ring snapping out ahead of a softer one, twinkles thrown wide on curving paths that brake, hang and wink out.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "collect",
+    "burst",
+    "sparkle",
+    "reward",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    108
+   ],
+   "origin": [
+    56,
+    94
+   ],
+   "duration": 1.35,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 89
+  },
+  {
+   "id": "pickups/crystal-shard",
+   "name": "Crystal shard",
+   "desc": "A broken amber shard hovers and sways: chipped uneven faces, its top sheared off, light pulsing up through glowing cracks and flaring out of the break; splinters orbit it.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "crystal",
+    "shard",
+    "relic",
+    "broken",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    64,
+    76
+   ],
+   "origin": [
+    32,
+    68
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 128
+  },
+  {
+   "id": "pickups/gem-spin",
+   "name": "Gem spin",
+   "desc": "A brilliant-cut ruby turning on its axis: real facets catch the light in turn, flashes roll over the crown, refracted light slides across the floor, sparkles wink round it.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "gem",
+    "jewel",
+    "treasure",
+    "ruby",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    64,
+    64
+   ],
+   "origin": [
+    32,
+    56
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 55
+  },
+  {
+   "id": "pickups/heart-pickup",
+   "name": "Heart pickup",
+   "desc": "A plump glossy heart hovering over its shadow beats lub-dub: a big squash and stretch, a smaller echo, light and a thin ring pulsing out, tiny hearts drifting off.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "heart",
+    "health",
+    "life",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    56,
+    60
+   ],
+   "origin": [
+    28,
+    52
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 66
+  },
+  {
+   "id": "pickups/key-glint",
+   "name": "Key glint",
+   "desc": "An ornate silver key hovering and rocking; a glint runs from its bow down the shaft to the teeth and bursts off the tip as falling sparks.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "key",
+    "unlock",
+    "item",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    72,
+    60
+   ],
+   "origin": [
+    36,
+    54
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 97
+  },
+  {
+   "id": "pickups/loot-beam",
+   "name": "Loot beam",
+   "desc": "A dropped sword in a tall pillar of rarity light: a white core thinning to the sky, rings pulsing across the floor, motes streaming up, a glint racing up the shaft.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "loot",
+    "beam",
+    "rarity",
+    "drop",
+    "item",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    176
+   ],
+   "origin": [
+    48,
+    162
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 185
+  },
+  {
+   "id": "pickups/potion",
+   "name": "Potion",
+   "desc": "A round glass flask of glowing brew rocks in the air: the brew sloshes behind the rock, bubbles rise and pop, light glows through the glass, wisps curl off the cork.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "potion",
+    "flask",
+    "brew",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    56,
+    72
+   ],
+   "origin": [
+    28,
+    64
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 120
+  },
+  {
+   "id": "pickups/power-star",
+   "name": "Power star",
+   "desc": "A fat bevelled star rocks side to side and swells on each beat, rays of light turning slowly behind it, sparks spinning off its points.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "star",
+    "power-up",
+    "invincible",
+    "bonus",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    88,
+    84
+   ],
+   "origin": [
+    44,
+    76
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 113
+  },
+  {
+   "id": "pickups/xp-orb",
+   "name": "XP orb",
+   "desc": "A small glowing orb races a figure-eight, a comet tail tapering behind it along its path, flecks shed from the tail winking out, its light following it over the floor.",
+   "cat": "pickups",
+   "tags": [
+    "pickup",
+    "xp",
+    "orb",
+    "experience",
+    "energy",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    72,
+    56
+   ],
+   "origin": [
+    36,
+    48
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 66
+  },
+  {
+   "id": "projectiles/arrow",
+   "name": "Arrow",
+   "desc": "An arrow in flight: a steel broadhead catching the light, a wooden shaft, fletching fluttering in the wind, streaks of air peeling off its head and swirling off its feathers.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "arrow",
+    "bow",
+    "medieval",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    32
+   ],
+   "origin": [
+    92,
+    16
+   ],
+   "duration": 0.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 61
+  },
+  {
+   "id": "projectiles/bullet-tracer",
+   "name": "Bullet tracer",
+   "desc": "A white-hot slug tearing along, its tracer burning behind it in a long streak that sputters and cools from white through gold to red, shedding sparks and a thread of smoke.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "bullet",
+    "tracer",
+    "gun",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    200,
+    40
+   ],
+   "origin": [
+    184,
+    18
+   ],
+   "duration": 0.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 73
+  },
+  {
+   "id": "projectiles/cannonball",
+   "name": "Cannon shot",
+   "desc": "A cannon fires from a muzzle `height` px above the floor (the origin): a white flash, a tongue of flame, the ball arcing off trailing smoke, a big gunsmoke cloud rolling out.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "cannon",
+    "cannonball",
+    "smoke",
+    "flash",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    116
+   ],
+   "origin": [
+    48,
+    102
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 105
+  },
+  {
+   "id": "projectiles/energy-disc",
+   "name": "Energy disc",
+   "desc": "A sawblade of crackling energy spinning flat out as it flies: hooked teeth bright on their leading edges, a white hub, spiral arms churning, sparks flung off the teeth.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "disc",
+    "saw",
+    "energy",
+    "sci-fi",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    120,
+    52
+   ],
+   "origin": [
+    92,
+    26
+   ],
+   "duration": 0.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 70
+  },
+  {
+   "id": "projectiles/flare",
+   "name": "Signal flare",
+   "desc": "A signal flare streaks up off the ground trailing sparks and smoke, bursts, and hangs as a pulsing red star that drips sparks under its own red-lit smoke, then gutters out.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "flare",
+    "signal",
+    "fire",
+    "smoke",
+    "light",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    232
+   ],
+   "origin": [
+    76,
+    226
+   ],
+   "duration": 5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 105
+  },
+  {
+   "id": "projectiles/homing-missile",
+   "name": "Homing missile",
+   "desc": "A missile kicks off, arcs up, rolls over and dives onto its target (the origin), its smoke trail left hanging in the air, and hits in a fiery blast of flame, sparks and rocks.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "missile",
+    "rocket",
+    "homing",
+    "smoke",
+    "explosion",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    248,
+    140
+   ],
+   "origin": [
+    160,
+    120
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 174
+  },
+  {
+   "id": "projectiles/laser-bolt",
+   "name": "Laser bolt",
+   "desc": "A red laser bolt: a white-hot core in a rounded head, red bands tapering back, pulses racing down it, a tail that shimmers apart into wavering dashes.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "laser",
+    "energy",
+    "sci-fi",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    32
+   ],
+   "origin": [
+    108,
+    16
+   ],
+   "duration": 0.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 57
+  },
+  {
+   "id": "projectiles/magic-missile",
+   "name": "Magic missile",
+   "desc": "Motes gather into an arcane orb at a hand `height` px above the floor (the origin); it weaves to its target trailing a twisting ribbon and bursts into a star of light.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "magic",
+    "arcane",
+    "missile",
+    "spell",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    112
+   ],
+   "origin": [
+    24,
+    104
+   ],
+   "duration": 1.9,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 105
+  },
+  {
+   "id": "projectiles/muzzle-pistol",
+   "name": "Pistol shot",
+   "desc": "One pistol shot from a muzzle `height` px above the floor (the origin): a spiky white-cored flash, sparks, a curl of smoke hooking up and back, a casing that bounces and settles.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "muzzle",
+    "gun",
+    "pistol",
+    "flash",
+    "smoke",
+    "casing",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    72
+   ],
+   "origin": [
+    44,
+    66
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 75
+  },
+  {
+   "id": "projectiles/muzzle-shotgun",
+   "name": "Shotgun blast",
+   "desc": "A shotgun blast from a muzzle `height` px above the floor (the origin): a wide ragged fan of flame, pellet streaks, a heavy rolling smoke cloud, a red shell kicked out on the pump.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "muzzle",
+    "gun",
+    "shotgun",
+    "flash",
+    "smoke",
+    "casing",
+    "directional",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    160,
+    88
+   ],
+   "origin": [
+    44,
+    82
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 106
+  },
+  {
+   "id": "projectiles/muzzle-smg",
+   "name": "SMG burst",
+   "desc": "Sustained fire at twelve rounds a second: each shot a different spiky flash with a white core, sparks, smoke wisps piling up and drifting, brass casings bouncing on the floor.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "muzzle",
+    "gun",
+    "automatic",
+    "flash",
+    "smoke",
+    "casing",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    72
+   ],
+   "origin": [
+    56,
+    66
+   ],
+   "duration": 1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 91
+  },
+  {
+   "id": "projectiles/plasma-shot",
+   "name": "Plasma shot",
+   "desc": "A glowing plasma blob: hot knots churning in its core, a corona crackling over its skin, its tail necking into droplets that tear off, cool and wink out behind.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "plasma",
+    "energy",
+    "sci-fi",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    144,
+    60
+   ],
+   "origin": [
+    108,
+    30
+   ],
+   "duration": 0.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 110
+  },
+  {
+   "id": "projectiles/rocket",
+   "name": "Rocket",
+   "desc": "A steel rocket roars along: a flickering jet with shock diamonds and a white-hot nozzle, a thick billowing smoke trail lit by the flame, sparks shed behind.",
+   "cat": "projectiles",
+   "tags": [
+    "projectile",
+    "rocket",
+    "missile",
+    "smoke",
+    "fire",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    288,
+    76
+   ],
+   "origin": [
+    252,
+    42
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 134
+  },
+  {
+   "id": "scifi/emp-blast",
+   "name": "EMP blast",
+   "desc": "A disc charge ticks, pops white, and a bubble of rolling scanlines swells out with arcs crawling its skin; it strobes, tears and shorts out into falling dead pixels.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "emp",
+    "pulse",
+    "shockwave",
+    "electric",
+    "grenade",
+    "glitch",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    116
+   ],
+   "origin": [
+    76,
+    84
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 194
+  },
+  {
+   "id": "scifi/energy-core",
+   "name": "Energy core",
+   "desc": "A plasma core beating in a steel cage: it swells and throws a shock ring on each beat, two tilted rings orbit it, and arcs jump to the bars and spark.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "reactor",
+    "core",
+    "power",
+    "plasma",
+    "machine",
+    "prop",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    100
+   ],
+   "origin": [
+    56,
+    88
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 206
+  },
+  {
+   "id": "scifi/force-field",
+   "name": "Force field",
+   "desc": "A glassy dome of hex plates over the hero: plates glint, tracers from the right slam into it, a ripple and cracks of light race across, sparks glance off.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "shield",
+    "barrier",
+    "dome",
+    "hex",
+    "hit",
+    "defense",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    184,
+    104
+   ],
+   "origin": [
+    76,
+    84
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 295
+  },
+  {
+   "id": "scifi/glitch",
+   "name": "Glitch",
+   "desc": "The hero's signal breaks up in bursts: an RGB split, slices torn sideways, rows smeared out, junk blocks and dead pixels, then snaps back clean.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "glitch",
+    "digital",
+    "corrupt",
+    "hologram",
+    "status",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    88,
+    64
+   ],
+   "origin": [
+    44,
+    54
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 129
+  },
+  {
+   "id": "scifi/hologram",
+   "name": "Hologram",
+   "desc": "A floor projector throws a cone of light holding a turning wireframe model: scanlines roll through it, a data ring circles it, and it flickers, tears and jitters.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "hologram",
+    "projector",
+    "wireframe",
+    "display",
+    "glitch",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    104
+   ],
+   "origin": [
+    56,
+    92
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 139
+  },
+  {
+   "id": "scifi/jetpack",
+   "name": "Jetpack",
+   "desc": "Twin thrusters fire straight down: white-hot cores with shock diamonds inside ragged flames, puffs that cool into smoke billowing below, lit by the fire.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "jetpack",
+    "thrust",
+    "rocket",
+    "fire",
+    "smoke",
+    "flight",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    116
+   ],
+   "origin": [
+    48,
+    30
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 111
+  },
+  {
+   "id": "scifi/laser-grid",
+   "name": "Laser grid",
+   "desc": "Security lasers between two steel posts: red beams slide and scissor across, dust and haze light up only where they cut through, and the floor sweepers scorch and spark.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "laser",
+    "security",
+    "trap",
+    "hazard",
+    "beam",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    84
+   ],
+   "origin": [
+    64,
+    76
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 160
+  },
+  {
+   "id": "scifi/scanner",
+   "name": "Scanner",
+   "desc": "Brackets snap onto the hero, a scan line sweeps head to toe leaving a cooling outline, and a readout counts up to OK before it all lets go.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "scan",
+    "target",
+    "hud",
+    "tech",
+    "status",
+    "ui",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    112,
+    78
+   ],
+   "origin": [
+    42,
+    58
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 146
+  },
+  {
+   "id": "scifi/teleporter-pad",
+   "name": "Teleporter pad",
+   "desc": "A steel pad glows on the floor, its rings rippling outward; a soft column of light rises off it and rings of light lift away, sparkles drifting up through them.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "teleporter",
+    "pad",
+    "portal",
+    "beam",
+    "spawn",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    104
+   ],
+   "origin": [
+    48,
+    92
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 116
+  },
+  {
+   "id": "scifi/tractor-beam",
+   "name": "Tractor beam",
+   "desc": "A hovering pod projects a cone of light to the floor; rocks tear loose in puffs of dust and spiral up spinning into the lens while rings of light climb the beam.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "beam",
+    "tractor",
+    "lift",
+    "abduct",
+    "debris",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    120,
+    132
+   ],
+   "origin": [
+    60,
+    114
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 231
+  },
+  {
+   "id": "scifi/warp-in",
+   "name": "Warp in",
+   "desc": "A beam slams down, rings run down it and a scanline paints the hero in from head to toe, white-hot pixels cooling to their own colors; the beam pinches shut in sparks.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "teleport",
+    "warp",
+    "beam",
+    "spawn",
+    "arrive",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    192,
+    168
+   ],
+   "origin": [
+    96,
+    128
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 278
+  },
+  {
+   "id": "scifi/warp-out",
+   "name": "Warp out",
+   "desc": "The hero's outline flickers on, they flash white and break into light from the head down, streaming up a beam that lifts off the floor and pinches shut.",
+   "cat": "scifi",
+   "tags": [
+    "scifi",
+    "teleport",
+    "warp",
+    "beam",
+    "despawn",
+    "leave",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    128,
+    168
+   ],
+   "origin": [
+    64,
+    128
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 151
+  },
+  {
+   "id": "shadow/black-hole",
+   "name": "Black hole",
+   "desc": "A tilted disk of banded rings turns round a black hole, its far side bent up over the top and under the bottom; debris spirals in, stretches and is swallowed.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "black-hole",
+    "void",
+    "space",
+    "gravity",
+    "dark",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    132
+   ],
+   "origin": [
+    92,
+    124
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 153
+  },
+  {
+   "id": "shadow/curse",
+   "name": "Curse",
+   "desc": "Wisps gather over the head, a skull stamps down with a flash, its eyes burn as the curse floods the body violet, then it cracks and crumbles.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "curse",
+    "debuff",
+    "skull",
+    "status",
+    "dark",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    112,
+    124
+   ],
+   "origin": [
+    56,
+    108
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 256
+  },
+  {
+   "id": "shadow/dark-explosion",
+   "name": "Dark explosion",
+   "desc": "Motes swirl into a pulsing core, a black star cuts across a violet-white flash, and a black sphere burns at the rim, throws lit shards and smoke, then collapses.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "explosion",
+    "void",
+    "dark",
+    "magic",
+    "impact",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    280,
+    248
+   ],
+   "origin": [
+    140,
+    206
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 323
+  },
+  {
+   "id": "shadow/eclipse",
+   "name": "Eclipse",
+   "desc": "A black moon over the sun: a breathing pearl corona with long streamers, a thin white rim, and one diamond bead blazing on its edge.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "eclipse",
+    "moon",
+    "sun",
+    "corona",
+    "sky",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    160,
+    144
+   ],
+   "origin": [
+    80,
+    72
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 90
+  },
+  {
+   "id": "shadow/grasping-hands",
+   "name": "Grasping hands",
+   "desc": "Shadow arms burst up out of a dark pool with a splash, clench their hands into claws, strain, and are dragged back under, fingers clawing at the air.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "hands",
+    "arms",
+    "grab",
+    "ground",
+    "dark",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    200,
+    116
+   ],
+   "origin": [
+    100,
+    100
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 187
+  },
+  {
+   "id": "shadow/hex-sigil",
+   "name": "Hex sigil",
+   "desc": "A burning pen traces a cursed sigil in the air, its glyphs pop in one by one, then it flares white and crumbles into falling embers.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "hex",
+    "sigil",
+    "rune",
+    "curse",
+    "magic",
+    "circle",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    168,
+    128
+   ],
+   "origin": [
+    84,
+    112
+   ],
+   "duration": 4.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 160
+  },
+  {
+   "id": "shadow/life-steal",
+   "name": "Life steal",
+   "desc": "A target on the right is struck and bleeds red orbs; they hang a moment, then whip home as comet streaks and flood the caster crimson.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "life-steal",
+    "drain",
+    "blood",
+    "heal",
+    "directional",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    184,
+    100
+   ],
+   "origin": [
+    36,
+    92
+   ],
+   "duration": 2.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 158
+  },
+  {
+   "id": "shadow/necro-skulls",
+   "name": "Necro skulls",
+   "desc": "Spectral skulls circle a cold green flame on a tilted orbit, passing behind and before it, eyes lit, trailing curls of ghost smoke.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "necromancy",
+    "skull",
+    "orbit",
+    "ghost",
+    "spectral",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    116
+   ],
+   "origin": [
+    68,
+    108
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 113
+  },
+  {
+   "id": "shadow/shadow-flames",
+   "name": "Shadow flames",
+   "desc": "Inside-out fire on the floor: a black heart wrapped in violet flame with pale skin and tips, shedding embers and dark smoke.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "fire",
+    "flame",
+    "ground",
+    "dark",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    104,
+    112
+   ],
+   "origin": [
+    52,
+    102
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 102
+  },
+  {
+   "id": "shadow/shadow-tendrils",
+   "name": "Shadow tendrils",
+   "desc": "A dark pool opens on the floor; tentacles with lit rims and hooked tips lash up out of it with a splash, writhe, and sink back as it closes.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "tentacle",
+    "tendril",
+    "ground",
+    "dark",
+    "magic",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    130
+   ],
+   "origin": [
+    104,
+    106
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 194
+  },
+  {
+   "id": "shadow/soul-drain",
+   "name": "Soul drain",
+   "desc": "Pale souls are torn loose on the right and dragged down a funnel of streaks into a black crystal vessel, which flares violet as each one lands.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "soul",
+    "drain",
+    "necromancy",
+    "funnel",
+    "directional",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    120
+   ],
+   "origin": [
+    40,
+    110
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 136
+  },
+  {
+   "id": "shadow/void-orb",
+   "name": "Void orb",
+   "desc": "A black orb hangs in the air, a pale rim crawling round it; a dark vortex winds into it, motes and streaks are pulled in, and light bends round its edge.",
+   "cat": "shadow",
+   "tags": [
+    "shadow",
+    "void",
+    "orb",
+    "vortex",
+    "dark",
+    "magic",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    168,
+    160
+   ],
+   "origin": [
+    84,
+    150
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 183
+  },
+  {
+   "id": "spawn/coin-drop",
+   "name": "Coin drop",
+   "desc": "An enemy goes up in a soft poof and gold coins spin out of it, bounce with a glint on each hit, settle on the floor, twinkle, and wink out one by one.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "death",
+    "loot",
+    "coins",
+    "gold",
+    "drop",
+    "pickup",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    160,
+    88
+   ],
+   "origin": [
+    80,
+    78
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 167
+  },
+  {
+   "id": "spawn/disintegrate",
+   "name": "Disintegrate",
+   "desc": "The character crackles with light, flashes white, then peels away from the head down: each pixel flares white-hot and streams off on the wind as a cooling mote of light.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "death",
+    "disintegrate",
+    "dissolve",
+    "pixels",
+    "energy",
+    "light",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    176,
+    100
+   ],
+   "origin": [
+    48,
+    86
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 205
+  },
+  {
+   "id": "spawn/dissolve-burn",
+   "name": "Dissolve burn",
+   "desc": "An ember seam lights at the feet and climbs the body: above it the body scorches and smoulders, at it flames lick up, below it there's only falling ash, embers and smoke.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "death",
+    "burn",
+    "fire",
+    "ash",
+    "dissolve",
+    "embers",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    96,
+    112
+   ],
+   "origin": [
+    48,
+    100
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 141
+  },
+  {
+   "id": "spawn/egg-hatch",
+   "name": "Egg hatch",
+   "desc": "A speckled egg rocks three times, each rock cracking it further with warm light leaking out, then pops: light pours out of the opening and lit shell halves tumble away.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "egg",
+    "hatch",
+    "birth",
+    "crack",
+    "shell",
+    "light",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    120,
+    96
+   ],
+   "origin": [
+    60,
+    84
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 302
+  },
+  {
+   "id": "spawn/poof",
+   "name": "Poof",
+   "desc": "A cartoon death poof: a white pop, a ring of soft round smoke balls bursting out between speed lines, little stars spinning off, and the cloud lifting and thinning away.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "death",
+    "despawn",
+    "smoke",
+    "poof",
+    "cartoon",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    112,
+    92
+   ],
+   "origin": [
+    56,
+    80
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 141
+  },
+  {
+   "id": "spawn/respawn-beam",
+   "name": "Respawn beam",
+   "desc": "A guide line drops, a pillar of light slams onto the spot, and a scan bar climbs from the feet writing the character back in row by row, white-hot lines cooling to its colors.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "respawn",
+    "beam",
+    "teleport",
+    "scanline",
+    "light",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    128,
+    150
+   ],
+   "origin": [
+    64,
+    136
+   ],
+   "duration": 2.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 181
+  },
+  {
+   "id": "spawn/shatter-death",
+   "name": "Shatter death",
+   "desc": "Frost races up the body and seals it in faceted ice, a glint sweeps it, cracks spread from the chest, then it bursts into its own facets that tumble, bounce and melt.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "death",
+    "ice",
+    "freeze",
+    "shatter",
+    "shards",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    172,
+    96
+   ],
+   "origin": [
+    84,
+    84
+   ],
+   "duration": 3.3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 283
+  },
+  {
+   "id": "spawn/soul-rise",
+   "name": "Soul rise",
+   "desc": "The body's outline flares and dims, then a pale glowing copy of it lifts out, stretching as its legs melt into a rippling wisp, shedding motes until it thins into light.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "death",
+    "soul",
+    "ghost",
+    "spirit",
+    "rise",
+    "light",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    96,
+    140
+   ],
+   "origin": [
+    48,
+    126
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 155
+  },
+  {
+   "id": "spawn/spawn-portal",
+   "name": "Spawn portal",
+   "desc": "A rift tears open on the floor and swirls, belches violet smoke and sparks, spits a fountain of wisps up out of itself, then twists shut with a pop.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "portal",
+    "summon",
+    "rift",
+    "arcane",
+    "smoke",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    150
+   ],
+   "origin": [
+    104,
+    122
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 285
+  },
+  {
+   "id": "spawn/summon-rise",
+   "name": "Summon rise",
+   "desc": "A rune circle burns into the floor, the ground bursts, and a horned brute heaves up out of it through dust and rubble, lit from below, until its eyes flare.",
+   "cat": "spawn",
+   "tags": [
+    "spawn",
+    "summon",
+    "demon",
+    "rise",
+    "runes",
+    "dust",
+    "rubble",
+    "ground",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    116
+   ],
+   "origin": [
+    88,
+    94
+   ],
+   "duration": 4.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 412
+  },
+  {
+   "id": "status/bleeding",
+   "name": "Bleeding",
+   "desc": "Bleeding out: beads swell at three wounds, run, let go and fall to spatter into a glossy pool that ripples; each heartbeat spurts a little and flashes the body red.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "bleed",
+    "blood",
+    "dot",
+    "debuff",
+    "wound",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    60,
+    56
+   ],
+   "origin": [
+    30,
+    46
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 139
+  },
+  {
+   "id": "status/burning",
+   "name": "Burning",
+   "desc": "Burning over time: small flames lick from four hot spots, trailing sparks and thin smoke; every 0.6 s they flare, the body flashes white then orange, scorch marks spread.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "fire",
+    "burn",
+    "dot",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    72,
+    80
+   ],
+   "origin": [
+    36,
+    70
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 133
+  },
+  {
+   "id": "status/charmed",
+   "name": "Charmed",
+   "desc": "Smitten: a big heart beats over the head, throwing a ring and a flush of light with every beat, little hearts float up, the eyes go pink and the cheeks blush.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "charm",
+    "love",
+    "hearts",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    60,
+    76
+   ],
+   "origin": [
+    30,
+    68
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 92
+  },
+  {
+   "id": "status/confused",
+   "name": "Confused",
+   "desc": "Head in a spin: a glowing spiral whirls over the head, question marks pop up round it and bob, the eyes dart left and right.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "confused",
+    "confusion",
+    "dizzy",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    60,
+    78
+   ],
+   "origin": [
+    30,
+    70
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 114
+  },
+  {
+   "id": "status/cursed",
+   "name": "Cursed",
+   "desc": "Hexed: violet smoke rises off the body in winding trails, a dark stain creeps up from the feet with a glowing edge, the eyes burn, a skull glitches in overhead.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "curse",
+    "hex",
+    "dark",
+    "debuff",
+    "shadow",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    64,
+    84
+   ],
+   "origin": [
+    32,
+    76
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 138
+  },
+  {
+   "id": "status/frozen",
+   "name": "Frozen",
+   "desc": "Chilled to the bone: frost ferns creep over the body, icicles hang from chin and hands and drip, breath steams, snow settles, a shiver every second, frost spreads underfoot.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "ice",
+    "freeze",
+    "frozen",
+    "cold",
+    "chill",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    72,
+    64
+   ],
+   "origin": [
+    36,
+    54
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 164
+  },
+  {
+   "id": "status/haste",
+   "name": "Haste",
+   "desc": "Sped up: striped after-images stream out behind, speed lines whip past, dust kicks off the heels and the leading edge catches the wind. Faces right.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "haste",
+    "speed",
+    "fast",
+    "buff",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    100,
+    56
+   ],
+   "origin": [
+    64,
+    48
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 104
+  },
+  {
+   "id": "status/petrified",
+   "name": "Petrified",
+   "desc": "Turned to stone: grey creeps up from the feet behind a crackling edge that spits grit, the statue holds, cracks run through it, and it bursts into tumbling chunks and dust.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "stone",
+    "petrify",
+    "petrified",
+    "debuff",
+    "death",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    120,
+    74
+   ],
+   "origin": [
+    60,
+    64
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 172
+  },
+  {
+   "id": "status/poisoned",
+   "name": "Poisoned",
+   "desc": "Sick to the bone: green rolls up the body in waves, dark veins creep from a wound, toxic sweat drips and hisses; every 0.8 s it wobbles, blisters pop and a ring pulses out.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "poison",
+    "toxic",
+    "dot",
+    "debuff",
+    "sick",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    72,
+    64
+   ],
+   "origin": [
+    36,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 154
+  },
+  {
+   "id": "status/rage",
+   "name": "Rage",
+   "desc": "Seething: the body judders on every heartbeat, an anger mark throbs at the temple, eyes burn, steam jets off the head, stress lines flash out and the floor cracks hot underfoot.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "rage",
+    "berserk",
+    "anger",
+    "buff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    80,
+    80
+   ],
+   "origin": [
+    40,
+    70
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 163
+  },
+  {
+   "id": "status/sleep",
+   "name": "Sleep",
+   "desc": "Fast asleep: eyes shut, soft outlined Zs float up off the head one after another, swaying and growing as they rise, dream motes drift, a slow breathing glow.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "sleep",
+    "zzz",
+    "rest",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    60,
+    82
+   ],
+   "origin": [
+    26,
+    74
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 103
+  },
+  {
+   "id": "status/slowed",
+   "name": "Slowed",
+   "desc": "Dragged through time: a glassy clock dial behind the head ticks round in heavy steps, flashing with each, while drops sink in slow motion and spread slow rings.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "slow",
+    "time",
+    "clock",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    64,
+    76
+   ],
+   "origin": [
+    32,
+    68
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 117
+  },
+  {
+   "id": "status/stunned",
+   "name": "Stunned",
+   "desc": "Seeing stars: three spinning stars and two little birds circle the head on a tilted ring, ducking behind it and sweeping round in front, trailing glitter.",
+   "cat": "status",
+   "tags": [
+    "status",
+    "stun",
+    "dizzy",
+    "daze",
+    "stars",
+    "birds",
+    "debuff",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": true,
+   "actor": true,
+   "size": [
+    60,
+    64
+   ],
+   "origin": [
+    30,
+    56
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 108
+  },
+  {
+   "id": "transitions/blinds",
+   "name": "Blinds",
+   "desc": "Slats catch the light edge-on, then tilt shut top to bottom, lit rims glinting as warm light squeezes through the closing gaps with dust in it; then they tilt open and fade.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "blinds",
+    "slats",
+    "light",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 95
+  },
+  {
+   "id": "transitions/burn-away",
+   "name": "Burn away",
+   "desc": "The screen burns in from its edges behind a ragged ember line of licking flames, embers and smoke; then the black smoulders and burns open from the middle.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "burn",
+    "fire",
+    "embers",
+    "smoke",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 262
+  },
+  {
+   "id": "transitions/crt-off",
+   "name": "CRT off",
+   "desc": "The picture squeezes into a white-hot glowing line, the line into a dot that lingers as a fading afterglow; then it switches back on, dot to line to picture, with a warm-up glow.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "crt",
+    "tv",
+    "retro",
+    "switch",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "pure",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 87
+  },
+  {
+   "id": "transitions/diamond-wipe",
+   "name": "Diamond wipe",
+   "desc": "A wave of faceted diamonds swells across the screen, rims bright and ridges lit, cooling to black as they lock; then they rise as gems again and shrink away with glints.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "diamond",
+    "lattice",
+    "geometric",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "pure",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 89
+  },
+  {
+   "id": "transitions/glitch-wipe",
+   "name": "Glitch wipe",
+   "desc": "Torn bands of black stutter across the screen, freezing and jerking back, their ragged edges split into magenta and cyan ghosts spitting data slivers; then they tear on through.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "glitch",
+    "digital",
+    "rgb",
+    "bands",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "pure",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 102
+  },
+  {
+   "id": "transitions/iris",
+   "name": "Iris",
+   "desc": "A lit iris closes onto a warm spotlight where dust drifts, holds as its rim twinkles, snaps shut into a glint, then pops open from a flash with a white-hot rim throwing sparks.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "iris",
+    "circle",
+    "spotlight",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 121
+  },
+  {
+   "id": "transitions/pixel-dissolve",
+   "name": "Pixel dissolve",
+   "desc": "Clumps of blocks wink in, each drawn in a white outline that fills black and cools, with glints; then they wink out, outlines collapsing, the last small ones sparkling away.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "dissolve",
+    "pixel",
+    "blocks",
+    "glint",
+    "one-shot"
+   ],
+   "form": "pure",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 107
+  },
+  {
+   "id": "transitions/shatter-wipe",
+   "name": "Shatter wipe",
+   "desc": "A dark glass pane drops over the screen and bounces; cracks race out from an impact with a flash, then it bursts into tumbling glass shards with lit edges that fall away.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "shatter",
+    "glass",
+    "break",
+    "shards",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 280
+  },
+  {
+   "id": "transitions/slash-wipe",
+   "name": "Slash wipe",
+   "desc": "A white-hot blade edge slices across the screen, light ahead of it and sparks spraying back over the cover; a second cut flashes through and the cover splits apart.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "slash",
+    "blade",
+    "cut",
+    "sparks",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 1.7,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 201
+  },
+  {
+   "id": "transitions/star-iris",
+   "name": "Star iris",
+   "desc": "A five-point star iris spins shut on the middle of the screen, its gold rim lit and its tips twinkling and shedding motes; it closes on a glint and spins open again from a flash.",
+   "cat": "transitions",
+   "tags": [
+    "transition",
+    "screen",
+    "iris",
+    "star",
+    "gold",
+    "wipe",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "duration": 2.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 116
+  },
+  {
+   "id": "ui/achievement",
+   "name": "Achievement",
+   "desc": "A toast slides in on speed lines and settles; a gold medal pops onto it in a burst of sparkles, a shine sweeps the whole toast, then it slides away.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "achievement",
+    "toast",
+    "medal",
+    "reward",
+    "text",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    220,
+    72
+   ],
+   "origin": [
+    110,
+    36
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 116
+  },
+  {
+   "id": "ui/coin-collect",
+   "name": "Coin collect",
+   "desc": "A coin bursts into a fountain of spinning coins that hang, then zip one by one into a HUD counter that pops and ticks up, glints and folds away.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "coins",
+    "pickup",
+    "reward",
+    "hud",
+    "counter",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    116
+   ],
+   "origin": [
+    60,
+    102
+   ],
+   "duration": 2.45,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 176
+  },
+  {
+   "id": "ui/combo-counter",
+   "name": "Combo counter",
+   "desc": "x5 COMBO rockets in on streaming speed lines, smearing, and slams to a stop: a white flash, a ring, sparks; it pulses while a timer bar drains, then whooshes out.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "combo",
+    "counter",
+    "combat",
+    "text",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    208,
+    100
+   ],
+   "origin": [
+    104,
+    50
+   ],
+   "duration": 1.45,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 129
+  },
+  {
+   "id": "ui/confetti",
+   "name": "Confetti",
+   "desc": "Two party poppers bang one after the other: paper bits and curly streamers burst out, stall, then tumble and flutter down, flipping, and settle on the floor.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "celebration",
+    "confetti",
+    "party",
+    "reward",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    200,
+    140
+   ],
+   "origin": [
+    100,
+    126
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 168
+  },
+  {
+   "id": "ui/countdown",
+   "name": "Countdown",
+   "desc": "3, 2, 1 slam into a timer ring that drains like a burning fuse, throwing sparks; then GO! bursts out as the ring blows into a shockwave with rays.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "countdown",
+    "start",
+    "timer",
+    "text",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    136
+   ],
+   "origin": [
+    76,
+    68
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 176
+  },
+  {
+   "id": "ui/crit-number",
+   "name": "Crit number",
+   "desc": "CRIT 128! slams in huge and white over a jagged starburst with a hard shake and speed lines, cools to fire, holds with a shine, then pops into sparks.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "critical",
+    "damage",
+    "number",
+    "combat",
+    "text",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    152,
+    120
+   ],
+   "origin": [
+    76,
+    60
+   ],
+   "duration": 1.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 197
+  },
+  {
+   "id": "ui/damage-number",
+   "name": "Damage number",
+   "desc": "A red -27 punches out of a hit spark, white for a frame, arcs up, lands with a squash and a little hop, then fades as it lifts away.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "damage",
+    "number",
+    "combat",
+    "text",
+    "hit",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    76,
+    68
+   ],
+   "origin": [
+    30,
+    52
+   ],
+   "duration": 1.05,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 89
+  },
+  {
+   "id": "ui/exclamation",
+   "name": "Exclamation",
+   "desc": "A bold ! springs up off the hero's head, stretching as it shoots up and squashing as it lands; surprise ticks flick out, it wobbles, then pops away.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "alert",
+    "surprise",
+    "emote",
+    "character",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    84,
+    104
+   ],
+   "origin": [
+    42,
+    92
+   ],
+   "duration": 1.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 120
+  },
+  {
+   "id": "ui/health-bar-hit",
+   "name": "Health bar hit",
+   "desc": "A segmented health bar takes a hit: it jolts and dips, the lost chunk flashes white and sheds chips, holds, then drains away behind a sparking edge.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "health",
+    "hud",
+    "damage",
+    "bar",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    160,
+    64
+   ],
+   "origin": [
+    80,
+    30
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 96
+  },
+  {
+   "id": "ui/heart-lost",
+   "name": "Heart lost",
+   "desc": "A HUD heart is hit: it flashes white and jolts, a crack runs down it, it splits into two halves that tumble away, leaving an empty socket that fades.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "health",
+    "heart",
+    "hud",
+    "damage",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    96,
+    88
+   ],
+   "origin": [
+    48,
+    34
+   ],
+   "duration": 1.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 159
+  },
+  {
+   "id": "ui/level-up",
+   "name": "Level up",
+   "desc": "Gold gathers at the feet and bursts up as a pillar of light round the hero; rings climb it, LEVEL UP! drops in letter by letter, a shine sweeps it, sparkles twinkle.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "level",
+    "reward",
+    "text",
+    "light",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": true,
+   "actor": true,
+   "size": [
+    176,
+    138
+   ],
+   "origin": [
+    88,
+    114
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 336
+  },
+  {
+   "id": "ui/quest-complete",
+   "name": "Quest complete",
+   "desc": "A stitched ribbon unrolls from the middle, QUEST COMPLETE types on letter by letter, a gold seal stamps down and ticks, stars pop; then it all rolls away.",
+   "cat": "ui",
+   "tags": [
+    "ui",
+    "quest",
+    "banner",
+    "reward",
+    "text",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    204,
+    92
+   ],
+   "origin": [
+    102,
+    46
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 165
+  },
+  {
+   "id": "water/bubbles",
+   "name": "Bubbles",
+   "desc": "Bubbles stream up from a vent of pebbles, wobbling and swelling as they rise, flare as they cross shafts of light from the surface, then dome up and pop there.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "bubbles",
+    "underwater",
+    "vent",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    104,
+    112
+   ],
+   "origin": [
+    52,
+    104
+   ],
+   "duration": 4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 139
+  },
+  {
+   "id": "water/drip",
+   "name": "Drip",
+   "desc": "A bead swells under a wet stone tip and catches the light, pinches off, falls stretched by its speed and plinks into a puddle with a crown, a ring and a tiny rebound.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "drip",
+    "drop",
+    "puddle",
+    "cave",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    72,
+    88
+   ],
+   "origin": [
+    36,
+    78
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 127
+  },
+  {
+   "id": "water/fountain",
+   "name": "Fountain",
+   "desc": "A stone basin; a jet rises from its spout and blooms into glassy arcs that break into beads, fall back and plink into the water with rings.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "fountain",
+    "jet",
+    "basin",
+    "prop",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    120,
+    104
+   ],
+   "origin": [
+    60,
+    96
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 156
+  },
+  {
+   "id": "water/geyser",
+   "name": "Geyser",
+   "desc": "A pool heaves and burbles faster and faster, then blasts a white column of water skyward with a churning foam head; it rains back down in drops and steam, slumps and sputters out.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "geyser",
+    "eruption",
+    "steam",
+    "column",
+    "nature",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    184,
+    168
+   ],
+   "origin": [
+    92,
+    146
+   ],
+   "duration": 5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 257
+  },
+  {
+   "id": "water/rain-splash",
+   "name": "Rain splash",
+   "desc": "A low close-up on one puddle in the rain: big drops land in crowns that throw beads and a rebound jet, rings spread and interfere, a lamp's reflection wobbles on the water.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "rain",
+    "splash",
+    "puddle",
+    "close-up",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    80
+   ],
+   "origin": [
+    88,
+    50
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 168
+  },
+  {
+   "id": "water/ripples",
+   "name": "Ripples",
+   "desc": "A drop plinks on still dark water and rings spread out across it at a low angle: the swell of each ring catches the light, crests glint, and they fade into the calm.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "ripples",
+    "rings",
+    "surface",
+    "pond",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    136,
+    52
+   ],
+   "origin": [
+    68,
+    30
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 100
+  },
+  {
+   "id": "water/splash",
+   "name": "Splash",
+   "desc": "A stone drops into still water: a white hit, a crown that tears into droplets arcing out to plink down with rings, a jet that bounces back, foam and drifting mist.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "splash",
+    "impact",
+    "drop",
+    "liquid",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    176,
+    100
+   ],
+   "origin": [
+    88,
+    78
+   ],
+   "duration": 2.5,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 250
+  },
+  {
+   "id": "water/water-jet",
+   "name": "Water jet",
+   "desc": "A pressurised stream blasts right: a tight glassy rod with surges running down it that swells, roughens, bends under its weight and breaks into chunks, spray and mist.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "jet",
+    "stream",
+    "hose",
+    "spray",
+    "directional",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    188,
+    80
+   ],
+   "origin": [
+    14,
+    32
+   ],
+   "duration": 1,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 79
+  },
+  {
+   "id": "water/water-orb",
+   "name": "Water orb",
+   "desc": "A sphere of water floats and wobbles: a current circles inside it, the floor shows upside down through it, it shines, light gathers on the floor under it, and drips fall and plink.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "orb",
+    "sphere",
+    "magic",
+    "float",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    100,
+    108
+   ],
+   "origin": [
+    50,
+    100
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 113
+  },
+  {
+   "id": "water/waterfall",
+   "name": "Waterfall",
+   "desc": "A river pours from a notch in a rock outcrop: a white curl, a deep sheet that splits into strands, churning foam, spray, drifting mist and rings on a dark pool.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "waterfall",
+    "cascade",
+    "foam",
+    "mist",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    144,
+    136
+   ],
+   "origin": [
+    72,
+    118
+   ],
+   "duration": 2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 290
+  },
+  {
+   "id": "water/wave-crash",
+   "name": "Wave crash",
+   "desc": "A swell rolls in and steepens, its lip throws forward and curls over a dark barrel, then crashes into a burst of white foam and spray that surges on and fades to lace.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "wave",
+    "crash",
+    "surf",
+    "foam",
+    "spray",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    224,
+    104
+   ],
+   "origin": [
+    112,
+    86
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 228
+  },
+  {
+   "id": "water/whirlpool",
+   "name": "Whirlpool",
+   "desc": "Seen from above, dark water winds into a vortex: foam arms spiral in, darkening as they're drawn down into a deep eye with a lit far rim, flecks of foam circling in after them.",
+   "cat": "water",
+   "tags": [
+    "water",
+    "whirlpool",
+    "vortex",
+    "maelstrom",
+    "swirl",
+    "top-down",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    128,
+    84
+   ],
+   "origin": [
+    64,
+    42
+   ],
+   "duration": 3,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 85
+  },
+  {
+   "id": "weather/aurora",
+   "name": "Aurora",
+   "desc": "Rippling curtains of green-to-violet light over a starfield: folding hems burn bright, rays shimmer up into violet, and the whole sky slowly breathes.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "aurora",
+    "northern lights",
+    "sky",
+    "night",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    180
+   ],
+   "duration": 12,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 153
+  },
+  {
+   "id": "weather/blizzard",
+   "name": "Blizzard",
+   "desc": "Snow driven almost flat by a gale: streaks at three depths race past, gusts throw translucent sheets of snow across the sky and spindrift streams off the drifts.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "blizzard",
+    "snow",
+    "wind",
+    "storm",
+    "winter",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 116
+  },
+  {
+   "id": "weather/cherry-blossoms",
+   "name": "Cherry blossoms",
+   "desc": "Pink petals flutter down on a spring breeze, tumbling in little spirals and flashing as they catch the light, with a few whole blossoms spinning among them.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "cherry blossom",
+    "sakura",
+    "petals",
+    "spring",
+    "wind",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 10,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 125
+  },
+  {
+   "id": "weather/cinder-drift",
+   "name": "Cinder drift",
+   "desc": "The aftermath of a fire: a charred log still glowing along its cracks, cinders rising and winking out, thin smoke leaning in the heat and a low warm light on the ash.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "fire",
+    "ember",
+    "cinder",
+    "smoke",
+    "ash",
+    "log",
+    "ambient",
+    "night",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    256,
+    144
+   ],
+   "origin": [
+    128,
+    136
+   ],
+   "duration": 8,
+   "fps": 30,
+   "source": "ours",
+   "lines": 277
+  },
+  {
+   "id": "weather/clouds",
+   "name": "Clouds",
+   "desc": "Layers of clouds drift past a bright moon at night: silver-lit tops, dark bellies, edges that flare where they cross the moon, forming and thinning as they go.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "clouds",
+    "moon",
+    "night",
+    "sky",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    180
+   ],
+   "duration": 12,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 102
+  },
+  {
+   "id": "weather/falling-leaves",
+   "name": "Falling leaves",
+   "desc": "Autumn leaves swing down through the air, tilting and flipping to show their pale backs, ride a gust, land flat in the litter and fade.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "leaves",
+    "autumn",
+    "fall",
+    "wind",
+    "nature",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 10,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 141
+  },
+  {
+   "id": "weather/fireflies",
+   "name": "Fireflies",
+   "desc": "Fireflies wander over a meadow at night, each glowing up and fading on its own rhythm, trailing light and lighting the grass tips beneath them.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "fireflies",
+    "night",
+    "glow",
+    "meadow",
+    "nature",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 12,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 125
+  },
+  {
+   "id": "weather/fog",
+   "name": "Fog",
+   "desc": "Slow banks of moonlit fog at three depths drift past each other, crests catching the light, while thin streaks of mist slide by in front.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "fog",
+    "mist",
+    "haze",
+    "night",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 12,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 101
+  },
+  {
+   "id": "weather/god-rays",
+   "name": "God rays",
+   "desc": "Shafts of light slant down from high on the left, breathing and swaying, pooling on the floor, as drifting dust motes light up whenever they cross a beam.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "god rays",
+    "light",
+    "sunbeam",
+    "dust",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 10,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 117
+  },
+  {
+   "id": "weather/rain",
+   "name": "Rain",
+   "desc": "Slanted rain at four depths: far drops fade into the dark, near ones glint and splash, drops ring the puddles and a low mist drifts over the wet floor.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "rain",
+    "storm",
+    "water",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 8,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 158
+  },
+  {
+   "id": "weather/shooting-stars",
+   "name": "Shooting stars",
+   "desc": "Meteors burn across a starry sky, white heads trailing gold and rose; the big ones flare and break up, and each leaves a glowing train that twists and fades.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "meteor",
+    "shooting star",
+    "night",
+    "sky",
+    "stars",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    180
+   ],
+   "duration": 10,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 121
+  },
+  {
+   "id": "weather/snow",
+   "name": "Snow",
+   "desc": "Snow at three depths in a gusty breeze: far specks, drifting flakes, big near crystals that spin and glow; they settle on a sparkling drift and melt away.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "snow",
+    "winter",
+    "cold",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 12,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 128
+  },
+  {
+   "id": "weather/storm",
+   "name": "Storm",
+   "desc": "Driving rain at two depths under a churning cloud deck; a forked bolt strikes in a double flash that lights the sky and the rain, then sheet lightning glows in the clouds.",
+   "cat": "weather",
+   "tags": [
+    "weather",
+    "storm",
+    "rain",
+    "lightning",
+    "thunder",
+    "ambient",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    170
+   ],
+   "duration": 10,
+   "fps": 30,
+   "source": "upstream",
+   "lines": 384
+  }
+ ]
+}

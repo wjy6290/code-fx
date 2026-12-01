@@ -1,0 +1,123 @@
+# code-fx —— 纯代码像素特效研究 + 单文件画廊
+
+研究**开源与自创的纯代码特效**（不依赖美术素材、由代码逐帧生成的像素 VFX）：它们怎么设计、能用在哪些平台、怎么用 AI 批量生产，并把研究成果落成一个**可以搜索/筛选/实时播放 246 个特效的单 HTML 画廊**。
+
+上游参考：[`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（244 个特效，MIT）。本项目另含 **2 个自创特效**，并发现/复现了 1 个上游 core bug。
+
+![画廊截图](docs/images/gallery.png)
+
+> 画廊是**单个自包含 HTML**（约 1.2 MB，内联了 core 与全部特效），双击即可打开，不需要服务器、不需要联网。
+
+---
+
+## 目录
+
+```
+code-fx/
+├─ gallery/                    单文件画廊
+│  ├─ build.mjs                扫描全部特效 → 读 meta → esbuild 打包 → 内联成 index.html
+│  ├─ app.js                   画廊前端（懒加载渲染、搜索、标签筛选、换色、详情）
+│  ├─ template.html            HTML/CSS 模板
+│  ├─ index.html               ← 构建产物（已提交，可直接打开/放 GitHub Pages）
+│  └─ manifest.json            构建产物：全部特效的元数据清单
+├─ fx/                         我们自己的原创特效（覆盖到 pixelfx 沙箱的 src/fx）
+│  ├─ impacts/splinter-burst.js   模拟型 one-shot：重击砸裂木桩
+│  └─ weather/cinder-drift.js     纯函数型 loop：篝火余烬
+├─ tools/
+│  ├─ setup.mjs                一次装好：克隆上游 + 建沙箱 + 覆盖 fx/
+│  ├─ cdp-shot.mjs             通过 CDP 给页面截图/取控制台错误（本沙箱 chrome --screenshot 不可用）
+│  └─ …                        见「验证脚本」
+├─ docs/                       研究文档（01–05）+ 文档用图
+├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
+└─ references/pixelfx/         上游 checkout（不入库，由 setup 生成）
+```
+
+---
+
+## 快速开始
+
+```bash
+# 0) 需要 Node ≥ 18
+node tools/setup.mjs          # 克隆上游 pixelfx + 建 work/pixelfx-sandbox + 覆盖 fx/ 里的自研特效
+
+# 1) 打开画廊（无构建步骤，直接开）
+#    gallery/index.html        双击即可
+# 或重新构建（改了特效/加了新特效后）
+cd gallery && npm install && node build.mjs
+
+# 2) 渲染单个特效的联系表（看每个采样帧）
+node work/pixelfx-sandbox/tools/render.mjs fire/torch --zoom 3
+#    → work/pixelfx-sandbox/records/fire/torch/contact.png
+
+# 3) 质检 / 导出精灵表
+node work/pixelfx-sandbox/tools/check.mjs weather/cinder-drift
+node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
+```
+
+---
+
+## 画廊（`gallery/index.html`）
+
+- **246 个特效全部实时渲染**：滚动到时才创建帧缓冲并播放，离开视口释放；30fps 上限；无需视频素材。
+- **搜索**：`/` 聚焦，匹配 id / 名称 / 描述 / 标签。
+- **通用标签筛选**（饼图式多选：同组 OR、跨组 AND）：
+  - 分类（21 类）、形态（模拟型 / 纯函数型）、循环（无缝循环 / 一次性）、特性（带动作编排 / 含替身角色）、来源（自研 / 上游）；
+  - **内容标签云**：从每个特效的 `meta.tags` 自动汇总（`fire`、`impact`、`magic`…），带出现次数，可滚动。
+- **全局换色**：默认 / 冰蓝 / 毒绿 / 黄金 / 灰白 / 糖果——所有特效实时换 palette（`fit()` 重采样），验证"参数化"能力。
+- **详情**：点卡片 → 大图播放 + 完整 meta（形态、时长、画布、原点、调色板阶数、seed、act 命中点数、全部标签），可重播、改 seed。
+- **新增特效即入画廊**：把文件放到 `fx/<分类>/<名字>.js`（遵守 pixelfx 的 `meta` 契约）→ `node tools/setup.mjs` → `node gallery/build.mjs`，它会自动出现在列表里，标签自动汇总。
+
+标签来源分两层：**通用标签**由构建脚本从 meta 自动派生（分类/形态/循环/act/角色/来源），**内容标签**直接取 `meta.tags`——新增特效只要写好 `meta.tags`，就自动获得可搜索的标签。
+
+---
+
+## 研究文档
+
+| 文档 | 内容 |
+|---|---|
+| [`01 内核拆解`](docs/01-pixelfx-core-architecture.md) | 双缓冲渲染器、Painter API、粒子工具箱、确定性、act 动作层、工具链、自研 MVP 分层（372 行） |
+| [`02 平台接入矩阵`](docs/02-platform-integration.md) | 哪些平台能直接跑、哪些只能烘焙精灵表/移植；烘焙损失与三图补偿思路（273 行） |
+| [`03 自创特效实测`](docs/03-authoring-log.md) | 用它的方法论做 2 个原创特效：11 轮迭代日志、换色验证、流程评估、core bug 复现（224 行） |
+| [`04 技术路线横向对比`](docs/04-comparison.md) | pixelfx / Sprite Fusion / Hollow Crown / shader / 引擎粒子 / 骨骼动画，10 维矩阵 + 选型建议（348 行） |
+| [`05 三图导出方案`](docs/05-three-texture-export-plan.md) | **仅方案未执行**：color / light / index 三图导出 + Godot/Unity 侧 additive 与运行时换色 |
+
+### 三句话结论
+
+1. pixelfx 不是素材库，是「双缓冲微型渲染器 + 特效 DSL」：**2.6k 行 core 撑起 244 个特效**（平均 147 行/个），零依赖、零 DOM。
+2. 它能在**任何 JS 运行时**直接跑（浏览器 / Phaser / Cocos / Node…）；Godot 原生、Unity 原生等只能**精灵表烘焙**或**移植约 720 行内核**。
+3. 它真正的护城河是**契约 + 工具链**（确定性 seed、联系表、`check` 质量门、精灵表 + act 时序导出）——没有机器可判的验收，AI 生成的特效无法收敛。
+
+---
+
+## 验证脚本
+
+| 脚本 | 用途 |
+|---|---|
+| `work/verify-core-node.mjs` | 纯 Node（无 DOM）下 import core 出帧 + 确定性 + 帧成本（frost-nova 中位 0.70ms/帧） |
+| `work/count.mjs` / `count-lines.mjs` / `count-tools.mjs` | 特效类型/行数口径/工具链规模统计 |
+| `work/palette-swap.mjs` | 绕开 Windows 命令行 JSON 引号问题，直接调 fxlib 做换色/换 seed 验证 |
+| `work/line-nan-*.mjs` | 复现上游 core 的 `Painter.line(NaN)` 死循环 bug |
+| `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误） |
+| `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
+
+---
+
+## 多设备同步
+
+本仓库**不入库**两类可再生内容：上游 checkout（`references/pixelfx`）与沙箱（`work/pixelfx-sandbox`）。新设备上：
+
+```bash
+git clone <this-repo> code-fx && cd code-fx
+node tools/setup.mjs        # 自动装上游 + 沙箱 + 覆盖 fx/
+cd gallery && npm install && node build.mjs   # 需要重新构建画廊时
+```
+
+`gallery/index.html` 已提交，克隆后可直接打开；只有改了特效/新增特效才需要重新构建。
+
+---
+
+## 许可与致谢
+
+- 本项目代码：MIT（`fx/` 下的自创特效同样 MIT）。
+- 上游 [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx)：MIT；`src/core/sim.js` 与部分特效改编自 Hugo Duprez 的 [Sprite Fusion pixel-art VFX](https://www.spritefusion.com/pixel-art-vfx)（MIT），`act` 手法借鉴自 [Hollow Crown](https://github.com/rehan-remade/hollow-crown)（MIT），详见 `references/pixelfx/NOTICE.md`。
+- `gallery/` 里的 Patch Pixel 字体属于上游，不在 MIT 范围内（本项目的画廊使用系统字体）。

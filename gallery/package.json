@@ -1,0 +1,13 @@
+{
+  "name": "code-fx-gallery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-file gallery for the code-fx / pixelfx pixel effects",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
