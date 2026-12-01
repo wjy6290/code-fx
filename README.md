@@ -1,8 +1,8 @@
 # code-fx —— 纯代码像素特效研究 + 单文件画廊
 
-研究**开源与自创的纯代码特效**（不依赖美术素材、由代码逐帧生成的像素 VFX）：它们怎么设计、能用在哪些平台、怎么用 AI 批量生产，并把研究成果落成一个**可以搜索/筛选/实时播放 246 个特效的单 HTML 画廊**。
+研究**开源与自创的纯代码特效**（不依赖美术素材、由代码逐帧生成的像素 VFX）：它们怎么设计、能用在哪些平台、怎么用 AI 批量生产，并把研究成果落成一个**可以搜索/筛选/实时播放 247 个特效的单 HTML 画廊**。
 
-上游参考：[`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（244 个特效，MIT）。本项目另含 **2 个自创特效**，发现/复现并**修复了 1 个上游 core bug**，另加了一组**上游补丁**（`patches/`）。
+上游参考：[`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（244 个特效，MIT）。本项目另含 **3 个自创特效**，发现/复现并**修复了 1 个上游 core bug**，另加了一组**上游补丁**（`patches/`）。
 
 - **在线画廊**：<https://wjy6290.github.io/code-fx/>（GitHub Pages，push 到 `main` 自动更新）
 - **仓库**：<https://github.com/wjy6290/code-fx>（Public）
@@ -26,7 +26,8 @@ code-fx/
 │  └─ manifest.json            构建产物：全部特效的元数据清单
 ├─ fx/                         我们自己的原创特效（覆盖到 pixelfx 沙箱的 src/fx）
 │  ├─ impacts/splinter-burst.js   模拟型 one-shot：重击砸裂木桩
-│  └─ weather/cinder-drift.js     纯函数型 loop：篝火余烬
+│  ├─ weather/cinder-drift.js     纯函数型 loop：篝火余烬
+│  └─ moves/thousand-swords.js    终极技：万剑归宗（剑阵 → 剑雨 → 聚气 → 主剑天降 → 消散）
 ├─ patches/                    上游补丁（整文件覆盖，MIT）
 │  ├─ painter.js               + Painter.line(NaN) 有限数守卫（修死循环）
 │  └─ check.mjs                + check --strict（warning 非 0 + 结尾 pop 规则）
@@ -36,7 +37,7 @@ code-fx/
 │  ├─ cdp-shot.mjs             通过 CDP 给页面截图/取控制台错误（本沙箱 chrome --screenshot 不可用）
 │  ├─ sprite-sheets.mjs        三图精灵表导出（color / light / index + palette，逐像素自检），见 docs/05
 │  └─ …                        见「验证脚本」
-├─ docs/                       研究文档（01–05）+ 文档用图
+├─ docs/                       研究文档（01–06）+ 文档用图
 ├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
 └─ references/pixelfx/         上游 checkout（不入库，由 setup 生成）
 ```
@@ -70,7 +71,7 @@ node tools/sprite-sheets.mjs --layers --out work/export
 
 ## 画廊（`gallery/index.html`）
 
-- **246 个特效全部实时渲染**：滚动到时才创建帧缓冲并播放，离开视口释放；30fps 上限；无需视频素材。
+- **247 个特效全部实时渲染**：滚动到时才创建帧缓冲并播放，离开视口释放；30fps 上限；无需视频素材。
 - **搜索**：`/` 聚焦，匹配 id / 名称 / 描述 / 标签。
 - **通用标签筛选**（饼图式多选：同组 OR、跨组 AND）：
   - 分类（21 类）、形态（模拟型 / 纯函数型）、循环（无缝循环 / 一次性）、特性（带动作编排 / 含替身角色）、来源（自研 / 上游）；
@@ -92,6 +93,7 @@ node tools/sprite-sheets.mjs --layers --out work/export
 | [`03 自创特效实测`](docs/03-authoring-log.md) | 用它的方法论做 2 个原创特效：11 轮迭代日志、换色验证、流程评估、core bug 复现（224 行） |
 | [`04 技术路线横向对比`](docs/04-comparison.md) | pixelfx / Sprite Fusion / Hollow Crown / shader / 引擎粒子 / 骨骼动画，10 维矩阵 + 选型建议（348 行） |
 | [`05 三图导出方案`](docs/05-three-texture-export-plan.md) | **P0 已落地**：`tools/sprite-sheets.mjs` 导出 color / light / index + palette 并逐像素自检；Godot / Unity 侧 additive 与运行时换色（P1/P2）待做 |
+| [`06 特效资产池扩充`](docs/06-effect-asset-expansion.md) | **两条方向可行性研究**：① 同风格新形式（万剑归宗原型，已入库）② 非像素风格（超采样 / Canvas2D 卡通 / WebGL 写实 PoC）+ 方案与开发顺序建议 |
 
 ### 三句话结论
 
@@ -133,7 +135,7 @@ node tools/apply-patches.mjs --check    # 只校验
 node work/pixelfx-sandbox/tools/check.mjs --strict ice/frost-nova
 ```
 
-对全库 246 个特效跑 `--strict` 的实测结果：**244 pass / 2 fail / 4 warnings**（`work/strict-report.txt`）——
+对当时的全库 246 个特效跑 `--strict` 的实测结果：**244 pass / 2 fail / 4 warnings**（`work/strict-report.txt`）——
 2 个 fail 是上游自身的结尾 pop（`impacts/blunt-hit`、`nature/boulder`），4 个 warning 是天气类的慢帧（4.1–4.8ms/帧）。
 也就是说这条规则确实能挑出「静态联系表看不出来」的问题，而不会误杀健康的淡出。
 
