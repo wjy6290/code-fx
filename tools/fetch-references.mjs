@@ -30,6 +30,7 @@ export const REFS = {
   beanfx:             { repo: "baenv/beanfx",                        category: "pixel", license: "MIT",        note: "AI 生成像素 VFX 的插件管线" },
   "pixelbolt":        { repo: "skulitom/Pixelbolt",                  category: "pixel", license: "MIT",        note: "JSON recipe → PNG/APNG/图集" },
   "sprite-glow":      { repo: "elringus/sprite-glow",                category: "pixel", license: "MIT",        note: "HDR outline 精灵发光（Unity）" },
+  "pixelforge-ai":    { repo: "Suturobery/pixelforge-ai",                category: "pixel", license: "AGPL-3.0",   note: "本地像素工作室 + 244 个 pixelfx 特效（只参考思路）" },
   "pixel-water-demo": { repo: "winkidney/pixel-art-water-vfx-demo",  category: "pixel", license: "-",          note: "Godot 4 像素水特效 demo" },
 
   // ---- 2D cartoon / particles (web)
@@ -49,12 +50,15 @@ export const REFS = {
   postprocessing:     { repo: "pmndrs/postprocessing",               category: "3d",    license: "Zlib",       note: "three.js 后处理（Bloom/色调映射）" },
   regl:               { repo: "regl-project/regl",                   category: "3d",    license: "MIT",        note: "函数式 WebGL" },
   ogl:                { repo: "oframe/ogl",                          category: "3d",    license: "-",          note: "极简 WebGL 库" },
+  "rive-react":       { repo: "rive-app/rive-react",                   category: "anim",  license: "MIT",        note: "Rive 的 React/Web 运行时" },
   "three-nebula":     { repo: "creativelifeform/three-nebula",       category: "3d",    license: "MIT",        note: "three.js 粒子系统" },
   "three-quarks":     { repo: "Alchemist0823/three.quarks",          category: "3d",    license: "MIT",        note: "three.js VFX/粒子引擎" },
   "vfx-js":           { repo: "fand/vfx-js",                         category: "3d",    license: "MIT",        note: "WebGL 特效封装" },
 
   // ---- editors / toolchain
   effekseer:          { repo: "effekseer/Effekseer",                 category: "tools", license: "MIT",        note: "粒子编辑器 + 多引擎运行时" },
+  "particle-editor":  { repo: "pixijs-userland/particle-emitter-editor",  category: "tools", license: "MIT",        note: "PIXI 粒子编辑器" },
+  "phaser-particle-editor": { repo: "koreezgames/phaser3-particle-editor", category: "tools", license: "MIT",      note: "Phaser 粒子编辑器" },
 
   // ---- cartoon character / UI animation pipeline
   lottie:             { repo: "airbnb/lottie-web",                   category: "anim",  license: "MIT",        note: "AE → JSON → 运行时" },
@@ -68,6 +72,8 @@ export const REFS = {
   "keijiro-skinner":  { repo: "keijiro/Skinner",                     category: "learn", license: "MIT",        note: "Unity 骨骼特效" },
   "keijiro-kino":     { repo: "keijiro/Kino",                        category: "learn", license: "MIT",        note: "Unity 后处理特效集" },
   "keijiro-noise":    { repo: "keijiro/NoiseShader",                 category: "learn", license: "MIT",        note: "噪声着色器库" },
+  "keijiro-kino-glitch": { repo: "keijiro/KinoGlitch",               category: "learn", license: "MIT",        note: "Unity 故障风特效" },
+  shaders:            { repo: "shader-effects-inc/shaders",          category: "learn", license: "MIT",        note: "面向 agent 的 shader 集合（相关性待评估）" },
   "awesome-unity-shader": { repo: "QianMo/Awesome-Unity-Shader",     category: "learn", license: "-",          note: "Unity shader 合集" },
   "the-forge":        { repo: "ConfettiFX/The-Forge",                category: "learn", license: "Apache-2.0", note: "跨平台渲染框架" },
 };
