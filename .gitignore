@@ -11,6 +11,7 @@ work/*.png
 work/*.html
 work/*.log
 work/tmp/
+work/export/
 
 # 系统垃圾
 .DS_Store

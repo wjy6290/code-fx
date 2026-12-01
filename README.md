@@ -34,6 +34,7 @@ code-fx/
 │  ├─ setup.mjs                一次装好：克隆上游 + 建沙箱 + 覆盖 fx/ + 打 patches/
 │  ├─ apply-patches.mjs        应用/校验 patches（setup 自动调用）
 │  ├─ cdp-shot.mjs             通过 CDP 给页面截图/取控制台错误（本沙箱 chrome --screenshot 不可用）
+│  ├─ sprite-sheets.mjs        三图精灵表导出（color / light / index + palette，逐像素自检），见 docs/05
 │  └─ …                        见「验证脚本」
 ├─ docs/                       研究文档（01–05）+ 文档用图
 ├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
@@ -60,6 +61,9 @@ node work/pixelfx-sandbox/tools/render.mjs fire/torch --zoom 3
 # 3) 质检 / 导出精灵表
 node work/pixelfx-sandbox/tools/check.mjs weather/cinder-drift
 node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
+
+# 4) 三图导出（color / light / index + palette.json，换色只需换色板，自带逐像素重放自检）
+node tools/sprite-sheets.mjs --layers --out work/export
 ```
 
 ---
@@ -87,7 +91,7 @@ node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
 | [`02 平台接入矩阵`](docs/02-platform-integration.md) | 哪些平台能直接跑、哪些只能烘焙精灵表/移植；烘焙损失与三图补偿思路（273 行） |
 | [`03 自创特效实测`](docs/03-authoring-log.md) | 用它的方法论做 2 个原创特效：11 轮迭代日志、换色验证、流程评估、core bug 复现（224 行） |
 | [`04 技术路线横向对比`](docs/04-comparison.md) | pixelfx / Sprite Fusion / Hollow Crown / shader / 引擎粒子 / 骨骼动画，10 维矩阵 + 选型建议（348 行） |
-| [`05 三图导出方案`](docs/05-three-texture-export-plan.md) | **仅方案未执行**：color / light / index 三图导出 + Godot/Unity 侧 additive 与运行时换色 |
+| [`05 三图导出方案`](docs/05-three-texture-export-plan.md) | **P0 已落地**：`tools/sprite-sheets.mjs` 导出 color / light / index + palette 并逐像素自检；Godot / Unity 侧 additive 与运行时换色（P1/P2）待做 |
 
 ### 三句话结论
 
@@ -109,6 +113,7 @@ node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
 | `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
 | `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |
+| `tools/sprite-sheets.mjs` | **三图导出（P0）**：每个特效输出 color / light / index 三张对齐图 + `palette.json` + 扩展 Aseprite JSON，并对索引重放、`composite` 等价做逐像素自检；跑完全量出 `report.md` |
 
 ---
 
