@@ -37,7 +37,7 @@ code-fx/
 │  ├─ cdp-shot.mjs             通过 CDP 给页面截图/取控制台错误（本沙箱 chrome --screenshot 不可用）
 │  ├─ sprite-sheets.mjs        三图精灵表导出（color / light / index + palette，逐像素自检），见 docs/05
 │  └─ …                        见「验证脚本」
-├─ docs/                       研究文档（01–06）+ 文档用图
+├─ docs/                       研究文档（01–07）+ 文档用图
 ├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
 └─ references/pixelfx/         上游 checkout（不入库，由 setup 生成）
 ```
@@ -94,6 +94,7 @@ node tools/sprite-sheets.mjs --layers --out work/export
 | [`04 技术路线横向对比`](docs/04-comparison.md) | pixelfx / Sprite Fusion / Hollow Crown / shader / 引擎粒子 / 骨骼动画，10 维矩阵 + 选型建议（348 行） |
 | [`05 三图导出方案`](docs/05-three-texture-export-plan.md) | **P0 已落地**：`tools/sprite-sheets.mjs` 导出 color / light / index + palette 并逐像素自检；Godot / Unity 侧 additive 与运行时换色（P1/P2）待做 |
 | [`06 特效资产池扩充`](docs/06-effect-asset-expansion.md) | **两条方向可行性研究**：① 同风格新形式（万剑归宗原型，已入库）② 非像素风格（超采样 / Canvas2D 卡通 / WebGL 写实 PoC）+ 方案与开发顺序建议 |
+| [`07 参考项目清单`](docs/07-vfx-reference-projects.md) | GitHub 高星代码特效项目（像素 / 卡通 / 写实 / 编辑器 / 学习合集），含星数、许可与「看什么」 |
 
 ### 三句话结论
 
