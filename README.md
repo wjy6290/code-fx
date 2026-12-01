@@ -114,6 +114,21 @@ cd gallery && npm install && node build.mjs   # 需要重新构建画廊时
 
 `gallery/index.html` 已提交，克隆后可直接打开；只有改了特效/新增特效才需要重新构建。
 
+### 首次建立 GitHub 远端（一次性）
+
+```bash
+# 1) 在浏览器打开 https://github.com/new 建一个空仓库（不要勾选 README/gitignore/license）
+#    建议仓库名: code-fx
+# 2) 在本目录执行：
+git remote add origin https://github.com/<你的账号>/code-fx.git
+git push -u origin main        # 第一次会弹出 GitHub 登录（Git Credential Manager），授权一次即可
+# 之后每次同步只需：
+git push
+```
+
+> 注意：本仓库不包含上游源码，所以仓库很小（约 3 MB，主要是 `gallery/index.html` 与文档图片）；
+> 拉下来之后必须先跑 `node tools/setup.mjs` 才能重新构建/渲染。
+
 ---
 
 ## 许可与致谢
