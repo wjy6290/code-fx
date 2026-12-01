@@ -3,6 +3,7 @@
 > 用途：给「像素 / 卡通 / 写实」三条风格线提供开源参考。
 > 数据：GitHub REST API 实测（2026-12-02），星数会随时间变化；许可以仓库为准。
 > 相关性：★★★ = 直接可借鉴或对标；★★ = 技术/美术参考；★ = 边缘相关。
+> 清单覆盖本次调研提到的**全部**项目；源码**不入库**，需要时用 §9 的工具按需拉取到 `work/reference/`。
 
 ## 1. 像素风 / 代码驱动 VFX（我们的主赛道）
 
@@ -63,6 +64,7 @@
 | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | 32,751 | MIT | After Effects → JSON → 运行时（UI/图标动效） |
 | [EsotericSoftware/spine-runtimes](https://github.com/EsotericSoftware/spine-runtimes) | 5,390 | — | 2D 骨骼动画运行时（角色/特效绑定） |
 | [rive-app/rive-flutter](https://github.com/rive-app/rive-flutter) | 1,542 | MIT | Rive 运行时（交互式矢量动画；Web 有 canvas runtime） |
+| [rive-app/rive-react](https://github.com/rive-app/rive-react) | 1,197 | MIT | Rive 的 React/Web 运行时 |
 
 ## 6. 学习 / 合集 / Unity GPU VFX 参考
 
@@ -75,7 +77,10 @@
 | [keijiro/Kino](https://github.com/keijiro/Kino) | 2,424 | MIT | Unity 后处理特效集 |
 | [keijiro/KinoGlitch](https://github.com/keijiro/KinoGlitch) | 2,830 | MIT | Unity 故障风特效 |
 | [keijiro/NoiseShader](https://github.com/keijiro/NoiseShader) | 1,384 | MIT | 噪声着色器库 |
+| [keijiro/Klak](https://github.com/keijiro/Klak) | 2,010 | MIT | Unity 创意编程库（GPU 粒子/驱动） |
 | [QianMo/Awesome-Unity-Shader](https://github.com/QianMo/Awesome-Unity-Shader) | 4,362 | — | Unity shader 合集 |
+| [ConfettiFX/The-Forge](https://github.com/ConfettiFX/The-Forge) | 5,869 | Apache-2.0 | 跨平台渲染框架（渲染管线参考） |
+| [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders) | 6,101 | MIT | 面向 agent 的 shader 集合（相关性待评估） |
 
 ## 7. 最值得先读的 5 个
 
@@ -90,6 +95,35 @@
 - **MIT / Apache-2.0 / ISC / Zlib**：可安全参考、复用、二次开发（保留版权声明）。
 - **GPL / AGPL / NOASSERTION / 无许可证**：**只做思路参考，不要直接拷代码**（AGPL 尤其注意网络分发传染性）。
 - 转载/借用美术或代码时，在 [NOTICE.md](../NOTICE.md) 补署名（同 `patches/` 的做法）。
+
+## 9. 怎么按需拉取（不进本仓库）
+
+清单里的项目**一律不入库**，需要参考时再拉取；拉下来放在 `work/reference/`（已 gitignore），用完可删。
+
+**用工具（推荐）**——[`tools/fetch-references.mjs`](../tools/fetch-references.mjs) 内置本清单：
+
+```bash
+node tools/fetch-references.mjs --list                          # 看清单（按类别分组）
+node tools/fetch-references.mjs --only pixelfx jeff-fx-forge    # 按 key 拉取
+node tools/fetch-references.mjs --category pixel                # 按类别：pixel|2d|3d|tools|anim|learn
+node tools/fetch-references.mjs --all --depth 1                 # 全量（较大，慎用）
+node tools/fetch-references.mjs --only pixi --update            # 更新已拉取的
+node tools/fetch-references.mjs --only pixi --proxy http://127.0.0.1:11047   # 网络抖动时
+```
+
+**手动**：
+
+```bash
+mkdir -p work/reference
+git clone --depth 1 https://github.com/<owner>/<repo>.git work/reference/<key>
+# 固定版本：git -C work/reference/<key> fetch --depth 1 origin <tag> && git -C work/reference/<key> checkout <tag>
+rm -rf work/reference/<key>        # 用完即删
+```
+
+注意：
+- **不要用 submodule、不要提交参考源码**；仓库只保留「清单 + 拉取工具」。
+- 许可：MIT / Apache-2.0 / ISC / Zlib 可安全借鉴代码；GPL / AGPL / NOASSERTION / 无许可**只参考思路**。
+- 引用/改编后在 [NOTICE.md](../NOTICE.md) 补署名（同 `patches/` 的做法）。
 
 ---
 

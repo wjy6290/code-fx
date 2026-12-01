@@ -2,6 +2,9 @@
 references/pixelfx/
 work/pixelfx-sandbox/
 
+# 按需拉取的参考项目（tools/fetch-references.mjs，不入库）
+work/reference/
+
 # 依赖与构建缓存
 node_modules/
 gallery/.gen/
