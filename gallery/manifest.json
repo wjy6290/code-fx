@@ -1,17 +1,17 @@
 {
- "generated": "2026-12-01T13:25:38.513Z",
+ "generated": "2026-12-01T17:32:26.592Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 246,
-  "ours": 2,
-  "simulated": 133,
+  "total": 247,
+  "ours": 3,
+  "simulated": 134,
   "pure": 113,
   "loop": 109,
   "act": 73,
-  "categories": 21
+  "categories": 22
  },
  "effects": [
   {
@@ -3580,6 +3580,37 @@
    "fps": 30,
    "source": "upstream",
    "lines": 40
+  },
+  {
+   "id": "moves/thousand-swords",
+   "name": "Ten thousand swords",
+   "desc": "A wall of blades gathers overhead, dives one by one into a ring of planted steel, streams its qi to the centre, then the giant sword slams down.",
+   "cat": "moves",
+   "tags": [
+    "swords",
+    "formation",
+    "ultimate",
+    "rain",
+    "impact",
+    "sky",
+    "one-shot"
+   ],
+   "form": "simulated",
+   "loop": false,
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    216
+   ],
+   "origin": [
+    160,
+    150
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "source": "ours",
+   "lines": 262
   },
   {
    "id": "nature/acid-splash",
