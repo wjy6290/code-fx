@@ -138,6 +138,10 @@ node work/pixelfx-sandbox/tools/check.mjs --strict ice/frost-nova
 
 ## 多设备同步
 
+> **强制协作规则**（细则见 [AGENTS.md](AGENTS.md)）：本仓库在多台设备上并行开发。
+> **改动前必须先 `git pull`**（远端有新提交时先拉取再改）；**改动后必须提交并 `git push`**，始终保持双端同步。
+> 上游更新带来新特效时，`gallery/` 的重建产物（`index.html` + `manifest.json`）要**与改动一起提交**。
+
 本仓库**不入库**两类可再生内容：上游 checkout（`references/pixelfx`）与沙箱（`work/pixelfx-sandbox`）。新设备上：
 
 ```bash
