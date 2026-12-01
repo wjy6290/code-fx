@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>code-fx · 零依赖 HTML 运行时 demo</title>
+<!--
+  The two import-map entries exist because the fx sources are authored for the pixelfx sandbox layout
+  (src/fx/<cat>/<effect>.js -> src/core/), while this runtime lives in runtime/:
+
+    ../../core/index.js      from fx/<cat>/<effect>.js  ->  <site>/core/index.js        -> runtime/core/index.js
+    ./_lib.js                from fx/weather/cinder-drift.js -> <site>/fx/weather/_lib.js -> runtime/compat/weather-lib.js
+
+  See runtime/README.md ("接入游戏" §import map) for the same snippet with explanations.
+-->
+<script type="importmap">
+{
+  "imports": {
+    "../core/index.js": "./core/index.js",
+    "../fx/weather/_lib.js": "./compat/weather-lib.js"
+  }
+}
+</script>
+<style>
+  :root {
+    --bg: #08090e;
+    --panel: #10121b;
+    --line: #232840;
+    --ink: #c9cee6;
+    --dim: #7e86a8;
+    --accent: #f53cd1;
+    --ok: #66e6a8;
+    --bad: #ff5a5a;
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 700px at 70% 20%, #12162a 0%, var(--bg) 60%);
+    color: var(--ink); font-family: var(--mono); font-size: 13px; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px; padding: 12px 18px;
+    border-bottom: 1px solid var(--line); background: rgba(10, 12, 20, 0.85);
+  }
+  header h1 { font-size: 15px; margin: 0; letter-spacing: 0.04em; }
+  .tag { color: var(--dim); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 11px; }
+  .health { margin-left: auto; font-size: 12px; color: var(--ok); border: 1px solid #1d4030; background: #0b1a13; border-radius: 6px; padding: 4px 10px; }
+  .health.bad { color: var(--bad); border-color: #51222a; background: #1c0d10; }
+  main { display: flex; height: calc(100% - 49px); }
+  aside {
+    width: 340px; flex: none; border-right: 1px solid var(--line); background: var(--panel);
+    padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  }
+  h2 { font-size: 13px; margin: 0 0 3px; color: #fff; }
+  .meta p { margin: 0; color: var(--dim); font-size: 11px; line-height: 1.45; }
+  .meta .line { margin-top: 5px; color: #8d95bb; font-size: 11px; }
+  label { display: block; color: var(--dim); font-size: 11px; }
+  label .cap { display: block; margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+  select, input[type="number"] {
+    width: 100%; background: #0a0c14; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 8px; font: inherit;
+  }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 6px; }
+  button {
+    flex: 1; background: #161a28; color: var(--ink); border: 1px solid #2a3150; border-radius: 6px;
+    padding: 7px 6px; font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: #fff; }
+  button.primary { background: #3b1136; border-color: #7c2a6c; color: #ffd9f6; }
+  .seed-row { display: flex; gap: 6px; }
+  .seed-row button { flex: 0 0 62px; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; }
+  .check input { accent-color: var(--accent); }
+  .state { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ok); }
+  .state.paused { color: #ffd166; }
+  .state.ended { color: var(--dim); }
+  .stat {
+    border: 1px solid #1e2b3d; background: #08111a; color: #8ff0c8; border-radius: 8px;
+    padding: 10px; font-size: 12px; line-height: 1.55; word-break: break-word;
+  }
+  .stat b { color: #d9fff1; font-weight: 600; }
+  .stage { flex: 1; position: relative; display: grid; place-items: center; padding: 18px; }
+  .stage::before {
+    content: ""; position: absolute; inset: 18px; border: 1px solid var(--line); border-radius: 10px;
+    background: repeating-conic-gradient(#0b0d16 0% 25%, #090a11 0% 50%) 50% / 22px 22px; opacity: 0.9;
+  }
+  canvas {
+    position: relative; image-rendering: pixelated; background: #05060a;
+    border: 1px solid #2b3354; box-shadow: 0 0 0 1px #05060a, 0 18px 60px rgba(0, 0, 0, 0.7);
+    max-width: calc(100% - 40px); max-height: calc(100% - 60px);
+  }
+  .caption {
+    position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+    color: var(--dim); font-size: 11px; letter-spacing: 0.06em; white-space: nowrap;
+  }
+  #errors {
+    position: fixed; left: 0; right: 0; bottom: 0; max-height: 40%; overflow: auto; z-index: 9;
+    background: #400b12; color: #ffd7d7; border-top: 2px solid var(--bad); padding: 10px 16px;
+    white-space: pre-wrap; font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>code-fx · HTML runtime</h1>
+  <span class="tag">zero dependencies · ESM · &lt;canvas&gt;</span>
+  <span class="tag">fixed step 30 Hz · nearest-neighbour ×2</span>
+  <span class="health" id="health">JS errors: 0</span>
+</header>
+<main>
+  <aside>
+    <div>
+      <label for="fx"><span class="cap">特效 effect</span></label>
+      <select id="fx"></select>
+    </div>
+    <div class="meta">
+      <h2 id="fxName">—</h2>
+      <p id="fxDesc"></p>
+      <div class="line" id="fxMeta"></div>
+    </div>
+    <div>
+      <label for="palette"><span class="cap">调色板 palette</span></label>
+      <select id="palette"></select>
+    </div>
+    <div>
+      <label for="seed"><span class="cap">随机种子 seed</span></label>
+      <div class="seed-row">
+        <input id="seed" type="number" min="1" max="9999" value="5">
+        <button id="dice" title="随机换一个 seed">重掷</button>
+      </div>
+    </div>
+    <div class="row">
+      <button id="play" class="primary">播放</button>
+      <button id="pause">暂停</button>
+      <button id="stop">停止</button>
+    </div>
+    <label class="check"><input type="checkbox" id="loop"> 循环播放（loop）</label>
+    <div>
+      <label for="seek"><span class="cap">时间轴 seek（拖拽后按“播放”继续）</span></label>
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <div class="line" id="seekLabel">0.00s</div>
+    </div>
+    <div class="state" id="state">booting</div>
+    <div class="stat" id="stat">waiting for the runtime…</div>
+  </aside>
+  <section class="stage">
+    <canvas id="view" width="640" height="432"></canvas>
+    <div class="caption" id="caption">canvas —</div>
+  </section>
+</main>
+<div id="errors" hidden></div>
+
+<script type="module">
+import { createPlayer } from "./player.js";
+import { createRegistry, PALETTES } from "./effects.js";
+
+const $ = (id) => document.getElementById(id);
+const ui = {
+  fx: $("fx"), palette: $("palette"), seed: $("seed"), loop: $("loop"), seek: $("seek"), seekLabel: $("seekLabel"),
+  stat: $("stat"), state: $("state"), health: $("health"), errors: $("errors"), caption: $("caption"),
+  name: $("fxName"), desc: $("fxDesc"), meta: $("fxMeta"),
+};
+const PALETTE_CHOICES = ["default", "ice", "fire", "poison", "gold", "candy", "arcane", "holy", "matrix"];
+
+// ---- error surface: any JS error / rejected promise is shown on the page in red -------------------------
+const errorLog = [];
+window.__RUNTIME_ERRORS__ = errorLog;
+function reportError(err) {
+  const text = err && err.stack ? err.stack : String(err);
+  errorLog.push(text);
+  ui.errors.hidden = false;
+  ui.errors.textContent = "JS ERROR\n\n" + errorLog.join("\n\n");
+  ui.health.textContent = "JS errors: " + errorLog.length;
+  ui.health.className = "health bad";
+}
+window.addEventListener("error", (e) => reportError(e.error || e.message));
+window.addEventListener("unhandledrejection", (e) => reportError(e.reason || "unhandled rejection"));
+
+let player = null;
+try {
+  const registry = createRegistry();
+  const ids = [...registry.keys()];
+
+  player = createPlayer({ canvas: $("view"), scale: 2, fps: 30, background: "ground" });
+  player.registerAll(registry);
+  window.__RUNTIME__ = { player, registry };
+
+  for (const id of ids) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = id;
+    ui.fx.appendChild(option);
+  }
+  for (const name of PALETTE_CHOICES) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name === "default" ? "default（特效自带）" : name;
+    ui.palette.appendChild(option);
+  }
+
+  const settings = () => {
+    const s = { seed: Math.max(1, Math.floor(Number(ui.seed.value) || 1)), loop: ui.loop.checked };
+    if (ui.palette.value !== "default") s.palette = PALETTES[ui.palette.value];
+    return s;
+  };
+  const describe = (id) => {
+    const meta = registry.get(id).meta;
+    ui.name.textContent = meta.name || id;
+    ui.desc.textContent = meta.desc || "";
+    ui.meta.textContent = `${id} · ${meta.size[0]}×${meta.size[1]} px · ${meta.duration}s · ${meta.fps || 30} fps native · ${meta.loop ? "loop" : "one-shot"} · bg ${meta.bg || "none"}`;
+    return meta;
+  };
+  const playCurrent = () => {
+    const meta = describe(ui.fx.value);
+    player.play(ui.fx.value, settings());
+    ui.seek.value = "0";
+    ui.caption.textContent = `canvas ${player.width}×${player.height} logical · ${player.canvas.width}×${player.canvas.height} backing store · ×${player.scale} nearest-neighbour · ${meta.bg || "none"} backdrop`;
+  };
+
+  // ---- controls -----------------------------------------------------------------------------------------
+  ui.fx.addEventListener("change", () => {
+    ui.loop.checked = !!registry.get(ui.fx.value).meta.loop;
+    playCurrent();
+  });
+  ui.palette.addEventListener("change", () => {
+    player.setPalette(ui.palette.value === "default" ? null : PALETTES[ui.palette.value]);
+    player.render();
+  });
+  ui.seed.addEventListener("change", () => {
+    player.setSeed(Math.max(1, Math.floor(Number(ui.seed.value) || 1)));
+    player.render();
+  });
+  $("dice").addEventListener("click", () => {
+    const seed = 1 + Math.floor(Math.random() * 9999);
+    ui.seed.value = String(seed);
+    player.setSeed(seed);
+    player.render();
+  });
+  $("play").addEventListener("click", playCurrent);
+  $("pause").addEventListener("click", () => (player.paused ? player.resume() : player.pause()));
+  $("stop").addEventListener("click", () => player.stop());
+  ui.loop.addEventListener("change", () => {
+    const t = player.time;
+    playCurrent();
+    if (t > 0) player.seek(t);
+    player.render();
+  });
+
+  let seeking = false, resumeAfterSeek = false;
+  ui.seek.addEventListener("pointerdown", () => {
+    seeking = true;
+    resumeAfterSeek = !player.paused && !player.ended;
+    player.pause();
+  });
+  ui.seek.addEventListener("input", () => {
+    player.seek((Number(ui.seek.value) / 1000) * player.duration);
+    player.render();
+  });
+  ui.seek.addEventListener("change", () => {
+    seeking = false;
+    if (resumeAfterSeek) player.resume();
+    resumeAfterSeek = false;
+  });
+
+  // ---- URL params, so screenshots / bug reports are reproducible ----------------------------------------
+  //   ?fx=moves/thousand-swords&palette=ice&seed=42&loop=1&t=1.15&paused=1
+  const params = new URLSearchParams(location.search);
+  const fxParam = params.get("fx");
+  if (fxParam && registry.has(fxParam)) ui.fx.value = fxParam;
+  const paletteParam = params.get("palette");
+  if (paletteParam && PALETTE_CHOICES.includes(paletteParam)) ui.palette.value = paletteParam;
+  const seedParam = Number(params.get("seed"));
+  if (params.has("seed") && Number.isFinite(seedParam) && seedParam > 0) ui.seed.value = String(Math.floor(seedParam));
+  const loopParam = params.get("loop");
+  ui.loop.checked = loopParam === null ? !!registry.get(ui.fx.value).meta.loop : loopParam !== "0";
+  playCurrent();
+  if (params.has("t")) {
+    const t = Number(params.get("t"));
+    if (Number.isFinite(t)) {
+      player.seek(t);
+      player.render();
+    }
+  }
+  if (params.get("paused") === "1") player.pause();
+
+  // ---- HUD + main loop ----------------------------------------------------------------------------------
+  const hud = () => {
+    const st = player.stats;
+    const duration = player.duration || 1;
+    const phase = player.loop ? player.time % duration : Math.min(player.time, duration);
+    ui.stat.innerHTML =
+      `<b>${st.ms.toFixed(2)} ms/frame</b> draw+composite（最近 60 帧均值）<br>` +
+      `<b>${st.fps.toFixed(1)} fps</b> 实测渲染率<br>` +
+      `canvas <b>${player.width}×${player.height}</b> logical → <b>${player.canvas.width}×${player.canvas.height}</b> backing (×${player.scale})<br>` +
+      `t <b>${phase.toFixed(2)}</b> / ${duration.toFixed(2)} s · ${player.loop ? "loop" : "one-shot"}<br>` +
+      `palette <b>${ui.palette.value}</b> · seed <b>${ui.seed.value}</b>`;
+    ui.state.textContent = player.ended ? "ended" : player.paused ? "paused" : "playing";
+    ui.state.className = "state " + (player.ended ? "ended" : player.paused ? "paused" : "");
+    if (!seeking) {
+      ui.seek.value = String(Math.round((phase / duration) * 1000));
+      ui.seekLabel.textContent = `${phase.toFixed(2)}s / ${duration.toFixed(2)}s`;
+    }
+  };
+  let last = performance.now();
+  const frame = (ts) => {
+    const dt = Math.max(0, Math.min(0.25, (ts - last) / 1000));
+    last = ts;
+    player.update(dt);
+    player.render();
+    hud();
+    requestAnimationFrame(frame);
+  };
+  player.onDone(() => hud());
+  hud();
+  requestAnimationFrame(frame);
+  document.body.dataset.ready = "1";
+} catch (err) {
+  reportError(err);
+  ui.stat.textContent = "runtime failed to boot — see the red error box";
+}</script>
+</body>
+</html>
