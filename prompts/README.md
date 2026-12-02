@@ -1,8 +1,22 @@
 # 并行开发会话提示词
 
-把对应文件全文复制到独立的 DeepSeek Harness 会话。当前批次有 6 个会话，可同时启动。每个会话在独立工作树从最新 `origin/main` 出发，完成后推送表中的分支。Codex 核对交付证据、运行验收并统一集成到 `main`。集成完成后，两台设备通过 `origin/main` 同步。
+把对应文件全文复制到独立的 DeepSeek Harness 会话。各会话在独立工作树开发，完成后推送表中的分支。Codex 核对交付证据、运行验收并统一集成到 `main`。集成完成后，两台设备通过 `origin/main` 同步。
 
-## 当前批次
+## 复验返修
+
+把各文件的全文分别交给对应的 DeepSeek Harness 会话。五个会话继续首轮的任务分支，可以同时开工。像素原创已验收，后续集成使用 `9847718`。
+
+| # | 返修提示词 | 继续的分支 |
+|---|---|---|
+| 09 | [上游拉取与盘点](09-rework-reference-intake.md) | `codex/fx-reference-intake` |
+| 10 | [多来源画廊](10-rework-multi-source-gallery.md) | `codex/fx-gallery` |
+| 11 | [Canvas2D 卡通](11-rework-canvas2d-effects.md) | `codex/fx-cartoon-effects` |
+| 12 | [WebGL2 写实](12-rework-webgl2-effects.md) | `codex/fx-realistic-effects` |
+| 13 | [特效拆层与重组研究](13-rework-effect-composition.md) | `codex/fx-composition-research` |
+
+上游目录返修后，将 `catalog/references.json` 所在提交 SHA 交给画廊和拆层研究。各会话推送原任务分支并回报新 SHA、实测命令、验收证据及待核实事项。
+
+## 首轮提示词
 
 | # | 会话 | 分支 | 负责范围与产出 |
 |---|---|---|---|
