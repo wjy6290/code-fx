@@ -49,7 +49,7 @@
 | [playcanvas/engine](https://github.com/playcanvas/engine) | 17,412 | MIT | WebGPU/WebGL2 引擎 |
 | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | 3,013 | Zlib | three.js 后处理（Bloom/DOF/色调映射——写实的关键一环） |
 | [regl-project/regl](https://github.com/regl-project/regl) | 5,610 | MIT | 函数式 WebGL 封装 |
-| [oframe/ogl](https://github.com/oframe/ogl) | 4,773 | — | 极简 WebGL 库 |
+| [oframe/ogl](https://github.com/oframe/ogl) | 4,773 | Unlicense（README 内嵌；无 LICENSE 文件） | 极简 WebGL 库 |
 | [creativelifeform/three-nebula](https://github.com/creativelifeform/three-nebula) | 1,256 | MIT | three.js 粒子系统引擎 |
 | [Alchemist0823/three.quarks](https://github.com/Alchemist0823/three.quarks) | 1,387 | MIT | three.js VFX/粒子引擎 |
 | [fand/vfx-js](https://github.com/fand/vfx-js) | 1,210 | MIT | WebGL 特效封装 |
@@ -69,7 +69,7 @@
 | 项目 | ★ | 许可 | 看什么 |
 |---|---|---|---|
 | [airbnb/lottie-web](https://github.com/airbnb/lottie-web) | 32,751 | MIT | After Effects → JSON → 运行时（UI/图标动效） |
-| [EsotericSoftware/spine-runtimes](https://github.com/EsotericSoftware/spine-runtimes) | 5,390 | —（Spine Runtimes License） | 2D 骨骼动画运行时（角色/特效绑定） |
+| [EsotericSoftware/spine-runtimes](https://github.com/EsotericSoftware/spine-runtimes) | 5,390 | 自定义（Spine Runtimes License） | 2D 骨骼动画运行时（角色/特效绑定） |
 | [rive-app/rive-flutter](https://github.com/rive-app/rive-flutter) | 1,542 | MIT | Rive 运行时（交互式矢量动画；Web 有 canvas runtime） |
 | [rive-app/rive-react](https://github.com/rive-app/rive-react) | 1,197 | MIT | Rive 的 React/Web 运行时 |
 
@@ -77,15 +77,15 @@
 
 | 项目 | ★ | 许可 | 看什么 |
 |---|---|---|---|
-| [patriciogonzalezvivo/thebookofshaders](https://github.com/patriciogonzalezvivo/thebookofshaders) | 7,088 | — | 着色器入门圣经 |
-| [lettier/3d-game-shaders-for-beginners](https://github.com/lettier/3d-game-shaders-for-beginners) | 20,179 | — | SSAO/DOF/光照教学 |
-| [terkelg/awesome-creative-coding](https://github.com/terkelg/awesome-creative-coding) | 15,679 | — | 创意编程合集 |
+| [patriciogonzalezvivo/thebookofshaders](https://github.com/patriciogonzalezvivo/thebookofshaders) | 7,088 | 自定义（All rights reserved；不可托管/分发） | 着色器入门圣经；只放官方章节链接 |
+| [lettier/3d-game-shaders-for-beginners](https://github.com/lettier/3d-game-shaders-for-beginners) | 20,179 | BSD-3-Clause（`demonstration/shaders/LICENSE`） | SSAO/DOF/光照教学 |
+| [terkelg/awesome-creative-coding](https://github.com/terkelg/awesome-creative-coding) | 15,679 | 无 LICENSE 文件（awesome-list） | 创意编程合集 |
 | [keijiro/Skinner](https://github.com/keijiro/Skinner) | 3,595 | MIT | Unity 骨骼特效（GPU 蒙皮 VFX） |
-| [keijiro/Kino](https://github.com/keijiro/Kino) | 2,424 | MIT | Unity 后处理特效集 |
+| [keijiro/Kino](https://github.com/keijiro/Kino) | 2,424 | Unlicense（README/package.json；无 LICENSE 文件） | Unity 后处理特效集 |
 | [keijiro/KinoGlitch](https://github.com/keijiro/KinoGlitch) | 2,830 | MIT | Unity 故障风特效 |
 | [keijiro/NoiseShader](https://github.com/keijiro/NoiseShader) | 1,384 | MIT | 噪声着色器库 |
-| [keijiro/Klak](https://github.com/keijiro/Klak) | 2,010 | MIT | Unity 创意编程库（GPU 粒子/驱动） |
-| [QianMo/Awesome-Unity-Shader](https://github.com/QianMo/Awesome-Unity-Shader) | 4,362 | — | Unity shader 合集 |
+| [keijiro/Klak](https://github.com/keijiro/Klak) | 2,010 | MIT | Unity 创意编程库；本 pinned commit 是纯 C# 库（无 GPU 粒子/shader），可用的是 Brownian/Constant motion 驱动 |
+| [QianMo/Awesome-Unity-Shader](https://github.com/QianMo/Awesome-Unity-Shader) | 4,362 | 无 LICENSE 文件 | Unity shader 合集 |
 | [ConfettiFX/The-Forge](https://github.com/ConfettiFX/The-Forge) | 5,869 | Apache-2.0 | 跨平台渲染框架（渲染管线参考） |
 | [shader-effects-inc/shaders](https://github.com/shader-effects-inc/shaders) | 6,101 | MIT | 面向 agent 的 shader 集合（相关性待评估） |
 
@@ -171,77 +171,79 @@
 | 指标 | 数量 | 说明 |
 |---|---:|---|
 | 项目条目 | 47 | 46 个参考仓库（上游 pixelfx 1 + 外部参考 45）+ 自研 code-fx 1 |
-| 已核查项目 | 27 | `reviewStatus=verified`（其余为提前交接/阻塞项，见逐项目表） |
-| 发现特效/示例条目 | 1041 | 工具/官方入口实际采集（非估算） |
-| 可原生运行（native） | 288 | 直接接入画廊实时渲染 |
-| 需适配（adapt） | 440 | 需引擎/渲染器包装后可用 |
-| 许可覆盖的离线预览（offline-preview） | 64 | 可预渲染为 GIF/PNG/视频 |
-| 仅官方预览链接（official-preview） | 0 | 只给官方链接，不复制 |
-| 仅资料索引（index-only） | 5 | 无独立可运行/可预览产物 |
+| 已核查项目 | 47 | `reviewStatus=verified`（其余为提前交接/阻塞项，见逐项目表） |
+| 本地可用参考检出 | 46 | 45 可用（43 完整浅拉 + 2 blobless-sparse 降级）；1 个网络阻塞（pixel-water-demo：官方 SHA + raw 文件证据已核，重跑命令见目录） |
+| 发现特效/示例条目 | 1743 | 工具/官方入口实际采集（非估算） |
+| 可原生运行（native） | 290 | 直接接入画廊实时渲染 |
+| 需适配（adapt） | 903 | 需引擎/渲染器包装后可用 |
+| 许可覆盖的离线预览（offline-preview） | 132 | 可预渲染为 GIF/PNG/视频 |
+| 仅官方预览链接（official-preview） | 145 | 只给官方链接，不复制 |
+| 仅资料索引（index-only） | 29 | 无独立可运行/可预览产物 |
 | 归并重复（duplicate） | 244 | 指向 canonical 条目 |
 | 阻塞（blocked） | 0 | 无法取得/核查 |
-| 有官方 `previewUrl` 的条目 | 754 | 其余用固定提交 `sourceUrl` 索引 |
-| 有固定提交 `sourcePath` 的条目 | 1041 | 全部条目可追溯 |
-| 实际可播放（native + 离线预览） | 352 | 直接播放 288 + 预渲染播放 64 |
+| 有官方 `previewUrl` 的条目 | 1228 | 其余用固定提交 `sourceUrl` 索引 |
+| 有固定提交 `sourcePath` 的条目 | 1743 | 全部条目可追溯 |
+| 有固定提交 `sourceUrl` 索引的条目 | 1743 | `https://github.com/<repo>/blob/<full-sha>/<sourcePath>` |
+| 实际可播放（native + 离线预览） | 422 | 直接播放 290 + 预渲染播放 132 |
 | 连接键 | 2/2 | `pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw` |
 
-> 链接与索引分开汇总：**仅官方链接 0 条**、**仅资料索引 5 条**；
-> **实际可播放 352 条**（原生 288 + 离线预渲染 64），
-> 另有 440 条需适配后才可播放。
+> 链接与索引分开汇总：**仅官方链接 145 条**、**仅资料索引 29 条**；
+> **实际可播放 422 条**（原生 290 + 离线预渲染 132），
+> 另有 903 条需适配后才可播放。
 <!-- catalog:summary:end -->
 
 ### 9.1 逐项目统计
 
 <!-- catalog:projects:start -->
-| 项目 | status | 许可 | 完整 commit | 发现 | native | adapt | offline | links | index | dup | blocked | preview | source |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [pixelfx](https://github.com/patch-gg/pixelfx) | available | MIT | `5294518ce7c72e48b6100a744596e0acf57f2826` | 244 | 244 | 0 | 0 | 0 | 0 | 0 | 0 | 244 | 244 |
-| [jeff-fx-forge](https://github.com/jeffstudio-dev/Jeff-FX-forge) | available | MIT | `692db658bed853ffb4258f47852253ffcd51c8a9` | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 31 | 31 |
-| [pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) | available | MIT | `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` | 138 | 0 | 74 | 64 | 0 | 0 | 0 | 0 | 138 | 138 |
-| [pixelforge-ai](https://github.com/Suturobery/pixelforge-ai) | reference-only | AGPL-3.0 | `4db32ed4946c00b408ebb8d088d185f6f353be54` | 244 | 0 | 0 | 0 | 0 | 0 | 244 | 0 | 0 | 244 |
-| [pixi](https://github.com/pixijs/pixijs) | available | MIT | `5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5` | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 15 | 15 |
-| [phaser](https://github.com/phaserjs/phaser) | available | MIT | `0b1f27c2e65607534674d99ee4e46406e450e9e1` | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 20 | 20 |
-| [tsparticles](https://github.com/tsparticles/tsparticles) | available | MIT | `814efd3b661df2e0594168430926331ff753a0e6` | 22 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | 21 | 22 |
-| [canvas-confetti](https://github.com/catdad/canvas-confetti) | available | ISC | `20eebad51dde793070c373d594099a7ed8d96e22` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 10 |
-| [proton](https://github.com/drawcall/Proton) | available | MIT | `b4fdef5e5416d70a788978bec0fb4a1be26514b4` | 36 | 0 | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 36 |
-| [phenomenon](https://github.com/vaneenige/phenomenon) | available | MIT | `3cc0ce8908394768f2e9aa07a3afdffcf71d2326` | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| [pixi-filters](https://github.com/pixijs/filters) | available | MIT | `e9d1ca987864f121680bb0d7e9612c05b37748de` | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 |
-| [pixi-particles](https://github.com/pixijs-userland/particle-emitter) | available | MIT | `0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04` | 27 | 0 | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 27 |
-| [three](https://github.com/mrdoob/three.js) | available | MIT | `8c808ac855be78ef06f37f28f4ef5465254e03c9` | 46 | 0 | 46 | 0 | 0 | 0 | 0 | 0 | 46 | 46 |
-| [postprocessing](https://github.com/pmndrs/postprocessing) | available | Zlib | `a1f103559d15cf56cbcbb15d4373711b09418f3f` | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 27 | 34 |
-| [regl](https://github.com/regl-project/regl) | available | MIT | `581f8071182a8127d37a0cd1d3b035d7e5fef074` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 7 | 8 |
-| [ogl](https://github.com/oframe/ogl) | available | Unlicense | `385ce65c352c70734a36dc98c787fdd1d30ddb3b` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 8 |
-| [three-nebula](https://github.com/creativelifeform/three-nebula) | available | MIT | `1264b628eaace16365f6ccd07df174f5544b2a86` | 19 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
-| [three-quarks](https://github.com/Alchemist0823/three.quarks) | available | MIT | `9d0445c5949c7da570f412ad7007efecd0357886` | 17 | 0 | 17 | 0 | 0 | 0 | 0 | 0 | 17 | 17 |
-| [vfx-js](https://github.com/fand/vfx-js) | available | MIT | `b0a966a4c4659e7d812b9e3993e124eff145fabd` | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 |
-| [particle-editor](https://github.com/pixijs-userland/particle-emitter-editor) | available | MIT | `b61b1e7b66e79ea2002cda514f2fd0609121f40e` | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 19 | 20 |
-| [phaser-particle-editor](https://github.com/koreezgames/phaser3-particle-editor) | reference-only | MIT | `a80eb7d043d93792ed0d5fe44a3b1e72124b9943` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [keijiro-skinner](https://github.com/keijiro/Skinner) | available | MIT | `4f1b8656985d89c92f31d20e93ca1b1446c4640e` | 4 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 4 | 4 |
-| [keijiro-kino](https://github.com/keijiro/Kino) | available | Unlicense | `2e0dff770d98ff1c4df9290d865ef27395d2061c` | 8 | 0 | 7 | 0 | 0 | 1 | 0 | 0 | 5 | 8 |
-| [keijiro-kino-glitch](https://github.com/keijiro/KinoGlitch) | available | MIT | `e102950361c260aba8967d55f14212b5a70f4cce` | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
-| [keijiro-noise](https://github.com/keijiro/NoiseShader) | available | MIT | `550100d4a74de1ba90eb1b8e90f25f9dbeec28d2` | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
-| [keijiro-klak](https://github.com/keijiro/Klak) | available | MIT | `b38ec4dbc0c614fd6fba08c44ddef80783855c02` | 5 | 0 | 2 | 0 | 0 | 3 | 0 | 0 | 0 | 5 |
-| [code-fx](https://github.com/wjy6290/code-fx) | available | MIT | `68ba18fe2aa240a0c4358e797582eaccbced67e8` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| [pixel-composer](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [spritefx](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [beanfx](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [pixel-water-demo](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [pixelbolt](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [sprite-glow](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [babylon](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [playcanvas](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [shader-particle-engine](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [effekseer](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [lottie](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [spine](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [rive](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [rive-react](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [thebookofshaders](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [3d-shaders](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [awesome-creative](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [awesome-unity-shader](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [the-forge](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [shaders](https://github.com/) | blocked | — | `null` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 项目 | status | 许可 | 完整 commit | 发现 | native | adapt | offline | links | index | dup | blocked | preview | source | sourceUrl |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [pixelfx](https://github.com/patch-gg/pixelfx) | available | MIT | `5294518ce7c72e48b6100a744596e0acf57f2826` | 244 | 244 | 0 | 0 | 0 | 0 | 0 | 0 | 244 | 244 | 244 |
+| [pixel-composer](https://github.com/Ttanasart-pt/Pixel-Composer) | available | MIT | `22dd72652220b8c335bbb56bf11351f2e503c5af` | 40 | 0 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 40 | 40 |
+| [jeff-fx-forge](https://github.com/jeffstudio-dev/Jeff-FX-forge) | available | MIT | `692db658bed853ffb4258f47852253ffcd51c8a9` | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 31 | 31 | 31 |
+| [pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) | available | MIT | `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` | 138 | 0 | 74 | 64 | 0 | 0 | 0 | 0 | 138 | 138 | 138 |
+| [spritefx](https://github.com/HoangLong256/spritefx) | available | MIT | `e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a` | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 28 | 34 | 34 |
+| [beanfx](https://github.com/baenv/beanfx) | available | MIT | `b5b98c6255dcc04c361815e1b6b5070bd44500e5` | 8 | 2 | 0 | 3 | 0 | 3 | 0 | 0 | 2 | 8 | 8 |
+| [pixelforge-ai](https://github.com/Suturobery/pixelforge-ai) | reference-only | AGPL-3.0 | `4db32ed4946c00b408ebb8d088d185f6f353be54` | 244 | 0 | 0 | 0 | 0 | 0 | 244 | 0 | 0 | 244 | 244 |
+| [pixel-water-demo](https://github.com/winkidney/pixel-art-water-vfx-demo) | reference-only | — | `d7f625017342c70516c807d7d2530e4ff7aa4b13` | 11 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 11 | 11 | 11 |
+| [pixelbolt](https://github.com/skulitom/Pixelbolt) | available | MIT | `d0c6c810c60f096e781593a2367b703e79162a01` | 76 | 0 | 76 | 0 | 0 | 0 | 0 | 0 | 0 | 76 | 76 |
+| [sprite-glow](https://github.com/elringus/sprite-glow) | available | MIT | `20b61d978180372726963760cc8be9aa5d9aa16a` | 5 | 0 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 5 | 5 |
+| [pixi](https://github.com/pixijs/pixijs) | available | MIT | `5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5` | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 15 | 15 | 15 |
+| [phaser](https://github.com/phaserjs/phaser) | available | MIT | `0b1f27c2e65607534674d99ee4e46406e450e9e1` | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 20 | 20 | 20 |
+| [tsparticles](https://github.com/tsparticles/tsparticles) | available | MIT | `814efd3b661df2e0594168430926331ff753a0e6` | 22 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | 21 | 22 | 22 |
+| [canvas-confetti](https://github.com/catdad/canvas-confetti) | available | ISC | `20eebad51dde793070c373d594099a7ed8d96e22` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 10 | 10 |
+| [proton](https://github.com/drawcall/Proton) | available | MIT | `b4fdef5e5416d70a788978bec0fb4a1be26514b4` | 36 | 0 | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 36 | 36 |
+| [phenomenon](https://github.com/vaneenige/phenomenon) | available | MIT | `3cc0ce8908394768f2e9aa07a3afdffcf71d2326` | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| [pixi-filters](https://github.com/pixijs/filters) | available | MIT | `e9d1ca987864f121680bb0d7e9612c05b37748de` | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 | 37 |
+| [pixi-particles](https://github.com/pixijs-userland/particle-emitter) | available | MIT | `0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04` | 27 | 0 | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 27 | 27 |
+| [three](https://github.com/mrdoob/three.js) | available | MIT | `8c808ac855be78ef06f37f28f4ef5465254e03c9` | 46 | 0 | 46 | 0 | 0 | 0 | 0 | 0 | 46 | 46 | 46 |
+| [babylon](https://github.com/BabylonJS/Babylon.js) | available | Apache-2.0 | `edbb1cbe3a7035aa888b9b827abc714c1d3a0a08` | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 15 |
+| [playcanvas](https://github.com/playcanvas/engine) | available | MIT | `3077c94ae933630739f514d009efd64c1743c885` | 24 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | 24 | 24 | 24 |
+| [postprocessing](https://github.com/pmndrs/postprocessing) | available | Zlib | `a1f103559d15cf56cbcbb15d4373711b09418f3f` | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 27 | 34 | 34 |
+| [regl](https://github.com/regl-project/regl) | available | MIT | `581f8071182a8127d37a0cd1d3b035d7e5fef074` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 7 | 8 | 8 |
+| [ogl](https://github.com/oframe/ogl) | available | Unlicense | `385ce65c352c70734a36dc98c787fdd1d30ddb3b` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 8 | 8 |
+| [three-nebula](https://github.com/creativelifeform/three-nebula) | available | MIT | `1264b628eaace16365f6ccd07df174f5544b2a86` | 19 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 19 |
+| [three-quarks](https://github.com/Alchemist0823/three.quarks) | available | MIT | `9d0445c5949c7da570f412ad7007efecd0357886` | 17 | 0 | 17 | 0 | 0 | 0 | 0 | 0 | 17 | 17 | 17 |
+| [vfx-js](https://github.com/fand/vfx-js) | available | MIT | `b0a966a4c4659e7d812b9e3993e124eff145fabd` | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 | 37 |
+| [shader-particle-engine](https://github.com/squarefeet/ShaderParticleEngine) | available | MIT | `05c3cbfdb44dff33b7b597452f81c0216da96e59` | 14 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | 13 | 14 | 14 |
+| [effekseer](https://github.com/effekseer/Effekseer) | available | MIT | `b5700082b49bc5f919610880dafddc90211a9a4e` | 90 | 0 | 29 | 61 | 0 | 0 | 0 | 0 | 61 | 90 | 90 |
+| [particle-editor](https://github.com/pixijs-userland/particle-emitter-editor) | available | MIT | `b61b1e7b66e79ea2002cda514f2fd0609121f40e` | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 19 | 20 | 20 |
+| [phaser-particle-editor](https://github.com/koreezgames/phaser3-particle-editor) | reference-only | MIT | `a80eb7d043d93792ed0d5fe44a3b1e72124b9943` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [lottie](https://github.com/airbnb/lottie-web) | available | MIT | `bede03d25d232826e0c9dca1733d542d8a7754fb` | 8 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 8 | 8 |
+| [spine](https://github.com/EsotericSoftware/spine-runtimes) | reference-only | — | `2086ed6d2cb710e37fb30d9f5fb0539eb2065888` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [rive](https://github.com/rive-app/rive-flutter) | reference-only | MIT | `5551515e5839ab7081a90dde539862c6e6ed591c` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [rive-react](https://github.com/rive-app/rive-react) | reference-only | MIT | `e41fe0c960165c353ae24eaadc63f25fddfccfa6` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [thebookofshaders](https://github.com/patriciogonzalezvivo/thebookofshaders) | reference-only | NOASSERTION | `5a537e76d7367dbbcda537723394b5dc03114449` | 134 | 0 | 0 | 0 | 134 | 0 | 0 | 0 | 134 | 134 | 134 |
+| [3d-shaders](https://github.com/lettier/3d-game-shaders-for-beginners) | available | BSD-3-Clause | `29700852da7b730ed7c539efc6b31e08cb3ab684` | 21 | 0 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 21 |
+| [awesome-creative](https://github.com/terkelg/awesome-creative-coding) | reference-only | — | `9643124b4a883e20dfb1b79df69505418728dbeb` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [keijiro-skinner](https://github.com/keijiro/Skinner) | available | MIT | `4f1b8656985d89c92f31d20e93ca1b1446c4640e` | 4 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 4 | 4 | 4 |
+| [keijiro-kino](https://github.com/keijiro/Kino) | available | Unlicense | `2e0dff770d98ff1c4df9290d865ef27395d2061c` | 8 | 0 | 7 | 0 | 0 | 1 | 0 | 0 | 5 | 8 | 8 |
+| [keijiro-kino-glitch](https://github.com/keijiro/KinoGlitch) | available | MIT | `e102950361c260aba8967d55f14212b5a70f4cce` | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 |
+| [keijiro-noise](https://github.com/keijiro/NoiseShader) | available | MIT | `550100d4a74de1ba90eb1b8e90f25f9dbeec28d2` | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 5 |
+| [keijiro-klak](https://github.com/keijiro/Klak) | available | MIT | `b38ec4dbc0c614fd6fba08c44ddef80783855c02` | 5 | 0 | 2 | 0 | 0 | 3 | 0 | 0 | 0 | 5 | 5 |
+| [awesome-unity-shader](https://github.com/QianMo/Awesome-Unity-Shader) | reference-only | — | `2e37041035cc4708aff39a5b4387cc8f47c728a8` | 13 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 13 | 13 |
+| [the-forge](https://github.com/ConfettiFX/The-Forge) | available | Apache-2.0 | `cd5046893faba2dc7869243873bf01f02a6f0df9` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 |
+| [shaders](https://github.com/shader-effects-inc/shaders) | available | MIT | `a5a5a33ea70d42497e746e48f640ca5fd34d845b` | 201 | 0 | 201 | 0 | 0 | 0 | 0 | 0 | 201 | 201 | 201 |
+| [code-fx](https://github.com/wjy6290/code-fx) | available | MIT | `68ba18fe2aa240a0c4358e797582eaccbced67e8` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 | 3 |
 
 > 逐项目未采用原因见 `catalog/references.json` 各项目 `notAdoptedReasons`；以上计数由校验脚本从 `effects` 重算并与 `stats` 比对。
 > 46 个参考项目全部完成浅拉（`work/reference/<id>`，gitignored），其中 Pixel-Composer 在 Windows 大小写不敏感文件系统上
@@ -352,6 +354,27 @@
   loop，256×144，8s）、`moves/thousand-swords`（模拟型 one-shot，320×216，1.8s）；均 MIT，全部 `native`。
 - 证据：`gallery/manifest.json` 中 `source:"ours"` 的 3 条与 `fx/` 源码一一对应；画廊 <https://wjy6290.github.io/code-fx/>。
 
+### 10.6 枚举差异、降级与未通过项
+
+- **上游声称 vs 实际核对**：pixelfx README 声称 244 → registry 244（一致）；Jeff FX 31 → `list()` 31
+  （武侠与忍术 11 / 重火力 4 / 烟花 16，一致）；Pixel VFX Codex 138 → `data/meta.json` + `fx/` 138
+  （packs 64/28/10/12/12/12，一致）；PixelForge 声称 244 → 依赖 pixelfx（a841596，244，一致）；
+  code-fx 画廊 247 = 上游 244 + 自研 3。**没有发现声称数量与实际 registry 的差异**。
+- **GitHub API 限流**：本机匿名 GitHub REST API 额度耗尽（`103.126.92.85`，HTTP 403）。清单星数沿用 2026-12-02
+  API 抓取值；仓库核查改用**官方仓库 git 检出**（同一官方树）+ LICENSE/NOTICE/registry/示例文件作为证据，
+  工具用 `git ls-remote/rev-parse/ls-tree` 做等价核验。这是本轮唯一的方法替代，未降低 commit 级可追溯性。
+- **网络降级（3/46）**：`The-Forge` 与 `playcanvas` 的完整 `--depth 1` 克隆各重试两次均卡在 0 字节
+  （大 pack 传输停滞），改用 `--depth 1 --filter=blob:none` + `sparse-checkout` 已核查路径，commit 仍为官方 HEAD、
+  所有 `sourcePath` 存在、目录证据完整；`pixel-water-demo` 连 blobless/pinned fetch 与 codeload 也因网络阻塞无法落地
+  本地检出，改用官方 `commits/main.atom` + `raw.githubusercontent.com` 在 commit `d7f6250…` 上逐文件核验
+  （sourcePath 全部 HTTP 200，LICENSE/COPYING 全部 404），目录保留 11 条 `official-preview` 条目并记录重跑命令；
+  其余 43 个参考仓库完整浅拉成功。
+- **检深说明**：为解析 PixelForge 的 pixelfx 依赖 SHA `a841596`，pixelfx 检出做过一次 `git fetch --unshallow`；
+  Jeff FX 也因 pinned 切换测试被 `--unshallow`。两者 HEAD 仍分别等于目录中的锁定 commit，不影响按 commit 复现。
+- **Pixel-Composer**：Windows 大小写不敏感文件系统上 `docs/nodes/Iteration` vs `iteration` 等文档路径冲突
+  （git 警告）；示例/预设文件齐全，不影响目录。
+- 最终验收费项（47 项目 / 全部连接键 / sourcePath / 统计）以 §11 校验命令输出为准；仍未通过的检查会在交接消息逐条列出。
+
 ## 11. 取源与验证命令（可复制运行）
 
 取源（默认浅拉；`--pinned` 从 `catalog/references.json` 读取锁定 SHA 精确检出）：
@@ -416,8 +439,8 @@ node tools/apply-patches.mjs --check
 - **分支 / 检查点**：`codex/fx-reference-intake`。精确 SHA 用
   `git rev-parse HEAD` 或 `git rev-parse origin/codex/fx-reference-intake` 获取（本文件不能自引用所在提交的 SHA）；
   验收记录写在提交信息与交接消息里。基线：`origin/main`。
-- **产物**：`catalog/references.json`（47 项目 / 1041 条目，SHA-256 见校验输出）、
-  `tools/fetch-references.mjs`、本文档。
+- **产物**：`catalog/references.json`（47 项目 / 1743 条目，
+  SHA-256 `eb1428bf73ae0a993aa6b6936f9e2c136e4f9ae064edfd5b0d66d3f3486bc685`）、`tools/fetch-references.mjs`、本文档。
 - **共享检出（本机绝对路径）**：`G:\personal ai project\code-fx-worktrees\fx-reference-intake\work\reference\`
   （独立 worktree 的 `work/` 已 gitignore；同机其他会话可直接读该目录）。
   其中重点固定版本：pixelfx `5294518ce7c72e48b6100a744596e0acf57f2826`、Jeff FX `692db658bed853ffb4258f47852253ffcd51c8a9`、
@@ -437,7 +460,10 @@ node tools/apply-patches.mjs --check
   git -C work/reference/pixelfx fetch --unshallow && git -C work/reference/pixelfx rev-parse a841596
   ```
   `--pinned` 新检出只含锁定 commit；无需全量 46 个仓库即可复验 §10 的代表样本。
-- **进度**：已核查 27 个项目；仍在核查/阻塞的项目：pixel-composer、spritefx、beanfx、pixel-water-demo、pixelbolt、sprite-glow、babylon、playcanvas、shader-particle-engine、effekseer、lottie、spine、rive、rive-react、thebookofshaders、3d-shaders、awesome-creative、awesome-unity-shader、the-forge、shaders。
+- **进度**：已核查 47 个项目；46 个参考项目与自研项目均已核查完成。
+  本地检出：45/46 可用（2 个 blobless-sparse 降级），
+  1 个网络阻塞（pixel-water-demo，未入本地；已用官方 commit + raw 文件核验，重跑命令
+  `node tools/fetch-references.mjs --only pixel-water-demo --pinned --out work/reference`）。
 - **需画廊确认**：① 离线预览的产量/分辨率与存放位置（不入库）；② Codex 三机位是否只取 2D/2.5D；
   ③ AGPL/许可受限项目是否只放链接卡片；④ 自研 3 个特效与上游 244 个的展示分组。
 <!-- catalog:handoff:end -->
