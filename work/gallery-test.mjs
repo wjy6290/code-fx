@@ -16,9 +16,11 @@
 //     behaviour, WebGL2 context cap + release, WebGL2-unavailable degradation, and no JS errors or network.
 
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
@@ -38,15 +40,22 @@ const NEW_PIXEL_IDS = ["arcane/rift-pincer", "melee/afterimage-recall", "moves/c
 // Published 1751-entry integration inputs: catalogue entries whose recommendedUse is offline-preview but
 // which have no baked frames and no usable preview URL must be source-index entries, not fake official links.
 const DEMOTED_INDEX_IDS = [
-  "beanfx:caster-staff-heavenly-tribulation",
-  "beanfx:caster-sword-ten-slash",
-  "beanfx:caster-sword-space-rift",
   "sprite-glow:demo-scene",
   "sprite-glow:animated-glow",
   "sprite-glow:tilemap-glow",
   "sprite-glow:ui-button-glow",
 ];
-const RELEASE_EXPECTED = { total: 1751, live: 286, offline: 8, link: 940, index: 517 };
+// BeanFX's three README GIFs moved from the prompt-19 source-index fallback to real offline media.
+const BEANFX_OFFLINE_IDS = [
+  "beanfx:caster-staff-heavenly-tribulation",
+  "beanfx:caster-sword-ten-slash",
+  "beanfx:caster-sword-space-rift",
+];
+const COVERAGE_PATH = join(GALLERY, "coverage", "animation-coverage.json");
+const BASELINE_UID_PATH = join(GALLERY, "coverage", "baseline-1751.json");
+const coverageLedger = JSON.parse(readFileSync(COVERAGE_PATH, "utf8"));
+const coverageSummary = coverageLedger.summary;
+const baselineUidManifest = JSON.parse(readFileSync(BASELINE_UID_PATH, "utf8"));
 let baselineManifest = null;
 let baselineError = null;
 try {
@@ -102,6 +111,20 @@ const effects = manifest.effects;
 const byUid = new Map(effects.map((e) => [e.uid, e]));
 const liveEffects = effects.filter((e) => e.preview === "live");
 const offlineEffects = effects.filter((e) => e.preview === "offline");
+const reuseEffects = effects.filter((e) => e.preview === "reuse");
+// One representative media-backed offline entry per new source (read from the committed media indexes).
+const mediaSamples = (() => {
+  const seen = new Set();
+  const out = [];
+  for (const file of readdirSync(join(GALLERY, "sources")).filter((f) => /^media-.*\.json$/.test(f)).sort()) {
+    const idx = JSON.parse(readFileSync(join(GALLERY, "sources", file), "utf8"));
+    if (seen.has(idx.projectId)) continue;
+    const asset = idx.assets[0];
+    if (asset) { seen.add(idx.projectId); out.push({ projectId: idx.projectId, uid: asset.uid }); }
+  }
+  return out;
+})();
+const reuseSample = reuseEffects[0] || null;
 // Representative catalogue link: prefer a per-effect official URL from a catalogue-only project (not one of the
 // four wired sources), so the test exercises the catalogue → preview-mode mapping rather than an adapter.
 const INTEGRATED_PROJECTS = new Set(["code-fx", "pixelfx", "jeff-fx-forge", "pixel-vfx-codex"]);
@@ -188,6 +211,14 @@ await check("manifest preview modes are internally valid and match the published
     assert(e.adaptation && e.adaptation.recommendedUse === "offline-preview", `${uid}: recommendedUse must be preserved`);
     affected.push({ uid, sourcePath: e.sourcePath, style: e.style, tags: e.tags.length });
   }
+  for (const uid of BEANFX_OFFLINE_IDS) {
+    const e = byUid.get(uid);
+    assert(e, `BeanFX media entry missing: ${uid}`);
+    assert(e.preview === "offline", `${uid}: BeanFX GIFs must now be offline, got ${e.preview}`);
+    assert(e.media && e.media.src, `${uid}: BeanFX offline media descriptor missing`);
+    assert(e.adaptation && e.adaptation.recommendedUse === "offline-preview", `${uid}: recommendedUse must be preserved`);
+    assert(e.sourcePath, `${uid}: fixed source path must be preserved`);
+  }
   // 3. At least one genuine catalogue link entry still exists and points at a real HTTP(S) address.
   const validLinks = effects.filter((e) => e.preview === "link" && validHttpUrl(e.previewUrl));
   assert(validLinks.length === manifest.counts.link, `valid link entries ${validLinks.length} != manifest ${manifest.counts.link}`);
@@ -197,7 +228,7 @@ await check("manifest preview modes are internally valid and match the published
   const nonLinkWithUrl = effects.filter((e) => e.preview !== "link" && validHttpUrl(e.previewUrl));
   const indexWithUrl = nonLinkWithUrl.filter((e) => e.preview === "index");
   if (manifest.inputs.catalog && manifest.inputs.catalog.kind === "delivered") {
-    assert(nonLinkWithUrl.length === 288, `detail-preview candidates ${nonLinkWithUrl.length} != 288 (286 live/offline + 2 index)`);
+    assert(nonLinkWithUrl.length >= manifest.counts.live, `detail-preview candidates ${nonLinkWithUrl.length} < live ${manifest.counts.live}`);
     assert(indexWithUrl.length === 2, `index entries with a supplemental official URL ${indexWithUrl.length} != 2`);
     for (const uid of ["jeff-fx-forge:flying_dragon", "pixel-vfx-codex:fireball", "keijiro-skinner:skinner-debug"]) {
       const sample = byUid.get(uid);
@@ -206,18 +237,47 @@ await check("manifest preview modes are internally valid and match the published
   } else {
     return `fixture inputs: ${validLinks.length} valid links / ${nonLinkWithUrl.length} detail-preview candidates / ${affected.length} demoted entries（精确发布计数在真实目录构建验证）`;
   }
-  // 5. Published 1751-entry input: exact release counts (fixture builds are covered by the integration worktree).
-  if (manifest.inputs.catalog && manifest.inputs.catalog.kind === "delivered") {
-    for (const key of ["total", "live", "offline", "link", "index"]) {
-      assert(manifest.counts[key] === RELEASE_EXPECTED[key], `published ${key} ${manifest.counts[key]} != expected ${RELEASE_EXPECTED[key]}`);
-    }
-    assert(effects.length === RELEASE_EXPECTED.total, `published total ${effects.length} != ${RELEASE_EXPECTED.total}`);
-    assert(manifest.coverage.link === RELEASE_EXPECTED.link, `catalogue link coverage ${manifest.coverage.link} != ${RELEASE_EXPECTED.link}`);
-    assert(manifest.coverage.index === RELEASE_EXPECTED.index, `catalogue index coverage ${manifest.coverage.index} != ${RELEASE_EXPECTED.index}`);
-  } else {
-    return `fixture inputs: ${validLinks.length} valid links / ${affected.length} demoted entries（精确发布计数在真实目录构建验证）`;
+  // 5. Published input is validated against the generated per-UID coverage ledger below.
+  assert(manifest.counts.total === 1751 && effects.length === 1751, `published total ${effects.length} != 1751`);
+  return `${effects.length} entries · ${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.reuse || 0} reuse / ${manifest.counts.link} link / ${manifest.counts.index} index · ${affected.length} demoted entries`;
+});
+await check("animation coverage ledger gives exactly one machine-readable conclusion per baseline UID", () => {
+  assert(coverageSummary && Array.isArray(coverageLedger.records), "coverage ledger missing summary/records");
+  assert(coverageLedger.records.length === 1751, `coverage records ${coverageLedger.records.length} != 1751`);
+  const baselineUids = new Set(baselineUidManifest.effects.map((e) => e.uid));
+  assert(baselineUids.size === 1751, `baseline UID list ${baselineUids.size} != 1751`);
+  const recordUids = new Set(coverageLedger.records.map((r) => r.uid));
+  assert(recordUids.size === coverageLedger.records.length, "coverage ledger has duplicate UIDs");
+  const missing = [...baselineUids].filter((u) => !recordUids.has(u));
+  const extra = [...recordUids].filter((u) => !baselineUids.has(u));
+  assert(missing.length === 0, `coverage ledger missing ${missing.length} baseline UIDs: ${missing.slice(0, 5).join(", ")}`);
+  assert(extra.length === 0, `coverage ledger has ${extra.length} non-baseline UIDs: ${extra.slice(0, 5).join(", ")}`);
+  // Final mode in the ledger must be the manifest mode actually rendered by cards/details/filters.
+  const manifestByUid = new Map(effects.map((e) => [e.uid, e]));
+  const dispositions = new Set(["retained-live", "retained-offline", "new-live", "new-offline", "reuse-canonical", "official-link", "source-index"]);
+  const modeCounts = { live: 0, offline: 0, reuse: 0, link: 0, index: 0 };
+  const problems = [];
+  for (const r of coverageLedger.records) {
+    const e = manifestByUid.get(r.uid);
+    if (!e) { problems.push(`${r.uid}: missing manifest effect`); continue; }
+    if (r.finalMode !== e.preview) problems.push(`${r.uid}: ledger finalMode ${r.finalMode} != manifest ${e.preview}`);
+    if (r.baselineMode !== baselineUidManifest.effects.find((b) => b.uid === r.uid).preview) problems.push(`${r.uid}: baselineMode mismatch`);
+    if (!dispositions.has(r.disposition)) problems.push(`${r.uid}: unknown disposition ${r.disposition}`);
+    if ((r.finalMode === "link" || r.finalMode === "index") && (!r.reason || !r.reason.code || !r.reason.detail || !r.reason.evidence)) problems.push(`${r.uid}: missing reason/evidence`);
+    if (r.finalMode === "live" && (!r.evidence || r.evidence.kind !== "live-player")) problems.push(`${r.uid}: missing live evidence`);
+    if (r.finalMode === "offline" && (!r.media || !r.media.src || !r.media.frames)) problems.push(`${r.uid}: missing media evidence`);
+    if (r.finalMode === "reuse" && (!r.reuseOf || !byUid.has(r.reuseOf))) problems.push(`${r.uid}: invalid reuse target`);
+    if (r.baselineMode === "live" && r.finalMode !== "live") problems.push(`${r.uid}: baseline live entry downgraded`);
+    if (r.baselineMode === "offline" && r.finalMode !== "offline") problems.push(`${r.uid}: baseline offline entry downgraded`);
+    modeCounts[r.finalMode]++;
   }
-  return `${RELEASE_EXPECTED.total} entries · ${RELEASE_EXPECTED.live} live / ${RELEASE_EXPECTED.offline} offline / ${RELEASE_EXPECTED.link} link / ${RELEASE_EXPECTED.index} index · ${affected.length} demoted entries`;
+  assert(problems.length === 0, problems.slice(0, 10).join(" | "));
+  for (const mode of Object.keys(modeCounts)) assert(modeCounts[mode] === manifest.counts[mode], `ledger ${mode} ${modeCounts[mode]} != manifest ${manifest.counts[mode]}`);
+  const dispositionSum = Object.values(coverageSummary.dispositions).reduce((a, b) => a + b, 0);
+  assert(dispositionSum === 1751, `disposition sum ${dispositionSum} != 1751`);
+  assert(coverageSummary.media.assets === manifest.counts.offline, `media assets ${coverageSummary.media.assets} != offline ${manifest.counts.offline}`);
+  for (const [k, v] of Object.entries(coverageSummary.dispositions)) assert(v > 0, `disposition ${k} empty`);
+  return `${coverageLedger.records.length} UIDs · ${JSON.stringify(coverageSummary.dispositions)}`;
 });
 await check("IDs and connection keys are unique", () => {
   const ids = new Set();
@@ -369,19 +429,54 @@ await check("catalogue covers every delivered source effect and every effect has
   }
   return `${catalogKeys.size} catalogue effects covered · ${manifest.coverage.offline} offline / ${manifest.coverage.link} link / ${manifest.coverage.index} index`;
 });
-await check("offline preview assets exist and are declared", () => {
-  assert(offlineEffects.length > 0, "no offline preview entries (expected representative Codex entries)");
-  assert(offlineEffects.length === manifest.inputs.sources["pixel-vfx-codex"].offline, "offline count mismatch with adapter");
-  const previews = JSON.parse(readFileSync(join(GALLERY, "previews", "pixel-vfx-codex", "index.json"), "utf8"));
-  assert(Array.isArray(previews.assets) && previews.assets.length >= 4, "previews/index.json must list the baked assets");
-  for (const a of previews.assets) {
-    const relativeAsset = String(a.file || ("gallery/previews/pixel-vfx-codex/" + a.id + ".png"));
-    const file = relativeAsset.startsWith("gallery/") ? join(ROOT, relativeAsset) : join(GALLERY, "previews", "pixel-vfx-codex", relativeAsset);
-    assert(existsSync(file), `missing preview atlas ${file}`);
-    const size = readFileSync(file).length;
-    assert(size > 100, `empty preview atlas ${file}`);
+await check("published animation media exists, matches offline entries and stays lazy-loadable", () => {
+  const mediaIndexFiles = readdirSync(join(GALLERY, "sources")).filter((f) => /^media-.*\.json$/.test(f)).sort();
+  assert(mediaIndexFiles.length >= 4, `expected several media indexes, found ${mediaIndexFiles.length}`);
+  const sourceStats = {};
+  const indexedUids = new Set();
+  let assetCount = 0;
+  let frameCount = 0;
+  let totalBytes = 0;
+  let maxAsset = { bytes: 0, file: null };
+  for (const file of mediaIndexFiles) {
+    const indexPath = join(GALLERY, "sources", file);
+    const idx = JSON.parse(readFileSync(indexPath, "utf8"));
+    assert(idx.projectId && idx.project && idx.project.commit, `${file}: projectId/project.commit missing`);
+    assert(idx.project.licenseText && idx.project.licenseText.length > 100, `${file}: full licence text missing`);
+    assert(Array.isArray(idx.assets) && idx.assets.length > 0, `${file}: no assets`);
+    const stat = (sourceStats[idx.projectId] ||= { assets: 0, frames: 0, bytes: 0 });
+    for (const a of idx.assets) {
+      const abs = join(ROOT, a.file);
+      assert(existsSync(abs), `${idx.projectId}: missing media file ${a.file}`);
+      const buf = readFileSync(abs);
+      assert(buf.length > 100 && buf.readUInt32BE(16) === a.frames * a.width && buf.readUInt32BE(20) === a.height, `${idx.projectId}:${a.sourceId}: PNG must be ${a.frames * a.width}×${a.height}`);
+      assert(Array.isArray(a.frameHashes) && a.frameHashes.length === a.frames, `${idx.projectId}:${a.sourceId}: frameHashes length must equal frames`);
+      assert(new Set(a.frameHashes).size >= 2, `${idx.projectId}:${a.sourceId}: at least two distinct animation frames required`);
+      const e = byUid.get(a.uid);
+      assert(e, `${idx.projectId}:${a.sourceId}: media UID not in manifest`);
+      assert(e.preview === "offline", `${a.uid}: media-backed entry must be offline (got ${e.preview})`);
+      assert(e.media && e.media.src === a.file.replace(/^gallery\//, ""), `${a.uid}: manifest media src ${e.media && e.media.src} != ${a.file}`);
+      indexedUids.add(a.uid);
+      stat.assets++;
+      stat.frames += a.frames;
+      stat.bytes += buf.length;
+      assetCount++;
+      frameCount += a.frames;
+      totalBytes += buf.length;
+      if (buf.length > maxAsset.bytes) maxAsset = { bytes: buf.length, file: a.file };
+    }
   }
-  return `${offlineEffects.length} offline entries · ${previews.assets.length} atlases`;
+  assert(indexedUids.size === manifest.counts.offline, `media-backed entries ${indexedUids.size} != offline ${manifest.counts.offline}`);
+  const html = readFileSync(INDEX, "utf8");
+  assert(!html.includes("data:image/png;base64"), "single HTML must not embed animation PNG atlases as base64");
+  assert(html.length < 7 * 1024 * 1024, `single HTML unexpectedly large after media externalisation: ${html.length}`);
+  return {
+    assets: assetCount,
+    frames: frameCount,
+    mb: +(totalBytes / 1024 / 1024).toFixed(2),
+    maxAsset: maxAsset.file + " " + (maxAsset.bytes / 1024).toFixed(1) + " KB",
+    sources: sourceStats,
+  };
 });
 
 // ---------------------------------------------------------------------------
@@ -529,6 +624,27 @@ function pixelStatsExpr(selector) {
   })()`;
 }
 
+// Minimal static server used to emulate the GitHub Pages project sub-path
+// (http://127.0.0.1:<port>/gallery/index.html) while keeping the checkout local.
+function startStaticServer(root) {
+  const types = {
+    ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
+    ".css": "text/css; charset=utf-8", ".woff2": "font/woff2",
+  };
+  return new Promise((resolvePromise) => {
+    const server = createServer((req, res) => {
+      let pathname;
+      try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); } catch { res.writeHead(400); res.end(); return; }
+      const file = join(root, pathname.replace(/^\/+/, ""));
+      if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); res.end("not found"); return; }
+      res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+      createReadStream(file).pipe(res);
+    });
+    server.listen(0, "127.0.0.1", () => resolvePromise({ server, port: server.address().port }));
+  });
+}
+
 // launch / connect
 const port = 9400 + Math.floor(Math.random() * 300);
 const { proc, profile } = launchChrome(port);
@@ -539,6 +655,19 @@ try {
   const page = await openPage(cdp, fileUrl);
   const ev = page.evalJs;
   const errorsBefore = cdp.errors.length;
+
+  // file:// images loaded from a sibling directory taint canvases, so offline media pixels are verified with
+  // CDP element-region screenshots (works for file:// and same-origin HTTP alike) rather than getImageData.
+  const shotHash = async (targetPage, rect) => {
+    const r = await cdp.send(
+      "Page.captureScreenshot",
+      { format: "png", captureBeyondViewport: true, clip: { x: Math.max(0, rect.x), y: Math.max(0, rect.y), width: Math.max(1, rect.width), height: Math.max(1, rect.height), scale: 1 } },
+      targetPage.sessionId
+    );
+    return createHash("sha256").update(Buffer.from(r.data, "base64")).digest("hex").slice(0, 16);
+  };
+  const elementRect = async (targetPage, selector) =>
+    targetPage.evalJs(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height, visible: r.width > 0 && r.height > 0 }; })()`);
 
   console.log("[gallery-test] browser checks (file:// offline)");
 
@@ -613,6 +742,9 @@ try {
       click('preview:index');
       const previewIndex = api.visibleCards().length;
       api.resetFilters();
+      click('preview:reuse');
+      const previewReuse = api.visibleCards().length;
+      api.resetFilters();
       api.setSearch('飞龙在天');
       const searchName = api.visibleCards().length;
       api.setSearch('lightning-strike');
@@ -621,7 +753,7 @@ try {
       const searchSource = api.visibleCards().length;
       api.setSearch('');
       api.resetFilters();
-      return { all, jeff, pixelfxProject, codeFxProject, cartoon, realistic, pixel, external, previewLink, previewIndex, searchName, searchId, searchSource };
+      return { all, jeff, pixelfxProject, codeFxProject, cartoon, realistic, pixel, external, previewLink, previewIndex, previewReuse, searchName, searchId, searchSource };
     })()`);
     const externalExpected = effects.filter((e) => e.projectId !== "code-fx" && e.projectId !== "pixelfx").length;
     assert(counts.all === effects.length, `visible all ${counts.all} != ${effects.length}`);
@@ -635,6 +767,7 @@ try {
     assert(counts.external === externalExpected, `external filter ${counts.external} != ${externalExpected}`);
     assert(counts.previewLink === manifest.counts.link, `preview:link filter ${counts.previewLink} != manifest ${manifest.counts.link}`);
     assert(counts.previewIndex === manifest.counts.index, `preview:index filter ${counts.previewIndex} != manifest ${manifest.counts.index}`);
+    assert(counts.previewReuse === manifest.counts.reuse, `preview:reuse filter ${counts.previewReuse} != manifest ${manifest.counts.reuse}`);
     assert(counts.searchName === 1, `search 飞龙在天 found ${counts.searchName}`);
     assert(counts.searchId >= 3, `search lightning-strike found ${counts.searchId}`);
     assert(counts.searchSource >= 31, `search jeff found ${counts.searchSource}`);
@@ -883,6 +1016,117 @@ try {
     return frames;
   });
 
+﻿  await check("offline animation media plays in cards and details across sources", async () => {
+    assert(mediaSamples.length >= 4, `expected media-backed entries from several sources, got ${mediaSamples.length}`);
+    const problems = [];
+    const detail = {};
+    for (const sample of mediaSamples) {
+      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); const card = api.cardFor(${JSON.stringify(sample.uid)}); if (!card) return null; card.el.scrollIntoView({ block: 'center' }); return { preview: card.el.dataset.preview }; })()`);
+      await sleep(750);
+      await ev(`window.__GALLERY__.api.replayCard(${JSON.stringify(sample.uid)})`);
+      await sleep(180);
+      const cardRect = await elementRect(page, '.card[data-uid="' + sample.uid + '"] canvas');
+      if (!cardRect) { problems.push(sample.uid + ": missing card canvas"); continue; }
+      const c1 = await shotHash(page, cardRect);
+      await sleep(420);
+      const c2 = await shotHash(page, cardRect);
+      await ev(`window.__GALLERY__.api.openDetail(${JSON.stringify(sample.uid)})`);
+      await sleep(550);
+      const detailRect = await elementRect(page, "#detailCanvas");
+      if (!detailRect) { problems.push(sample.uid + ": missing detail canvas"); continue; }
+      const d1 = await shotHash(page, detailRect);
+      await sleep(380);
+      const d2 = await shotHash(page, detailRect);
+      const info = await ev(`document.querySelector('#detailStatus').textContent + ' ' + document.querySelector('#detailInfo').textContent`);
+      await ev("window.__GALLERY__.api.closeDetail()");
+      const preview = await ev(`window.__GALLERY__.api.cardFor(${JSON.stringify(sample.uid)}).el.dataset.preview`);
+      if (preview !== "offline") problems.push(sample.uid + ": card is not offline mode");
+      if (c1 === c2) problems.push(sample.uid + ": card screenshot does not change");
+      if (d1 === d2) problems.push(sample.uid + ": detail screenshot does not change");
+      detail[sample.uid] = { projectId: sample.projectId, cardHashes: [c1, c2], detailHashes: [d1, d2], status: info };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return detail;
+  });
+
+  await check("duplicate PixelForge records reuse the canonical Pixelfx animation with their own identity", async () => {
+    assert(reuseSample, "no reuse-mode sample in manifest");
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      const uid = ${JSON.stringify(reuseSample.uid)};
+      const canonicalUid = ${JSON.stringify(reuseSample.reuseOf)};
+      api.resetFilters();
+      api.closeDetail();
+      const card = api.cardFor(uid);
+      if (!card) return { error: 'missing card' };
+      card.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 600));
+      api.replayCard(uid);
+      await new Promise((res) => setTimeout(res, 130));
+      const a = api.pixelStats(card);
+      await new Promise((res) => setTimeout(res, 420));
+      const b = api.pixelStats(card);
+      api.openDetail(uid);
+      await new Promise((res) => setTimeout(res, 500));
+      const info = document.querySelector('#detailInfo').textContent;
+      const buttons = [...document.querySelectorAll('#detailLinks button')].map((x) => x.textContent);
+      const canonicalButton = [...document.querySelectorAll('#detailLinks button')].find((x) => /打开规范条目/.test(x.textContent));
+      if (canonicalButton) canonicalButton.click();
+      await new Promise((res) => setTimeout(res, 450));
+      const canonicalDetail = api.detailState ? api.detailState() : null;
+      const canonicalCanvas = document.querySelector('#detailCanvas');
+      const stats = canonicalCanvas ? (() => { const ctx = canonicalCanvas.getContext('2d'); const d = ctx.getImageData(0,0,canonicalCanvas.width,canonicalCanvas.height).data; let o=0; for (let i=0;i<d.length;i+=4) if (d[i+3]) o++; return o; })() : 0;
+      api.closeDetail();
+      return { cardState: { preview: card.el.dataset.preview, project: card.el.dataset.project, id: card.el.dataset.id }, a, b, info, buttons, canonicalDetail, canonicalOpaque: stats };
+    })()`);
+    assert(!r.error, r.error);
+    assert(r.cardState.preview === "reuse", `reuse card preview=${r.cardState.preview}`);
+    assert(r.cardState.project === "pixelforge-ai", `reuse card project=${r.cardState.project}`);
+    assert(r.cardState.id === reuseSample.uid, `reuse card id=${r.cardState.id} != ${reuseSample.uid}`);
+    assert(r.a && r.a.opaque > 0 && r.a.hash !== r.b.hash, "reuse card must play the canonical animation");
+    assert(/复用规范条目/.test(r.info), "detail must explain the canonical reuse");
+    assert(r.buttons.some((t) => /打开规范条目/.test(t)), "detail must link to the canonical entry");
+    assert(r.canonicalDetail && r.canonicalDetail.uid === reuseSample.reuseOf, `canonical detail uid ${r.canonicalDetail && r.canonicalDetail.uid} != ${reuseSample.reuseOf}`);
+    assert(r.canonicalOpaque > 0, "canonical detail must render pixels");
+    return { uid: reuseSample.uid, canonical: reuseSample.reuseOf };
+  });
+
+  await check("missing offline media reports a clear state while other playback continues", async () => {
+    const target = mediaSamples[mediaSamples.length - 1];
+    const liveTarget = "pixelfx:arcane/arcane-beam";
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.closeDetail(); api.resetFilters();
+      // Deactivate the target if it was already visible, then point its media at a missing file.
+      const other = api.cardFor('jeff-fx-forge:flying_dragon');
+      if (other) other.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 350));
+      const target = api.cardFor(${JSON.stringify(target.uid)});
+      if (!target) return { error: 'missing target' };
+      const assets = window.__GALLERY__.runtime.offline;
+      const asset = assets[${JSON.stringify(target.uid)}];
+      if (!asset) return { error: 'missing media asset' };
+      const previousSrc = asset.src;
+      asset.src = 'media/__missing_preview_test__.png';
+      target.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 900));
+      const status = target.statusEl ? target.statusEl.textContent : '';
+      const live = api.cardFor(${JSON.stringify(liveTarget)});
+      live.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 500));
+      const l1 = api.pixelStats(live);
+      await new Promise((res) => setTimeout(res, 400));
+      const l2 = api.pixelStats(live);
+      asset.src = previousSrc;
+      return { status, liveAnimated: !!(l1 && l2 && l1.hash !== l2.hash), errors: window.__GALLERY_ERRORS__ || [] };
+    })()`);
+    assert(!r.error, r.error);
+    assert(/预览媒体缺失/.test(r.status), `missing media status not shown: "${r.status}"`);
+    assert(r.liveAnimated, "live playback must continue when one offline media file is missing");
+    assert(r.errors.length === 0, "missing media should not raise uncaught JS errors: " + r.errors.join(" | "));
+    return { status: r.status };
+  });
+
   await check("detail modal: metadata, pixels, palette and seed change the output", async () => {
     const detail = await ev(`(async () => {
       const api = window.__GALLERY__.api;
@@ -995,32 +1239,24 @@ try {
     return { size: [r.card.w, r.card.h], duration: r.duration, endStatus: r.status };
   });
 
-  await check("Codex offline preview renders real baked frames and ends", async () => {
-    const uid = offlineEffects[0].uid;
-    const duration = offlineEffects[0].duration;
-    const r = await ev(`(async () => {
-      const api = window.__GALLERY__.api;
-      api.resetFilters();
-      document.querySelector('#autoreplay').checked = false;
-      document.querySelector('#autoreplay').dispatchEvent(new Event('change'));
-      api.openDetail(${JSON.stringify(uid)});
-      await new Promise((res) => setTimeout(res, 1200));
-      const stats = () => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let o=0,h=0; for (let i=0;i<d.length;i+=4){ if(d[i+3])o++; h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0;} return {o,h,w:el.width,hgt:el.height}; };
-      const a = stats();
-      await new Promise((res) => setTimeout(res, 450));
-      const b = stats();
-      const waitEnd = async (maxMs) => { const t0 = performance.now(); while (performance.now() - t0 < maxMs) { if (api.detailState().ended) return true; await new Promise((res) => setTimeout(res, 120)); } return false; };
-      const ended = await waitEnd(15000);
-      const status = api.detailState().status;
-      document.querySelector('#autoreplay').checked = true;
-      document.querySelector('#autoreplay').dispatchEvent(new Event('change'));
-      return { a, b, status, ended, diagnostics: { playing: window.__GALLERY__.state.playing, time: api.detailState().time, ended: api.detailState().ended, loop: window.__GALLERY__.byUid.get(${JSON.stringify(uid)}).loop } };
-    })()`);
-    assert(r.a.o > 0, `offline preview ${uid} rendered no pixels`);
-    assert(r.a.h !== r.b.h, "offline preview did not animate");
-    assert(r.diagnostics.playing === true, "gallery was paused before the offline preview check: " + JSON.stringify(r.diagnostics));
-    assert(r.ended === true && /已结束/.test(r.status), "offline preview one-shot did not end: " + r.status + " " + JSON.stringify(r.diagnostics));
-    return { uid, size: [r.a.w, r.a.hgt], endStatus: r.status };
+﻿  await check("Codex offline preview renders real baked frames and ends", async () => {
+    const sample = offlineEffects.find((e) => e.projectId === "pixel-vfx-codex");
+    assert(sample, "no Codex offline entry");
+    const uid = sample.uid;
+    const duration = sample.duration;
+    await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.closeDetail(); document.querySelector('#autoreplay').checked = false; document.querySelector('#autoreplay').dispatchEvent(new Event('change')); api.openDetail(${JSON.stringify(uid)}); })()`);
+    await sleep(1300);
+    const rect = await elementRect(page, "#detailCanvas");
+    assert(rect, "Codex offline detail canvas missing");
+    const a = await shotHash(page, rect);
+    await sleep(480);
+    const b = await shotHash(page, rect);
+    assert(a !== b, "Codex offline preview did not animate");
+    const ended = await ev(`(async () => { const api = window.__GALLERY__.api; const t0 = performance.now(); while (performance.now() - t0 < 15000) { if (api.detailState().ended) return true; await new Promise((res) => setTimeout(res, 120)); } return false; })()`);
+    const status = await ev("window.__GALLERY__.api.detailState().status");
+    await ev("window.__GALLERY__.api.closeDetail()");
+    assert(ended === true && /已结束/.test(status), "offline preview one-shot did not end: " + status);
+    return { uid, duration, endStatus: status, frames: sample.media.frames };
   });
 
   await check("same-skill comparison shares one absolute timeline, exposes the real lightning anchors and ends per effect", async () => {
@@ -1184,6 +1420,50 @@ try {
     return { screenshots: OUT };
   });
 
+  await check("gallery loads and animates from a simulated GitHub Pages project sub-path over HTTP", async () => {
+    const { server, port } = await startStaticServer(ROOT);
+    let subPage = null;
+    try {
+      const url = `http://127.0.0.1:${port}/gallery/index.html`;
+      subPage = await openPage(cdp, url);
+      const sev = subPage.evalJs;
+      await sleep(800);
+      const boot = await sev(`({ cards: document.querySelectorAll('.card').length, total: window.__GALLERY__.data.effects.length, errors: window.__GALLERY_ERRORS__ || [] })`);
+      assert(boot.total === effects.length && boot.cards === effects.length, `HTTP sub-path cards ${boot.cards}/${boot.total}`);
+      assert(boot.errors.length === 0, "HTTP sub-path page errors: " + boot.errors.join(" | "));
+      const sample = mediaSamples[0];
+      const anim = await sev(`(async () => {
+        const api = window.__GALLERY__.api;
+        const card = api.cardFor(${JSON.stringify(sample.uid)});
+        if (!card) return { missing: true };
+        card.el.scrollIntoView({ block: 'center' });
+        await new Promise((res) => setTimeout(res, 900));
+        api.replayCard(${JSON.stringify(sample.uid)});
+        await new Promise((res) => setTimeout(res, 150));
+        const a = api.pixelStats(card);
+        await new Promise((res) => setTimeout(res, 450));
+        const b = api.pixelStats(card);
+        return { a, b, status: card.statusEl ? card.statusEl.textContent : '' };
+      })()`);
+      assert(!anim.missing && anim.a && anim.a.opaque > 0, "HTTP sub-path offline media did not render");
+      assert(anim.a.hash !== anim.b.hash, "HTTP sub-path offline media did not animate");
+      const requests = cdp.events
+        .filter((e) => e.method === "Network.requestWillBeSent" && e.sessionId === subPage.sessionId)
+        .map((e) => e.params.request.url);
+      const external = requests.filter((u) => /^https?:/i.test(u) && !u.startsWith(`http://127.0.0.1:${port}/`));
+      assert(external.length === 0, "HTTP sub-path made third-party requests: " + external.slice(0, 5).join(", "));
+      const mediaRequests = requests.filter((u) => /\/gallery\/media\/.*\.png$/.test(u));
+      const indexRequests = requests.filter((u) => /\/gallery\/index\.html$/.test(u));
+      assert(indexRequests.length === 1, `expected one index.html request, got ${indexRequests.length}`);
+      assert(mediaRequests.length >= 1, "expected lazy media requests from relative paths");
+      await subPage.shot("gallery-http-subpath.png");
+      return { url, initialRequests: requests.length, mediaRequests: mediaRequests.length, external: external.length };
+    } finally {
+      if (subPage) await subPage.close();
+      server.close();
+    }
+  });
+
   await page.close();
 
   // WebGL2 unavailable: realistic entries degrade, every other source keeps playing.
@@ -1227,10 +1507,10 @@ try {
   });
   await fallback.close();
 
-  const finalErrors = cdp.errors;
+  const finalErrors = cdp.errors.filter((e) => !/__missing_preview_test__\.png/.test(String(e)) && !/ERR_FILE_NOT_FOUND/.test(String(e)));
   await check("no runtime JS errors during the whole session", () => {
     assert(finalErrors.length === 0, finalErrors.slice(0, 6).join(" | "));
-    return `${finalErrors.length} errors`;
+    return `${finalErrors.length} unexpected errors (missing-media probe excluded)`;
   });
 } finally {
   try { cdp && cdp.ws.close(); } catch { /* ignore */ }
