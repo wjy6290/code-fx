@@ -2,8 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>code-fx · pixelfx 特效画廊</title>
+<title>code-fx · 多来源特效画廊</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="gallery/build.mjs">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 fill=%22%230b0a10%22/><rect x=%223%22 y=%223%22 width=%224%22 height=%224%22 fill=%22%23ff7a3c%22/><rect x=%229%22 y=%229%22 width=%224%22 height=%224%22 fill=%22%237fd1ff%22/></svg>">
 <style>
   :root {
@@ -19,18 +20,15 @@
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
-  body {
-    font: 13px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif;
-    padding-bottom: 40px;
-  }
+  body { font: 13px/1.5 -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, sans-serif; padding-bottom: 40px; }
   a { color: var(--accent-2); }
   header {
     position: sticky; top: 0; z-index: 30;
     display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
-    padding: 10px 18px; background: rgba(11, 10, 16, .92);
+    padding: 10px 18px; background: rgba(11, 10, 16, .94);
     border-bottom: 1px solid var(--line); backdrop-filter: blur(8px);
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .brand h1 { font-size: 17px; margin: 0; letter-spacing: .5px; }
   .brand h1 span { color: var(--accent); }
   .brand .sub { color: var(--dim); font-size: 12px; }
@@ -39,19 +37,16 @@
     font: inherit; color: var(--text); background: var(--panel-2);
     border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; outline: none;
   }
-  input[type="text"] { width: 300px; }
+  input[type="text"] { width: 320px; }
   input[type="text"]:focus, select:focus, input[type="number"]:focus { border-color: var(--accent-2); }
   button { cursor: pointer; }
   button:hover { border-color: var(--accent-2); }
   label.chk { display: inline-flex; gap: 5px; align-items: center; color: var(--dim); cursor: pointer; }
-  #tags {
-    display: flex; flex-direction: column; gap: 6px;
-    padding: 10px 18px; border-bottom: 1px solid var(--line); background: #0e0c15;
-  }
+  #tags { display: flex; flex-direction: column; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--line); background: #0e0c15; }
   .group { display: flex; gap: 10px; align-items: flex-start; }
   .group .glabel { flex: 0 0 62px; color: var(--dim); font-size: 12px; padding-top: 4px; }
   .group .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .group.scroll .chips { max-height: 72px; overflow-y: auto; }
+  .group.scroll .chips { max-height: 88px; overflow-y: auto; }
   .chip {
     padding: 3px 8px; font-size: 12px; border-radius: 999px;
     background: var(--panel); border: 1px solid var(--line); color: var(--dim);
@@ -59,8 +54,10 @@
   .chip:hover { color: var(--text); border-color: #45405c; }
   .chip.on { background: #2a1a12; border-color: var(--accent); color: #ffc9a6; }
   .chip.small { font-size: 11px; }
-  .bar { display: flex; gap: 16px; align-items: center; padding: 10px 18px; color: var(--dim); font-size: 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 10px 18px; color: var(--dim); font-size: 12px; }
   .bar .tip { margin-left: auto; }
+  #webglStatus { color: var(--dim); }
+  #webglStatus.warn { color: #ffb0a0; }
   #grid {
     display: grid; gap: 14px; padding: 0 18px 20px;
     grid-template-columns: repeat(auto-fill, minmax(max(210px, calc(var(--zoom) * 104px)), 1fr));
@@ -76,64 +73,114 @@
     display: flex; align-items: center; justify-content: center; overflow: hidden;
     cursor: zoom-in; border-bottom: 1px solid var(--line);
   }
-  .thumb canvas {
-    max-width: 100%; max-height: 100%; width: auto; height: auto;
-    image-rendering: pixelated; display: block;
+  .thumb canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; display: block; }
+  .card[data-style="pixel"] .thumb canvas { image-rendering: pixelated; }
+  .thumb canvas:not(:last-child) { display: block; }
+  .media {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; background: radial-gradient(circle at 50% 40%, #2a2038, #0b0912 70%); text-align: center; padding: 8px;
   }
+  .media.link { background: radial-gradient(circle at 50% 40%, #1e3a44, #0a1016 70%); }
+  .media.index { background: radial-gradient(circle at 50% 40%, #332a1c, #0f0c08 70%); }
+  .media-style { font-size: 10px; letter-spacing: 2px; color: var(--dim); text-transform: uppercase; }
+  .media-name { font-size: 12px; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .media-badge { font-size: 10px; color: #ffd9c5; border: 1px solid #5a3726; border-radius: 999px; padding: 1px 8px; }
+  .media-status {
+    position: absolute; left: 6px; right: 6px; bottom: 6px; font-size: 10.5px; color: #ffd9c5;
+    background: rgba(20, 12, 8, .88); border: 1px solid #5a3726; border-radius: 6px; padding: 2px 6px;
+    display: none; text-align: center;
+  }
+  .media-status.on { display: block; }
   .prog { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent); opacity: .8; }
-  .hint {
-    position: absolute; right: 6px; bottom: 6px; font-size: 11px; color: #ffd9c5;
-    background: rgba(20, 12, 8, .85); border: 1px solid #5a3726; border-radius: 6px;
-    padding: 2px 6px; opacity: 0; transition: opacity .2s; pointer-events: none;
-  }
-  .thumb:hover .hint { opacity: 1; }
   .info { padding: 9px 11px 10px; display: flex; flex-direction: column; gap: 4px; }
   .head { display: flex; gap: 8px; align-items: center; }
   .head h3 { font-size: 13px; margin: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .badges { display: flex; gap: 4px; flex: 0 0 auto; }
-  .badge { font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid; opacity: .9; }
-  .badge.sim { color: #7fd1ff; border-color: #2a4a5e; }
-  .badge.pure { color: #9be08a; border-color: #2d4a2a; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px; flex: 0 0 auto; justify-content: flex-end; }
+  .badge { font-size: 10px; padding: 1px 5px; border-radius: 4px; border: 1px solid; opacity: .95; white-space: nowrap; }
+  .badge.style-pixel { color: #9be08a; border-color: #2d4a2a; }
+  .badge.style-cartoon { color: #ffd54a; border-color: #5e4c1c; }
+  .badge.style-realistic { color: #7fd1ff; border-color: #2a4a5e; }
+  .badge.style-other, .badge.style-unknown { color: #b9b3c9; border-color: #3a3450; }
+  .badge.preview-offline { color: #c9a0ff; border-color: #41325e; }
+  .badge.preview-link { color: #7fe0d1; border-color: #24565a; }
+  .badge.preview-index { color: #d9c48c; border-color: #5a4c24; }
   .badge.loop { color: #c9a0ff; border-color: #41325e; }
-  .badge.act { color: #ff9b6a; border-color: #5e3524; }
-  .badge.once { color: #b9b3c9; border-color: #3a3450; }
   .badge.ours { color: #ffd54a; border-color: #5e4c1c; }
-  .card .id { color: var(--dim); font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
-  .card .desc {
-    margin: 0; color: #a9a2bd; font-size: 11.5px; line-height: 1.45;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .card .foot { display: flex; gap: 10px; color: #6f6885; font-size: 10.5px; margin-top: 1px; }
-  footer { padding: 18px; color: #6f6885; font-size: 11.5px; border-top: 1px solid var(--line); }
+  .badge.variants { color: #ff9b6a; border-color: #5e3524; }
+  .badge.dup { color: #b9b3c9; border-color: #3a3450; }
+  .badge.ok { color: #9be08a; border-color: #2d4a2a; }
+  .badge.warn { color: #ffb0a0; border-color: #5e3524; }
+  .card .id { color: var(--dim); font-size: 11px; font-family: ui-monospace, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .desc { margin: 0; color: #a9a2bd; font-size: 11.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+  .card .foot { display: flex; flex-wrap: wrap; gap: 8px; color: #6f6885; font-size: 10.5px; margin-top: 1px; }
+  .card .foot .src { color: #8d86a3; }
+  /* sources index */
+  #sources { margin: 0 18px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 8px 12px; }
+  #sources summary { cursor: pointer; color: var(--accent-2); font-size: 12.5px; }
+  .srclist { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 320px; overflow-y: auto; }
+  .srcrow { border-top: 1px dashed var(--line); padding-top: 5px; display: flex; flex-direction: column; gap: 2px; }
+  .srchead { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; }
+  .srchead code { color: var(--dim); font-size: 10.5px; }
+  .srclinks { display: flex; gap: 10px; }
+  .srclinks a, .linkbtn { font-size: 11px; color: var(--accent-2); text-decoration: none; }
+  .linkbtn:hover { text-decoration: underline; }
+  .dim { color: var(--dim); }
   /* detail */
-  #detail {
+  #detail, #compare {
     position: fixed; inset: 0; z-index: 60; display: none;
-    align-items: center; justify-content: center; padding: 24px;
-    background: rgba(5, 4, 9, .78);
+    align-items: center; justify-content: center; padding: 20px;
+    background: rgba(5, 4, 9, .8);
   }
-  #detail.on { display: flex; }
-  #detail .panel {
-    position: relative; width: min(880px, 100%); max-height: 92vh; overflow: auto;
+  #detail.on, #compare.on { display: flex; }
+  #detail .panel, #compare .panel {
+    position: relative; width: min(980px, 100%); max-height: 94vh; overflow: auto;
     background: var(--panel); border: 1px solid #3a3350; border-radius: 14px; padding: 18px 20px 16px;
   }
-  #detail h2 { margin: 0 0 4px; font-size: 16px; }
-  #detailCanvas {
-    width: 100%; max-height: 52vh; object-fit: contain; image-rendering: pixelated;
-    background: #07060b; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0;
-  }
+  #detail h2, #compare h2 { margin: 0 0 4px; font-size: 16px; }
+  #detailCanvas { display: block; width: 100%; max-height: 52vh; object-fit: contain; background: #07060b; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  #detailPlaceholder { background: #07060b; border: 1px dashed #3a3350; border-radius: 10px; margin: 10px 0; padding: 22px; text-align: center; }
+  .ph-title { font-size: 15px; margin-bottom: 6px; }
+  .ph-text { color: var(--dim); font-size: 12px; margin-bottom: 12px; }
+  .primary { border-color: var(--accent); color: #ffc9a6; }
   #detailDesc { color: #b3acc7; margin: 6px 0 10px; font-size: 12.5px; }
   #detailInfo { margin: 0 0 10px; padding-left: 18px; color: var(--dim); font-size: 12px; }
-  #detailTags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
-  .detailControls { display: flex; gap: 12px; align-items: center; color: var(--dim); }
-  #detailClose {
+  #detailTags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  #detailLinks { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+  #detailVariants { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 8px; }
+  .vlabel { color: var(--dim); font-size: 12px; }
+  .style-chip.on { border-color: var(--accent); color: #ffc9a6; }
+  #detailStatus { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
+  .detailControls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--dim); }
+  #detailClose, #compareClose {
     position: absolute; right: 10px; top: 8px; border: none; background: transparent;
     color: var(--dim); font-size: 20px; line-height: 1; padding: 4px 8px;
   }
-  #detailClose:hover { color: var(--accent); border: none; }
+  #detailClose:hover, #compareClose:hover { color: var(--accent); border: none; }
+  /* comparison */
+  #comparePanels { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 10px 0; }
+  .cmp-panel { background: #0d0b13; border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .cmp-head { display: flex; flex-direction: column; gap: 3px; }
+  .cmp-head h4 { margin: 0; font-size: 13px; }
+  .cmp-panel canvas { background: #07060b; border: 1px solid var(--line); border-radius: 6px; width: 100%; }
+  .cmp-status { font-size: 11px; color: var(--dim); min-height: 1.4em; }
+  .compare-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--dim); }
+  #compareRange { flex: 1 1 260px; }
+  #compareAnchors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+  /* licenses */
+  #licenses { margin: 0 18px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 8px 12px; }
+  #licenses summary { color: var(--accent-2); font-size: 12.5px; }
+  .notice { margin: 8px 0; }
+  .notice summary { color: var(--text); font-size: 12.5px; cursor: pointer; }
+  .notice pre { white-space: pre-wrap; color: #a9a2bd; font-size: 11.5px; background: #0b0a10; border: 1px solid var(--line); border-radius: 8px; padding: 10px; max-height: 300px; overflow: auto; }
+  .project-licenses { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .project-licenses h4 { margin: 4px 0; font-size: 12.5px; }
+  .license-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: 12px; }
+  footer { padding: 18px; color: #6f6885; font-size: 11.5px; border-top: 1px solid var(--line); }
   @media (max-width: 720px) {
-    input[type="text"] { width: 160px; }
+    input[type="text"] { width: 170px; }
     .group { flex-direction: column; gap: 4px; }
     .group .glabel { padding-top: 0; }
+    #grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
   }
 </style>
 </head>
@@ -141,11 +188,11 @@
 <header>
   <div class="brand">
     <h1>code-<span>fx</span></h1>
-    <span class="sub">pixelfx 纯代码像素特效画廊</span>
+    <span class="sub">多来源 · 像素 / 卡通 / 写实 特效画廊</span>
   </div>
   <div class="controls">
-    <input id="q" type="text" placeholder="搜索 id / 名称 / 描述 / 标签（按 / 聚焦）">
-    <select id="palette" title="全局调色板（所有特效实时换色）"></select>
+    <input id="q" type="text" placeholder="搜索名称 / ID / 标签 / 来源 / 别名（按 / 聚焦）">
+    <select id="palette" title="全局调色板（支持换色的条目实时换色）"></select>
     <select id="zoom" title="显示倍率">
       <option value="1">1x</option>
       <option value="2">2x</option>
@@ -164,32 +211,57 @@
 <div class="bar">
   <span id="count"></span>
   <span id="stat"></span>
-  <span class="tip">点击卡片看大图 / 详情 · Esc 关闭 · 所有特效实时渲染</span>
+  <span id="webglStatus"></span>
+  <span class="tip">点击卡片看详情 / 变体对照 · Esc 关闭 · 离线打开，外部链接需主动点击</span>
 </div>
 
 <main id="grid"></main>
+
+<details id="sources"></details>
+
+<details id="licenses"><summary>许可与署名（完整版权文字）</summary></details>
 
 <div id="detail">
   <div class="panel">
     <button id="detailClose" title="关闭">×</button>
     <h2 id="detailTitle"></h2>
     <canvas id="detailCanvas"></canvas>
+    <div id="detailPlaceholder" style="display:none"></div>
     <p id="detailDesc"></p>
     <ul id="detailInfo"></ul>
     <div id="detailTags"></div>
+    <div id="detailLinks"></div>
+    <div id="detailVariants"></div>
+    <div id="detailStatus"></div>
     <div class="detailControls">
       <button id="detailReplay">重播</button>
-      <label>seed <input id="detailSeed" type="number" value="1" min="1" step="1"></label>
+      <label id="detailSeedWrap">seed <input id="detailSeed" type="number" value="1" min="1" step="1"></label>
+      <button id="detailCompare">并排对照（同技能多风格）</button>
+    </div>
+  </div>
+</div>
+
+<div id="compare">
+  <div class="panel">
+    <button id="compareClose" title="关闭">×</button>
+    <h2 id="compareTitle"></h2>
+    <div id="compareAnchors"></div>
+    <div id="comparePanels"></div>
+    <div class="compare-controls">
+      <button id="comparePlay">暂停</button>
+      <button id="compareReplay">重播</button>
+      <input id="compareRange" type="range" min="0" max="3000" value="0" step="1">
+      <span id="compareTime"></span>
     </div>
   </div>
 </div>
 
 <footer>
-  code-fx · 上游 <a href="https://github.com/patch-gg/pixelfx">patch-gg/pixelfx</a>（MIT）· 单文件画廊，由
-  <code>node gallery/build.mjs</code> 生成 · 新增特效放到 <code>fx/&lt;分类&gt;/&lt;名字&gt;.js</code> 后重新构建即可
+  code-fx · 多来源特效画廊 · 上游 <a href="https://github.com/patch-gg/pixelfx">patch-gg/pixelfx</a>（MIT）·
+  Jeff FX（MIT）与 Pixel VFX Codex（MIT，含 00GameDevs / pixel-plays 署名）等来源的完整许可见上方「许可与署名」·
+  单文件由 <code>node gallery/build.mjs</code> 生成，可直接双击打开
 </footer>
 
 <script>/*__BUNDLE__*/</script>
-<script>/*__APP__*/</script>
 </body>
 </html>

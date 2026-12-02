@@ -1,0 +1,4622 @@
+{
+ "fixture": true,
+ "note": "契约夹具：参考目录会话（codex/fx-reference-intake）合入前用于验证多来源读取与统计。结构、字段与 catalog/references.json 相同；真实目录合入后 gallery/build.mjs 自动优先使用真实文件。",
+ "generatedBy": "gallery/tools/gen-fixture-catalog.mjs",
+ "projects": [
+  {
+   "id": "code-fx",
+   "repo": "https://github.com/wjy6290/code-fx",
+   "commit": null,
+   "status": "available",
+   "license": "MIT",
+   "effects": [
+    {
+     "id": "impacts/splinter-burst",
+     "name": "impacts/splinter-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/splinter-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/thousand-swords",
+     "name": "moves/thousand-swords",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/thousand-swords.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/cinder-drift",
+     "name": "weather/cinder-drift",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/cinder-drift.js",
+     "tags": [
+      "pixelfx"
+     ]
+    }
+   ],
+   "notes": "本仓库自研像素特效；卡通/写实条目由 style 注册表交付，构建时自动并入。"
+  },
+  {
+   "id": "pixelfx",
+   "repo": "https://github.com/patch-gg/pixelfx",
+   "commit": null,
+   "status": "available",
+   "license": "MIT",
+   "effects": [
+    {
+     "id": "arcane/arcane-beam",
+     "name": "arcane/arcane-beam",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/arcane-beam.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/arcane-missiles",
+     "name": "arcane/arcane-missiles",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/arcane-missiles.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/arcane-orb",
+     "name": "arcane/arcane-orb",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/arcane-orb.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/blink-in",
+     "name": "arcane/blink-in",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/blink-in.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/blink-out",
+     "name": "arcane/blink-out",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/blink-out.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/magic-circle-cast",
+     "name": "arcane/magic-circle-cast",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/magic-circle-cast.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/mana-burst",
+     "name": "arcane/mana-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/mana-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/portal",
+     "name": "arcane/portal",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/portal.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/rune-circle",
+     "name": "arcane/rune-circle",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/rune-circle.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/spell-charge",
+     "name": "arcane/spell-charge",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/spell-charge.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/star-fall",
+     "name": "arcane/star-fall",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/star-fall.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "arcane/time-stop",
+     "name": "arcane/time-stop",
+     "style": "pixel",
+     "sourcePath": "src/fx/arcane/time-stop.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/bat",
+     "name": "critters/bat",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/bat.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/bird",
+     "name": "critters/bird",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/bird.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/butterfly",
+     "name": "critters/butterfly",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/butterfly.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/eyeball",
+     "name": "critters/eyeball",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/eyeball.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/fish-school",
+     "name": "critters/fish-school",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/fish-school.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/flying-skull",
+     "name": "critters/flying-skull",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/flying-skull.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/frog",
+     "name": "critters/frog",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/frog.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/ghost",
+     "name": "critters/ghost",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/ghost.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/jellyfish",
+     "name": "critters/jellyfish",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/jellyfish.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/slime",
+     "name": "critters/slime",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/slime.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/snake",
+     "name": "critters/snake",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/snake.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "critters/wisp",
+     "name": "critters/wisp",
+     "style": "pixel",
+     "sourcePath": "src/fx/critters/wisp.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/barrel-explosion",
+     "name": "explosions/barrel-explosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/barrel-explosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/big-explosion",
+     "name": "explosions/big-explosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/big-explosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/cartoon-pow",
+     "name": "explosions/cartoon-pow",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/cartoon-pow.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/dirt-explosion",
+     "name": "explosions/dirt-explosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/dirt-explosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/firework-burst",
+     "name": "explosions/firework-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/firework-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/firework-rocket",
+     "name": "explosions/firework-rocket",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/firework-rocket.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/grenade",
+     "name": "explosions/grenade",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/grenade.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/implosion",
+     "name": "explosions/implosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/implosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/nuke",
+     "name": "explosions/nuke",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/nuke.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/plasma-explosion",
+     "name": "explosions/plasma-explosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/plasma-explosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/small-explosion",
+     "name": "explosions/small-explosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/small-explosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "explosions/smoke-bomb",
+     "name": "explosions/smoke-bomb",
+     "style": "pixel",
+     "sourcePath": "src/fx/explosions/smoke-bomb.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/brazier",
+     "name": "fire/brazier",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/brazier.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/campfire",
+     "name": "fire/campfire",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/campfire.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/candle",
+     "name": "fire/candle",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/candle.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/fire-breath",
+     "name": "fire/fire-breath",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/fire-breath.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/fire-ring",
+     "name": "fire/fire-ring",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/fire-ring.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/fire-tornado",
+     "name": "fire/fire-tornado",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/fire-tornado.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/fireball",
+     "name": "fire/fireball",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/fireball.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/flame-pillar",
+     "name": "fire/flame-pillar",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/flame-pillar.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/flamethrower",
+     "name": "fire/flamethrower",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/flamethrower.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/meteor",
+     "name": "fire/meteor",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/meteor.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/spirit-flame",
+     "name": "fire/spirit-flame",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/spirit-flame.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "fire/torch",
+     "name": "fire/torch",
+     "style": "pixel",
+     "sourcePath": "src/fx/fire/torch.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/blessing",
+     "name": "holy/blessing",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/blessing.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/divine-shield",
+     "name": "holy/divine-shield",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/divine-shield.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/feather-burst",
+     "name": "holy/feather-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/feather-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/halo",
+     "name": "holy/halo",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/halo.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/heal-aoe",
+     "name": "holy/heal-aoe",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/heal-aoe.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/heal",
+     "name": "holy/heal",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/heal.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/holy-pillar",
+     "name": "holy/holy-pillar",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/holy-pillar.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/resurrection",
+     "name": "holy/resurrection",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/resurrection.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/smite",
+     "name": "holy/smite",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/smite.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "holy/sunburst",
+     "name": "holy/sunburst",
+     "style": "pixel",
+     "sourcePath": "src/fx/holy/sunburst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/blizzard-vortex",
+     "name": "ice/blizzard-vortex",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/blizzard-vortex.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/freeze",
+     "name": "ice/freeze",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/freeze.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/frost-breath",
+     "name": "ice/frost-breath",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/frost-breath.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/frost-nova",
+     "name": "ice/frost-nova",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/frost-nova.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/ice-crystal",
+     "name": "ice/ice-crystal",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/ice-crystal.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/ice-lance",
+     "name": "ice/ice-lance",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/ice-lance.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/ice-shatter",
+     "name": "ice/ice-shatter",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/ice-shatter.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/ice-spikes",
+     "name": "ice/ice-spikes",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/ice-spikes.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/icicle-fall",
+     "name": "ice/icicle-fall",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/icicle-fall.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ice/snowflake-burst",
+     "name": "ice/snowflake-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/ice/snowflake-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/blunt-hit",
+     "name": "impacts/blunt-hit",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/blunt-hit.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/bullet-impact",
+     "name": "impacts/bullet-impact",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/bullet-impact.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/crit-hit",
+     "name": "impacts/crit-hit",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/crit-hit.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/ground-slam",
+     "name": "impacts/ground-slam",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/ground-slam.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/heavy-landing",
+     "name": "impacts/heavy-landing",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/heavy-landing.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/hit-flash",
+     "name": "impacts/hit-flash",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/hit-flash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/hit-spark",
+     "name": "impacts/hit-spark",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/hit-spark.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/impact-frame",
+     "name": "impacts/impact-frame",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/impact-frame.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/parry",
+     "name": "impacts/parry",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/parry.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/ricochet",
+     "name": "impacts/ricochet",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/ricochet.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "impacts/shield-block",
+     "name": "impacts/shield-block",
+     "style": "pixel",
+     "sourcePath": "src/fx/impacts/shield-block.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/ball-lightning",
+     "name": "lightning/ball-lightning",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/ball-lightning.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/chain-lightning",
+     "name": "lightning/chain-lightning",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/chain-lightning.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/charge-up",
+     "name": "lightning/charge-up",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/charge-up.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/electrified",
+     "name": "lightning/electrified",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/electrified.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/lightning-strike",
+     "name": "lightning/lightning-strike",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/lightning-strike.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/plasma-ball",
+     "name": "lightning/plasma-ball",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/plasma-ball.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/spark-arc",
+     "name": "lightning/spark-arc",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/spark-arc.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/storm-cloud",
+     "name": "lightning/storm-cloud",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/storm-cloud.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/tesla-coil",
+     "name": "lightning/tesla-coil",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/tesla-coil.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/thunderclap",
+     "name": "lightning/thunderclap",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/thunderclap.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "lightning/zap-hit",
+     "name": "lightning/zap-hit",
+     "style": "pixel",
+     "sourcePath": "src/fx/lightning/zap-hit.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/claw-swipe",
+     "name": "melee/claw-swipe",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/claw-swipe.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/dagger-flurry",
+     "name": "melee/dagger-flurry",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/dagger-flurry.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/double-slash",
+     "name": "melee/double-slash",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/double-slash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/hammer-smash",
+     "name": "melee/hammer-smash",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/hammer-smash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/heavy-cleave",
+     "name": "melee/heavy-cleave",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/heavy-cleave.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/scythe-reap",
+     "name": "melee/scythe-reap",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/scythe-reap.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/spear-sweep",
+     "name": "melee/spear-sweep",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/spear-sweep.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/spin-slash",
+     "name": "melee/spin-slash",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/spin-slash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/sword-slash",
+     "name": "melee/sword-slash",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/sword-slash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/thrust",
+     "name": "melee/thrust",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/thrust.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/uppercut",
+     "name": "melee/uppercut",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/uppercut.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "melee/whip-crack",
+     "name": "melee/whip-crack",
+     "style": "pixel",
+     "sourcePath": "src/fx/melee/whip-crack.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/arrow-shot",
+     "name": "moves/arrow-shot",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/arrow-shot.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/dash-strike",
+     "name": "moves/dash-strike",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/dash-strike.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/earth-stomp",
+     "name": "moves/earth-stomp",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/earth-stomp.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/fireball-throw",
+     "name": "moves/fireball-throw",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/fireball-throw.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/ground-pound",
+     "name": "moves/ground-pound",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/ground-pound.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/holy-smite",
+     "name": "moves/holy-smite",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/holy-smite.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/ice-lance-throw",
+     "name": "moves/ice-lance-throw",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/ice-lance-throw.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/lightning-call",
+     "name": "moves/lightning-call",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/lightning-call.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/meteor-call",
+     "name": "moves/meteor-call",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/meteor-call.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/pistol-shots",
+     "name": "moves/pistol-shots",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/pistol-shots.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/rocket-launcher",
+     "name": "moves/rocket-launcher",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/rocket-launcher.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "moves/sword-combo",
+     "name": "moves/sword-combo",
+     "style": "pixel",
+     "sourcePath": "src/fx/moves/sword-combo.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/acid-splash",
+     "name": "nature/acid-splash",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/acid-splash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/boulder",
+     "name": "nature/boulder",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/boulder.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/earth-spike",
+     "name": "nature/earth-spike",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/earth-spike.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/healing-bloom",
+     "name": "nature/healing-bloom",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/healing-bloom.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/leaf-storm",
+     "name": "nature/leaf-storm",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/leaf-storm.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/poison-cloud",
+     "name": "nature/poison-cloud",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/poison-cloud.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/quake",
+     "name": "nature/quake",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/quake.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/root-snare",
+     "name": "nature/root-snare",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/root-snare.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/spore-burst",
+     "name": "nature/spore-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/spore-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/thorns",
+     "name": "nature/thorns",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/thorns.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/tornado",
+     "name": "nature/tornado",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/tornado.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/toxic-puddle",
+     "name": "nature/toxic-puddle",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/toxic-puddle.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "nature/vine-whip",
+     "name": "nature/vine-whip",
+     "style": "pixel",
+     "sourcePath": "src/fx/nature/vine-whip.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/chest-open",
+     "name": "pickups/chest-open",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/chest-open.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/coin-spin",
+     "name": "pickups/coin-spin",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/coin-spin.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/collect-burst",
+     "name": "pickups/collect-burst",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/collect-burst.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/crystal-shard",
+     "name": "pickups/crystal-shard",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/crystal-shard.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/gem-spin",
+     "name": "pickups/gem-spin",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/gem-spin.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/heart-pickup",
+     "name": "pickups/heart-pickup",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/heart-pickup.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/key-glint",
+     "name": "pickups/key-glint",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/key-glint.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/loot-beam",
+     "name": "pickups/loot-beam",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/loot-beam.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/potion",
+     "name": "pickups/potion",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/potion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/power-star",
+     "name": "pickups/power-star",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/power-star.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "pickups/xp-orb",
+     "name": "pickups/xp-orb",
+     "style": "pixel",
+     "sourcePath": "src/fx/pickups/xp-orb.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/arrow",
+     "name": "projectiles/arrow",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/arrow.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/bullet-tracer",
+     "name": "projectiles/bullet-tracer",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/bullet-tracer.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/cannonball",
+     "name": "projectiles/cannonball",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/cannonball.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/energy-disc",
+     "name": "projectiles/energy-disc",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/energy-disc.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/flare",
+     "name": "projectiles/flare",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/flare.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/homing-missile",
+     "name": "projectiles/homing-missile",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/homing-missile.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/laser-bolt",
+     "name": "projectiles/laser-bolt",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/laser-bolt.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/magic-missile",
+     "name": "projectiles/magic-missile",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/magic-missile.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/muzzle-pistol",
+     "name": "projectiles/muzzle-pistol",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/muzzle-pistol.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/muzzle-shotgun",
+     "name": "projectiles/muzzle-shotgun",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/muzzle-shotgun.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/muzzle-smg",
+     "name": "projectiles/muzzle-smg",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/muzzle-smg.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/plasma-shot",
+     "name": "projectiles/plasma-shot",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/plasma-shot.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "projectiles/rocket",
+     "name": "projectiles/rocket",
+     "style": "pixel",
+     "sourcePath": "src/fx/projectiles/rocket.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/emp-blast",
+     "name": "scifi/emp-blast",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/emp-blast.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/energy-core",
+     "name": "scifi/energy-core",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/energy-core.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/force-field",
+     "name": "scifi/force-field",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/force-field.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/glitch",
+     "name": "scifi/glitch",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/glitch.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/hologram",
+     "name": "scifi/hologram",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/hologram.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/jetpack",
+     "name": "scifi/jetpack",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/jetpack.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/laser-grid",
+     "name": "scifi/laser-grid",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/laser-grid.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/scanner",
+     "name": "scifi/scanner",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/scanner.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/teleporter-pad",
+     "name": "scifi/teleporter-pad",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/teleporter-pad.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/tractor-beam",
+     "name": "scifi/tractor-beam",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/tractor-beam.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/warp-in",
+     "name": "scifi/warp-in",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/warp-in.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "scifi/warp-out",
+     "name": "scifi/warp-out",
+     "style": "pixel",
+     "sourcePath": "src/fx/scifi/warp-out.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/black-hole",
+     "name": "shadow/black-hole",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/black-hole.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/curse",
+     "name": "shadow/curse",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/curse.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/dark-explosion",
+     "name": "shadow/dark-explosion",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/dark-explosion.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/eclipse",
+     "name": "shadow/eclipse",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/eclipse.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/grasping-hands",
+     "name": "shadow/grasping-hands",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/grasping-hands.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/hex-sigil",
+     "name": "shadow/hex-sigil",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/hex-sigil.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/life-steal",
+     "name": "shadow/life-steal",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/life-steal.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/necro-skulls",
+     "name": "shadow/necro-skulls",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/necro-skulls.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/shadow-flames",
+     "name": "shadow/shadow-flames",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/shadow-flames.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/shadow-tendrils",
+     "name": "shadow/shadow-tendrils",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/shadow-tendrils.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/soul-drain",
+     "name": "shadow/soul-drain",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/soul-drain.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "shadow/void-orb",
+     "name": "shadow/void-orb",
+     "style": "pixel",
+     "sourcePath": "src/fx/shadow/void-orb.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/coin-drop",
+     "name": "spawn/coin-drop",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/coin-drop.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/disintegrate",
+     "name": "spawn/disintegrate",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/disintegrate.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/dissolve-burn",
+     "name": "spawn/dissolve-burn",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/dissolve-burn.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/egg-hatch",
+     "name": "spawn/egg-hatch",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/egg-hatch.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/poof",
+     "name": "spawn/poof",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/poof.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/respawn-beam",
+     "name": "spawn/respawn-beam",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/respawn-beam.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/shatter-death",
+     "name": "spawn/shatter-death",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/shatter-death.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/soul-rise",
+     "name": "spawn/soul-rise",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/soul-rise.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/spawn-portal",
+     "name": "spawn/spawn-portal",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/spawn-portal.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "spawn/summon-rise",
+     "name": "spawn/summon-rise",
+     "style": "pixel",
+     "sourcePath": "src/fx/spawn/summon-rise.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/bleeding",
+     "name": "status/bleeding",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/bleeding.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/burning",
+     "name": "status/burning",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/burning.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/charmed",
+     "name": "status/charmed",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/charmed.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/confused",
+     "name": "status/confused",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/confused.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/cursed",
+     "name": "status/cursed",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/cursed.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/frozen",
+     "name": "status/frozen",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/frozen.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/haste",
+     "name": "status/haste",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/haste.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/petrified",
+     "name": "status/petrified",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/petrified.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/poisoned",
+     "name": "status/poisoned",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/poisoned.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/rage",
+     "name": "status/rage",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/rage.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/sleep",
+     "name": "status/sleep",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/sleep.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/slowed",
+     "name": "status/slowed",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/slowed.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "status/stunned",
+     "name": "status/stunned",
+     "style": "pixel",
+     "sourcePath": "src/fx/status/stunned.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/blinds",
+     "name": "transitions/blinds",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/blinds.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/burn-away",
+     "name": "transitions/burn-away",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/burn-away.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/crt-off",
+     "name": "transitions/crt-off",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/crt-off.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/diamond-wipe",
+     "name": "transitions/diamond-wipe",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/diamond-wipe.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/glitch-wipe",
+     "name": "transitions/glitch-wipe",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/glitch-wipe.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/iris",
+     "name": "transitions/iris",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/iris.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/pixel-dissolve",
+     "name": "transitions/pixel-dissolve",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/pixel-dissolve.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/shatter-wipe",
+     "name": "transitions/shatter-wipe",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/shatter-wipe.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/slash-wipe",
+     "name": "transitions/slash-wipe",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/slash-wipe.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "transitions/star-iris",
+     "name": "transitions/star-iris",
+     "style": "pixel",
+     "sourcePath": "src/fx/transitions/star-iris.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/achievement",
+     "name": "ui/achievement",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/achievement.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/coin-collect",
+     "name": "ui/coin-collect",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/coin-collect.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/combo-counter",
+     "name": "ui/combo-counter",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/combo-counter.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/confetti",
+     "name": "ui/confetti",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/confetti.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/countdown",
+     "name": "ui/countdown",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/countdown.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/crit-number",
+     "name": "ui/crit-number",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/crit-number.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/damage-number",
+     "name": "ui/damage-number",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/damage-number.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/exclamation",
+     "name": "ui/exclamation",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/exclamation.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/health-bar-hit",
+     "name": "ui/health-bar-hit",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/health-bar-hit.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/heart-lost",
+     "name": "ui/heart-lost",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/heart-lost.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/level-up",
+     "name": "ui/level-up",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/level-up.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "ui/quest-complete",
+     "name": "ui/quest-complete",
+     "style": "pixel",
+     "sourcePath": "src/fx/ui/quest-complete.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/bubbles",
+     "name": "water/bubbles",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/bubbles.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/drip",
+     "name": "water/drip",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/drip.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/fountain",
+     "name": "water/fountain",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/fountain.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/geyser",
+     "name": "water/geyser",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/geyser.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/rain-splash",
+     "name": "water/rain-splash",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/rain-splash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/ripples",
+     "name": "water/ripples",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/ripples.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/splash",
+     "name": "water/splash",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/splash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/water-jet",
+     "name": "water/water-jet",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/water-jet.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/water-orb",
+     "name": "water/water-orb",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/water-orb.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/waterfall",
+     "name": "water/waterfall",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/waterfall.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/wave-crash",
+     "name": "water/wave-crash",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/wave-crash.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "water/whirlpool",
+     "name": "water/whirlpool",
+     "style": "pixel",
+     "sourcePath": "src/fx/water/whirlpool.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/aurora",
+     "name": "weather/aurora",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/aurora.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/blizzard",
+     "name": "weather/blizzard",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/blizzard.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/cherry-blossoms",
+     "name": "weather/cherry-blossoms",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/cherry-blossoms.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/clouds",
+     "name": "weather/clouds",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/clouds.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/falling-leaves",
+     "name": "weather/falling-leaves",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/falling-leaves.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/fireflies",
+     "name": "weather/fireflies",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/fireflies.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/fog",
+     "name": "weather/fog",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/fog.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/god-rays",
+     "name": "weather/god-rays",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/god-rays.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/rain",
+     "name": "weather/rain",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/rain.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/shooting-stars",
+     "name": "weather/shooting-stars",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/shooting-stars.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/snow",
+     "name": "weather/snow",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/snow.js",
+     "tags": [
+      "pixelfx"
+     ]
+    },
+    {
+     "id": "weather/storm",
+     "name": "weather/storm",
+     "style": "pixel",
+     "sourcePath": "src/fx/weather/storm.js",
+     "tags": [
+      "pixelfx"
+     ]
+    }
+   ],
+   "notes": "上游固定检出的 244 个特效 + 本仓库 fx/ 覆盖的 3 个自研特效（本条目只列上游部分）。"
+  },
+  {
+   "id": "jeff-fx-forge",
+   "repo": "https://github.com/jeffstudio-dev/Jeff-FX-forge",
+   "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+   "status": "available",
+   "license": "MIT",
+   "licenseEvidence": "LICENSE 全文 + NOTICE.md（hero atlas CC0、straw target MIT、pixelfx/Sprite Fusion/Hollow Crown 方法致敬）",
+   "effects": [
+    {
+     "id": "flying_dragon",
+     "name": "飞龙在天",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "double_dragon",
+     "name": "双龙取水",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "dragon_claw",
+     "name": "龙爪手",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "kunai",
+     "name": "苦无",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "shuriken",
+     "name": "手里剑·三连掷",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "shuriken_lightning",
+     "name": "雷光手里剑",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "feibiao",
+     "name": "飞镖",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "feibiao_volley",
+     "name": "飞镖·三连发",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "lightning_lunge",
+     "name": "雷光突刺",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "wind_blade_orb",
+     "name": "风刃旋丸",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "taiji_formation",
+     "name": "太极阵法",
+     "style": "pixel",
+     "sourcePath": "src/presets/wuxia.js",
+     "tags": [
+      "jeff-fx",
+      "wuxia"
+     ]
+    },
+    {
+     "id": "gatling_storm",
+     "name": "弹雨加特林",
+     "style": "pixel",
+     "sourcePath": "src/presets/heavy.js",
+     "tags": [
+      "jeff-fx",
+      "heavy"
+     ]
+    },
+    {
+     "id": "grenade_blaze",
+     "name": "烈焰手雷",
+     "style": "pixel",
+     "sourcePath": "src/presets/heavy.js",
+     "tags": [
+      "jeff-fx",
+      "heavy"
+     ]
+    },
+    {
+     "id": "grenade_frost",
+     "name": "霜冻手雷",
+     "style": "pixel",
+     "sourcePath": "src/presets/heavy.js",
+     "tags": [
+      "jeff-fx",
+      "heavy"
+     ]
+    },
+    {
+     "id": "grenade_thunder",
+     "name": "雷暴手雷",
+     "style": "pixel",
+     "sourcePath": "src/presets/heavy.js",
+     "tags": [
+      "jeff-fx",
+      "heavy"
+     ]
+    },
+    {
+     "id": "firework_sphere",
+     "name": "烟花·球形绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_willow",
+     "name": "烟花·垂柳绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_palm",
+     "name": "烟花·棕榈绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_ring",
+     "name": "烟花·圆环绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_saturn",
+     "name": "烟花·土星绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_crossette",
+     "name": "烟花·十字分裂绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_multibreak",
+     "name": "烟花·千轮绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_crackle",
+     "name": "烟花·碎裂绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_strobe",
+     "name": "烟花·频闪绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_heart",
+     "name": "烟花·心形绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_star",
+     "name": "烟花·星形绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_smile",
+     "name": "烟花·笑脸绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_text",
+     "name": "烟花·文字绽放",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_fountain",
+     "name": "烟花·地面喷泉",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_fan",
+     "name": "烟花·扇形齐射",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    },
+    {
+     "id": "firework_waterfall",
+     "name": "烟花·瀑布垂落",
+     "style": "pixel",
+     "sourcePath": "src/presets/fireworks.js",
+     "tags": [
+      "jeff-fx",
+      "fireworks"
+     ]
+    }
+   ],
+   "notes": "31 个武侠/忍术、重火力、烟花 preset；画廊用 makeJob() 原生帧实时播放。"
+  },
+  {
+   "id": "pixel-vfx-codex",
+   "repo": "https://github.com/888wing/pixel-vfx-codex",
+   "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
+   "status": "available",
+   "license": "MIT",
+   "licenseEvidence": "LICENSE 全文（含 00GameDevs MIT、pixel-plays MIT 第三方声明）；代表条目预渲染为离线预览帧。",
+   "effects": [
+    {
+     "id": "fireball",
+     "name": "熾焰火球",
+     "style": "pixel",
+     "sourcePath": "fx/fireball.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "fire"
+     ]
+    },
+    {
+     "id": "plasma-bolt",
+     "name": "電漿尖矢",
+     "style": "pixel",
+     "sourcePath": "fx/plasma-bolt.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile"
+     ]
+    },
+    {
+     "id": "ice-shard",
+     "name": "霜晶飛矢",
+     "style": "pixel",
+     "sourcePath": "fx/ice-shard.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "ice"
+     ]
+    },
+    {
+     "id": "arcane-missile",
+     "name": "符晶飛彈",
+     "style": "pixel",
+     "sourcePath": "fx/arcane-missile.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "arcane"
+     ]
+    },
+    {
+     "id": "continuous-beam",
+     "name": "繞絲光束",
+     "style": "pixel",
+     "sourcePath": "fx/continuous-beam.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam"
+     ]
+    },
+    {
+     "id": "pulse-beam",
+     "name": "環脈射線",
+     "style": "pixel",
+     "sourcePath": "fx/pulse-beam.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam"
+     ]
+    },
+    {
+     "id": "charged-beam",
+     "name": "蓄能光炮",
+     "style": "pixel",
+     "sourcePath": "fx/charged-beam.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam"
+     ]
+    },
+    {
+     "id": "arc-ray",
+     "name": "分岔雷流",
+     "style": "pixel",
+     "sourcePath": "fx/arc-ray.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "storm"
+     ]
+    },
+    {
+     "id": "healing-field",
+     "name": "療光法陣",
+     "style": "pixel",
+     "sourcePath": "fx/healing-field.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "light"
+     ]
+    },
+    {
+     "id": "burning-ground",
+     "name": "炎紋灼地",
+     "style": "pixel",
+     "sourcePath": "fx/burning-ground.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "fire"
+     ]
+    },
+    {
+     "id": "frost-field",
+     "name": "六芒霜陣",
+     "style": "pixel",
+     "sourcePath": "fx/frost-field.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "ice"
+     ]
+    },
+    {
+     "id": "magic-barrier",
+     "name": "符網結界",
+     "style": "pixel",
+     "sourcePath": "fx/magic-barrier.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane"
+     ]
+    },
+    {
+     "id": "fire-explosion",
+     "name": "白熱炎爆",
+     "style": "pixel",
+     "sourcePath": "fx/fire-explosion.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "fire"
+     ]
+    },
+    {
+     "id": "energy-burst",
+     "name": "雷弧綻爆",
+     "style": "pixel",
+     "sourcePath": "fx/energy-burst.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "storm"
+     ]
+    },
+    {
+     "id": "shockwave",
+     "name": "揚塵震波",
+     "style": "pixel",
+     "sourcePath": "fx/shockwave.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst"
+     ]
+    },
+    {
+     "id": "ice-shatter",
+     "name": "裂晶霜爆",
+     "style": "pixel",
+     "sourcePath": "fx/ice-shatter.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "ice"
+     ]
+    },
+    {
+     "id": "wind-vortex",
+     "name": "捲葉風旋",
+     "style": "pixel",
+     "sourcePath": "fx/wind-vortex.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "wind"
+     ]
+    },
+    {
+     "id": "dust-devil",
+     "name": "飛砂風旋",
+     "style": "pixel",
+     "sourcePath": "fx/dust-devil.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "sand"
+     ]
+    },
+    {
+     "id": "fire-vortex",
+     "name": "捲焰風旋",
+     "style": "pixel",
+     "sourcePath": "fx/fire-vortex.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "fire"
+     ]
+    },
+    {
+     "id": "energy-vortex",
+     "name": "符環渦流",
+     "style": "pixel",
+     "sourcePath": "fx/energy-vortex.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "arcane"
+     ]
+    },
+    {
+     "id": "smoke-column",
+     "name": "湧升煙柱",
+     "style": "pixel",
+     "sourcePath": "fx/smoke-column.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "smoke"
+     ]
+    },
+    {
+     "id": "ground-fog",
+     "name": "貼地薄霧",
+     "style": "pixel",
+     "sourcePath": "fx/ground-fog.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "smoke"
+     ]
+    },
+    {
+     "id": "steam-jet",
+     "name": "沖天汽柱",
+     "style": "pixel",
+     "sourcePath": "fx/steam-jet.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "smoke",
+      "water"
+     ]
+    },
+    {
+     "id": "smoke-puff",
+     "name": "驟散煙團",
+     "style": "pixel",
+     "sourcePath": "fx/smoke-puff.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "smoke"
+     ]
+    },
+    {
+     "id": "flame-surge",
+     "name": "翻湧炎潮",
+     "style": "pixel",
+     "sourcePath": "fx/flame-surge.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "fire"
+     ]
+    },
+    {
+     "id": "frost-wheel",
+     "name": "晶齒冰輪",
+     "style": "pixel",
+     "sourcePath": "fx/frost-wheel.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "ice"
+     ]
+    },
+    {
+     "id": "arcane-matrix",
+     "name": "浮符矩陣",
+     "style": "pixel",
+     "sourcePath": "fx/arcane-matrix.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane"
+     ]
+    },
+    {
+     "id": "thunder-strike",
+     "name": "渦雷落擊",
+     "style": "pixel",
+     "sourcePath": "fx/thunder-strike.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "storm"
+     ]
+    },
+    {
+     "id": "radiant-beam",
+     "name": "日輪輝柱",
+     "style": "pixel",
+     "sourcePath": "fx/radiant-beam.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "light"
+     ]
+    },
+    {
+     "id": "binding-curse",
+     "name": "鉤咒縛陣",
+     "style": "pixel",
+     "sourcePath": "fx/binding-curse.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "dark"
+     ]
+    },
+    {
+     "id": "thorn-crown",
+     "name": "棘蔓綻冠",
+     "style": "pixel",
+     "sourcePath": "fx/thorn-crown.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "nature"
+     ]
+    },
+    {
+     "id": "shadow-glaive",
+     "name": "殘影弧刃",
+     "style": "pixel",
+     "sourcePath": "fx/shadow-glaive.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "shadow"
+     ]
+    },
+    {
+     "id": "tidal-surge",
+     "name": "翻浪衝潮",
+     "style": "pixel",
+     "sourcePath": "fx/tidal-surge.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "water"
+     ]
+    },
+    {
+     "id": "quicksand-seal",
+     "name": "聚砂咒印",
+     "style": "pixel",
+     "sourcePath": "fx/quicksand-seal.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "sand"
+     ]
+    },
+    {
+     "id": "astral-convergence",
+     "name": "星環聚爆",
+     "style": "pixel",
+     "sourcePath": "fx/astral-convergence.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "astral"
+     ]
+    },
+    {
+     "id": "spiral-gale",
+     "name": "旋流風矛",
+     "style": "pixel",
+     "sourcePath": "fx/spiral-gale.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "wind"
+     ]
+    },
+    {
+     "id": "venom-pool",
+     "name": "沸泡毒陣",
+     "style": "pixel",
+     "sourcePath": "fx/venom-pool.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "poison"
+     ]
+    },
+    {
+     "id": "magma-fissure",
+     "name": "熔脈地裂",
+     "style": "pixel",
+     "sourcePath": "fx/magma-fissure.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "fire"
+     ]
+    },
+    {
+     "id": "prism-guard",
+     "name": "稜晶護壁",
+     "style": "pixel",
+     "sourcePath": "fx/prism-guard.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "shield",
+      "light"
+     ]
+    },
+    {
+     "id": "prism-parry",
+     "name": "稜晶瞬擋",
+     "style": "pixel",
+     "sourcePath": "fx/prism-parry.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "shield",
+      "light"
+     ]
+    },
+    {
+     "id": "astral-gate",
+     "name": "星紋之門",
+     "style": "pixel",
+     "sourcePath": "fx/astral-gate.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "portal",
+      "astral"
+     ]
+    },
+    {
+     "id": "soul-siphon",
+     "name": "暗能汲流",
+     "style": "pixel",
+     "sourcePath": "fx/soul-siphon.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "dark"
+     ]
+    },
+    {
+     "id": "revival-bloom",
+     "name": "生機光綻",
+     "style": "pixel",
+     "sourcePath": "fx/revival-bloom.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "nature",
+      "light"
+     ]
+    },
+    {
+     "id": "frost-lance-rain",
+     "name": "霜矛落陣",
+     "style": "pixel",
+     "sourcePath": "fx/frost-lance-rain.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "ice"
+     ]
+    },
+    {
+     "id": "venom-stream",
+     "name": "濺蝕毒流",
+     "style": "pixel",
+     "sourcePath": "fx/venom-stream.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "poison"
+     ]
+    },
+    {
+     "id": "painterly-grass",
+     "name": "風拂草地",
+     "style": "pixel",
+     "sourcePath": "fx/painterly-grass.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "environment",
+      "nature"
+     ]
+    },
+    {
+     "id": "dimensional-rend",
+     "name": "裂空碎斬",
+     "style": "pixel",
+     "sourcePath": "fx/dimensional-rend.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "astral"
+     ]
+    },
+    {
+     "id": "black-hole",
+     "name": "渦光黑洞",
+     "style": "pixel",
+     "sourcePath": "fx/black-hole.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "astral"
+     ]
+    },
+    {
+     "id": "azure-sweep",
+     "name": "蒼刃迴斬",
+     "style": "pixel",
+     "sourcePath": "fx/azure-sweep.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane"
+     ]
+    },
+    {
+     "id": "weapon-smear",
+     "name": "流光刃影",
+     "style": "pixel",
+     "sourcePath": "fx/weapon-smear.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane"
+     ]
+    },
+    {
+     "id": "spatial-sweep",
+     "name": "裂空迴斬",
+     "style": "pixel",
+     "sourcePath": "fx/spatial-sweep.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "astral"
+     ]
+    },
+    {
+     "id": "spatial-smear",
+     "name": "裂空刃影",
+     "style": "pixel",
+     "sourcePath": "fx/spatial-smear.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "astral"
+     ]
+    },
+    {
+     "id": "darkchain-detonation",
+     "name": "闇鏈崩陣",
+     "style": "pixel",
+     "sourcePath": "fx/darkchain-detonation.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "dark"
+     ]
+    },
+    {
+     "id": "electric-magic-arrow-strike",
+     "name": "金刃雷矢",
+     "style": "pixel",
+     "sourcePath": "fx/electric-magic-arrow-strike.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "storm"
+     ]
+    },
+    {
+     "id": "golden-chain-rain",
+     "name": "金鏈驟雨",
+     "style": "pixel",
+     "sourcePath": "fx/golden-chain-rain.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "light"
+     ]
+    },
+    {
+     "id": "billowing-airburst",
+     "name": "烈焰空爆",
+     "style": "pixel",
+     "sourcePath": "fx/billowing-airburst.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "fire"
+     ]
+    },
+    {
+     "id": "spell-indicator-circle",
+     "name": "紅色圓形預警",
+     "style": "pixel",
+     "sourcePath": "fx/spell-indicator-circle.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane"
+     ]
+    },
+    {
+     "id": "spell-indicator-sector",
+     "name": "紅色扇形預警",
+     "style": "pixel",
+     "sourcePath": "fx/spell-indicator-sector.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane"
+     ]
+    },
+    {
+     "id": "sacred-relic-descent",
+     "name": "聖遺物・治癒降臨",
+     "style": "pixel",
+     "sourcePath": "fx/sacred-relic-descent.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "light"
+     ]
+    },
+    {
+     "id": "impact-frame",
+     "name": "衝擊幀",
+     "style": "pixel",
+     "sourcePath": "fx/impact-frame.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "screen"
+     ]
+    },
+    {
+     "id": "verdant-restoration",
+     "name": "森光治癒",
+     "style": "pixel",
+     "sourcePath": "fx/verdant-restoration.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "nature"
+     ]
+    },
+    {
+     "id": "aegis-weave",
+     "name": "織光護盾",
+     "style": "pixel",
+     "sourcePath": "fx/aegis-weave.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "shield",
+      "arcane"
+     ]
+    },
+    {
+     "id": "sustained-arc",
+     "name": "連續雷流",
+     "style": "pixel",
+     "sourcePath": "fx/sustained-arc.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "storm"
+     ]
+    },
+    {
+     "id": "starblade-cataclysm",
+     "name": "星劍焚界",
+     "style": "pixel",
+     "sourcePath": "fx/starblade-cataclysm.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "light",
+      "fire"
+     ]
+    },
+    {
+     "id": "petal-blade-storm",
+     "name": "千刃花嵐",
+     "style": "pixel",
+     "sourcePath": "fx/petal-blade-storm.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "nature",
+      "light",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "cinder-edge",
+     "name": "燼刃焦土",
+     "style": "pixel",
+     "sourcePath": "fx/cinder-edge.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "slash",
+      "fire",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "frost-wing-surge",
+     "name": "冰翼龍嘯",
+     "style": "pixel",
+     "sourcePath": "fx/frost-wing-surge.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "ice",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "white-silence",
+     "name": "白寂霜葬",
+     "style": "pixel",
+     "sourcePath": "fx/white-silence.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "domain",
+      "ice",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "ink-tide-binding",
+     "name": "墨潮縛絲",
+     "style": "pixel",
+     "sourcePath": "fx/ink-tide-binding.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "domain",
+      "water",
+      "shadow",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "crescent-fang",
+     "name": "月牙裂空",
+     "style": "pixel",
+     "sourcePath": "fx/crescent-fang.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "slash",
+      "dark",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "violet-fusion",
+     "name": "紅藍合紫",
+     "style": "pixel",
+     "sourcePath": "fx/violet-fusion.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "arcane",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "endless-starfield",
+     "name": "無垠星域",
+     "style": "pixel",
+     "sourcePath": "fx/endless-starfield.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "domain",
+      "astral",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "shrine-of-cuts",
+     "name": "斬獄神龕",
+     "style": "pixel",
+     "sourcePath": "fx/shrine-of-cuts.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "domain",
+      "dark",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "shadow-marsh",
+     "name": "影沼百獸",
+     "style": "pixel",
+     "sourcePath": "fx/shadow-marsh.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "shadow",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "caldera-domain",
+     "name": "熔獄火山",
+     "style": "pixel",
+     "sourcePath": "fx/caldera-domain.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "domain",
+      "fire",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "crimson-spark-fist",
+     "name": "黑紅雷拳",
+     "style": "pixel",
+     "sourcePath": "fx/crimson-spark-fist.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "strike",
+      "storm",
+      "dark",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "abyss-flame-dragon",
+     "name": "冥炎黑龍",
+     "style": "pixel",
+     "sourcePath": "fx/abyss-flame-dragon.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "dark",
+      "fire",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "finger-bolt",
+     "name": "指尖靈彈",
+     "style": "pixel",
+     "sourcePath": "fx/finger-bolt.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "light",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "spiral-palm-wave",
+     "name": "螺旋掌波",
+     "style": "pixel",
+     "sourcePath": "fx/spiral-palm-wave.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "light",
+      "wind",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "golden-aura-armor",
+     "name": "金光聖鎧",
+     "style": "pixel",
+     "sourcePath": "fx/golden-aura-armor.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "aura",
+      "light",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "thorn-bloom",
+     "name": "荊棘綻放",
+     "style": "pixel",
+     "sourcePath": "fx/thorn-bloom.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "nature",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "bat-bomb-barrage",
+     "name": "蝠彈連爆",
+     "style": "pixel",
+     "sourcePath": "fx/bat-bomb-barrage.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "dark",
+      "fire",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "gale-shuriken",
+     "name": "風刃手裏劍",
+     "style": "pixel",
+     "sourcePath": "fx/gale-shuriken.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "wind",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "spirit-colossus",
+     "name": "靈骸巨神",
+     "style": "pixel",
+     "sourcePath": "fx/spirit-colossus.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "arcane",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "gravity-core",
+     "name": "引力天核",
+     "style": "pixel",
+     "sourcePath": "fx/gravity-core.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "dark",
+      "astral",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "repulse-sphere",
+     "name": "斥力天球",
+     "style": "pixel",
+     "sourcePath": "fx/repulse-sphere.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "arcane",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "crimson-dragon-dash",
+     "name": "赤龍突",
+     "style": "pixel",
+     "sourcePath": "fx/crimson-dragon-dash.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "strike",
+      "fire",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "black-flame-curse",
+     "name": "黑焰咒燒",
+     "style": "pixel",
+     "sourcePath": "fx/black-flame-curse.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "dark",
+      "fire",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "eclipse-slash",
+     "name": "月蝕斬",
+     "style": "pixel",
+     "sourcePath": "fx/eclipse-slash.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "slash",
+      "dark",
+      "storm",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "crystal-requiem",
+     "name": "萬晶天葬",
+     "style": "pixel",
+     "sourcePath": "fx/crystal-requiem.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "ice",
+      "arcane",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "echo-dragon",
+     "name": "殘響龍",
+     "style": "pixel",
+     "sourcePath": "fx/echo-dragon.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "wind",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "void-frost-burial",
+     "name": "虛域冰葬",
+     "style": "pixel",
+     "sourcePath": "fx/void-frost-burial.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "domain",
+      "ice",
+      "dark",
+      "ultimate"
+     ]
+    },
+    {
+     "id": "skyfall",
+     "name": "天墜星",
+     "style": "pixel",
+     "sourcePath": "fx/skyfall.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "fire",
+      "astral",
+      "mass"
+     ]
+    },
+    {
+     "id": "judgment-lances",
+     "name": "審判光柱",
+     "style": "pixel",
+     "sourcePath": "fx/judgment-lances.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "light",
+      "mass"
+     ]
+    },
+    {
+     "id": "sword-rain",
+     "name": "萬劍天降",
+     "style": "pixel",
+     "sourcePath": "fx/sword-rain.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "light",
+      "arcane",
+      "mass"
+     ]
+    },
+    {
+     "id": "glacier-march",
+     "name": "冰河行軍",
+     "style": "pixel",
+     "sourcePath": "fx/glacier-march.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "ice",
+      "mass"
+     ]
+    },
+    {
+     "id": "firestorm-tide",
+     "name": "焚城炎潮",
+     "style": "pixel",
+     "sourcePath": "fx/firestorm-tide.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "fire",
+      "mass"
+     ]
+    },
+    {
+     "id": "earth-dragon",
+     "name": "地龍翻身",
+     "style": "pixel",
+     "sourcePath": "fx/earth-dragon.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "sand",
+      "nature",
+      "mass"
+     ]
+    },
+    {
+     "id": "chain-storm",
+     "name": "連鎖雷暴",
+     "style": "pixel",
+     "sourcePath": "fx/chain-storm.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "storm",
+      "mass"
+     ]
+    },
+    {
+     "id": "gravity-maelstrom",
+     "name": "重力漩渦",
+     "style": "pixel",
+     "sourcePath": "fx/gravity-maelstrom.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "vortex",
+      "dark",
+      "astral",
+      "mass"
+     ]
+    },
+    {
+     "id": "titan-step",
+     "name": "巨神之足",
+     "style": "pixel",
+     "sourcePath": "fx/titan-step.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "arcane",
+      "sand",
+      "mass"
+     ]
+    },
+    {
+     "id": "phantom-cavalry",
+     "name": "亡魂鐵騎",
+     "style": "pixel",
+     "sourcePath": "fx/phantom-cavalry.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "shadow",
+      "mass"
+     ]
+    },
+    {
+     "id": "piercing-lance",
+     "name": "穿陣光矛",
+     "style": "pixel",
+     "sourcePath": "fx/piercing-lance.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "light",
+      "scale"
+     ]
+    },
+    {
+     "id": "blade-nova",
+     "name": "迴旋刃環",
+     "style": "pixel",
+     "sourcePath": "fx/blade-nova.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "slash",
+      "wind",
+      "scale"
+     ]
+    },
+    {
+     "id": "seeker-volley",
+     "name": "追魂彈幕",
+     "style": "pixel",
+     "sourcePath": "fx/seeker-volley.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "arcane",
+      "scale"
+     ]
+    },
+    {
+     "id": "plague-fog",
+     "name": "瘴霧吞營",
+     "style": "pixel",
+     "sourcePath": "fx/plague-fog.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "poison",
+      "scale"
+     ]
+    },
+    {
+     "id": "sunlens-scorch",
+     "name": "聚日焦線",
+     "style": "pixel",
+     "sourcePath": "fx/sunlens-scorch.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "beam",
+      "light",
+      "fire",
+      "scale"
+     ]
+    },
+    {
+     "id": "thunder-bounce",
+     "name": "滾雷跳彈",
+     "style": "pixel",
+     "sourcePath": "fx/thunder-bounce.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "storm",
+      "scale"
+     ]
+    },
+    {
+     "id": "petrify-eye",
+     "name": "天眼石化",
+     "style": "pixel",
+     "sourcePath": "fx/petrify-eye.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane",
+      "scale"
+     ]
+    },
+    {
+     "id": "sigil-barrage",
+     "name": "符陣轟炸",
+     "style": "pixel",
+     "sourcePath": "fx/sigil-barrage.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane",
+      "fire",
+      "scale"
+     ]
+    },
+    {
+     "id": "blood-contagion",
+     "name": "血咒蔓延",
+     "style": "pixel",
+     "sourcePath": "fx/blood-contagion.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "dark",
+      "scale"
+     ]
+    },
+    {
+     "id": "second-sun",
+     "name": "第二太陽",
+     "style": "pixel",
+     "sourcePath": "fx/second-sun.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "burst",
+      "light",
+      "fire",
+      "scale"
+     ]
+    },
+    {
+     "id": "starfall-storm",
+     "name": "星落如雨",
+     "style": "pixel",
+     "sourcePath": "fx/starfall-storm.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "astral",
+      "scale"
+     ]
+    },
+    {
+     "id": "world-tsunami",
+     "name": "滅世海嘯",
+     "style": "pixel",
+     "sourcePath": "fx/world-tsunami.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "water",
+      "scale"
+     ]
+    },
+    {
+     "id": "million-host",
+     "name": "百萬大軍",
+     "style": "pixel",
+     "sourcePath": "fx/million-host.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "light",
+      "twist"
+     ]
+    },
+    {
+     "id": "overkill",
+     "name": "殺雞用牛刀",
+     "style": "pixel",
+     "sourcePath": "fx/overkill.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "strike",
+      "light",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "downscale",
+     "name": "解析度崩壞",
+     "style": "pixel",
+     "sourcePath": "fx/downscale.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "screen",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "return-to-sender",
+     "name": "箭雨回送",
+     "style": "pixel",
+     "sourcePath": "fx/return-to-sender.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "wind",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "map-fold",
+     "name": "摺地",
+     "style": "pixel",
+     "sourcePath": "fx/map-fold.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "environment",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "domino-pebble",
+     "name": "骨牌一彈",
+     "style": "pixel",
+     "sourcePath": "fx/domino-pebble.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "projectile",
+      "sand",
+      "twist"
+     ]
+    },
+    {
+     "id": "shadow-mutiny",
+     "name": "影子叛變",
+     "style": "pixel",
+     "sourcePath": "fx/shadow-mutiny.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "shadow",
+      "light",
+      "twist"
+     ]
+    },
+    {
+     "id": "eraser",
+     "name": "一筆抹消",
+     "style": "pixel",
+     "sourcePath": "fx/eraser.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "screen",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "falling-score",
+     "name": "計數崩落",
+     "style": "pixel",
+     "sourcePath": "fx/falling-score.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "strike",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "palette-swap",
+     "name": "換色倒戈",
+     "style": "pixel",
+     "sourcePath": "fx/palette-swap.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "area",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "sky-fall",
+     "name": "天地倒轉",
+     "style": "pixel",
+     "sourcePath": "fx/sky-fall.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "environment",
+      "astral",
+      "wind",
+      "twist"
+     ]
+    },
+    {
+     "id": "jigsaw",
+     "name": "拼圖崩落",
+     "style": "pixel",
+     "sourcePath": "fx/jigsaw.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "environment",
+      "arcane",
+      "twist"
+     ]
+    },
+    {
+     "id": "twin-coil",
+     "name": "雙纏雷",
+     "style": "pixel",
+     "sourcePath": "fx/twin-coil.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "enchant",
+      "storm",
+      "armory"
+     ]
+    },
+    {
+     "id": "drawn-lightning",
+     "name": "拔雷",
+     "style": "pixel",
+     "sourcePath": "fx/drawn-lightning.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "enchant",
+      "storm",
+      "armory"
+     ]
+    },
+    {
+     "id": "frost-overgrowth",
+     "name": "霜延",
+     "style": "pixel",
+     "sourcePath": "fx/frost-overgrowth.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "enchant",
+      "ice",
+      "armory"
+     ]
+    },
+    {
+     "id": "siphon",
+     "name": "血吸",
+     "style": "pixel",
+     "sourcePath": "fx/siphon.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "enchant",
+      "dark",
+      "armory"
+     ]
+    },
+    {
+     "id": "rune-projector",
+     "name": "符文投影",
+     "style": "pixel",
+     "sourcePath": "fx/rune-projector.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "enchant",
+      "light",
+      "arcane",
+      "armory"
+     ]
+    },
+    {
+     "id": "echo-blade",
+     "name": "回音刃",
+     "style": "pixel",
+     "sourcePath": "fx/echo-blade.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "enchant",
+      "wind",
+      "arcane",
+      "armory"
+     ]
+    },
+    {
+     "id": "traced-halo",
+     "name": "描線浮劍",
+     "style": "pixel",
+     "sourcePath": "fx/traced-halo.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "arcane",
+      "armory"
+     ]
+    },
+    {
+     "id": "land-blade",
+     "name": "割地成劍",
+     "style": "pixel",
+     "sourcePath": "fx/land-blade.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "sand",
+      "armory"
+     ]
+    },
+    {
+     "id": "thousand-into-one",
+     "name": "千兵鑄一",
+     "style": "pixel",
+     "sourcePath": "fx/thousand-into-one.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "arcane",
+      "armory"
+     ]
+    },
+    {
+     "id": "anvil-field",
+     "name": "鐵砧戰場",
+     "style": "pixel",
+     "sourcePath": "fx/anvil-field.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "fire",
+      "armory"
+     ]
+    },
+    {
+     "id": "needle-thread",
+     "name": "穿針",
+     "style": "pixel",
+     "sourcePath": "fx/needle-thread.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "arcane",
+      "armory"
+     ]
+    },
+    {
+     "id": "endless-blade",
+     "name": "無盡劍",
+     "style": "pixel",
+     "sourcePath": "fx/endless-blade.js",
+     "previewUrl": "https://888wing.github.io/pixel-vfx-codex/",
+     "tags": [
+      "summon",
+      "arcane",
+      "armory"
+     ]
+    }
+   ],
+   "notes": "138 个 PXFX.define 条目；画廊为代表性条目打包离线预览，其余提供官方预览链接/源码索引。"
+  },
+  {
+   "id": "ttanasart-pt-pixel-composer",
+   "repo": "https://github.com/Ttanasart-pt/Pixel-Composer",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（Ttanasart-pt/Pixel-Composer，★1,463）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "hoanglong256-spritefx",
+   "repo": "https://github.com/HoangLong256/spritefx",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（HoangLong256/spritefx，★28）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "baenv-beanfx",
+   "repo": "https://github.com/baenv/beanfx",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（baenv/beanfx，★82）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "suturobery-pixelforge-ai",
+   "repo": "https://github.com/Suturobery/pixelforge-ai",
+   "commit": null,
+   "status": "reference-only",
+   "license": "AGPL-3.0",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（Suturobery/pixelforge-ai，★10）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "winkidney-pixel-art-water-vfx-demo",
+   "repo": "https://github.com/winkidney/pixel-art-water-vfx-demo",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（winkidney/pixel-art-water-vfx-demo，★94）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "skulitom-pixelbolt",
+   "repo": "https://github.com/skulitom/Pixelbolt",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（skulitom/Pixelbolt，★155）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "elringus-sprite-glow",
+   "repo": "https://github.com/elringus/sprite-glow",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（elringus/sprite-glow，★2,420）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "pixijs-pixijs",
+   "repo": "https://github.com/pixijs/pixijs",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（pixijs/pixijs，★48,970）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "phaserjs-phaser",
+   "repo": "https://github.com/phaserjs/phaser",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（phaserjs/phaser，★40,842）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "tsparticles-tsparticles",
+   "repo": "https://github.com/tsparticles/tsparticles",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（tsparticles/tsparticles，★9,144）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "catdad-canvas-confetti",
+   "repo": "https://github.com/catdad/canvas-confetti",
+   "commit": null,
+   "status": "reference-only",
+   "license": "ISC",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（catdad/canvas-confetti，★12,875）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "drawcall-proton",
+   "repo": "https://github.com/drawcall/Proton",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（drawcall/Proton，★2,596）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "vaneenige-phenomenon",
+   "repo": "https://github.com/vaneenige/phenomenon",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（vaneenige/phenomenon，★1,847）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "pixijs-filters",
+   "repo": "https://github.com/pixijs/filters",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（pixijs/filters，★1,165）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "pixijs-userland-particle-emitter",
+   "repo": "https://github.com/pixijs-userland/particle-emitter",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（pixijs-userland/particle-emitter，★854）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "mrdoob-three-js",
+   "repo": "https://github.com/mrdoob/three.js",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（mrdoob/three.js，★119,988）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "babylonjs-babylon-js",
+   "repo": "https://github.com/BabylonJS/Babylon.js",
+   "commit": null,
+   "status": "reference-only",
+   "license": "Apache-2.0",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（BabylonJS/Babylon.js，★26,560）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "playcanvas-engine",
+   "repo": "https://github.com/playcanvas/engine",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（playcanvas/engine，★17,412）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "pmndrs-postprocessing",
+   "repo": "https://github.com/pmndrs/postprocessing",
+   "commit": null,
+   "status": "reference-only",
+   "license": "Zlib",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（pmndrs/postprocessing，★3,013）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "regl-project-regl",
+   "repo": "https://github.com/regl-project/regl",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（regl-project/regl，★5,610）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "oframe-ogl",
+   "repo": "https://github.com/oframe/ogl",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（oframe/ogl，★4,773）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "creativelifeform-three-nebula",
+   "repo": "https://github.com/creativelifeform/three-nebula",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（creativelifeform/three-nebula，★1,256）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "alchemist0823-three-quarks",
+   "repo": "https://github.com/Alchemist0823/three.quarks",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（Alchemist0823/three.quarks，★1,387）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "fand-vfx-js",
+   "repo": "https://github.com/fand/vfx-js",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（fand/vfx-js，★1,210）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "squarefeet-shaderparticleengine",
+   "repo": "https://github.com/squarefeet/ShaderParticleEngine",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（squarefeet/ShaderParticleEngine，★868）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "effekseer-effekseer",
+   "repo": "https://github.com/effekseer/Effekseer",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（effekseer/Effekseer，★2,307）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "pixijs-userland-particle-emitter-editor",
+   "repo": "https://github.com/pixijs-userland/particle-emitter-editor",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（pixijs-userland/particle-emitter-editor，★75）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "koreezgames-phaser3-particle-editor",
+   "repo": "https://github.com/koreezgames/phaser3-particle-editor",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（koreezgames/phaser3-particle-editor，★175）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "airbnb-lottie-web",
+   "repo": "https://github.com/airbnb/lottie-web",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（airbnb/lottie-web，★32,751）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "esotericsoftware-spine-runtimes",
+   "repo": "https://github.com/EsotericSoftware/spine-runtimes",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（EsotericSoftware/spine-runtimes，★5,390）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "rive-app-rive-flutter",
+   "repo": "https://github.com/rive-app/rive-flutter",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（rive-app/rive-flutter，★1,542）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "rive-app-rive-react",
+   "repo": "https://github.com/rive-app/rive-react",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（rive-app/rive-react，★1,197）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "patriciogonzalezvivo-thebookofshaders",
+   "repo": "https://github.com/patriciogonzalezvivo/thebookofshaders",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（patriciogonzalezvivo/thebookofshaders，★7,088）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "lettier-3d-game-shaders-for-beginners",
+   "repo": "https://github.com/lettier/3d-game-shaders-for-beginners",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（lettier/3d-game-shaders-for-beginners，★20,179）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "terkelg-awesome-creative-coding",
+   "repo": "https://github.com/terkelg/awesome-creative-coding",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（terkelg/awesome-creative-coding，★15,679）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "keijiro-skinner",
+   "repo": "https://github.com/keijiro/Skinner",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（keijiro/Skinner，★3,595）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "keijiro-kino",
+   "repo": "https://github.com/keijiro/Kino",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（keijiro/Kino，★2,424）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "keijiro-kinoglitch",
+   "repo": "https://github.com/keijiro/KinoGlitch",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（keijiro/KinoGlitch，★2,830）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "keijiro-noiseshader",
+   "repo": "https://github.com/keijiro/NoiseShader",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（keijiro/NoiseShader，★1,384）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "keijiro-klak",
+   "repo": "https://github.com/keijiro/Klak",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（keijiro/Klak，★2,010）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "qianmo-awesome-unity-shader",
+   "repo": "https://github.com/QianMo/Awesome-Unity-Shader",
+   "commit": null,
+   "status": "reference-only",
+   "license": null,
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（QianMo/Awesome-Unity-Shader，★4,362）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "confettifx-the-forge",
+   "repo": "https://github.com/ConfettiFX/The-Forge",
+   "commit": null,
+   "status": "reference-only",
+   "license": "Apache-2.0",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（ConfettiFX/The-Forge，★5,869）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  },
+  {
+   "id": "shader-effects-inc-shaders",
+   "repo": "https://github.com/shader-effects-inc/shaders",
+   "commit": null,
+   "status": "reference-only",
+   "license": "MIT",
+   "licenseEvidence": "docs/07-vfx-reference-projects.md 清单记录；完整许可正文待参考目录会话核验",
+   "notes": "参考项目（shader-effects-inc/shaders，★6,101）；尚未审计到可逐项接入的独立特效，先保留项目级入口。",
+   "effects": []
+  }
+ ]
+}
