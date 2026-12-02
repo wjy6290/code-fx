@@ -493,7 +493,7 @@ node tools/apply-patches.mjs --check
 - **分支 / 检查点**：`codex/fx-reference-intake`（已合入 `origin/main` 的最新基线）。
   精确 SHA 用 `git rev-parse HEAD` / `git rev-parse origin/codex/fx-reference-intake` 获取（本文件不能自引用所在提交）；
   基线审计：`69f551c5310d4eb83fdc6ca59c1fe11352afb8d1`，本轮返修后 SHA 见交接消息。
-- **产物**：`catalog/references.json`（47 项目 / 1743 条，SHA-256 `872d5baacf413c4b059b1da5e56e5230b2d6f3a147dfa6b35d7b4acd89d66fdb`）、
+- **产物**：`catalog/references.json`（47 项目 / 1743 条，SHA-256 `3dc12ab8e1ee368d7d1097b7b7d097d0f6e02bec30ef09e7a86a7d8bab9e6ef7`）、
   `tools/fetch-references.mjs`、`tools/verify-reference-catalog.mjs`、本文档。
 - **共享检出（本机绝对路径）**：外部 45 份 `G:\personal ai project\code-fx\work\reference\`；
   Pixelfx 上游 `G:\personal ai project\code-fx\references\pixelfx\`（commit `5294518ce7c72e48b6100a744596e0acf57f2826`）。

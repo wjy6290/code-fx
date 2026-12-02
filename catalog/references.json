@@ -10,7 +10,8 @@
     "checkedAt": "2026-12-02",
     "note": "参考项目源码不入库。45 个外部参考检出集中在主仓库已忽略的 work/reference/（本机绝对路径见 docs/07 §13）；Pixelfx 上游单独放在 references/pixelfx/。用 tools/fetch-references.mjs --pinned 按本文件 commit 复现，用 tools/verify-reference-catalog.mjs --root <共享检出根目录> 校验。",
     "sharedCheckoutRoot": "work/reference",
-    "upstreamCheckoutRoot": "references/pixelfx"
+    "upstreamCheckoutRoot": "references/pixelfx",
+    "verifier": "tools/verify-reference-catalog.mjs"
   },
   "summary": {
     "projects": 47,
