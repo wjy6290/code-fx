@@ -43,3 +43,9 @@
   的 `clip()` 兼容实现（恒等函数 + 论证），**不复制**上游源码；上游该文件同样 MIT。
 - `runtime/effects.js` —— 只以相对 ESM import 再导出本仓库 `fx/` 里的原创特效，**不复制**特效源码。
 - `runtime/player.js`、`runtime/demo.html`、`runtime/serve.mjs`、`runtime/test.mjs` —— 本仓库原创，MIT。
+
+## Canvas2D 风格线 spike（`style/canvas2d/`，2026-12）
+
+- `style/canvas2d/pixel-core/*.js` —— 上游 pixelfx `src/core/` 的只读副本（MIT，同上；来源与版本说明见
+  `style/canvas2d/pixel-core/README.md`），**仅供「像素 vs 卡通」同屏对照 demo**；`painter.js` 同样含本仓库补丁。
+- `style/canvas2d/renderer.js`、`effects/ember-slash.js`、`demo.html`、`serve.mjs` —— 本仓库原创，MIT。

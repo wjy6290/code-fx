@@ -28,6 +28,9 @@ code-fx/
 │  ├─ impacts/splinter-burst.js   模拟型 one-shot：重击砸裂木桩
 │  ├─ weather/cinder-drift.js     纯函数型 loop：篝火余烬
 │  └─ moves/thousand-swords.js    终极技：万剑归宗（剑阵 → 剑雨 → 聚气 → 主剑天降 → 消散）
+├─ runtime/                     HTML 游戏运行时（零依赖：core 副本 + player + 注册表 + demo + 测试），见 docs/08
+├─ style/canvas2d/              第二风格线 spike：Canvas2D 卡通渲染器 + Ember Slash + 像素/卡通对照，见 docs/09
+├─ prompts/                     并行开发会话提示词（HTML runtime / Canvas2D 风格线）
 ├─ patches/                    上游补丁（整文件覆盖，MIT）
 │  ├─ painter.js               + Painter.line(NaN) 有限数守卫（修死循环）
 │  └─ check.mjs                + check --strict（warning 非 0 + 结尾 pop 规则）
@@ -36,8 +39,9 @@ code-fx/
 │  ├─ apply-patches.mjs        应用/校验 patches（setup 自动调用）
 │  ├─ cdp-shot.mjs             通过 CDP 给页面截图/取控制台错误（本沙箱 chrome --screenshot 不可用）
 │  ├─ sprite-sheets.mjs        三图精灵表导出（color / light / index + palette，逐像素自检），见 docs/05
+│  ├─ fetch-references.mjs     按需拉取 docs/07 的参考项目到 work/reference/（不入库，--list 查看）
 │  └─ …                        见「验证脚本」
-├─ docs/                       研究文档（01–07）+ 文档用图
+├─ docs/                       研究文档（01–09）+ 文档用图
 ├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
 └─ references/pixelfx/         上游 checkout（不入库，由 setup 生成）
 ```
@@ -65,6 +69,13 @@ node work/pixelfx-sandbox/tools/render.mjs ice/frost-nova --sheet
 
 # 4) 三图导出（color / light / index + palette.json，换色只需换色板，自带逐像素重放自检）
 node tools/sprite-sheets.mjs --layers --out work/export
+
+# 5) HTML 游戏运行时（浏览器）：播放器 + 注册表 + demo，零依赖零构建
+node runtime/serve.mjs          # → http://127.0.0.1:8123/runtime/demo.html
+node runtime/test.mjs           # 无 DOM 验收测试（确定性/换色/结束即空/大帧）
+
+# 6) 第二风格线 spike（Canvas2D 卡通）：像素 vs 卡通同屏对照
+node style/canvas2d/serve.mjs   # → http://127.0.0.1:8124/style/canvas2d/demo.html
 ```
 
 ---
@@ -95,6 +106,8 @@ node tools/sprite-sheets.mjs --layers --out work/export
 | [`05 三图导出方案`](docs/05-three-texture-export-plan.md) | **P0 已落地**：`tools/sprite-sheets.mjs` 导出 color / light / index + palette 并逐像素自检；Godot / Unity 侧 additive 与运行时换色（P1/P2）待做 |
 | [`06 特效资产池扩充`](docs/06-effect-asset-expansion.md) | **两条方向可行性研究**：① 同风格新形式（万剑归宗原型，已入库）② 非像素风格（超采样 / Canvas2D 卡通 / WebGL 写实 PoC）+ 方案与开发顺序建议 |
 | [`07 参考项目清单`](docs/07-vfx-reference-projects.md) | GitHub 高星代码特效项目（像素 / 卡通 / 写实 / 编辑器 / 学习合集），含星数、许可与「看什么」 |
+| [`08 HTML 游戏运行时`](docs/08-html-runtime.md) | `runtime/`：内核副本 + 播放器 API + 特效注册表 + demo + Node 无 DOM 测试；零依赖、零构建，游戏可直接 `import` |
+| [`09 Canvas2D 卡通风格线`](docs/09-canvas2d-style-line.md) | 第二风格线 spike：零依赖 Canvas2D 渲染器 + Ember Slash 样板特效 + 像素/卡通同屏对照；结论与立项建议 |
 
 ### 三句话结论
 
@@ -117,6 +130,8 @@ node tools/sprite-sheets.mjs --layers --out work/export
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
 | `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |
 | `tools/sprite-sheets.mjs` | **三图导出（P0）**：每个特效输出 color / light / index 三张对齐图 + `palette.json` + 扩展 Aseprite JSON，并对索引重放、`composite` 等价做逐像素自检；跑完全量出 `report.md` |
+| `tools/fetch-references.mjs` | **参考项目按需拉取**：`--list` 看清单，`--only/--category/--all` 浅克隆到 `work/reference/`（不入库，用完可删） |
+| `runtime/test.mjs` | **HTML 运行时验收**：3 个特效 × 20 帧 + 确定性/换色/结束即空/大帧/浏览器安全，共 14 项断言 |
 
 ---
 

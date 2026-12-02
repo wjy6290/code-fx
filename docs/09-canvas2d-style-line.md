@@ -2,7 +2,7 @@
 
 > **任务**：把 [docs/06 §3 路线 B](../../docs/06-effect-asset-expansion.md)（Canvas2D 矢量卡通 PoC）落成一条**可持续的第二风格线 spike**，用实物判断「是否正式立项」。
 > **交付**：`style/canvas2d/`——零依赖渲染器 + 1 个完整卡通技能特效 + 像素/卡通同屏对照 demo + 自检 + 证据截图。
-> **日期**：2026-12-02 · **分支**：`feat/canvas2d-style-line`（不合并 main）
+> **日期**：2026-12-02 · **分支**：`feat/canvas2d-style-line`（已评审并合并 main）
 
 ---
 
@@ -185,7 +185,7 @@ export function create(o) {
 
 ## 7. 与 `runtime/`（像素线）如何共存
 
-> `runtime/**` 由另一会话并行开发（`feat/html-runtime`），本 spike **不改动任何 runtime 文件**，分支独立、目录零重叠。
+> `runtime/**` 由另一会话并行开发（`feat/html-runtime`，已合并），本 spike **不改动任何 runtime 文件**，分支独立、目录零重叠。
 
 - **目录边界**：卡通线全部在 `style/canvas2d/**`；像素运行时在 `runtime/**`。两者不互相 import。
 - **契约共存**：像素线 effect 是 `create(o) → { draw(painter, t), update? }`；卡通线是 `create(o) → { draw(renderer, t) }`。
@@ -223,7 +223,7 @@ export function create(o) {
 | 写实（WebGL2） | 维持 docs/06 §5 决策：搁置，等明确需求 |
 | act 层（角色表演） | 维持后置：本 spike 只做纯特效，未引入角色 |
 | 序列帧导出 | 维持「只留档」：卡通线若需导出，先评估离线逐帧渲染成本（矢量重绘，比像素导出贵） |
-| 资源归属 | 本分支 `feat/canvas2d-style-line` 独立评审；**不合并 main**，待决策后再定合并顺序 |
+| 资源归属 | 已评审并合并 main（2026-12-02）；与 `runtime/**` 目录零重叠 |
 
 ---
 
