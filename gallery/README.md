@@ -94,10 +94,10 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
 | 输入 | SHA |
 |---|---|
 | 像素特效 `codex/fx-pixel-effects`（4 个新增） | `98477188118cfa2c53d22e4eae0c3184feae28de` |
-| 参考目录 `codex/fx-reference-intake`（47 项目 1743 条） | `69f551c5310d4eb83fdc6ca59c1fe11352afb8d1` |
-| Canvas2D 卡通 `codex/fx-cartoon-effects`（真实注册表） | `73c9b39bf750e451a7a4ea9df1ac53e22dc13111` |
-| WebGL2 写实 `codex/fx-realistic-effects`（真实注册表） | `99bf2c83a707bc1c86af1923c808bfc13ff3a60f` |
-| 画廊修复分支 | `6e39c8f`（本次提交前） |
+| 参考目录 `codex/fx-reference-intake`（47 项目 1743 条） | `2e403492cad79701eda908e253c237e26f9fbb94` |
+| Canvas2D 卡通 `codex/fx-cartoon-effects`（真实注册表） | `48c0c394966adc6ab3899447ba382c82fd06cdf1` |
+| WebGL2 写实 `codex/fx-realistic-effects`（真实注册表） | `966ff4daf351d8ed1fefb1ed7796f51631c70e2d` |
+| 画廊分支（返修 + 本轮 Jeff 路径修复） | `9fa4b66`（复验时；含 `5868735`） |
 
 结果：画廊 **1751 条**（实时 286 / 离线 8 / 官方链接 947 / 仅索引 510，47 项目；像素扫描 251 = 244 上游 + 7 自研，
 其中 4 个为新增；31 个 Jeff FX 实时、8 个 Codex 离线预览；目录覆盖 1743/1743）。`manifest.inputs.catalog.kind`
@@ -105,6 +105,12 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
 `gallery/test/jeff.test.mjs` **17/17**、`codex.test.mjs` **17/17**、`style.test.mjs` **12 checks**，
 `bake-codex-previews.mjs --check --checkout <共享检出>` 通过；共享检出-only 环境（工作树内无
 `work/reference` 副本）下用 `JEFF_FX_CHECKOUT` / `CODEX_CHECKOUT` 复验通过。
+
+Jeff 共享检出路径本轮额外覆盖：在**无默认 `work/reference/jeff-fx-forge` 副本**的验证工作树中，
+`JEFF_FX_CHECKOUT` 分别传共享检出的**绝对路径**与**相对当前调用目录的路径**
+（`..\code-fx\work\reference\jeff-fx-forge`）各跑一次 `jeff.test.mjs`，均 **17/17**；测试会把相对路径解析成
+绝对路径后传给适配器，并断言生成入口确实从该检出导入 `src/core/renderer.js`（证据
+`work/tmp/integration2/jeff-relative-evidence.json`）。任务工作树有默认副本时，未设置环境变量的默认行为同样 17/17。
 
 ```bash
 # 复现集成复验（示例：临时 worktree 内）
