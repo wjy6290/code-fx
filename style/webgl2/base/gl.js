@@ -1,0 +1,255 @@
+// Thin WebGL2 resource layer: context creation + capability detection, program compilation with host-readable
+// errors, textures / framebuffers / buffers. Everything is created per engine instance and disposed with it,
+// so one host canvas can host instance after instance without leaking programs or render targets.
+
+import { FxError, FX_ERROR } from "./errors.js";
+
+/** Options used for every preview context; `preserveDrawingBuffer` stays false (see API.md §4: hashes read an FBO). */
+export const CONTEXT_OPTIONS = Object.freeze({
+  alpha: true,
+  premultipliedAlpha: false,
+  antialias: false,
+  depth: false,
+  stencil: false,
+  preserveDrawingBuffer: false,
+  powerPreference: "high-performance",
+  desynchronized: false,
+  failIfMajorPerformanceCaveat: false,
+});
+
+export function acquireContext(canvas) {
+  if (!canvas || typeof canvas.getContext !== "function") {
+    throw new FxError(FX_ERROR.INVALID_CANVAS, "create() 需要宿主传入一个 <canvas>", canvas === undefined ? "undefined" : typeof canvas);
+  }
+  let gl = null;
+  try {
+    gl = canvas.getContext("webgl2", CONTEXT_OPTIONS);
+  } catch (err) {
+    throw new FxError(FX_ERROR.WEBGL2_UNAVAILABLE, "浏览器拒绝创建 WebGL2 上下文", String(err && err.message ? err.message : err));
+  }
+  if (!gl) {
+    throw new FxError(
+      FX_ERROR.WEBGL2_UNAVAILABLE,
+      "当前浏览器/设备无法创建 WebGL2 上下文（可能不支持、被禁用，或 GPU 被列入黑名单）",
+      "canvas.getContext('webgl2') === null"
+    );
+  }
+  return gl;
+}
+
+export function detectCapabilities(gl) {
+  const has = (name) => {
+    try {
+      return !!gl.getExtension(name);
+    } catch {
+      return false;
+    }
+  };
+  const colorBufferFloat = has("EXT_color_buffer_float");
+  const colorBufferHalfFloat = has("EXT_color_buffer_half_float");
+  const timerQuery = has("EXT_disjoint_timer_query_webgl2");
+  const debugRenderer = has("WEBGL_debug_renderer_info");
+  let renderer = "";
+  let vendor = "";
+  try {
+    if (debugRenderer) {
+      renderer = String(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL) || "");
+      vendor = String(gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info").UNMASKED_VENDOR_WEBGL) || "");
+    } else {
+      renderer = String(gl.getParameter(gl.RENDERER) || "");
+      vendor = String(gl.getParameter(gl.VENDOR) || "");
+    }
+  } catch {
+    /* capability info must never break playback */
+  }
+  return Object.freeze({
+    colorBufferFloat,
+    colorBufferHalfFloat,
+    // WebGL2 core spec allows RGBA16F render targets only with one of the two color-buffer extensions.
+    hdr: colorBufferFloat || colorBufferHalfFloat,
+    timerQuery,
+    debugRenderer,
+    renderer,
+    vendor,
+    glVersion: String(gl.getParameter(gl.VERSION) || ""),
+    glslVersion: String(gl.getParameter(gl.SHADING_LANGUAGE_VERSION) || ""),
+    maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) | 0,
+    maxRenderbufferSize: gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) | 0,
+  });
+}
+
+/**
+ * Resolve an optional extension but allow tests to force it missing. Keeping this in one place means the LDR /
+ * no-timer degradation paths are exercised by exactly the code path real hardware would take.
+ */
+const FORCE_MISSING = new Set();
+export function forceExtensionMissing(name, missing = true) {
+  if (missing) FORCE_MISSING.add(name);
+  else FORCE_MISSING.delete(name);
+}
+export function extensionMissing(name) {
+  return FORCE_MISSING.has(name);
+}
+
+export function getOptionalExtension(gl, name) {
+  if (extensionMissing(name)) return null;
+  try {
+    return gl.getExtension(name);
+  } catch {
+    return null;
+  }
+}
+
+export class Program {
+  constructor(gl, vsSource, fsSource, label = "program") {
+    this.gl = gl;
+    this.label = label;
+    this.locations = new Map();
+    const vs = compileShader(gl, gl.VERTEX_SHADER, vsSource, `${label} (vs)`);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSource, `${label} (fs)`);
+    const program = gl.createProgram();
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const log = gl.getProgramInfoLog(program) || "(no log)";
+      gl.deleteProgram(program);
+      throw new FxError(FX_ERROR.SHADER_COMPILE, `${label}: shader program 链接失败`, log);
+    }
+    this.program = program;
+  }
+  use() {
+    this.gl.useProgram(this.program);
+    return this;
+  }
+  location(name) {
+    if (!this.locations.has(name)) this.locations.set(name, this.gl.getUniformLocation(this.program, name));
+    return this.locations.get(name);
+  }
+  set1f(name, x) {
+    const l = this.location(name);
+    if (l) this.gl.uniform1f(l, x);
+    return this;
+  }
+  set2f(name, x, y) {
+    const l = this.location(name);
+    if (l) this.gl.uniform2f(l, x, y);
+    return this;
+  }
+  set3f(name, x, y, z) {
+    const l = this.location(name);
+    if (l) this.gl.uniform3f(l, x, y, z);
+    return this;
+  }
+  set4f(name, x, y, z, w) {
+    const l = this.location(name);
+    if (l) this.gl.uniform4f(l, x, y, z, w);
+    return this;
+  }
+  set1i(name, x) {
+    const l = this.location(name);
+    if (l) this.gl.uniform1i(l, x);
+    return this;
+  }
+  set3fv(name, arr) {
+    const l = this.location(name);
+    if (l) this.gl.uniform3fv(l, arr);
+    return this;
+  }
+  setTexture(name, unit, texture) {
+    const l = this.location(name);
+    if (!l) return this;
+    this.gl.activeTexture(this.gl.TEXTURE0 + unit);
+    this.gl.bindTexture(this.gl.TEXTURE_2D, texture);
+    this.gl.uniform1i(l, unit);
+    return this;
+  }
+  dispose() {
+    if (this.program) this.gl.deleteProgram(this.program);
+    this.program = null;
+    this.locations.clear();
+  }
+}
+
+function compileShader(gl, type, source, label) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(shader) || "(no log)";
+    gl.deleteShader(shader);
+    throw new FxError(FX_ERROR.SHADER_COMPILE, `${label}: shader 编译失败`, log.slice(0, 4000));
+  }
+  return shader;
+}
+
+export function createTexture2D(gl, { width, height, internalFormat, format = gl.RGBA, type = gl.UNSIGNED_BYTE, filter = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE }) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, Math.max(1, width | 0), Math.max(1, height | 0), 0, format, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  return tex;
+}
+
+/** Framebuffer colour target (no depth — every effect is 2D camera-space). */
+export function createRenderTarget(gl, width, height, hdr = false) {
+  const w = Math.max(1, width | 0);
+  const h = Math.max(1, height | 0);
+  const internalFormat = hdr ? gl.RGBA16F : gl.RGBA8;
+  const type = hdr ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
+  const tex = createTexture2D(gl, { width: w, height: h, internalFormat, type });
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  if (status !== gl.FRAMEBUFFER_COMPLETE) {
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(tex);
+    throw new FxError(FX_ERROR.RENDER_TARGET, "render target 不完整", `status=0x${status.toString(16)} ${w}x${h} hdr=${hdr}`);
+  }
+  return { fbo, tex, width: w, height: h, hdr };
+}
+
+export function resizeRenderTarget(gl, rt, width, height, hdr = rt.hdr) {
+  const w = Math.max(1, width | 0);
+  const h = Math.max(1, height | 0);
+  if (rt && rt.width === w && rt.height === h) return rt;
+  if (rt) {
+    gl.deleteFramebuffer(rt.fbo);
+    gl.deleteTexture(rt.tex);
+  }
+  return createRenderTarget(gl, w, h, hdr);
+}
+
+export function deleteRenderTarget(gl, rt) {
+  if (!rt) return;
+  if (rt.fbo) gl.deleteFramebuffer(rt.fbo);
+  if (rt.tex) gl.deleteTexture(rt.tex);
+}
+
+export function createBuffer(gl, target, byteLength, usage = gl.DYNAMIC_DRAW, initialData = null) {
+  const buf = gl.createBuffer();
+  gl.bindBuffer(target, buf);
+  gl.bufferData(target, initialData || byteLength, usage);
+  return buf;
+}
+
+export function createVAO(gl) {
+  return gl.createVertexArray();
+}
+
+/** True when the context has been lost; cheap to call before any GL work. */
+export function isLost(gl) {
+  try {
+    return !gl || gl.isContextLost();
+  } catch {
+    return true;
+  }
+}
