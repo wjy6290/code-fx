@@ -36,6 +36,12 @@ PYTHONDONTWRITEBYTECODE=1 避免生成 __pycache__。
 依赖：Python 3.11+、Pillow（12.x 验证）。SpriteFX 无 gallery GIF 的 6 条改用固定检出自带的
 `python -m fx render` 渲染，因此那一步额外需要 numpy + jsonschema（与 SpriteFX pyproject 的
 pinned 依赖一致；版本略有出入也能跑，doctor 仅提示版本号）。其余条目只用 Pillow。
+
+Pixelbolt 27 条 fx recipe / BeanFX 2 条交互式 canvas demo 的原生烘焙不在这里做（分别由
+gallery/tools/bake-pixelbolt-native.mjs 调检出 Node CLI、gallery/tools/bake-beanfx-native.mjs 调
+headless Chrome 生成）。本脚本对这两个项目从 `--out` 下已提交的 media index 读取并校验原生资产条目，
+只重烘焙 GIF 部分并合并输出；`--check` 同时校验原生帧条的存在与字节数（逐字节/逐帧哈希比对由两个
+Node 工具的 `--check` 负责）。
 """
 
 from __future__ import annotations
@@ -68,6 +74,20 @@ BACKGROUND = (0x1A, 0x12, 0x20)  # 与 SpriteFX review/preview 的深色底一�
 BACKGROUND_HEX = "#1a1220"
 GIF_FALLBACK_MS = 100
 LICENSE_NEWLINES = ("\r\n", "\n")
+
+# 原生烘焙（Node CLI / headless Chrome）由对应 Node 工具负责；本脚本只校验并合并它们的资产条目。
+NATIVE_GENERATORS = {
+    "pixelbolt": "gallery/tools/bake-pixelbolt-native.mjs",
+    "beanfx": "gallery/tools/bake-beanfx-native.mjs",
+}
+NATIVE_SOURCE_KINDS = {
+    "pixelbolt": "fx-render",
+    "beanfx": "canvas2d-render",
+}
+EXCLUDED_FALLBACK_REASON = (
+    "index-only prompt brief：只有官方 eval 提示词/规格，无随固定版本发布的播放输入（sheet/runtime demo），"
+    "由目录索引处置，不烘焙帧。"
+)
 
 
 class BakeError(RuntimeError):
@@ -130,6 +150,135 @@ def read_license(checkout: Path, project: dict) -> str:
 
 def git_short(commit: str) -> str:
     return commit[:12]
+
+
+def native_ids_for(project_id: str, project: dict) -> list[str]:
+    """catalog 中由原生工具（Pixelbolt CLI / BeanFX headless Chrome）烘焙的条目。
+
+    口径与 gallery/tools/bake-pixelbolt-native.mjs / bake-beanfx-native.mjs 的 nativeEffectIds 一致。
+    """
+    effects = project["effects"]
+    if project_id == "pixelbolt":
+        return [
+            effect["id"]
+            for effect in effects
+            if effect.get("kind") == "fx" and str(effect.get("sourcePath") or "").endswith(".fx.json")
+        ]
+    if project_id == "beanfx":
+        return [
+            effect["id"]
+            for effect in effects
+            if str(effect.get("sourcePath") or "").startswith("docs/demo/")
+            and str(effect.get("sourcePath") or "").endswith(".json")
+        ]
+    return []
+
+
+def load_existing_index(out_root: Path, project_id: str) -> dict | None:
+    path = out_root / "gallery" / "sources" / f"media-{project_id}.json"
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def merge_native_index(
+    project_id: str,
+    project: dict,
+    existing: dict | None,
+    baked_assets: list[dict],
+    native_ids: list[str],
+    license_text: str,
+) -> dict:
+    """把本脚本重烘焙的 GIF 资产与已提交 media index 里的原生资产合并成完整 index。
+
+    原生 27 / 2 条（Pixelbolt fx recipe、BeanFX canvas demo）由 Node/Chrome 工具烘焙；这里不重烘焙，
+    只校验并保留它们的 asset 条目，同时重算 coverage 计数与顺序（catalog 顺序）。
+    """
+    generator = NATIVE_GENERATORS[project_id]
+    if existing is None:
+        raise BakeError(
+            f"{project_id}: 需要已提交的 gallery/sources/media-{project_id}.json 才能合并 {len(native_ids)} 条原生资产；"
+            f"先运行 node {generator} --out <worktree>"
+        )
+    if existing.get("projectId") != project_id:
+        raise BakeError(f"{project_id}: 已提交 media index 的 projectId 不匹配")
+    if existing.get("generator") != GENERATOR:
+        raise BakeError(f"{project_id}: 已提交 media index 的 generator 应为 {GENERATOR}")
+    if existing.get("nativeGenerator") != generator:
+        raise BakeError(f"{project_id}: 已提交 media index 的 nativeGenerator 应为 {generator}")
+    generation = existing.get("generation") or {}
+    native_generation = generation.get("native")
+    if not isinstance(native_generation, dict) or native_generation.get("generator") != generator:
+        raise BakeError(f"{project_id}: media index 缺少 generation.native.generator={generator}")
+    project_block = existing.get("project") or {}
+    if project_block.get("commit") != project["commit"] or project_block.get("repo") != project["repo"]:
+        raise BakeError(f"{project_id}: media index 的 project.repo/commit 与 catalog 不一致")
+    if project_block.get("licenseText") != license_text:
+        raise BakeError(f"{project_id}: media index 的 licenseText 与固定检出 LICENSE 全文不一致")
+    attribution = project_block.get("attribution") or ""
+    if generator not in attribution:
+        raise BakeError(f"{project_id}: media index 的 attribution 应说明 {generator}")
+    coverage_block = existing.get("coverage") or {}
+    notes = coverage_block.get("notes")
+    if not isinstance(notes, list):
+        raise BakeError(f"{project_id}: media index 缺少 coverage.notes")
+    coverage_excluded = {
+        item["id"]: item.get("reason")
+        for item in coverage_block.get("excluded") or []
+        if isinstance(item, dict) and item.get("id")
+    }
+
+    native_assets: dict[str, dict] = {}
+    for asset in existing.get("assets") or []:
+        source_id = asset.get("sourceId")
+        if source_id in native_ids:
+            if asset.get("sourceKind") != NATIVE_SOURCE_KINDS[project_id]:
+                raise BakeError(
+                    f"{project_id}:{source_id}: 原生资产 sourceKind 应为 {NATIVE_SOURCE_KINDS[project_id]}，"
+                    f"实际 {asset.get('sourceKind')}"
+                )
+            native_assets[source_id] = asset
+    missing = [source_id for source_id in native_ids if source_id not in native_assets]
+    if missing:
+        raise BakeError(
+            f"{project_id}: media index 缺少 {len(missing)} 条原生资产（{', '.join(missing[:8])}…）；"
+            f"先运行 node {generator} --out <worktree>"
+        )
+
+    baked_by_id = {asset["sourceId"]: asset for asset in baked_assets}
+    assets, native_rendered, covered = [], [], set()
+    for effect in project["effects"]:
+        source_id = effect["id"]
+        if source_id in baked_by_id:
+            assets.append(baked_by_id[source_id])
+            covered.add(source_id)
+        elif source_id in native_assets:
+            assets.append(native_assets[source_id])
+            native_rendered.append(source_id)
+            covered.add(source_id)
+    excluded_effects = [effect for effect in project["effects"] if effect["id"] not in covered]
+    if project_id != "beanfx" and excluded_effects:
+        raise BakeError(
+            f"{project_id}: 仍有 {len(excluded_effects)} 条 catalog 条目没有媒体来源："
+            f"{', '.join(effect['id'] for effect in excluded_effects[:8])}"
+        )
+    coverage = {
+        "catalogEffects": len(project["effects"]),
+        "assets": len(assets),
+        "unmatched": [],
+        "excluded": [
+            {"id": effect["id"], "reason": coverage_excluded.get(effect["id"]) or EXCLUDED_FALLBACK_REASON}
+            for effect in excluded_effects
+        ],
+        "renderedFromJson": list(coverage_block.get("renderedFromJson") or []),
+        "nativeRendered": native_rendered,
+        "notes": list(notes),
+    }
+    index = dict(existing)  # 保持已提交 JSON 的字段顺序（projectId/project/generator/nativeGenerator/generation/coverage/assets）
+    index["project"] = {**project_block, "licenseText": license_text}
+    index["coverage"] = coverage
+    index["assets"] = assets
+    return index
 
 
 # ---------------------------------------------------------------------------
@@ -542,7 +691,7 @@ def coverage_for(
     return coverage
 
 
-def bake_project(project_id: str, catalog: dict, checkout_parent: Path, python: str, workdir: Path):
+def bake_project(project_id: str, catalog: dict, checkout_parent: Path, python: str, workdir: Path, out_root: Path):
     project = project_meta(catalog, project_id)
     checkout = checkout_parent / project_id
     if not checkout.is_dir():
@@ -562,6 +711,19 @@ def bake_project(project_id: str, catalog: dict, checkout_parent: Path, python: 
             rendered_ids.append(asset["sourceId"])
 
     license_text = read_license(checkout, project)
+    native_ids = native_ids_for(project_id, project)
+    if native_ids:
+        # Pixelbolt / BeanFX：GIF 部分在本脚本重烘焙，原生部分由 Node/Chrome 工具烘焙后合并进来。
+        index = merge_native_index(
+            project_id,
+            project,
+            load_existing_index(out_root, project_id),
+            assets,
+            native_ids,
+            license_text,
+        )
+        return index, files
+
     coverage = coverage_for(project_id, project, sources, unmatched, excluded, rendered_ids)
     index = {
         "projectId": project_id,
@@ -605,12 +767,34 @@ def bake_project(project_id: str, catalog: dict, checkout_parent: Path, python: 
 # ---------------------------------------------------------------------------
 
 
-def index_json_bytes(index: dict) -> bytes:
-    return (json.dumps(index, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+def normalize_js_numbers(value):
+    """整数值的 float -> int，让 Python 输出与 Node/JSON.stringify 的写法一致（3.0 -> 3）。
+
+    Pixelbolt/BeanFX 的 media index 由 Python 与 Node 工具共同维护；Node 的 JSON 没有 int/float 区分，
+    整数值会写成 3，Python 默认写 3.0。合并项目统一按 JS 口径序列化，SpriteFX 等老路径保持原样。
+    """
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e21:
+        return int(value)
+    if isinstance(value, list):
+        return [normalize_js_numbers(item) for item in value]
+    if isinstance(value, dict):
+        return {key: normalize_js_numbers(item) for key, item in value.items()}
+    return value
+
+
+def dump_index(index: dict, js_numbers: bool = False) -> str:
+    if js_numbers:
+        index = normalize_js_numbers(index)
+    return json.dumps(index, ensure_ascii=False, indent=1) + "\n"
+
+
+def index_json_bytes(index: dict, js_numbers: bool = False) -> bytes:
+    return dump_index(index, js_numbers).encode("utf-8")
 
 
 def write_products(index: dict, files: dict, out_root: Path) -> None:
     project_id = index["projectId"]
+    js_numbers = project_id in NATIVE_GENERATORS
     json_path = out_root / "gallery" / "sources" / f"media-{project_id}.json"
     media_dir = out_root / "gallery" / "media" / project_id
     media_dir.mkdir(parents=True, exist_ok=True)
@@ -619,6 +803,15 @@ def write_products(index: dict, files: dict, out_root: Path) -> None:
     for asset in index["assets"]:
         target = out_root / asset["file"]
         expected.add(target.resolve())
+        if asset["file"] not in files:
+            # 原生资产（Pixelbolt fx / BeanFX canvas）由 Node/Chrome 工具写出，本脚本不覆盖；
+            # 但缺失时直接报错，避免写出一份指向空文件的 index。
+            if not target.is_file():
+                raise BakeError(
+                    f"{project_id}:{asset['sourceId']}: 原生帧条缺失 {asset['file']}；"
+                    f"先运行 node {NATIVE_GENERATORS[project_id]} --out {out_root}"
+                )
+            continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(files[asset["file"]])
     # 清掉本次映射不再产出的旧 PNG，避免提交过期资产
@@ -626,11 +819,35 @@ def write_products(index: dict, files: dict, out_root: Path) -> None:
         if stale.resolve() not in expected:
             stale.unlink()
     with json_path.open("w", encoding="utf-8", newline="\n") as handle:
-        handle.write(json.dumps(index, ensure_ascii=False, indent=1) + "\n")
+        handle.write(dump_index(index, js_numbers))
 
 
 def normalize_lf(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n")
+
+
+def check_native_frames(path: Path, asset: dict) -> list[str]:
+    """原生帧条（Node/Chrome 烘焙）不重烘焙，但用 Pillow 解码后重算逐帧哈希与帧条尺寸，防止内容漂移。"""
+    frames = int(asset.get("frames") or 0)
+    width = int(asset.get("width") or 0)
+    height = int(asset.get("height") or 0)
+    if frames <= 0 or width <= 0 or height <= 0:
+        return [f"DIFF {path}（原生资产缺少合法的 frames/width/height）"]
+    try:
+        with Image.open(path) as image:
+            image.load()
+            if image.size != (frames * width, height):
+                return [f"DIFF {path}（帧条尺寸 {image.size[0]}×{image.size[1]} != {frames * width}×{height}）"]
+            rgba = image.convert("RGBA")
+            hashes = []
+            for index in range(frames):
+                frame = rgba.crop((index * width, 0, (index + 1) * width, height))
+                hashes.append(hashlib.sha256(frame.tobytes()).hexdigest()[:16])
+    except (OSError, ValueError) as exc:
+        return [f"DIFF {path}（原生帧条无法解码：{exc}）"]
+    if hashes != list(asset.get("frameHashes") or []):
+        return [f"DIFF {path}（原生帧条逐帧哈希与 media index 的 frameHashes 不一致）"]
+    return []
 
 
 def check_products(indexes: list[dict], files_by_project: dict, out_root: Path) -> list[str]:
@@ -638,7 +855,7 @@ def check_products(indexes: list[dict], files_by_project: dict, out_root: Path) 
     for index in indexes:
         project_id = index["projectId"]
         json_path = out_root / "gallery" / "sources" / f"media-{project_id}.json"
-        expected_json = index_json_bytes(index)
+        expected_json = index_json_bytes(index, project_id in NATIVE_GENERATORS)
         if not json_path.is_file():
             problems.append(f"MISSING {json_path}")
         elif normalize_lf(json_path.read_bytes()) != expected_json:
@@ -648,10 +865,18 @@ def check_products(indexes: list[dict], files_by_project: dict, out_root: Path) 
         for asset in index["assets"]:
             target = out_root / asset["file"]
             expected_names.add(target.name)
+            baked = files_by_project[project_id].get(asset["file"])
             if not target.is_file():
                 problems.append(f"MISSING {target}")
-            elif target.read_bytes() != files_by_project[project_id][asset["file"]]:
-                problems.append(f"DIFF {target}（重烘焙 PNG 字节不一致）")
+            elif baked is not None:
+                if target.read_bytes() != baked:
+                    problems.append(f"DIFF {target}（重烘焙 PNG 字节不一致）")
+            elif target.stat().st_size != int(asset.get("bytes") or -1):
+                problems.append(
+                    f"DIFF {target}（原生帧条字节数 {target.stat().st_size} != media index 记录的 {asset.get('bytes')}）"
+                )
+            else:
+                problems.extend(check_native_frames(target, asset))
         if media_dir.is_dir():
             for extra in sorted(media_dir.iterdir()):
                 if extra.suffix == ".png" and extra.name not in expected_names:
@@ -709,7 +934,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         total_bytes = 0
         for project_id in project_ids:
-            index, files = bake_project(project_id, catalog, checkout_parent, args.python, workdir)
+            index, files = bake_project(project_id, catalog, checkout_parent, args.python, workdir, out_root)
             indexes.append(index)
             files_by_project[project_id] = files
             project_bytes = sum(asset["bytes"] for asset in index["assets"])

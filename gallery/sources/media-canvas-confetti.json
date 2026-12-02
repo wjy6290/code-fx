@@ -5,7 +5,39 @@
   "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
   "license": "ISC",
   "licenseText": "ISC License\n\nCopyright (c) 2020, Kiril Vatev\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n",
-  "attribution": "Canvas Confetti © 2020 Kiril Vatev (https://github.com/catdad/canvas-confetti), ISC License。 帧条由 gallery/tools/bake-canvas-confetti.mjs 在 headless Chrome 中运行固定版本 src/confetti.js 与 index.html 页脚 modes 演示代码离线烘焙（本地 file://，无网络/CDN/iframe/Worker）；上游源码不复制进本仓库，仅提交预渲染帧。paths 模式使用的 pumpkin / pine-tree / heart 三个 SVG 形状来自上游 index.html 演示中 标注的 thenounproject 图标（pumpkin-5253388 / pine-tree-1471679 / heart-1545381），形状数据在烘焙时从固定版本 index.html 读取，未单独复制。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。"
+  "attribution": "Canvas Confetti © 2020 Kiril Vatev (https://github.com/catdad/canvas-confetti), ISC License。 帧条由 gallery/tools/bake-canvas-confetti.mjs 在 headless Chrome 中运行固定版本 src/confetti.js 与 index.html 页脚 modes 演示代码离线烘焙（本地 file://，无网络/CDN/iframe/Worker）；上游源码不复制进本仓库，仅提交预渲染帧。paths 模式使用的三个 SVG 形状来自 The Noun Project（CC BY 3.0）：pumpkin by Saepul Nahwan (https://thenounproject.com/icon/pumpkin-5253388/)、pine tree by Melisa Kurnia (https://thenounproject.com/icon/pine-tree-1471679/)、Heart by kenzie_kun (https://thenounproject.com/icon/heart-1545381/)；形状数据在烘焙时从固定版本 index.html 读取，未单独复制原始文件。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。",
+  "iconCredits": [
+   {
+    "title": "pumpkin",
+    "creator": "Saepul Nahwan",
+    "creatorUrl": "https://thenounproject.com/creator/saepulnahwan23/",
+    "sourceUrl": "https://thenounproject.com/icon/pumpkin-5253388/",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "usedIn": "paths",
+    "redistributionBasis": "Noun Project 免费图标以 Creative Commons Attribution 3.0 授权，需署名；已在媒体索引/NOTICE/画廊许可区署名。"
+   },
+   {
+    "title": "pine tree",
+    "creator": "Melisa Kurnia",
+    "creatorUrl": "https://thenounproject.com/creator/melisa78/",
+    "sourceUrl": "https://thenounproject.com/icon/pine-tree-1471679/",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "usedIn": "paths",
+    "redistributionBasis": "同上"
+   },
+   {
+    "title": "Heart",
+    "creator": "kenzie_kun",
+    "creatorUrl": "https://thenounproject.com/creator/kenziehendra5/",
+    "sourceUrl": "https://thenounproject.com/icon/heart-1545381/",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "usedIn": "paths",
+    "redistributionBasis": "同上"
+   }
+  ]
  },
  "generator": "gallery/tools/bake-canvas-confetti.mjs",
  "generation": {
@@ -451,6 +483,29 @@
     "54f06ad51c0ed5e7",
     "d600437120847b09",
     "a7df06fe083462ff"
+   ],
+   "shapeCredits": [
+    {
+     "title": "pumpkin",
+     "creator": "Saepul Nahwan",
+     "sourceUrl": "https://thenounproject.com/icon/pumpkin-5253388/",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+     "title": "pine tree",
+     "creator": "Melisa Kurnia",
+     "sourceUrl": "https://thenounproject.com/icon/pine-tree-1471679/",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+     "title": "Heart",
+     "creator": "kenzie_kun",
+     "sourceUrl": "https://thenounproject.com/icon/heart-1545381/",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    }
    ]
   },
   {

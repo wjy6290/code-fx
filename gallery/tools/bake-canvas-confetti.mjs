@@ -117,13 +117,48 @@ export function modeRenderScale(mode) {
   return mode.renderScale || RENDER_SCALE;
 }
 
+export const ICON_CREDITS = Object.freeze([
+  {
+    title: "pumpkin",
+    creator: "Saepul Nahwan",
+    creatorUrl: "https://thenounproject.com/creator/saepulnahwan23/",
+    sourceUrl: "https://thenounproject.com/icon/pumpkin-5253388/",
+    license: "CC BY 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+    usedIn: "paths",
+    redistributionBasis: "Noun Project 免费图标以 Creative Commons Attribution 3.0 授权，需署名；已在媒体索引/NOTICE/画廊许可区署名。",
+  },
+  {
+    title: "pine tree",
+    creator: "Melisa Kurnia",
+    creatorUrl: "https://thenounproject.com/creator/melisa78/",
+    sourceUrl: "https://thenounproject.com/icon/pine-tree-1471679/",
+    license: "CC BY 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+    usedIn: "paths",
+    redistributionBasis: "同上",
+  },
+  {
+    title: "Heart",
+    creator: "kenzie_kun",
+    creatorUrl: "https://thenounproject.com/creator/kenziehendra5/",
+    sourceUrl: "https://thenounproject.com/icon/heart-1545381/",
+    license: "CC BY 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+    usedIn: "paths",
+    redistributionBasis: "同上",
+  },
+]);
+
 export const ATTRIBUTION =
   "Canvas Confetti © 2020 Kiril Vatev (https://github.com/catdad/canvas-confetti), ISC License。 " +
   "帧条由 gallery/tools/bake-canvas-confetti.mjs 在 headless Chrome 中运行固定版本 src/confetti.js 与 " +
   "index.html 页脚 modes 演示代码离线烘焙（本地 file://，无网络/CDN/iframe/Worker）；上游源码不复制进本仓库，" +
-  "仅提交预渲染帧。paths 模式使用的 pumpkin / pine-tree / heart 三个 SVG 形状来自上游 index.html 演示中 " +
-  "标注的 thenounproject 图标（pumpkin-5253388 / pine-tree-1471679 / heart-1545381），形状数据在烘焙时从固定版本 " +
-  "index.html 读取，未单独复制。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。";
+  "仅提交预渲染帧。paths 模式使用的三个 SVG 形状来自 The Noun Project（CC BY 3.0）：" +
+  "pumpkin by Saepul Nahwan (https://thenounproject.com/icon/pumpkin-5253388/)、" +
+  "pine tree by Melisa Kurnia (https://thenounproject.com/icon/pine-tree-1471679/)、" +
+  "Heart by kenzie_kun (https://thenounproject.com/icon/heart-1545381/)；" +
+  "形状数据在烘焙时从固定版本 index.html 读取，未单独复制原始文件。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。";
 
 // ---- 固定版本检出 ---------------------------------------------------------
 
@@ -1033,7 +1068,7 @@ export async function bakeCanvasConfetti({ root = MODULE_ROOT, checkoutDir, outD
       const relativeFile = `${MEDIA_DIR}/${mode.sourceId}.png`;
       pngs.set(mode.sourceId, encoded.buffer);
       totalBytes += encoded.buffer.length;
-      assets.push({
+      const asset = {
         uid: `${PROJECT_ID}:${mode.sourceId}`,
         sourceId: mode.sourceId,
         name: catalogEffect.name,
@@ -1049,7 +1084,11 @@ export async function bakeCanvasConfetti({ root = MODULE_ROOT, checkoutDir, outD
         bytes: encoded.buffer.length,
         colorType: encoded.colorType,
         frameHashes: hashRgbaFrames(frames),
-      });
+      };
+      if (mode.sourceId === "paths") {
+        asset.shapeCredits = ICON_CREDITS.map(({ title, creator, sourceUrl, license, licenseUrl }) => ({ title, creator, sourceUrl, license, licenseUrl }));
+      }
+      assets.push(asset);
     }
   } finally {
     await browser.close();
@@ -1074,6 +1113,7 @@ export async function bakeCanvasConfetti({ root = MODULE_ROOT, checkoutDir, outD
       license: LICENSE_ID,
       licenseText,
       attribution: ATTRIBUTION,
+      iconCredits: ICON_CREDITS,
     },
     generator: BAKER_REL,
     generation: {

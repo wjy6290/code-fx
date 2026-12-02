@@ -17,7 +17,7 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, resolve } from "node:path";
@@ -119,12 +119,26 @@ const mediaSamples = (() => {
   for (const file of readdirSync(join(GALLERY, "sources")).filter((f) => /^media-.*\.json$/.test(f)).sort()) {
     const idx = JSON.parse(readFileSync(join(GALLERY, "sources", file), "utf8"));
     if (seen.has(idx.projectId)) continue;
-    const asset = idx.assets[0];
+    const asset = idx.assets.find((a) => {
+      const e = byUid.get(a.uid);
+      return e && e.media && !e.media.embedded;
+    });
     if (asset) { seen.add(idx.projectId); out.push({ projectId: idx.projectId, uid: asset.uid }); }
   }
   return out;
 })();
 const reuseSample = reuseEffects[0] || null;
+// The original 8 Codex previews must survive copying index.html into an empty directory (embedded data URLs).
+const EMBEDDED_CODEX_IDS = [
+  "pixel-vfx-codex:fireball",
+  "pixel-vfx-codex:fire-explosion",
+  "pixel-vfx-codex:continuous-beam",
+  "pixel-vfx-codex:white-silence",
+  "pixel-vfx-codex:skyfall",
+  "pixel-vfx-codex:blade-nova",
+  "pixel-vfx-codex:map-fold",
+  "pixel-vfx-codex:endless-blade",
+];
 // Representative catalogue link: prefer a per-effect official URL from a catalogue-only project (not one of the
 // four wired sources), so the test exercises the catalogue → preview-mode mapping rather than an adapter.
 const INTEGRATED_PROJECTS = new Set(["code-fx", "pixelfx", "jeff-fx-forge", "pixel-vfx-codex"]);
@@ -239,6 +253,7 @@ await check("manifest preview modes are internally valid and match the published
   }
   // 5. Published input is validated against the generated per-UID coverage ledger below.
   assert(manifest.counts.total === 1751 && effects.length === 1751, `published total ${effects.length} != 1751`);
+  assert(manifest.animationCoverage.media.assets + manifest.animationCoverage.media.embeddedAssets === manifest.counts.offline, `coverage media assets ${manifest.animationCoverage.media.assets} + embedded ${manifest.animationCoverage.media.embeddedAssets} != offline ${manifest.counts.offline}`);
   return `${effects.length} entries · ${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.reuse || 0} reuse / ${manifest.counts.link} link / ${manifest.counts.index} index · ${affected.length} demoted entries`;
 });
 await check("animation coverage ledger gives exactly one machine-readable conclusion per baseline UID", () => {
@@ -246,6 +261,8 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   assert(coverageLedger.records.length === 1751, `coverage records ${coverageLedger.records.length} != 1751`);
   const baselineUids = new Set(baselineUidManifest.effects.map((e) => e.uid));
   assert(baselineUids.size === 1751, `baseline UID list ${baselineUids.size} != 1751`);
+  assert(baselineUidManifest.commit === "4f497a7" && /4f497a7:gallery\/manifest\.json/.test(baselineUidManifest.source), `baseline must be 4f497a7, got ${baselineUidManifest.source}`);
+  assert(baselineUidManifest.counts.live === 286 && baselineUidManifest.counts.offline === 8 && baselineUidManifest.counts.link === 940 && baselineUidManifest.counts.index === 517, `baseline counts ${JSON.stringify(baselineUidManifest.counts)} != prompt-19 corrected 286/8/940/517`);
   const recordUids = new Set(coverageLedger.records.map((r) => r.uid));
   assert(recordUids.size === coverageLedger.records.length, "coverage ledger has duplicate UIDs");
   const missing = [...baselineUids].filter((u) => !recordUids.has(u));
@@ -264,8 +281,10 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
     if (r.baselineMode !== baselineUidManifest.effects.find((b) => b.uid === r.uid).preview) problems.push(`${r.uid}: baselineMode mismatch`);
     if (!dispositions.has(r.disposition)) problems.push(`${r.uid}: unknown disposition ${r.disposition}`);
     if ((r.finalMode === "link" || r.finalMode === "index") && (!r.reason || !r.reason.code || !r.reason.detail || !r.reason.evidence)) problems.push(`${r.uid}: missing reason/evidence`);
+    if ((r.finalMode === "link" || r.finalMode === "index") && r.reason && (!Array.isArray(r.reason.checkedInputs) || r.reason.checkedInputs.length === 0)) problems.push(`${r.uid}: per-UID reason missing checkedInputs`);
+    if ((r.finalMode === "link" || r.finalMode === "index") && r.reason && /^catalog:/.test(String(r.reason.code))) problems.push(`${r.uid}: still uses project-level fallback reason ${r.reason.code}`);
     if (r.finalMode === "live" && (!r.evidence || r.evidence.kind !== "live-player")) problems.push(`${r.uid}: missing live evidence`);
-    if (r.finalMode === "offline" && (!r.media || !r.media.src || !r.media.frames)) problems.push(`${r.uid}: missing media evidence`);
+    if (r.finalMode === "offline" && (!r.media || (!r.media.embedded && !r.media.src) || !r.media.frames)) problems.push(`${r.uid}: missing media evidence`);
     if (r.finalMode === "reuse" && (!r.reuseOf || !byUid.has(r.reuseOf))) problems.push(`${r.uid}: invalid reuse target`);
     if (r.baselineMode === "live" && r.finalMode !== "live") problems.push(`${r.uid}: baseline live entry downgraded`);
     if (r.baselineMode === "offline" && r.finalMode !== "offline") problems.push(`${r.uid}: baseline offline entry downgraded`);
@@ -275,9 +294,20 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   for (const mode of Object.keys(modeCounts)) assert(modeCounts[mode] === manifest.counts[mode], `ledger ${mode} ${modeCounts[mode]} != manifest ${manifest.counts[mode]}`);
   const dispositionSum = Object.values(coverageSummary.dispositions).reduce((a, b) => a + b, 0);
   assert(dispositionSum === 1751, `disposition sum ${dispositionSum} != 1751`);
-  assert(coverageSummary.media.assets === manifest.counts.offline, `media assets ${coverageSummary.media.assets} != offline ${manifest.counts.offline}`);
+  assert(coverageSummary.media.assets + coverageSummary.media.embeddedAssets === manifest.counts.offline, `media assets ${coverageSummary.media.assets} + embedded ${coverageSummary.media.embeddedAssets} != offline ${manifest.counts.offline}`);
   for (const [k, v] of Object.entries(coverageSummary.dispositions)) assert(v > 0, `disposition ${k} empty`);
-  return `${coverageLedger.records.length} UIDs · ${JSON.stringify(coverageSummary.dispositions)}`;
+  const known29 = [
+    ...["coin-sparkle","effects","electric-arc","fire-explosion","fire-spells","fireball","fluid-blast","forest-waterfall","frost-nova","healing-circle","hero-magic","holy-spells","ice-crystal","ice-spells","lightning-spells","lightning-strike","meteor","poison-spells","shadow-spells","shield","slash-hit","stone-portal","swing-trail","teleport-in","vortex","water","water-spells"].map((id) => `pixelbolt:${id}`),
+    "beanfx:meteor_rite",
+    "beanfx:sigil_thunder_strike",
+  ];
+  for (const uid of known29) {
+    const e = byUid.get(uid);
+    assert(e && e.preview === "offline", `known missing animation ${uid} must now be offline`);
+    const r = coverageLedger.records.find((x) => x.uid === uid);
+    assert(r && r.finalMode === "offline" && r.media && !r.media.embedded, `${uid}: coverage ledger must record a new external offline media conclusion`);
+  }
+  return `${coverageLedger.records.length} UIDs · ${JSON.stringify(coverageSummary.dispositions)} · known29=offline`;
 });
 await check("IDs and connection keys are unique", () => {
   const ids = new Set();
@@ -434,6 +464,9 @@ await check("published animation media exists, matches offline entries and stays
   assert(mediaIndexFiles.length >= 4, `expected several media indexes, found ${mediaIndexFiles.length}`);
   const sourceStats = {};
   const indexedUids = new Set();
+  const embeddedUids = new Set(effects.filter((e) => e.media && e.media.embedded).map((e) => e.uid));
+  assert(embeddedUids.size === 8, `expected the original 8 embedded Codex previews, got ${embeddedUids.size}`);
+  let embeddedSkipped = 0;
   let assetCount = 0;
   let frameCount = 0;
   let totalBytes = 0;
@@ -445,7 +478,16 @@ await check("published animation media exists, matches offline entries and stays
     assert(idx.project.licenseText && idx.project.licenseText.length > 100, `${file}: full licence text missing`);
     assert(Array.isArray(idx.assets) && idx.assets.length > 0, `${file}: no assets`);
     const stat = (sourceStats[idx.projectId] ||= { assets: 0, frames: 0, bytes: 0 });
+    if (idx.projectId === "canvas-confetti") {
+      assert(Array.isArray(idx.project.iconCredits) && idx.project.iconCredits.length === 3, "Canvas Confetti paths icons need three Noun Project credits");
+      for (const icon of idx.project.iconCredits) {
+        assert(icon.creator && icon.sourceUrl && icon.license === "CC BY 3.0" && icon.licenseUrl, `incomplete icon credit: ${JSON.stringify(icon)}`);
+      }
+      const pathsAsset = idx.assets.find((a) => a.sourceId === "paths");
+      assert(pathsAsset && Array.isArray(pathsAsset.shapeCredits) && pathsAsset.shapeCredits.length === 3, "paths asset must carry shape credits");
+    }
     for (const a of idx.assets) {
+      if (embeddedUids.has(a.uid)) { embeddedSkipped++; continue; }
       const abs = join(ROOT, a.file);
       assert(existsSync(abs), `${idx.projectId}: missing media file ${a.file}`);
       const buf = readFileSync(abs);
@@ -466,12 +508,16 @@ await check("published animation media exists, matches offline entries and stays
       if (buf.length > maxAsset.bytes) maxAsset = { bytes: buf.length, file: a.file };
     }
   }
-  assert(indexedUids.size === manifest.counts.offline, `media-backed entries ${indexedUids.size} != offline ${manifest.counts.offline}`);
+  assert(indexedUids.size + embeddedUids.size === manifest.counts.offline, `media-backed ${indexedUids.size} + embedded ${embeddedUids.size} != offline ${manifest.counts.offline}`);
   const html = readFileSync(INDEX, "utf8");
-  assert(!html.includes("data:image/png;base64"), "single HTML must not embed animation PNG atlases as base64");
-  assert(html.length < 7 * 1024 * 1024, `single HTML unexpectedly large after media externalisation: ${html.length}`);
+  const embeddedUrls = (html.match(/data:image\/png;base64,/g) || []).length;
+  assert(embeddedUrls === 8, `single HTML must embed exactly the 8 original Codex previews, found ${embeddedUrls}`);
+  assert(!readFileSync(MANIFEST_PATH, "utf8").includes("data:image/png;base64"), "manifest must not duplicate embedded preview payloads");
+  assert(html.length < 8 * 1024 * 1024, `single HTML unexpectedly large after media externalisation: ${html.length}`);
   return {
-    assets: assetCount,
+    externalAssets: assetCount,
+    embeddedAssets: embeddedUids.size,
+    embeddedSkippedFromIndex: embeddedSkipped,
     frames: frameCount,
     mb: +(totalBytes / 1024 / 1024).toFixed(2),
     maxAsset: maxAsset.file + " " + (maxAsset.bytes / 1024).toFixed(1) + " KB",
@@ -626,7 +672,7 @@ function pixelStatsExpr(selector) {
 
 // Minimal static server used to emulate the GitHub Pages project sub-path
 // (http://127.0.0.1:<port>/gallery/index.html) while keeping the checkout local.
-function startStaticServer(root) {
+function startStaticServer(root, { delayFor = null, delayMs = 0 } = {}) {
   const types = {
     ".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
     ".js": "text/javascript; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml",
@@ -638,8 +684,12 @@ function startStaticServer(root) {
       try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); } catch { res.writeHead(400); res.end(); return; }
       const file = join(root, pathname.replace(/^\/+/, ""));
       if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); res.end("not found"); return; }
-      res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
-      createReadStream(file).pipe(res);
+      const send = () => {
+        res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
+        createReadStream(file).pipe(res);
+      };
+      if (delayFor && delayMs > 0 && pathname.includes(delayFor)) setTimeout(send, delayMs);
+      else send();
     });
     server.listen(0, "127.0.0.1", () => resolvePromise({ server, port: server.address().port }));
   });
@@ -668,6 +718,30 @@ try {
   };
   const elementRect = async (targetPage, selector) =>
     targetPage.evalJs(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height, visible: r.width > 0 && r.height > 0 }; })()`);
+
+  const poll = async (fn, timeout = 8000, interval = 120) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeout) {
+      const value = await fn();
+      if (value) return value;
+      await sleep(interval);
+    }
+    return null;
+  };
+  const cardState = (uid) => ev(`window.__GALLERY__.api.cardState(${JSON.stringify(uid)})`);
+  const detailState = () => ev("window.__GALLERY__.api.detailState()");
+  const waitCardMedia = (uid) => poll(async () => {
+    const s = await cardState(uid);
+    return s && s.ready && s.frameIndex !== null ? s : null;
+  }, 10000);
+  const waitDetailMedia = () => poll(async () => {
+    const s = await detailState();
+    return s && s.ready && s.frameIndex !== null ? s : null;
+  }, 10000);
+  const waitFrameChange = async (getState, from, timeout = 6000) => poll(async () => {
+    const s = await getState();
+    return s && s.frameIndex !== null && s.frameIndex !== from ? s : null;
+  }, timeout);
 
   console.log("[gallery-test] browser checks (file:// offline)");
 
@@ -1016,37 +1090,142 @@ try {
     return frames;
   });
 
-﻿  await check("offline animation media plays in cards and details across sources", async () => {
+await check("offline animation media plays deterministic source frames in cards and details across sources", async () => {
     assert(mediaSamples.length >= 4, `expected media-backed entries from several sources, got ${mediaSamples.length}`);
     const problems = [];
     const detail = {};
     for (const sample of mediaSamples) {
-      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); const card = api.cardFor(${JSON.stringify(sample.uid)}); if (!card) return null; card.el.scrollIntoView({ block: 'center' }); return { preview: card.el.dataset.preview }; })()`);
-      await sleep(750);
-      await ev(`window.__GALLERY__.api.replayCard(${JSON.stringify(sample.uid)})`);
-      await sleep(180);
-      const cardRect = await elementRect(page, '.card[data-uid="' + sample.uid + '"] canvas');
-      if (!cardRect) { problems.push(sample.uid + ": missing card canvas"); continue; }
-      const c1 = await shotHash(page, cardRect);
-      await sleep(420);
-      const c2 = await shotHash(page, cardRect);
+      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.closeDetail(); const card = api.cardFor(${JSON.stringify(sample.uid)}); if (!card) return null; card.el.scrollIntoView({ block: 'center' }); return { preview: card.el.dataset.preview }; })()`);
+      const ready = await waitCardMedia(sample.uid);
+      if (!ready) { problems.push(sample.uid + ": card media did not become ready"); continue; }
+      const first = ready.frameIndex;
+      const changed = await waitFrameChange(() => cardState(sample.uid), first);
+      if (!changed) { problems.push(sample.uid + ": card source frame did not change"); continue; }
+      if (ready.embedded) problems.push(sample.uid + ": batch media unexpectedly embedded");
+      if (!(ready.frameCount >= 2)) problems.push(sample.uid + ": fewer than two source frames");
       await ev(`window.__GALLERY__.api.openDetail(${JSON.stringify(sample.uid)})`);
-      await sleep(550);
-      const detailRect = await elementRect(page, "#detailCanvas");
-      if (!detailRect) { problems.push(sample.uid + ": missing detail canvas"); continue; }
-      const d1 = await shotHash(page, detailRect);
-      await sleep(380);
-      const d2 = await shotHash(page, detailRect);
-      const info = await ev(`document.querySelector('#detailStatus').textContent + ' ' + document.querySelector('#detailInfo').textContent`);
+      const dReady = await waitDetailMedia();
+      if (!dReady) { problems.push(sample.uid + ": detail media did not become ready"); await ev("window.__GALLERY__.api.closeDetail()"); continue; }
+      const dChanged = await waitFrameChange(detailState, dReady.frameIndex);
+      if (!dChanged) problems.push(sample.uid + ": detail source frame did not change");
+      const status = await ev("document.querySelector('#detailStatus').textContent");
+      if (/缺失/.test(status)) problems.push(sample.uid + ": detail reports missing media: " + status);
       await ev("window.__GALLERY__.api.closeDetail()");
-      const preview = await ev(`window.__GALLERY__.api.cardFor(${JSON.stringify(sample.uid)}).el.dataset.preview`);
-      if (preview !== "offline") problems.push(sample.uid + ": card is not offline mode");
-      if (c1 === c2) problems.push(sample.uid + ": card screenshot does not change");
-      if (d1 === d2) problems.push(sample.uid + ": detail screenshot does not change");
-      detail[sample.uid] = { projectId: sample.projectId, cardHashes: [c1, c2], detailHashes: [d1, d2], status: info };
+      detail[sample.uid] = { projectId: sample.projectId, cardFrames: [first, changed.frameIndex], cardCount: ready.frameCount, detailFrames: [dReady.frameIndex, dChanged && dChanged.frameIndex], status };
     }
     assert(problems.length === 0, problems.join(" | "));
     return detail;
+  });
+
+  await check("newly compiled Pixelbolt/BeanFX native media plays in cards and details", async () => {
+    const samples = ["pixelbolt:coin-sparkle", "pixelbolt:water", "beanfx:meteor_rite", "beanfx:sigil_thunder_strike"];
+    const problems = [];
+    const detail = {};
+    for (const uid of samples) {
+      await ev(`(() => { const api = window.__GALLERY__.api; api.closeDetail(); api.resetFilters(); const c = api.cardFor(${JSON.stringify(uid)}); c.el.scrollIntoView({ block: 'center' }); })()`);
+      const ready = await waitCardMedia(uid);
+      if (!ready) { problems.push(uid + ": native card did not become ready"); continue; }
+      const changed = await waitFrameChange(() => cardState(uid), ready.frameIndex);
+      if (!changed) problems.push(uid + ": native card source frame did not change");
+      const e = byUid.get(uid);
+      if (!e || e.preview !== "offline" || !e.media || !e.media.src) problems.push(uid + ": not an external offline media entry");
+      await ev(`window.__GALLERY__.api.openDetail(${JSON.stringify(uid)})`);
+      const dReady = await waitDetailMedia();
+      if (!dReady) { problems.push(uid + ": native detail did not become ready"); await ev("window.__GALLERY__.api.closeDetail()"); continue; }
+      const dChanged = await waitFrameChange(detailState, dReady.frameIndex);
+      if (!dChanged) problems.push(uid + ": native detail source frame did not change");
+      await ev("window.__GALLERY__.api.closeDetail()");
+      detail[uid] = { cardFrames: [ready.frameIndex, changed && changed.frameIndex], detailFrames: [dReady.frameIndex, dChanged && dChanged.frameIndex], src: e.media.src };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return detail;
+  });
+
+  await check("single index.html copied alone still plays the original 8 embedded Codex previews", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "gallery-single-file-"));
+    const lone = join(dir, "index.html");
+    copyFileSync(INDEX, lone);
+    let lonePage = null;
+    try {
+      lonePage = await openPage(cdp, pathToFileURL(lone).href);
+      const lev = lonePage.evalJs;
+      const boot = await lev(`({ total: window.__GALLERY__ && window.__GALLERY__.data.effects.length, errors: window.__GALLERY_ERRORS__ || [] })`);
+      assert(boot.total === 1751, `lone index.html booted ${boot.total} entries`);
+      assert(boot.errors.length === 0, "lone index.html boot errors: " + boot.errors.join(" | "));
+      const played = {};
+      for (const uid of EMBEDDED_CODEX_IDS) {
+        await lev(`window.__GALLERY__.api.openDetail(${JSON.stringify(uid)})`);
+        const ready = await poll(async () => {
+          const s = await lev("window.__GALLERY__.api.detailState()");
+          return s && s.ready && s.embedded === true && s.frameIndex !== null ? s : null;
+        }, 12000);
+        assert(ready, `${uid}: embedded preview did not become ready from a lone index.html`);
+        const changed = await poll(async () => {
+          const s = await lev("window.__GALLERY__.api.detailState()");
+          return s && s.frameIndex !== null && s.frameIndex !== ready.frameIndex ? s : null;
+        }, 6000);
+        assert(changed, `${uid}: embedded preview frame did not change`);
+        const status = await lev("document.querySelector('#detailStatus').textContent");
+        assert(!/缺失/.test(status), `${uid}: lone index.html reports missing media: ${status}`);
+        played[uid] = { frames: [ready.frameIndex, changed.frameIndex], frameCount: ready.frameCount };
+        await lev("window.__GALLERY__.api.closeDetail()");
+      }
+      return played;
+    } finally {
+      if (lonePage) await lonePage.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  await check("offline atlas cache is reference-counted and released after the last consumer leaves", async () => {
+    const target = mediaSamples[1];
+    const src = await ev(`window.__GALLERY__.runtime.offline[${JSON.stringify(target.uid)}].src`);
+    assert(src && !String(src).startsWith("data:"), "cache test needs external media");
+    await ev("window.__GALLERY__.api.closeDetail(); window.__GALLERY__.api.resetFilters(); window.scrollTo(0, 0)");
+    await sleep(700);
+    const base = await ev("window.__GALLERY__.api.atlasStats()");
+    const findEntry = async () => {
+      const stats = await ev("window.__GALLERY__.api.atlasStats()");
+      return { stats, entry: stats.entries.find((x) => x.src === src) || null };
+    };
+    // 1) Detail opens -> one subscriber.
+    await ev(`window.__GALLERY__.api.openDetail(${JSON.stringify(target.uid)})`);
+    const ready = await waitDetailMedia();
+    assert(ready, "detail media did not become ready for cache test");
+    let s = await findEntry();
+    assert(s.entry && s.entry.listeners === 1, `after detail open expected 1 subscriber, got ${JSON.stringify(s.entry)}`);
+    // 2) Card becomes visible too -> the same atlas is shared, two subscribers.
+    await ev(`(() => { const c = window.__GALLERY__.api.cardFor(${JSON.stringify(target.uid)}); c.el.scrollIntoView({ block: 'center' }); })()`);
+    const cardReady = await waitCardMedia(target.uid);
+    assert(cardReady, "card media did not become ready for cache test");
+    s = await findEntry();
+    assert(s.entry && s.entry.listeners === 2, `shared card+detail expected 2 subscribers, got ${JSON.stringify(s.entry)}`);
+    const sameImage = s.entry.src === src;
+    assert(sameImage, "card and detail must share the same atlas entry");
+    // 3) Closing the detail releases only its reference.
+    await ev("window.__GALLERY__.api.closeDetail()");
+    await sleep(250);
+    s = await findEntry();
+    assert(s.entry && s.entry.listeners === 1, `after detail close expected 1 subscriber, got ${JSON.stringify(s.entry)}`);
+    // 4) Scrolling the card away releases the last reference and evicts the cache entry.
+    await ev("window.scrollTo(0, 0)");
+    const evicted = await poll(async () => (await findEntry()).entry === null, 8000);
+    assert(evicted, `atlas cache entry was not evicted after last consumer left: ${JSON.stringify((await findEntry()).entry)}`);
+    const after = await ev("window.__GALLERY__.api.atlasStats()");
+    assert(after.size <= base.size, `cache grew across release: base ${base.size}, after ${after.size}`);
+    // 5) Reopening reloads and plays normally.
+    await ev(`window.__GALLERY__.api.openDetail(${JSON.stringify(target.uid)})`);
+    const reopened = await waitDetailMedia();
+    assert(reopened, "reopened detail media did not reload after eviction");
+    const changed = await waitFrameChange(detailState, reopened.frameIndex);
+    assert(changed, "reopened detail did not animate after eviction");
+    await ev("window.__GALLERY__.api.closeDetail()");
+    const finalEntry = await poll(async () => {
+      const x = await findEntry();
+      return x.entry === null ? { gone: true } : null;
+    }, 5000);
+    assert(finalEntry, "cache entry stayed after final close");
+    return { uid: target.uid, baseCache: base.size, finalCache: (await ev("window.__GALLERY__.api.atlasStats()")).size };
   });
 
   await check("duplicate PixelForge records reuse the canonical Pixelfx animation with their own identity", async () => {
@@ -1111,6 +1290,15 @@ try {
       target.el.scrollIntoView({ block: 'center' });
       await new Promise((res) => setTimeout(res, 900));
       const status = target.statusEl ? target.statusEl.textContent : '';
+      await new Promise((res) => setTimeout(res, 1500));
+      const statusLater = target.statusEl ? target.statusEl.textContent : '';
+      api.openDetail(${JSON.stringify(target.uid)});
+      await new Promise((res) => setTimeout(res, 900));
+      const detailStatus = document.querySelector('#detailStatus').textContent;
+      await new Promise((res) => setTimeout(res, 1200));
+      const detailStatusLater = document.querySelector('#detailStatus').textContent;
+      const detailLinks = [...document.querySelectorAll('#detailLinks a, #detailLinks button')].map((x) => x.textContent);
+      api.closeDetail();
       const live = api.cardFor(${JSON.stringify(liveTarget)});
       live.el.scrollIntoView({ block: 'center' });
       await new Promise((res) => setTimeout(res, 500));
@@ -1118,10 +1306,14 @@ try {
       await new Promise((res) => setTimeout(res, 400));
       const l2 = api.pixelStats(live);
       asset.src = previousSrc;
-      return { status, liveAnimated: !!(l1 && l2 && l1.hash !== l2.hash), errors: window.__GALLERY_ERRORS__ || [] };
+      return { status, statusLater, detailStatus, detailStatusLater, detailLinks, liveAnimated: !!(l1 && l2 && l1.hash !== l2.hash), errors: window.__GALLERY_ERRORS__ || [] };
     })()`);
     assert(!r.error, r.error);
     assert(/预览媒体缺失/.test(r.status), `missing media status not shown: "${r.status}"`);
+    assert(/预览媒体缺失/.test(r.statusLater), `missing media status was overwritten by frame updates: "${r.statusLater}"`);
+    assert(/预览媒体缺失/.test(r.detailStatus), `detail missing status not shown: "${r.detailStatus}"`);
+    assert(/预览媒体缺失/.test(r.detailStatusLater), `detail missing status was overwritten by frame updates: "${r.detailStatusLater}"`);
+    assert(r.detailLinks.some((t) => /源码/.test(t)) || r.detailLinks.some((t) => /官方预览/.test(t)), "missing media detail must keep source/official entry links");
     assert(r.liveAnimated, "live playback must continue when one offline media file is missing");
     assert(r.errors.length === 0, "missing media should not raise uncaught JS errors: " + r.errors.join(" | "));
     return { status: r.status };
@@ -1240,23 +1432,20 @@ try {
   });
 
 ﻿  await check("Codex offline preview renders real baked frames and ends", async () => {
-    const sample = offlineEffects.find((e) => e.projectId === "pixel-vfx-codex");
-    assert(sample, "no Codex offline entry");
+    const sample = offlineEffects.find((e) => e.uid === "pixel-vfx-codex:fireball");
+    assert(sample, "no embedded Codex fireball entry");
     const uid = sample.uid;
     const duration = sample.duration;
     await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.closeDetail(); document.querySelector('#autoreplay').checked = false; document.querySelector('#autoreplay').dispatchEvent(new Event('change')); api.openDetail(${JSON.stringify(uid)}); })()`);
-    await sleep(1300);
-    const rect = await elementRect(page, "#detailCanvas");
-    assert(rect, "Codex offline detail canvas missing");
-    const a = await shotHash(page, rect);
-    await sleep(480);
-    const b = await shotHash(page, rect);
-    assert(a !== b, "Codex offline preview did not animate");
+    const ready = await waitDetailMedia();
+    assert(ready && ready.embedded === true, `Codex fireball should use the embedded 8-preview path: ${JSON.stringify(ready)}`);
+    const changed = await waitFrameChange(detailState, ready.frameIndex);
+    assert(changed, "Codex offline preview did not animate through source frames");
     const ended = await ev(`(async () => { const api = window.__GALLERY__.api; const t0 = performance.now(); while (performance.now() - t0 < 15000) { if (api.detailState().ended) return true; await new Promise((res) => setTimeout(res, 120)); } return false; })()`);
     const status = await ev("window.__GALLERY__.api.detailState().status");
     await ev("window.__GALLERY__.api.closeDetail()");
     assert(ended === true && /已结束/.test(status), "offline preview one-shot did not end: " + status);
-    return { uid, duration, endStatus: status, frames: sample.media.frames };
+    return { uid, duration, endStatus: status, frames: sample.media.frames, frameTransition: [ready.frameIndex, changed.frameIndex] };
   });
 
   await check("same-skill comparison shares one absolute timeline, exposes the real lightning anchors and ends per effect", async () => {
@@ -1421,7 +1610,10 @@ try {
   });
 
   await check("gallery loads and animates from a simulated GitHub Pages project sub-path over HTTP", async () => {
-    const { server, port } = await startStaticServer(ROOT);
+    const slowEffect = mediaSamples.map((s) => byUid.get(s.uid)).find((e) => e && e.media && !e.media.embedded && e.preview === "offline");
+    assert(slowEffect, "no external media sample for slow-loading test");
+    const slowSrc = slowEffect.media.src;
+    const { server, port } = await startStaticServer(ROOT, { delayFor: slowSrc, delayMs: 1400 });
     let subPage = null;
     try {
       const url = `http://127.0.0.1:${port}/gallery/index.html`;
@@ -1432,21 +1624,60 @@ try {
       assert(boot.total === effects.length && boot.cards === effects.length, `HTTP sub-path cards ${boot.cards}/${boot.total}`);
       assert(boot.errors.length === 0, "HTTP sub-path page errors: " + boot.errors.join(" | "));
       const sample = mediaSamples[0];
-      const anim = await sev(`(async () => {
-        const api = window.__GALLERY__.api;
-        const card = api.cardFor(${JSON.stringify(sample.uid)});
-        if (!card) return { missing: true };
-        card.el.scrollIntoView({ block: 'center' });
-        await new Promise((res) => setTimeout(res, 900));
-        api.replayCard(${JSON.stringify(sample.uid)});
-        await new Promise((res) => setTimeout(res, 150));
-        const a = api.pixelStats(card);
-        await new Promise((res) => setTimeout(res, 450));
-        const b = api.pixelStats(card);
-        return { a, b, status: card.statusEl ? card.statusEl.textContent : '' };
-      })()`);
-      assert(!anim.missing && anim.a && anim.a.opaque > 0, "HTTP sub-path offline media did not render");
-      assert(anim.a.hash !== anim.b.hash, "HTTP sub-path offline media did not animate");
+      // Deterministic frame tracking on the HTTP copy: wait for the player, then for an actual source-frame change.
+      await sev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.closeDetail(); const c = api.cardFor(${JSON.stringify(sample.uid)}); c.el.scrollIntoView({ block: 'center' }); })()`);
+      const hReady = await poll(async () => {
+        const s = await sev(`window.__GALLERY__.api.cardState(${JSON.stringify(sample.uid)})`);
+        return s && s.ready && s.frameIndex !== null ? s : null;
+      }, 12000);
+      assert(hReady, "HTTP sub-path offline media did not become ready");
+      const pixA = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(sample.uid)}))`);
+      const hChanged = await poll(async () => {
+        const s = await sev(`window.__GALLERY__.api.cardState(${JSON.stringify(sample.uid)})`);
+        return s && s.frameIndex !== null && s.frameIndex !== hReady.frameIndex ? s : null;
+      }, 8000);
+      assert(hChanged, "HTTP sub-path card source frame did not change");
+      const pixB = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(sample.uid)}))`);
+      assert(pixA && pixA.opaque > 0, "HTTP sub-path card has no opaque pixels");
+      assert(pixA.hash !== pixB.hash, "HTTP sub-path card pixels did not change across source frames");
+
+      // Slow loading: open the detail while the delayed atlas request is still pending, then destroy it before it
+      // arrives; the cache must not keep the pending entry alive.
+      await sev("window.__GALLERY__.api.closeDetail(); window.scrollTo(0, 0)");
+      await sev(`window.__GALLERY__.api.openDetail(${JSON.stringify(slowEffect.uid)})`);
+      await sleep(180);
+      const loadingStatus = await sev("window.__GALLERY__.api.detailState().status");
+      assert(/加载离线预览媒体/.test(loadingStatus), `slow media loading status not shown: "${loadingStatus}"`);
+      await sev("window.__GALLERY__.api.closeDetail()");
+      const pendingGone = await poll(async () => {
+        const st = await sev("window.__GALLERY__.api.atlasStats()");
+        return !st.entries.some((x) => x.src === slowSrc) ? st : null;
+      }, 5000);
+      assert(pendingGone, "loading atlas was not evicted after detail was destroyed mid-load");
+      // Same for an offscreen card destroyed before its media is ready.
+      await sev(`(() => { const c = window.__GALLERY__.api.cardFor(${JSON.stringify(slowEffect.uid)}); c.el.scrollIntoView({ block: 'center' }); })()`);
+      await sleep(180);
+      await sev("window.scrollTo(0, 0)");
+      const cardPendingGone = await poll(async () => {
+        const st = await sev("window.__GALLERY__.api.atlasStats()");
+        return !st.entries.some((x) => x.src === slowSrc) ? st : null;
+      }, 5000);
+      assert(cardPendingGone, "loading atlas was not evicted after card left viewport mid-load");
+      // Reopen after both aborted loads: the slow media must reload, show a ready state and animate.
+      await sev(`window.__GALLERY__.api.openDetail(${JSON.stringify(slowEffect.uid)})`);
+      const slowReady = await poll(async () => {
+        const s = await sev("window.__GALLERY__.api.detailState()");
+        return s && s.ready && s.frameIndex !== null ? s : null;
+      }, 12000);
+      assert(slowReady, "slow media did not reload after aborted loads");
+      const slowChanged = await poll(async () => {
+        const s = await sev("window.__GALLERY__.api.detailState()");
+        return s && s.frameIndex !== null && s.frameIndex !== slowReady.frameIndex ? s : null;
+      }, 8000);
+      assert(slowChanged, "slow media did not animate after reload");
+      const slowStatus = await sev("document.querySelector('#detailStatus').textContent");
+      assert(!/缺失/.test(slowStatus), `slow media unexpectedly reports missing: ${slowStatus}`);
+      await sev("window.__GALLERY__.api.closeDetail()");
       const requests = cdp.events
         .filter((e) => e.method === "Network.requestWillBeSent" && e.sessionId === subPage.sessionId)
         .map((e) => e.params.request.url);

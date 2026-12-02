@@ -8,22 +8,26 @@
 //
 // 覆盖：
 //   1. 三个 media index 的契约字段：projectId / project（repo、完整 SHA、MIT 全文、署名）/ generator /
-//      generation（fps=12、maxFrames、maxWidth、Pillow）/ coverage；JSON 里没有时间戳类易漂移字段；
+//      generation（fps=12、maxFrames、maxWidth、Pillow）/ coverage；Pixelbolt 27 条 fx 与 BeanFX 2 条 canvas
+//      demo 另带 nativeGenerator + generation.native（原生烘焙说明）；JSON 里没有时间戳类易漂移字段；
 //   2. 与 catalog/references.json 的映射一致性：每个 asset 的 uid/sourceId/name/loop/sourcePath 对应固定版本
-//      条目；coverage 把每条 catalog 特效都归入 assets / unmatched（Pixelbolt 27 条 *.fx.json）/
-//      excluded（BeanFX 5 条 recipe/prompt）；SpriteFX 6 条无 gallery GIF 的条目由 Python pipeline 渲染；
+//      条目；coverage 把每条 catalog 特效都归入 assets / unmatched（现为 0）/ excluded（BeanFX 3 条 eval-*）；
+//      Pixelbolt 27 条由 fx-render 原生媒体覆盖（coverage.nativeRendered），SpriteFX 6 条由 Python pipeline 渲染；
 //   3. PNG 资产：存在、尺寸 = frames×width × height、字节数与 JSON 一致、8-bit color type 2/3、无 tEXt/tIME、
 //      实到字节；逐帧切分后重算 frameHashes（sha256(RGBA) 前 16 位）与 JSON 完全一致；
 //   4. 每资产 >=2 帧非空（帧内至少两种不同颜色）且不同帧哈希 >=2；抽样打印前/中/后帧哈希与非空比例；
 //   5. 许可：licenseText 与固定检出 LICENSE 全文逐字一致（有 checkout 时），署名/仓库/提交号齐全；
 //   6. 固定版本 checkout 的 git HEAD == catalog commit，每个 sourceSha256 与 checkout 里的源 GIF/JSON 一致
-//      （渲染条目额外核对 render 命令与画布）；SpriteFX checkout 不被写入（无 __pycache__、git status 干净）；
+//      （spritefx 渲染条目核对 render 命令与画布；Pixelbolt 原生条目核对 fx recipe + CLI 命令；
+//      BeanFX 原生条目核对 demo JSON + color/light sheet + docs/beanfx.js 的 SHA）；checkout 不被写入；
 //   7. 可重复烘焙：`python gallery/tools/bake-gif-previews.py --check --checkout ...` 退出 0 且与已提交产物
-//      逐字节一致；负例（PNG 字节漂移 / JSON 内容漂移 / 多余文件 / 缺失文件）必须被 --check 拦截；
-//   8. 本项目产出的媒体总字节 <= 10 MiB。
+//      逐字节一致（GIF 部分；Pixelbolt/BeanFX 原生部分合并校验）；两个 Node 原生烘焙工具的 --check 由
+//      gallery/test/pixelbolt-native.test.mjs / gallery/test/beanfx-native.test.mjs 负责。
+//      负例（PNG 字节漂移 / JSON 内容漂移 / 多余文件 / 缺失文件）必须被 --check 拦截；
+//   8. 本项目产出的媒体总字节 <= 10 MiB；Pixelbolt 27 条原生帧条新增字节 <= 3 MiB。
 //
-// 未匹配清单（Pixelbolt 未匹配、SpriteFX 6 条渲染结果）打印到 stdout，并写入 work/tmp/media-coverage/
-// （已 gitignore）的 coverage-report.md / media-sources-test.json / media-sources-test.log。
+// 未匹配清单（现为 0）/ 原生帧条清单（Pixelbolt 27、BeanFX 2）/ SpriteFX 6 条渲染结果打印到 stdout，并写入
+// work/tmp/media-coverage/（已 gitignore）的 coverage-report.md / media-sources-test.json / media-sources-test.log。
 //
 // 失败（任一断言不通过 / 烘焙不可复现 / 负例未被拦截）退出码 1；缺少固定版本 checkout 时只做结构校验并
 // 明确 SKIP 需要 checkout 的用例（不伪造通过）。
@@ -46,23 +50,55 @@ const MEDIA_DIR = join(ROOT, "gallery", "media");
 const EVIDENCE_DIR = join(ROOT, "work", "tmp", "media-coverage");
 const TMP_OUT = join(EVIDENCE_DIR, "tmp-check");
 const MEDIA_BUDGET_BYTES = 10 * 1024 * 1024;
+const PIXELBOLT_NATIVE_BUDGET_BYTES = 3 * 1024 * 1024;
 const PYTHON = process.env.PYTHON || "python";
-// 每项目的固定参数契约（与 bake-gif-previews.py 一致）
+// 原生烘焙（不走 Pillow GIF 路径）的两个来源：Pixelbolt fx recipe（自带 Node CLI）与 BeanFX canvas demo（headless Chrome）。
+const NATIVE_GENERATORS = {
+  pixelbolt: "gallery/tools/bake-pixelbolt-native.mjs",
+  beanfx: "gallery/tools/bake-beanfx-native.mjs",
+};
+const NATIVE_SOURCE_KINDS = { pixelbolt: "fx-render", beanfx: "canvas2d-render" };
+const NATIVE_MAX_FRAMES = { pixelbolt: 60, beanfx: 48 };
+const NATIVE_SAMPLE_UIDS = {
+  pixelbolt: ["water", "frost-nova"],
+  beanfx: ["meteor_rite", "sigil_thunder_strike"],
+};
+// 每项目的固定参数契约（与 bake-gif-previews.py 一致；原生资产有单独的帧上限）
 const PROJECT_SPEC = {
   pixelbolt: { maxFrames: 40, maxWidth: 160 },
   spritefx: { maxFrames: 40, maxWidth: 160 },
   beanfx: { maxFrames: 48, maxWidth: 240 },
 };
 const FPS = 12;
-// 抽样打印前/中/后帧：覆盖循环小图、长动画压缩采样、横向缩放、start/loop/end、JSON 渲染、RGB 大图
+// 抽样打印前/中/后帧：覆盖循环小图、长动画压缩采样、横向缩放、start/loop/end、JSON 渲染、RGB 大图、
+// Pixelbolt 原生 fx（recipe 首个动画、非 12 fps）与 BeanFX 原生 canvas demo（12 fps 压缩预览）。
 const SAMPLE_UIDS = [
   "pixelbolt:aquarium",
   "pixelbolt:campfire",
   "pixelbolt:hut-fire",
+  "pixelbolt:water",
+  "pixelbolt:frost-nova",
   "spritefx:black_hole",
   "spritefx:staff_charge",
   "beanfx:caster-staff-heavenly-tribulation",
+  "beanfx:meteor_rite",
+  "beanfx:sigil_thunder_strike",
 ];
+
+/** catalog 条目是否由原生工具（Pixelbolt Node CLI / BeanFX headless Chrome）烘焙。 */
+function nativeEffect(effect, projectId) {
+  const sourcePath = typeof effect.sourcePath === "string" ? effect.sourcePath : "";
+  if (projectId === "pixelbolt") return effect.kind === "fx" && sourcePath.endsWith(".fx.json");
+  if (projectId === "beanfx") return sourcePath.startsWith("docs/demo/") && sourcePath.endsWith(".json");
+  return false;
+}
+
+/** 非 GIF 来源（原生渲染）的 sourceKind。 */
+function expectedSourceKind(effect, projectId) {
+  if (nativeEffect(effect, projectId)) return NATIVE_SOURCE_KINDS[projectId];
+  if (projectId === "spritefx" && !effect.previewUrl) return "json-render";
+  return "gif";
+}
 
 // ---- 迷你断言与用例框架 ----------------------------------------------------
 
@@ -299,6 +335,8 @@ function findCheckoutParent() {
   const candidates = [];
   if (cli) candidates.push(resolve(cli));
   candidates.push(join(ROOT, "work", "reference"));
+  // worktree 与主检出同级时，共享只读检出通常在主检出的 work/reference（本机任务布局）。
+  candidates.push(join(ROOT, "..", "code-fx", "work", "reference"));
   let explicitBroken = null;
   for (const parent of candidates) {
     if (!existsSync(parent)) {
@@ -384,6 +422,24 @@ await run("media index 契约字段 / 许可 / generation 参数", () => {
     assert(typeof gen.tool === "string" && gen.tool.includes("Pillow"), `${projectId}: generation.tool 应含 Pillow`);
     assert(typeof gen.method === "string" && gen.method.includes("horizontal PNG strip"), `${projectId}: generation.method`);
     assert(typeof gen.frameHash === "string" && gen.frameHash.includes("sha256"), `${projectId}: generation.frameHash 说明`);
+    // Pixelbolt 27 条 fx / BeanFX 2 条 canvas demo：原生烘焙说明与 coverage 清单（不在 Pillow GIF 路径里）。
+    const coverage = index.coverage || {};
+    if (NATIVE_GENERATORS[projectId]) {
+      const nativeGenerator = NATIVE_GENERATORS[projectId];
+      const expectedNativeIds = catalogProject.effects.filter((effect) => nativeEffect(effect, projectId)).map((effect) => effect.id);
+      assertEqual(index.nativeGenerator, nativeGenerator, `${projectId}: nativeGenerator`);
+      assert(index.project.attribution.includes(nativeGenerator), `${projectId}: attribution 应含原生烘焙脚本名`);
+      assert(gen.native && typeof gen.native === "object", `${projectId}: generation.native 缺失`);
+      assertEqual(gen.native.generator, nativeGenerator, `${projectId}: generation.native.generator`);
+      assert(typeof (gen.native.commands || gen.native.command) === "string", `${projectId}: generation.native 缺少命令说明`);
+      assert(
+        /native|fx-render|canvas|Chrome|pixelbolt\.js|toDataURL/i.test(JSON.stringify(gen.native)),
+        `${projectId}: generation.native 应说明原生烘焙方式`
+      );
+      assertDeepEqual(coverage.nativeRendered || [], expectedNativeIds, `${projectId}: coverage.nativeRendered 应与 catalog 原生条目一致`);
+    } else {
+      assertEqual(index.nativeGenerator, undefined, `${projectId}: 不应有 nativeGenerator`);
+    }
     // 不写生成时间戳/路径等易漂移字段
     const keys = collectKeys(index);
     for (const banned of ["generatedAt", "generated", "timestamp", "date", "buildTime", "checkoutPath", "outDir"]) {
@@ -395,16 +451,20 @@ await run("media index 契约字段 / 许可 / generation 参数", () => {
   return notes.join(" · ");
 });
 
-await run("catalog 映射与 coverage 归账（Pixelbolt 未匹配 / SpriteFX 6 条渲染 / BeanFX 排除 5 条）", () => {
+await run("catalog 映射与 coverage 归账（Pixelbolt 76 / SpriteFX 6 条渲染 / BeanFX 5+3 排除）", () => {
   const problems = [];
   const allUids = new Set();
+  const isBeanfxGif = (effect) => effect.sourcePath.startsWith("docs/media/") && effect.sourcePath.endsWith(".gif");
   const expected = {
     pixelbolt: {
-      assets: (effect) => ["fluid", "powder", "wave"].includes(effect.kind),
-      unmatched: (effect) => effect.kind === "fx",
+      // 49 条 showcase GIF + 27 条 examples/*.fx.json 原生渲染 = 76/76，未匹配为 0。
+      assets: () => true,
+      unmatched: () => false,
       excluded: () => false,
       sourcePath: (effect) =>
-        `showcase/${effect.kind === "fluid" ? "fluid" : effect.kind === "powder" ? "powder" : "waves"}/${effect.id}.gif`,
+        nativeEffect(effect, "pixelbolt")
+          ? effect.sourcePath
+          : `showcase/${effect.kind === "fluid" ? "fluid" : effect.kind === "powder" ? "powder" : "waves"}/${effect.id}.gif`,
     },
     spritefx: {
       assets: () => true,
@@ -413,9 +473,9 @@ await run("catalog 映射与 coverage 归账（Pixelbolt 未匹配 / SpriteFX 6 
       sourcePath: (effect) => (effect.previewUrl ? `docs/gallery/${effect.id}.gif` : effect.sourcePath),
     },
     beanfx: {
-      assets: (effect) => effect.sourcePath.startsWith("docs/media/") && effect.sourcePath.endsWith(".gif"),
+      assets: (effect) => isBeanfxGif(effect) || nativeEffect(effect, "beanfx"),
       unmatched: () => false,
-      excluded: (effect) => !(effect.sourcePath.startsWith("docs/media/") && effect.sourcePath.endsWith(".gif")),
+      excluded: (effect) => !isBeanfxGif(effect) && !nativeEffect(effect, "beanfx"),
       sourcePath: (effect) => effect.sourcePath,
     },
   };
@@ -437,19 +497,41 @@ await run("catalog 映射与 coverage 归账（Pixelbolt 未匹配 / SpriteFX 6 
       catalogProject.effects.length,
       `${projectId}: catalog 归账总数`
     );
+    if (NATIVE_GENERATORS[projectId]) {
+      const expectedNative = catalogProject.effects.filter((effect) => nativeEffect(effect, projectId)).map((effect) => effect.id);
+      assertDeepEqual(coverage.nativeRendered || [], expectedNative, `${projectId}: coverage.nativeRendered`);
+    }
     for (const asset of index.assets) {
       const effect = catalogProject.effects.find((item) => item.id === asset.sourceId);
       assert(effect, `${projectId}:${asset.sourceId}: catalog 里不存在该条目`);
       assertEqual(asset.uid, `${projectId}:${asset.sourceId}`, `${projectId}:${asset.sourceId}: uid 规则`);
       assertEqual(asset.name, effect.name, `${projectId}:${asset.sourceId}: name 取自 catalog`);
       assertEqual(asset.sourcePath, rule.sourcePath(effect), `${projectId}:${asset.sourceId}: sourcePath`);
-      const loop = typeof effect.loop === "boolean" ? effect.loop : true;
-      assertEqual(asset.loop, loop, `${projectId}:${asset.sourceId}: loop 优先 catalog（无则 true）`);
-      if (projectId === "spritefx" && !effect.previewUrl) {
-        assertEqual(asset.sourceKind, "json-render", `spritefx:${asset.sourceId}: 无 gallery GIF 时应由 pipeline 渲染`);
+      const sourceKind = expectedSourceKind(effect, projectId);
+      assertEqual(asset.sourceKind, sourceKind, `${projectId}:${asset.sourceId}: sourceKind`);
+      if (projectId === "pixelbolt" && sourceKind === "fx-render") {
+        // 原生 fx：loop 来自 recipe 动画（不是 catalog 默认值），命令/动画名/帧数需完整记录。
+        assert(typeof asset.loop === "boolean", `pixelbolt:${asset.sourceId}: loop 应为 boolean`);
+        assertEqual(asset.loop, asset.render.loop, `pixelbolt:${asset.sourceId}: loop 应等于 render.loop（recipe 动画）`);
+        assert(String(asset.render.compileCommand).includes("bin/pixelbolt.js"), `pixelbolt:${asset.sourceId}: 缺少 CLI compile 命令`);
+        assert(String(asset.render.renderCommand).includes("bin/pixelbolt.js"), `pixelbolt:${asset.sourceId}: 缺少 CLI render 命令`);
+        assert(typeof asset.render.animation === "string" && asset.render.animation.length > 0, `pixelbolt:${asset.sourceId}: 缺少动画名`);
+        assertEqual(asset.render.nativeFrames, asset.sourceFrames, `pixelbolt:${asset.sourceId}: nativeFrames`);
+        assert(Number(asset.render.sourceFps) > 0, `pixelbolt:${asset.sourceId}: sourceFps`);
+      } else if (projectId === "beanfx" && sourceKind === "canvas2d-render") {
+        assertEqual(asset.loop, typeof effect.loop === "boolean" ? effect.loop : true, `${projectId}:${asset.sourceId}: loop 取 catalog`);
+        assert(String(asset.render.command).includes(NATIVE_GENERATORS.beanfx), `beanfx:${asset.sourceId}: 缺少原生烘焙命令`);
+        const paths = (asset.sourceFiles || []).map((file) => file.path);
+        for (const required of ["docs/beanfx.js", effect.sourcePath, effect.sourcePath.replace(/\.json$/, "_color.png"), effect.sourcePath.replace(/\.json$/, "_light.png")]) {
+          assert(paths.includes(required), `beanfx:${asset.sourceId}: sourceFiles 缺少 ${required}`);
+        }
+        assertEqual(asset.render.canvas[0], asset.sourceWidth, `beanfx:${asset.sourceId}: render.canvas 宽`);
+        assertEqual(asset.render.canvas[1], asset.sourceHeight, `beanfx:${asset.sourceId}: render.canvas 高`);
+      } else if (sourceKind === "json-render") {
         assert(asset.render && asset.render.command.includes(`python -m fx render ${effect.sourcePath}`), `spritefx:${asset.sourceId}: render.command`);
       } else {
-        assertEqual(asset.sourceKind, "gif", `${projectId}:${asset.sourceId}: sourceKind`);
+        const loop = typeof effect.loop === "boolean" ? effect.loop : true;
+        assertEqual(asset.loop, loop, `${projectId}:${asset.sourceId}: loop 优先 catalog（无则 true）`);
       }
       assert(!allUids.has(asset.uid), `重复 uid ${asset.uid}`);
       allUids.add(asset.uid);
@@ -467,9 +549,10 @@ await run("catalog 映射与 coverage 归账（Pixelbolt 未匹配 / SpriteFX 6 
       unmatched: coverage.unmatched || [],
       excluded: (coverage.excluded || []).map((item) => item.id),
       renderedFromJson: coverage.renderedFromJson || [],
+      nativeRendered: coverage.nativeRendered || [],
     };
   }
-  return `${allUids.size} 条 uid 覆盖 3 个项目`;
+  return `${allUids.size} 条 uid 覆盖 3 个项目（含 Pixelbolt 27 + BeanFX 2 条原生帧条）`;
 });
 
 // ---- 2. PNG 资产、尺寸、字节、逐帧哈希 -------------------------------------
@@ -493,9 +576,15 @@ await run("PNG 存在 / 尺寸=frames×width / colorType / 无 tEXt·tIME / 逐�
       if (size !== asset.bytes) problems.push(`${asset.uid}: bytes ${asset.bytes} != 实际 ${size}`);
       if (asset.colorType !== 3 && asset.colorType !== 2) problems.push(`${asset.uid}: colorType 应为 3 或 2，实际 ${asset.colorType}`);
       if (!Number.isInteger(asset.frames) || asset.frames < 2) problems.push(`${asset.uid}: frames 应为 >=2 的整数`);
-      if (asset.frames > PROJECT_SPEC[projectId].maxFrames) problems.push(`${asset.uid}: frames ${asset.frames} 超过 maxFrames`);
+      const maxFrames = asset.sourceKind === "gif" ? PROJECT_SPEC[projectId].maxFrames : NATIVE_MAX_FRAMES[projectId];
+      if (maxFrames && asset.frames > maxFrames) problems.push(`${asset.uid}: frames ${asset.frames} 超过 maxFrames ${maxFrames}`);
       if (asset.width <= 0 || asset.height <= 0) problems.push(`${asset.uid}: 帧尺寸非法`);
-      if (asset.fps !== FPS) problems.push(`${asset.uid}: fps 应为 ${FPS}`);
+      if (asset.sourceKind === "gif") {
+        if (asset.fps !== FPS) problems.push(`${asset.uid}: GIF 帧条 fps 应为 ${FPS}`);
+      } else {
+        // 原生帧条按原生时间轴：fps = frames / duration（Pixelbolt fx 12.05~20.3 fps；BeanFX 固定 12 fps）。
+        if (!(Number(asset.fps) > 0)) problems.push(`${asset.uid}: 原生帧条 fps 非法`);
+      }
       if (Math.abs(asset.duration - asset.frames / asset.fps) > 1e-9) problems.push(`${asset.uid}: duration 应等于 frames/fps`);
       if (!/^[0-9a-f]{64}$/.test(asset.sourceSha256 || "")) problems.push(`${asset.uid}: sourceSha256 非法`);
       if (!(asset.sourceWidth > 0 && asset.sourceHeight > 0)) problems.push(`${asset.uid}: sourceWidth/Height 非法`);
@@ -624,6 +713,36 @@ await run("固定版本 checkout：HEAD / 源 SHA256 / LICENSE 全文 / 只读",
         else if (asset.render.canvas[0] !== asset.sourceWidth || asset.render.canvas[1] !== asset.sourceHeight) {
           problems.push(`${projectId}:${asset.sourceId}: render.canvas 与 sourceWidth/Height 不一致`);
         }
+      } else if (asset.sourceKind === "fx-render") {
+        // Pixelbolt 原生 fx：sourcePath 是 examples/*.fx.json recipe；recipe 需经检出 CLI compile + render。
+        if (projectId !== "pixelbolt") problems.push(`${projectId}:${asset.sourceId}: fx-render 只应出现在 pixelbolt`);
+        if (!asset.sourcePath.endsWith(".fx.json")) problems.push(`${projectId}:${asset.sourceId}: fx-render 来源应以 .fx.json 结尾`);
+        if (!asset.render || typeof asset.render.animation !== "string") problems.push(`${projectId}:${asset.sourceId}: 缺少 render.animation`);
+        else if (!String(asset.render.compileCommand || "").includes("bin/pixelbolt.js")) problems.push(`${projectId}:${asset.sourceId}: compileCommand 应来自出检出自带 CLI`);
+      } else if (asset.sourceKind === "canvas2d-render") {
+        // BeanFX 原生 canvas demo：demo JSON + color/light sheet + docs/beanfx.js 都是烘焙输入，逐个核对 SHA。
+        if (projectId !== "beanfx") problems.push(`${projectId}:${asset.sourceId}: canvas2d-render 只应出现在 beanfx`);
+        if (!asset.sourcePath.endsWith(".json")) problems.push(`${projectId}:${asset.sourceId}: demo 来源应以 .json 结尾`);
+        const files = asset.sourceFiles || [];
+        const required = [
+          asset.sourcePath,
+          asset.sourcePath.replace(/\.json$/, "_color.png"),
+          asset.sourcePath.replace(/\.json$/, "_light.png"),
+          "docs/beanfx.js",
+        ];
+        for (const rel of required) {
+          const entry = files.find((file) => file.path === rel);
+          if (!entry) { problems.push(`${projectId}:${asset.sourceId}: sourceFiles 缺少 ${rel}`); continue; }
+          const abs = join(dir, rel);
+          if (!existsSync(abs)) { problems.push(`${projectId}:${asset.sourceId}: checkout 缺少 ${rel}`); continue; }
+          if (sha256(readFileSync(abs)) !== entry.sha256) problems.push(`${projectId}:${asset.sourceId}: ${rel} 的 sha256 与 checkout 不一致`);
+          if (statSync(abs).size !== entry.bytes) problems.push(`${projectId}:${asset.sourceId}: ${rel} 的字节数与 checkout 不一致`);
+        }
+        if (!asset.render || !asset.render.runtime) problems.push(`${projectId}:${asset.sourceId}: 缺少 render.runtime（docs/beanfx.js）`);
+        if (!asset.render || !Array.isArray(asset.render.canvas)) problems.push(`${projectId}:${asset.sourceId}: 缺少 render.canvas`);
+        else if (asset.render.canvas[0] !== asset.sourceWidth || asset.render.canvas[1] !== asset.sourceHeight) {
+          problems.push(`${projectId}:${asset.sourceId}: render.canvas 与 sourceWidth/Height 不一致`);
+        }
       }
     }
     // 共享检出必须只读：SpriteFX pipeline 调用不得留下 __pycache__，git 工作区应干净
@@ -646,22 +765,56 @@ await run("固定版本 checkout：HEAD / 源 SHA256 / LICENSE 全文 / 只读",
   return "3 个固定版本 HEAD 一致 · 逐资产源 SHA256 一致 · LICENSE 全文一致 · checkout 未写入";
 });
 
-await run("覆盖报告：Pixelbolt 未匹配清单与 SpriteFX 6 条渲染结果", () => {
+await run("覆盖报告：Pixelbolt 27 条原生 fx / BeanFX 2 条原生 demo / SpriteFX 6 条渲染结果", () => {
   const pixelbolt = indexes.get("pixelbolt");
+  const beanfx = indexes.get("beanfx");
   const spritefx = indexes.get("spritefx");
   const catalogPixelbolt = catalogProjects.get("pixelbolt");
-  const unmatched = (pixelbolt.coverage && pixelbolt.coverage.unmatched) || [];
+  const catalogBeanfx = catalogProjects.get("beanfx");
   const problems = [];
-  assertEqual(unmatched.length, 27, "Pixelbolt 未匹配数");
-  for (const id of unmatched) {
-    const effect = catalogPixelbolt.effects.find((item) => item.id === id);
-    assert(effect, `Pixelbolt 未匹配项 ${id} 不在 catalog 中`);
-    if (!(effect.sourcePath || "").endsWith(".fx.json")) problems.push(`${id}: 未匹配项应为 *.fx.json（sourcePath=${effect.sourcePath}）`);
-    if (effect.kind !== "fx") problems.push(`${id}: 未匹配项 kind 应为 fx，实际 ${effect.kind}`);
+
+  // Pixelbolt：未匹配 0；27 条 kind=fx 的 examples/*.fx.json 由 fx-render 原生媒体覆盖。
+  const unmatched = (pixelbolt.coverage && pixelbolt.coverage.unmatched) || [];
+  assertDeepEqual(unmatched, [], "Pixelbolt coverage.unmatched 应为 0（27 条 fx 已由原生媒体覆盖）");
+  const pixelboltNative = (pixelbolt.coverage && pixelbolt.coverage.nativeRendered) || [];
+  const expectedPixelboltNative = catalogPixelbolt.effects.filter((effect) => effect.kind === "fx").map((effect) => effect.id);
+  assertEqual(expectedPixelboltNative.length, 27, "catalog 应有 27 条 Pixelbolt fx 条目");
+  assertDeepEqual(pixelboltNative, expectedPixelboltNative, "Pixelbolt coverage.nativeRendered 应为全部 27 条 fx");
+  const pixelboltNativeRows = [];
+  for (const id of pixelboltNative) {
+    const asset = pixelbolt.assets.find((item) => item.sourceId === id);
+    if (!asset) { problems.push(`pixelbolt:${id}: 缺少 asset`); continue; }
+    if (asset.sourceKind !== "fx-render") problems.push(`pixelbolt:${id}: sourceKind 应为 fx-render`);
+    if (!asset.sourcePath.endsWith(".fx.json")) problems.push(`pixelbolt:${id}: sourcePath 应为 examples/*.fx.json`);
+    if (!asset.render || !asset.render.animation) problems.push(`pixelbolt:${id}: 缺少 render.animation`);
+    pixelboltNativeRows.push({
+      uid: asset.uid, sourcePath: asset.sourcePath, animation: asset.render && asset.render.animation,
+      sourceFrames: asset.sourceFrames, frames: asset.frames, width: asset.width, height: asset.height,
+      bytes: asset.bytes, colorType: asset.colorType, fps: asset.fps, duration: asset.duration,
+    });
   }
-  if (!pixelbolt.coverage.unmatchedReason || !pixelbolt.coverage.unmatchedReason.includes("fx")) {
-    problems.push("Pixelbolt coverage.unmatchedReason 应说明 *.fx.json 无 showcase GIF");
+
+  // BeanFX：3 条 GIF + 2 条 canvas 原生 = 5；排除只剩 3 条 eval-* index-only brief。
+  const beanfxExcluded = ((beanfx.coverage && beanfx.coverage.excluded) || []).map((item) => item.id);
+  const expectedBeanfxExcluded = catalogBeanfx.effects.filter((effect) => !nativeEffect(effect, "beanfx") && !effect.sourcePath.endsWith(".gif")).map((effect) => effect.id);
+  assertDeepEqual(beanfxExcluded, expectedBeanfxExcluded, "BeanFX coverage.excluded 只应剩 eval-* index-only brief");
+  assertEqual(beanfxExcluded.length, 3, "BeanFX excluded 应为 3 条");
+  for (const id of beanfxExcluded) if (!/^eval-/.test(id)) problems.push(`beanfx:${id}: excluded 应全部是 eval-*`);
+  const beanfxNative = (beanfx.coverage && beanfx.coverage.nativeRendered) || [];
+  const expectedBeanfxNative = catalogBeanfx.effects.filter((effect) => nativeEffect(effect, "beanfx")).map((effect) => effect.id);
+  assertDeepEqual(beanfxNative, expectedBeanfxNative, "BeanFX coverage.nativeRendered 应为 meteor_rite + sigil_thunder_strike");
+  const beanfxNativeRows = [];
+  for (const id of beanfxNative) {
+    const asset = beanfx.assets.find((item) => item.sourceId === id);
+    if (!asset) { problems.push(`beanfx:${id}: 缺少 asset`); continue; }
+    if (asset.sourceKind !== "canvas2d-render") problems.push(`beanfx:${id}: sourceKind 应为 canvas2d-render`);
+    if (!asset.render || !asset.render.command) problems.push(`beanfx:${id}: 缺少 render.command`);
+    beanfxNativeRows.push({
+      uid: asset.uid, sourcePath: asset.sourcePath, frames: asset.frames, width: asset.width, height: asset.height,
+      bytes: asset.bytes, colorType: asset.colorType, sourceDurationMs: asset.sourceDurationMs,
+    });
   }
+
   const renderedIds = (spritefx.coverage && spritefx.coverage.renderedFromJson) || [];
   assertEqual(renderedIds.length, 6, "SpriteFX JSON 渲染条目数");
   for (const id of renderedIds) {
@@ -672,6 +825,8 @@ await run("覆盖报告：Pixelbolt 未匹配清单与 SpriteFX 6 条渲染结�
   }
   if (problems.length) throw new AssertionError(problems.slice(0, 8).join("\n"));
   evidence.summary.pixelboltUnmatched = unmatched;
+  evidence.summary.pixelboltNative = pixelboltNativeRows;
+  evidence.summary.beanfxNative = beanfxNativeRows;
   evidence.summary.spritefxRendered = renderedIds.map((id) => {
     const asset = spritefx.assets.find((item) => item.sourceId === id);
     return {
@@ -687,7 +842,9 @@ await run("覆盖报告：Pixelbolt 未匹配清单与 SpriteFX 6 条渲染结�
       colorType: asset.colorType,
     };
   });
-  return `Pixelbolt 未匹配 ${unmatched.length} 条（全部 *.fx.json）· SpriteFX 渲染 ${renderedIds.length} 条：${renderedIds.join(", ")}`;
+  const nativeBytes = pixelboltNativeRows.reduce((sum, row) => sum + row.bytes, 0);
+  return `Pixelbolt 未匹配 ${unmatched.length} 条 · 原生 fx ${pixelboltNative.length} 条（${formatBytes(nativeBytes)}）· ` +
+    `BeanFX 原生 demo ${beanfxNative.length} 条 / excluded ${beanfxExcluded.length} 条 · SpriteFX 渲染 ${renderedIds.length} 条`;
 });
 
 // ---- 5. 可重复烘焙：--check 逐字节一致 + 负例 -------------------------------
@@ -739,7 +896,8 @@ await run("负例：PNG 字节 / JSON 内容 / 缺失 / 多余文件漂移必须
 
   resetTmp();
   {
-    const asset = indexes.get(project).assets.find((item) => item.frames >= 2);
+    // 字节漂移落在 Python 重烘焙的 GIF 帧条上：--check 必须用重烘焙字节拦截。
+    const asset = indexes.get(project).assets.find((item) => item.sourceKind === "gif");
     const file = join(TMP_OUT, "gallery", "media", project, `${asset.sourceId}.png`);
     const bytes = readFileSync(file);
     bytes[bytes.length - 1] ^= 0xff;
@@ -749,9 +907,12 @@ await run("负例：PNG 字节 / JSON 内容 / 缺失 / 多余文件漂移必须
 
   resetTmp();
   {
+    // JSON 漂移落在 GIF 资产条目（Python 从 catalog 重建）；原生条目由两个 Node 工具的 --check 负责。
+    const target = indexes.get(project).assets.find((item) => item.sourceKind === "gif");
     const file = join(TMP_OUT, "gallery", "sources", `media-${project}.json`);
     const index = JSON.parse(readFileSync(file, "utf8"));
-    index.assets[0].name = `${index.assets[0].name} (drift)`;
+    const entry = index.assets.find((item) => item.uid === target.uid);
+    entry.name = `${entry.name} (drift)`;
     writeFileSync(file, JSON.stringify(index, null, 1) + "\n");
   }
   record("media index 内容漂移", check(), 1, `media-${project}.json`);
@@ -780,7 +941,7 @@ await run("负例：PNG 字节 / JSON 内容 / 缺失 / 多余文件漂移必须
 
 // ---- 6. 预算与汇总 ---------------------------------------------------------
 
-await run("三个项目媒体总字节 <= 10 MiB，逐项目汇总", () => {
+await run("媒体预算：三项目合计 <= 10 MiB + Pixelbolt 原生 <= 3 MiB，逐项目汇总", () => {
   const rows = [];
   let totalBytes = 0;
   let totalFrames = 0;
@@ -788,6 +949,8 @@ await run("三个项目媒体总字节 <= 10 MiB，逐项目汇总", () => {
     const index = indexes.get(projectId);
     const bytes = index.assets.reduce((sum, asset) => sum + asset.bytes, 0);
     const frames = index.assets.reduce((sum, asset) => sum + asset.frames, 0);
+    const nativeAssets = index.assets.filter((asset) => asset.sourceKind !== "gif");
+    const nativeBytes = nativeAssets.reduce((sum, asset) => sum + asset.bytes, 0);
     const biggest = index.assets.reduce((best, asset) => (!best || asset.bytes > best.bytes ? asset : best), null);
     totalBytes += bytes;
     totalFrames += frames;
@@ -796,6 +959,8 @@ await run("三个项目媒体总字节 <= 10 MiB，逐项目汇总", () => {
       assets: index.assets.length,
       frames,
       bytes,
+      nativeAssets: nativeAssets.length,
+      nativeBytes,
       maxAsset: { uid: biggest.uid, bytes: biggest.bytes, frames: biggest.frames, width: biggest.width, height: biggest.height },
       colorTypes: [...new Set(index.assets.map((asset) => asset.colorType))].sort(),
     });
@@ -804,10 +969,19 @@ await run("三个项目媒体总字节 <= 10 MiB，逐项目汇总", () => {
     }
   }
   assert(totalBytes <= MEDIA_BUDGET_BYTES, `媒体总字节 ${formatBytes(totalBytes)} 超过预算 ${formatBytes(MEDIA_BUDGET_BYTES)}`);
+  const pixelboltRow = rows.find((row) => row.projectId === "pixelbolt");
+  assert(pixelboltRow, "缺少 pixelbolt 汇总");
+  assertEqual(pixelboltRow.nativeAssets, 27, "Pixelbolt 原生 fx 资产数");
+  assert(
+    pixelboltRow.nativeBytes <= PIXELBOLT_NATIVE_BUDGET_BYTES,
+    `Pixelbolt 27 条原生帧条 ${formatBytes(pixelboltRow.nativeBytes)} 超过预算 ${formatBytes(PIXELBOLT_NATIVE_BUDGET_BYTES)}`
+  );
   evidence.summary.projects = rows;
   evidence.summary.totalBytes = totalBytes;
   evidence.summary.totalFrames = totalFrames;
-  return rows.map((row) => `${row.projectId} ${row.assets} assets/${row.frames}f/${formatBytes(row.bytes)} 最大 ${row.maxAsset.uid}`).join("  ·  ") + `  ·  合计 ${formatBytes(totalBytes)}`;
+  evidence.summary.pixelboltNativeBytes = pixelboltRow.nativeBytes;
+  return rows.map((row) => `${row.projectId} ${row.assets} assets/${row.frames}f/${formatBytes(row.bytes)}（原生 ${row.nativeAssets} 条 ${formatBytes(row.nativeBytes)}）最大 ${row.maxAsset.uid}`).join("  ·  ") +
+    `  ·  合计 ${formatBytes(totalBytes)}`;
 });
 
 // ---- 证据与覆盖报告（无论成败都写） ---------------------------------------
@@ -828,25 +1002,42 @@ function writeEvidence() {
   writeFileSync(join(EVIDENCE_DIR, "media-sources-test.json"), JSON.stringify(summary, null, 1) + "\n");
   writeFileSync(join(EVIDENCE_DIR, "media-sources-test.log"), logLines.join("\n") + "\n");
 
-  const pixelbolt = evidence.coverage.pixelbolt || { unmatched: [] };
+  const pixelbolt = evidence.coverage.pixelbolt || { unmatched: [], nativeRendered: [] };
+  const beanfx = evidence.coverage.beanfx || { excluded: [], nativeRendered: [] };
   const spritefx = evidence.coverage.spritefx || { renderedFromJson: [] };
   const lines = [];
   lines.push("# 动画媒体覆盖报告（Pixelbolt / SpriteFX / BeanFX）", "");
   lines.push("由 `node gallery/test/media-sources.test.mjs` 生成（证据目录 `work/tmp/media-coverage/`，已 gitignore）。", "");
   lines.push("## 汇总", "");
-  lines.push("| project | catalog | assets | unmatched | excluded | renderedFromJson | 帧数 | 字节 |");
-  lines.push("|---|---|---|---|---|---|---|---|");
+  lines.push("| project | catalog | assets | unmatched | excluded | renderedFromJson | native | 帧数 | 字节 |");
+  lines.push("|---|---|---|---|---|---|---|---|---|");
   for (const projectId of PROJECTS) {
     const coverage = evidence.coverage[projectId] || {};
     const project = (evidence.summary.projects || []).find((row) => row.projectId === projectId);
     lines.push(
-      `| ${projectId} | ${coverage.catalogEffects ?? "?"} | ${coverage.assets ?? "?"} | ${(coverage.unmatched || []).length} | ${(coverage.excluded || []).length} | ${(coverage.renderedFromJson || []).length} | ${project ? project.frames : "?"} | ${project ? formatBytes(project.bytes) : "?"} |`
+      `| ${projectId} | ${coverage.catalogEffects ?? "?"} | ${coverage.assets ?? "?"} | ${(coverage.unmatched || []).length} | ${(coverage.excluded || []).length} | ${(coverage.renderedFromJson || []).length} | ${(coverage.nativeRendered || []).length} | ${project ? project.frames : "?"} | ${project ? formatBytes(project.bytes) : "?"} |`
     );
   }
   lines.push("");
-  lines.push("## Pixelbolt 未匹配清单（27）", "");
-  lines.push("固定版本 checkout 的 showcase 构建脚本只覆盖 fluid/powder/bodies/crystals/waves，没有 fx 类 GIF；下列条目全部指向 `examples/*.fx.json`，按 effect id 与 `showcase/**/*.gif` 文件名匹配无法映射（不是猜测失败，而是源资产缺失）。", "");
-  for (const id of pixelbolt.unmatched) lines.push(`- \`${id}\``);
+  lines.push("## Pixelbolt 27 条原生 fx 帧条（examples/*.fx.json -> 检出 Node CLI compile + render）", "");
+  lines.push("49 条 showcase GIF 仍走 `bake-gif-previews.py`；27 条 catalog 里只有 examples/*.fx.json recipe 的条目由 `gallery/tools/bake-pixelbolt-native.mjs` 调用固定检出**自带**的 Node CLI（`bin/pixelbolt.js`，零依赖、离线）离线编译 + 渲染，取 recipe 首个动画的原生帧，深色底 #1a1220、最近邻缩放后横向拼条。未匹配 0 条。", "");
+  lines.push("| sourceId | sourcePath | recipe 动画 | 原生帧 → 帧条帧 | 帧尺寸 | fps / duration | 输出 |");
+  lines.push("|---|---|---|---|---|---|---|");
+  for (const item of evidence.summary.pixelboltNative || []) {
+    lines.push(
+      `| ${item.uid.split(":")[1]} | ${item.sourcePath} | ${item.animation} | ${item.sourceFrames} → ${item.frames} | ${item.width}×${item.height} | ${item.fps.toFixed(2)} / ${item.duration.toFixed(3)}s | gallery/media/pixelbolt/${item.uid.split(":")[1]}.png（${formatBytes(item.bytes)}） |`
+    );
+  }
+  lines.push("");
+  lines.push("## BeanFX 2 条原生 canvas demo 帧条（docs/beanfx.js + docs/demo/*.json，headless Chrome）", "");
+  lines.push("3 条 README GIF 仍走 `bake-gif-previews.py`；meteor_rite / sigil_thunder_strike 由 `gallery/tools/bake-beanfx-native.mjs` 在 headless Chrome 里用官方 `docs/beanfx.js` 运行时按 dt=1/12 s 逐帧渲染（canvas 透明背景，帧条合成到 #1a1220，宽 ≤240）。excluded 只剩 3 条 eval-* index-only brief。", "");
+  lines.push("| sourceId | sourcePath | 帧数 | 帧尺寸 | 模拟时长 | 输出 |");
+  lines.push("|---|---|---|---|---|---|");
+  for (const item of evidence.summary.beanfxNative || []) {
+    lines.push(
+      `| ${item.uid.split(":")[1]} | ${item.sourcePath} | ${item.frames} | ${item.width}×${item.height} | ${item.sourceDurationMs}ms | gallery/media/beanfx/${item.uid.split(":")[1]}.png（${formatBytes(item.bytes)}） |`
+    );
+  }
   lines.push("");
   lines.push("## SpriteFX 无 gallery GIF 的 6 条：Python pipeline 渲染结果", "");
   lines.push("命令形态：`python -m fx render <examples/*.json> --out <tmp>`（固定版本检出里的 SpriteFX `fx` 包；渲染缓冲为 NPZ，帧条由 `gallery/tools/bake-gif-previews.py` 读取后重新采样/缩放）。", "");
@@ -892,7 +1083,17 @@ for (const row of projectRows) {
 if (projectRows.length) console.log(`  合计 ${formatBytes(totalPngBytes || projectRows.reduce((n, row) => n + row.bytes, 0))} / 预算 ${formatBytes(MEDIA_BUDGET_BYTES)} · ${totalFrames} 帧`);
 const pixelboltCoverage = evidence.coverage.pixelbolt;
 if (pixelboltCoverage) {
-  console.log(`  Pixelbolt 未匹配 ${pixelboltCoverage.unmatched.length} 条：${pixelboltCoverage.unmatched.join(", ")}`);
+  console.log(
+    `  Pixelbolt 未匹配 ${pixelboltCoverage.unmatched.length} 条 · 原生 fx ${pixelboltCoverage.nativeRendered.length} 条` +
+      `（${formatBytes(evidence.summary.pixelboltNativeBytes || 0)}）：${pixelboltCoverage.nativeRendered.join(", ")}`
+  );
+}
+const beanfxCoverage = evidence.coverage.beanfx;
+if (beanfxCoverage) {
+  console.log(`  BeanFX 原生 canvas demo ${beanfxCoverage.nativeRendered.length} 条：${beanfxCoverage.nativeRendered.join(", ")} · excluded ${beanfxCoverage.excluded.length} 条（${beanfxCoverage.excluded.map((id) => id).join(", ")}）`);
+  for (const item of evidence.summary.beanfxNative || []) {
+    console.log(`    ${item.uid.split(":")[1]}: ${item.sourcePath} -> ${item.width}x${item.height} ${item.frames}f（${formatBytes(item.bytes)}）`);
+  }
 }
 const spritefxCoverage = evidence.coverage.spritefx;
 if (spritefxCoverage) {
