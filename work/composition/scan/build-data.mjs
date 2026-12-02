@@ -139,7 +139,11 @@ const portable = (value) => {
   ]) {
     if (prefix) out = out.split(prefix).join(token);
   }
-  return out;
+  // Evidence commands were captured on a specific machine; normalize any absolute …/code-fx-worktrees/<session> and
+  // …/code-fx prefix so the committed JSON is identical whichever worktree/checkout it is regenerated from.
+  return out
+    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx-worktrees[\\/][^\\/"'\s]+/g, "<WT>")
+    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx(?=[\\/"'\s]|$)/g, "<MAIN_WT>");
 };
 
 const loadFragments = () => {
