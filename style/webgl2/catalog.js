@@ -12,6 +12,7 @@
 import { createInstance } from "./base/engine.js";
 import { FxError, FX_ERROR } from "./base/errors.js";
 import { LIGHTNING_DEF } from "./effects/lightning-strike.js";
+import { FIREBALL_DEF } from "./effects/fireball-throw.js";
 
 /** Build the `create` closure for one effect definition (lazy: no context until the host calls it). */
 function makeCreate(def) {
@@ -45,6 +46,10 @@ export const entries = [
     tags: ["lightning", "electric", "storm", "strike", "ground", "impact", "one-shot", "realistic", "webgl2"],
     referenceEffectId: "pixelfx:lightning/lightning-strike",
   }),
+  entryFrom(FIREBALL_DEF, {
+    tags: ["fire", "fireball", "projectile", "throw", "spell", "impact", "one-shot", "realistic", "webgl2"],
+    referenceEffectId: "pixelfx:moves/fireball-throw",
+  }),
 ];
 
 /** Named palettes per entry id; hosts may pass a name or an array of #rrggbb strings to `create`. */
@@ -56,6 +61,7 @@ export const PALETTES = Object.freeze(
 export const definitions = Object.freeze(
   Object.fromEntries([
     [LIGHTNING_DEF.id, LIGHTNING_DEF],
+    [FIREBALL_DEF.id, FIREBALL_DEF],
   ])
 );
 
