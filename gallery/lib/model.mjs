@@ -62,6 +62,10 @@ export function normalizeEffect(raw, defaults = {}) {
     style,
     category: str(e.category || "other"),
     tags,
+    // Upstream/source content tags, in the original order. `tags` above is the internal filter vocabulary
+    // (generated cat:/style:/form:/loop:/… entries included); the machine-readable manifest exports these
+    // content tags so existing consumers see the same `tags` array they always did.
+    contentTags: asArray(e.contentTags || e.tags).map(str).filter(Boolean),
     aliases: [...new Set(asArray(e.aliases).map(str).filter(Boolean))],
     preview,
     previewUrl: e.previewUrl ? str(e.previewUrl) : null,
@@ -85,9 +89,10 @@ export function normalizeEffect(raw, defaults = {}) {
   };
 }
 
-// Build the tag vocabulary the UI filters use. Content tags (meta tags) stay free-form.
+// Build the tag vocabulary the UI filters use. Content tags (meta tags) stay free-form and are kept in
+// `contentTags`; generated filter tags are only ever added to `tags` (internal), never to the manifest output.
 export function decorateEffect(e, projectLabel) {
-  const tags = new Set(e.tags || []);
+  const tags = new Set([...(e.contentTags || []), ...(e.tags || [])]);
   tags.add("cat:" + e.category);
   tags.add("style:" + e.style);
   tags.add("preview:" + e.preview);
@@ -226,6 +231,9 @@ export function computeCounts(effects, projects, variants) {
 
 // Machine-readable manifest: keep every old effect field, add the multi-source fields.
 export function manifestEffect(e) {
+  // Legacy pixelfx entries keep the pre-multi-source enum values: "simulated"/"pure". Newer sources keep
+  // their own descriptive form (style/framejob/offline/index/duplicate…).
+  const form = e.form === "sim" ? "simulated" : e.form === "pure" ? "pure" : e.form || (e.preview === "offline" ? "offline" : e.preview === "live" ? "live" : "index");
   return {
     id: e.id,
     uid: e.uid,
@@ -235,8 +243,10 @@ export function manifestEffect(e) {
     projectId: e.projectId,
     sourceId: e.sourceId,
     cat: e.category,
-    tags: (e.tags || []).filter((t) => !/^(cat|style|preview|project|project-name|src):/.test(t)),
-    form: e.form || (e.preview === "offline" ? "offline" : e.preview === "live" ? "live" : "index"),
+    // The machine-readable `tags` field is the source/upstream content tag list, order preserved. Internal
+    // filter tags (cat:/style:/preview:/project:/loop:/form:/feat:/fixture:) are not exported here.
+    tags: [...(e.contentTags || [])],
+    form,
     loop: !!e.loop,
     style: e.style,
     preview: e.preview,

@@ -52,8 +52,8 @@ const LEGACY_BASELINE = { effects: 247, ours: 3, upstream: 244 };
 const ANCHOR_HINTS = {
   "pixelfx:lightning/lightning-strike": [
     { t: 0.76, label: "首击" },
-    { t: 1.18, label: "复闪 1" },
-    { t: 1.62, label: "复闪 2" },
+    { t: 1.04, label: "复闪 1" },
+    { t: 1.26, label: "复闪 2" },
   ],
   "pixelfx:moves/fireball-throw": [
     { t: 0.08, label: "蓄力" },
@@ -293,6 +293,9 @@ pixelfxEffects.forEach((e, index) => {
         desc: e.meta.desc || "",
         style: "pixel",
         category: e.cat,
+        // Upstream content tags stay untouched (order preserved) for manifest compatibility; the generated
+        // feat tags only feed the UI filter vocabulary.
+        contentTags: [...(e.meta.tags || [])],
         tags: [...(e.meta.tags || []), e.act ? "feat:act" : null, e.actor ? "feat:actor" : null].filter(Boolean),
         preview: "live",
         form: e.sim ? "sim" : "pure",
@@ -324,6 +327,7 @@ styleInputs.forEach((s) => {
       desc: entry.desc || "",
       style: s.style,
       category: entry.category,
+      contentTags: [...(entry.tags || [])],
       tags: [...(entry.tags || []), s.key, "style-line"],
       preview: "live",
       form: "style",
@@ -356,6 +360,7 @@ jeffSource.entries.forEach((entry, index) => {
     desc: entry.desc || "",
     style: entry.style || "pixel",
     category: entry.category || "moves",
+    contentTags: [...(entry.tags || [])],
     tags: entry.tags || [],
     preview: "live",
     form: "framejob",
@@ -390,6 +395,7 @@ for (const entry of codexSource.entries) {
     desc: entry.desc || "",
     style: "pixel",
     category: entry.category || "other",
+    contentTags: [...(entry.tags || [])],
     tags: entry.tags || [],
     preview,
     form: preview === "offline" ? "offline" : "index",
@@ -436,6 +442,7 @@ for (const proj of catalog.projects) {
         desc: eff.notes || eff.desc || "",
         style: eff.style,
         category,
+        contentTags: [...(eff.tags || []), ...(eff.schools || []), eff.pack || null, eff.originKind || null].filter(Boolean),
         tags: [...(eff.tags || []), ...(eff.schools || []), eff.pack || null, eff.originKind || null].filter(Boolean),
         aliases: [eff.name, eff.nameZh, eff.nameEn, ...(eff.aliases || [])].filter(Boolean),
         preview,

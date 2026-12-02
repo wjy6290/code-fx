@@ -170,12 +170,27 @@ await test("upstream checkout is at the pinned commit", () => {
 
 let result;
 try {
-  result = await adapter.prepare({ root: ROOT });
+  // The checkout selected above (JEFF_FX_CHECKOUT or the default path) must be passed explicitly, so the
+  // test reproduces the "only a shared checkout exists" setup instead of silently using a default copy.
+  result = await adapter.prepare({ root: ROOT, checkoutDir: checkout });
 } catch (err) {
   console.error("\nFATAL: prepare() failed:");
   console.error(err && err.stack ? err.stack : String(err));
   process.exit(1);
 }
+
+await test("prepare() uses the selected checkout (JEFF_FX_CHECKOUT honoured)", () => {
+  const entryDir = dirname(result.runtimeModule);
+  const source = readFileSync(result.runtimeModule, "utf8");
+  const specifiers = [...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]).filter((s) => s.startsWith("."));
+  const resolved = specifiers.map((s) => normalize(join(entryDir, s)).toLowerCase());
+  const expected = normalize(join(checkout, "src", "core", "renderer.js")).toLowerCase();
+  assert.ok(resolved.includes(expected), `generated entry must import src/core/renderer.js from the selected checkout: ${checkout}`);
+  if (process.env.JEFF_FX_CHECKOUT) {
+    assert.equal(normalize(checkout).toLowerCase(), normalize(process.env.JEFF_FX_CHECKOUT).toLowerCase(), "JEFF_FX_CHECKOUT must be the checkout used");
+  }
+  return checkout + (process.env.JEFF_FX_CHECKOUT ? "（JEFF_FX_CHECKOUT 已生效）" : "");
+});
 
 await test("prepare() returns the contract shape", () => {
   assert.equal(result.commit, PINNED_COMMIT);

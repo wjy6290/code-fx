@@ -43,7 +43,9 @@ import {
 import {
   bakeCodexPreviews,
   encodeAtlasPng,
+  expectedIndexJson,
   hashRgbaFrames,
+  normalizeLf,
   renderPreviewFrames,
   sampleTime,
 } from "../tools/bake-codex-previews.mjs";
@@ -230,7 +232,10 @@ let prepared;
 
 await run("checkout HEAD 等于固定版本", () => {
   assertEqual(checkout.commit, PINNED_COMMIT, "checkout HEAD");
-  return checkout.commit;
+  if (process.env.CODEX_CHECKOUT) {
+    assertEqual(resolve(process.env.CODEX_CHECKOUT).toLowerCase(), resolve(checkout.dir).toLowerCase(), "CODEX_CHECKOUT 指定的目录必须被实际使用");
+  }
+  return checkout.commit + (process.env.CODEX_CHECKOUT ? "（CODEX_CHECKOUT 已生效）" : "");
 });
 
 await run("engine + 138 个 fx 定义全部可加载", () => {
@@ -506,12 +511,35 @@ await run("8 条离线资产的中帧均非空（防止烘焙出黑帧/透明帧
 await run("烘焙可重复：内存重烘焙与磁盘产物逐字节一致", () => {
   const { index: baked, pngs, totalBytes } = bakeCodexPreviews({ checkoutDir: checkout.dir, write: false });
   assertEqual(totalBytes <= PREVIEW_BUDGET_BYTES, true, "重烘焙字节预算");
-  assertEqual(JSON.stringify(baked, null, 1) + "\n", readFileSync(indexPath, "utf8"), "index.json 重烘焙字节一致");
+  // Text contract: generated/compared as LF; a Windows CRLF checkout is normalised before byte comparison,
+  // so real JSON content drift still fails while line endings do not.
+  assertEqual(expectedIndexJson(baked), normalizeLf(readFileSync(indexPath, "utf8")), "index.json 重烘焙内容一致（LF 契约）");
   for (const asset of baked.assets) {
     const file = join(ROOT, asset.file);
     assert(pngs.get(asset.id).equals(readFileSync(file)), `${asset.id}.png 重烘焙字节与磁盘不一致`);
   }
-  return `${baked.assets.length} 个 PNG + index.json 逐字节一致（无时间戳）`;
+  return `${baked.assets.length} 个 PNG 逐字节一致 + index.json 按 LF 契约一致（无时间戳）`;
+});
+
+await run("换行契约：CRLF 检出可复验，JSON 内容/PNG 字节漂移仍失败", () => {
+  const expected = expectedIndexJson(index);
+  const disk = readFileSync(indexPath, "utf8");
+  assertEqual(normalizeLf(disk), expected, "磁盘 index.json 归一化 LF 后应与重烘焙一致");
+  // Simulate a default Windows checkout (CRLF) without touching disk.
+  const crlf = expected.replace(/\n/g, "\r\n");
+  assert(crlf.includes("\r\n"), "CRLF fixture construction");
+  assertEqual(normalizeLf(crlf), expected, "CRLF 文本归一化后必须与 LF 契约一致");
+  // Content drift must still fail (not masked by newline normalisation).
+  const jsonDrift = expected.replace('"cameraMode": "2d"', '"cameraMode": "25d"');
+  assert(jsonDrift !== expected, "JSON drift fixture must differ");
+  assert(normalizeLf(jsonDrift) !== expected, "JSON 内容漂移必须被检查拦截");
+  // PNG bytes remain exact: a single-byte change must fail.
+  const firstAsset = index.assets[0];
+  const png = readFileSync(join(ROOT, firstAsset.file));
+  const corrupted = Buffer.from(png);
+  corrupted[corrupted.length - 1] ^= 0xff;
+  assert(!corrupted.equals(png), "PNG 字节漂移必须被检查拦截");
+  return "CRLF→LF 归一化通过；JSON 内容漂移与 PNG 字节漂移均判失败";
 });
 
 await run("prepare() 可重复（独立 vm context，无全局状态泄漏）", async () => {

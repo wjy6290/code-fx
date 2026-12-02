@@ -48,6 +48,18 @@ export { MODULE_ROOT, OFFLINE_PREVIEWS, PREVIEW_DIR, PROJECT_ID };
 
 const BAKER_REL = "gallery/tools/bake-codex-previews.mjs";
 
+// ---- 文本产物的换行契约 ---------------------------------------------------
+// PNG 按字节严格比对；index.json 是文本，Windows 上 Git 默认检出会把 LF 变成 CRLF。
+// 约定：生成/比较都以 LF 为准，比较前把磁盘文本的 CRLF 归一化为 LF（内容漂移仍会失败）。
+// CLI --check 与 gallery/test/codex.test.mjs 必须共用这两个函数，避免两套换行口径。
+export function normalizeLf(text) {
+  return String(text).replace(/\r\n/g, "\n");
+}
+
+export function expectedIndexJson(index) {
+  return JSON.stringify(index, null, 1) + "\n";
+}
+
 // ---- PNG 编码 -------------------------------------------------------------
 
 const CRC_TABLE = (() => {
@@ -312,7 +324,7 @@ export function bakeCodexPreviews({ root = MODULE_ROOT, checkoutDir, outDir, wri
   if (write) {
     mkdirSync(targetDir, { recursive: true });
     for (const asset of assets) writeFileSync(join(targetDir, `${asset.id}.png`), pngs.get(asset.id));
-    writeFileSync(join(targetDir, "index.json"), JSON.stringify(index, null, 1) + "\n");
+    writeFileSync(join(targetDir, "index.json"), expectedIndexJson(index));
   }
   return { index, pngs, totalBytes, checkout, targetDir };
 }
@@ -383,8 +395,8 @@ function main() {
   if (!existsSync(indexPath)) {
     console.error(`[bake-codex] MISSING ${indexPath}`);
     drift++;
-  } else if (readFileSync(indexPath, "utf8") !== JSON.stringify(index, null, 1) + "\n") {
-    console.error(`[bake-codex] DIFF ${indexPath}`);
+  } else if (normalizeLf(readFileSync(indexPath, "utf8")) !== expectedIndexJson(index)) {
+    console.error(`[bake-codex] DIFF ${indexPath}（JSON 内容漂移；换行按 LF 契约归一化后仍不一致）`);
     drift++;
   }
   if (drift) {

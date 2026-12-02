@@ -15,7 +15,7 @@
 //     preview, same-skill pixel/cartoon/realistic side-by-side on one absolute timeline with per-effect end
 //     behaviour, WebGL2 context cap + release, WebGL2-unavailable degradation, and no JS errors or network.
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -28,6 +28,25 @@ const INDEX = join(GALLERY, "index.html");
 const MANIFEST_PATH = join(GALLERY, "manifest.json");
 const OUT = join(ROOT, "work", "tmp", "gallery-test");
 const WEBGL_MAX = 4;
+// The unmodified gallery manifest (commit 68ba18f) is the compatibility baseline: all 247 legacy effects
+// must still be present with identical machine-readable fields, regardless of how many new effects landed.
+const BASELINE_COMMIT = "68ba18f";
+const LEGACY_SELF_IDS = ["impacts/splinter-burst", "weather/cinder-drift", "moves/thousand-swords"];
+const NEW_PIXEL_IDS = ["arcane/rift-pincer", "melee/afterimage-recall", "moves/chakram-return", "projectiles/bank-shot"];
+let baselineManifest = null;
+let baselineError = null;
+try {
+  baselineManifest = JSON.parse(
+    execFileSync("git", ["show", `${BASELINE_COMMIT}:gallery/manifest.json`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      windowsHide: true,
+    })
+  );
+} catch (e) {
+  baselineError = e;
+}
 
 const results = [];
 const failures = [];
@@ -109,21 +128,84 @@ await check("live effects carry complete playback metadata", () => {
   }
   return `${liveEffects.length} playable entries`;
 });
-await check("legacy pixelfx baseline (247 effects) is preserved", () => {
+await check("legacy pixelfx baseline is preserved while new effects grow the scan", () => {
+  assert(!baselineError, `cannot read ${BASELINE_COMMIT}:gallery/manifest.json（需要完整 git 历史）: ${baselineError && baselineError.message}`);
+  assert(Array.isArray(baselineManifest.effects) && baselineManifest.effects.length === 247, "baseline manifest must contain 247 effects");
   const upstream = effects.filter((e) => e.projectId === "pixelfx");
-  const ours = effects.filter((e) => e.projectId === "code-fx" && e.form === "sim" ? true : e.projectId === "code-fx" && e.form === "pure");
-  const baseline = manifest.counts.baseline;
-  assert(baseline && baseline.effects === 247, "manifest.counts.baseline.effects must be 247 (unmodified pre-session manifest)");
+  const scannedOurs = effects.filter((e) => e.projectId === "code-fx" && (e.form === "simulated" || e.form === "pure"));
+  assert(manifest.counts.baseline && manifest.counts.baseline.effects === 247, "manifest.counts.baseline.effects must be 247");
   assert(upstream.length === manifest.inputs.pixelfx.upstream, `pixelfx cards ${upstream.length} != inputs ${manifest.inputs.pixelfx.upstream}`);
-  assert(manifest.inputs.pixelfx.upstream + manifest.inputs.pixelfx.ours === manifest.inputs.pixelfx.effects, "pixelfx scan split");
-  assert(manifest.inputs.pixelfx.ours === 3, "our three effects must stay registered");
-  for (const legacyId of ["impacts/splinter-burst", "weather/cinder-drift", "moves/thousand-swords"]) {
-    assert(byUid.has("code-fx:" + legacyId), `missing legacy self effect ${legacyId}`);
-    assert(byUid.get("code-fx:" + legacyId).id === legacyId, `legacy self effect id changed: ${legacyId}`);
+  // The scan reports what is actually on disk; three legacy self effects are not a hard-coded limit any more.
+  assert(scannedOurs.length === manifest.inputs.pixelfx.ours, `our scanned effects ${scannedOurs.length} != inputs ${manifest.inputs.pixelfx.ours}`);
+  assert(upstream.length + scannedOurs.length === manifest.inputs.pixelfx.effects, "pixelfx scan split");
+  assert(scannedOurs.length >= LEGACY_SELF_IDS.length, "the three legacy self effects must still be scanned");
+  assert(manifest.inputs.pixelfx.upstreamDelta === upstream.length - 244, "upstream delta must track the real scan");
+  // Every one of the 247 pre-multi-source IDs must still be locatable (legacy self effects keep their old id).
+  const currentById = new Map(effects.map((e) => [e.id, e]));
+  const missing = [];
+  for (const old of baselineManifest.effects) {
+    const current = currentById.get(old.id);
+    if (!current) missing.push(old.id);
+    else if ((old.source === "ours") !== (current.projectId === "code-fx")) missing.push(old.id + " (project changed)");
   }
-  // 244 upstream + 3 ours = 247 legacy entries; the upstream delta is reported separately.
-  assert(upstream.length + 3 === 247 + manifest.inputs.pixelfx.upstreamDelta, "legacy total vs upstream delta mismatch");
-  return `upstream ${upstream.length} (+${manifest.inputs.pixelfx.upstreamDelta} vs 244) · ours 3`;
+  assert(missing.length === 0, "legacy ids missing: " + missing.slice(0, 8).join(", ") + (missing.length > 8 ? ` … +${missing.length - 8}` : ""));
+  // Identity of the three legacy self-made effects, independent of the total scan count.
+  for (const legacyId of LEGACY_SELF_IDS) {
+    const e = byUid.get("code-fx:" + legacyId);
+    assert(e, `missing legacy self effect ${legacyId}`);
+    assert(e.id === legacyId, `legacy self effect id changed: ${legacyId}`);
+  }
+  // When the pixel-effects branch is integrated the scan has 7 ours; those extra entries must be exactly the
+  // four approved additions and each must stay locatable by its legacy id.
+  const newPresent = NEW_PIXEL_IDS.filter((id) => byUid.has("code-fx:" + id));
+  if (scannedOurs.length > LEGACY_SELF_IDS.length) {
+    assert(newPresent.length === NEW_PIXEL_IDS.length, `scan has ${scannedOurs.length} ours but only ${newPresent.length}/4 approved new pixel effects found`);
+  }
+  return `baseline 247/247 · upstream ${upstream.length} (+${manifest.inputs.pixelfx.upstreamDelta}) · ours ${scannedOurs.length}${newPresent.length ? `（含 ${newPresent.length} 个新增像素特效）` : ""}`;
+});
+await check("legacy manifest fields stay machine-readable-compatible (form/tags/playback metadata)", () => {
+  assert(!baselineError, `cannot read ${BASELINE_COMMIT}:gallery/manifest.json: ${baselineError && baselineError.message}`);
+  const currentById = new Map(effects.map((e) => [e.id, e]));
+  const normalize = (e) => ({
+    name: e.name,
+    desc: e.desc ?? "",
+    cat: e.cat,
+    tags: e.tags,
+    // Pre-multi-source manifest used "simulated"/"pure"; that enum is part of the public contract.
+    form: e.form,
+    loop: !!e.loop,
+    act: !!e.act,
+    actor: !!e.actor,
+    size: e.size,
+    origin: e.origin,
+    duration: e.duration,
+    fps: e.fps,
+    source: e.source,
+    lines: e.lines,
+  });
+  const diffs = [];
+  for (const old of baselineManifest.effects) {
+    const current = currentById.get(old.id);
+    assert(current, `legacy effect disappeared from manifest: ${old.id}`);
+    const a = JSON.stringify(normalize(old));
+    const b = JSON.stringify(normalize(current));
+    if (a !== b) {
+      const oa = JSON.parse(a);
+      const ob = JSON.parse(b);
+      diffs.push({ id: old.id, keys: Object.keys(oa).filter((k) => JSON.stringify(oa[k]) !== JSON.stringify(ob[k])), old: oa, current: ob });
+    }
+    if (old.source === "ours" || old.source === "upstream") {
+      assert(old.form === "simulated" || old.form === "pure", `legacy form enum changed: ${old.id} = ${old.form}`);
+    }
+    assert(Array.isArray(current.tags), `${old.id}: tags must be an array`);
+    for (const tag of current.tags) {
+      assert(!/^(cat|style|preview|project|project-name|src|form|loop|feat|fixture):/.test(tag), `${old.id}: internal filter tag leaked into manifest tags: ${tag}`);
+    }
+  }
+  assert(diffs.length === 0, "legacy manifest field drift:\n" + JSON.stringify(diffs.slice(0, 5), null, 1));
+  const oldSim = baselineManifest.effects.filter((e) => e.form === "simulated").length;
+  const oldPure = baselineManifest.effects.filter((e) => e.form === "pure").length;
+  return `247/247 identical fields（${oldSim} simulated / ${oldPure} pure；tags 顺序与内容一致，无内部筛选标签泄漏）`;
 });
 await check("Jeff FX exposes all 31 approved presets as live entries", () => {
   const jeff = effects.filter((e) => e.projectId === "jeff-fx-forge");
@@ -384,7 +466,7 @@ try {
     return { pixelfx: presence.pixelfx, animatedHash: a.hash };
   });
 
-  await check("source/style filters and search narrow the catalogue", async () => {
+  await check("source/style/project filters, statistics and search narrow the catalogue", async () => {
     const counts = await ev(`(() => {
       const api = window.__GALLERY__.api;
       api.resetFilters();
@@ -393,11 +475,20 @@ try {
       click('project:jeff-fx-forge');
       const jeff = { n: api.visibleCards().length, projects: [...new Set(api.visibleCards().map((c) => c.dataset.project))] };
       api.resetFilters();
+      click('project:pixelfx');
+      const pixelfxProject = api.visibleCards().length;
+      api.resetFilters();
+      click('project:code-fx');
+      const codeFxProject = api.visibleCards().length;
+      api.resetFilters();
       click('style:cartoon');
       const cartoon = api.visibleCards().length;
       api.resetFilters();
       click('style:realistic');
       const realistic = api.visibleCards().length;
+      api.resetFilters();
+      click('style:pixel');
+      const pixel = api.visibleCards().length;
       api.resetFilters();
       click('src:external');
       const external = api.visibleCards().length;
@@ -410,17 +501,60 @@ try {
       const searchSource = api.visibleCards().length;
       api.setSearch('');
       api.resetFilters();
-      return { all, jeff, cartoon, realistic, external, searchName, searchId, searchSource };
+      return { all, jeff, pixelfxProject, codeFxProject, cartoon, realistic, pixel, external, searchName, searchId, searchSource };
     })()`);
+    const externalExpected = effects.filter((e) => e.projectId !== "code-fx" && e.projectId !== "pixelfx").length;
     assert(counts.all === effects.length, `visible all ${counts.all} != ${effects.length}`);
     assert(counts.jeff.n === 31 && counts.jeff.projects.length === 1 && counts.jeff.projects[0] === "jeff-fx-forge", "Jeff FX source filter: " + JSON.stringify(counts.jeff));
-    assert(counts.cartoon >= 2, `cartoon filter found ${counts.cartoon}`);
-    assert(counts.realistic >= 2, `realistic filter found ${counts.realistic}`);
-    assert(counts.external >= 31 + 6, `external filter found ${counts.external}`);
+    // Filter chip counts/totals must agree with the manifest statistics (no silent dropped cards).
+    assert(counts.cartoon === manifest.counts.styles.cartoon, `cartoon filter ${counts.cartoon} != manifest ${manifest.counts.styles.cartoon}`);
+    assert(counts.realistic === manifest.counts.styles.realistic, `realistic filter ${counts.realistic} != manifest ${manifest.counts.styles.realistic}`);
+    assert(counts.pixel === manifest.counts.styles.pixel, `pixel filter ${counts.pixel} != manifest ${manifest.counts.styles.pixel}`);
+    assert(counts.pixelfxProject === manifest.counts.bySource.pixelfx.total, `pixelfx project filter ${counts.pixelfxProject} != manifest ${manifest.counts.bySource.pixelfx.total}`);
+    assert(counts.codeFxProject === manifest.counts.bySource["code-fx"].total, `code-fx project filter ${counts.codeFxProject} != manifest ${manifest.counts.bySource["code-fx"].total}`);
+    assert(counts.external === externalExpected, `external filter ${counts.external} != ${externalExpected}`);
     assert(counts.searchName === 1, `search 飞龙在天 found ${counts.searchName}`);
     assert(counts.searchId >= 3, `search lightning-strike found ${counts.searchId}`);
     assert(counts.searchSource >= 31, `search jeff found ${counts.searchSource}`);
     return counts;
+  });
+
+  await check("the four new pixel effects are integrated, locatable and animate", async () => {
+    const present = NEW_PIXEL_IDS.filter((id) => byUid.has("code-fx:" + id));
+    if (present.length === 0) return "not present in this build (fixture inputs); integration build validates them";
+    assert(present.length === NEW_PIXEL_IDS.length, `only ${present.length}/4 new pixel effects are present: ${NEW_PIXEL_IDS.filter((id) => !byUid.has("code-fx:" + id))}`);
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      const out = {};
+      for (const id of ${JSON.stringify(NEW_PIXEL_IDS)}) {
+        const uid = 'code-fx:' + id;
+        const card = api.cardFor(uid);
+        if (!card) { out[id] = { missing: true }; continue; }
+        card.el.scrollIntoView({ block: 'center' });
+        await new Promise((res) => setTimeout(res, 700));
+        api.replayCard(uid);
+        await new Promise((res) => setTimeout(res, 150));
+        const a = api.pixelStats(card);
+        await new Promise((res) => setTimeout(res, 450));
+        const b = api.pixelStats(card);
+        out[id] = { a, b, active: card.active, player: !!card.player, status: card.statusEl ? card.statusEl.textContent : '' };
+      }
+      api.resetFilters();
+      return out;
+    })()`);
+    const problems = [];
+    const frames = {};
+    for (const id of NEW_PIXEL_IDS) {
+      const item = r[id];
+      if (!item || item.missing) { problems.push(`${id}: card missing`); continue; }
+      if (!item.a || item.a.opaque === 0) problems.push(`${id}: rendered no opaque pixels`);
+      if (!item.a || !item.b || item.a.hash === item.b.hash) problems.push(`${id}: no frame-to-frame change`);
+      if (!item.player) problems.push(`${id}: no player created`);
+      frames[id] = item.a && { size: [item.a.w, item.a.h], opaque: item.a.opaque };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return frames;
   });
 
   await check("detail modal: metadata, pixels, palette and seed change the output", async () => {
@@ -563,7 +697,7 @@ try {
     return { uid, size: [r.a.w, r.a.hgt], endStatus: r.status };
   });
 
-  await check("same-skill side-by-side comparison shares one absolute timeline and ends per effect", async () => {
+  await check("same-skill comparison shares one absolute timeline, exposes the real lightning anchors and ends per effect", async () => {
     const r = await ev(`(async () => {
       const api = window.__GALLERY__.api;
       api.closeDetail();
@@ -572,15 +706,28 @@ try {
       const panels = () => [...document.querySelectorAll('#comparePanels .cmp-panel')].map((p) => {
         const c = p.querySelector('canvas');
         const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
-        let o = 0; for (let i=0;i<d.length;i+=4) if (d[i+3]) o++;
-        return { uid: p.dataset.uid, w: c.width, h: c.height, opaque: o, status: p.querySelector('.cmp-status').textContent };
+        let o = 0, h = 0; for (let i=0;i<d.length;i+=4) { if (d[i+3]) o++; h = (h * 31 + d[i] + d[i+1] * 3 + d[i+2] * 7) >>> 0; }
+        return { uid: p.dataset.uid, w: c.width, h: c.height, opaque: o, hash: h, status: p.querySelector('.cmp-status').textContent };
       });
       const initial = panels();
       document.querySelector('#comparePlay').click(); // pause the shared timeline before seeking
       const range = document.querySelector('#compareRange');
-      range.value = String(Math.round(0.76 * 1000)); range.dispatchEvent(new Event('input'));
-      await new Promise((res) => setTimeout(res, 150));
-      const atCommonNode = { T: api.compareState().T, panels: panels() };
+      const seek = async (t) => {
+        range.value = String(Math.round(t * 1000)); range.dispatchEvent(new Event('input'));
+        await new Promise((res) => setTimeout(res, 150));
+        return { T: api.compareState().T, panels: panels() };
+      };
+      const anchorButtons = [...document.querySelectorAll('#compareAnchors .chip')];
+      const anchors = anchorButtons.map((c) => c.textContent);
+      const anchorSeeks = [];
+      for (const [i, button] of anchorButtons.entries()) {
+        button.click();
+        await new Promise((res) => setTimeout(res, 150));
+        anchorSeeks.push({ index: i, T: api.compareState().T, panels: panels() });
+      }
+      const firstStrike = await seek(0.76);
+      const secondStrike = await seek(1.04);
+      const thirdStrike = await seek(1.26);
       const maxDur = Math.max(
         window.__GALLERY__.byUid.get('pixelfx:lightning/lightning-strike').duration,
         window.__GALLERY__.byUid.get('code-fx:canvas2d:lightning-strike').duration,
@@ -589,22 +736,73 @@ try {
       range.value = String(Math.ceil((maxDur + 0.6) * 1000)); range.dispatchEvent(new Event('input'));
       await new Promise((res) => setTimeout(res, 400));
       const afterEnd = { T: api.compareState().T, panels: panels() };
-      const anchors = [...document.querySelectorAll('#compareAnchors .chip')].map((c) => c.textContent);
       api.closeCompare();
-      return { initial, atCommonNode, afterEnd, anchors, maxDur };
+      return { initial, anchors, anchorSeeks, firstStrike, secondStrike, thirdStrike, afterEnd, maxDur };
     })()`);
     assert(r.initial.length >= 3, `comparison panels ${r.initial.length}, expected pixel/cartoon/realistic`);
     const styles = r.initial.map((p) => p.uid);
     assert(styles.includes("pixelfx:lightning/lightning-strike") && styles.includes("code-fx:canvas2d:lightning-strike") && styles.includes("code-fx:webgl2:lightning-strike"), "comparison panels missing a style: " + styles);
-    assert(Math.abs(r.atCommonNode.T - 0.76) < 0.08, "shared timeline seek to 0.76s failed: " + r.atCommonNode.T);
-    const rendered = r.atCommonNode.panels.filter((p) => p.opaque > 0);
-    assert(rendered.length >= 2, `at 0.76s only ${rendered.length} panels have visible pixels`);
-    assert(r.anchors.length >= 1, "shared anchors missing");
+    // Exact upstream/STROKES anchor times and labels for the lightning skill.
+    assert(JSON.stringify(r.anchors) === JSON.stringify(["0.76s 首击", "1.04s 复闪 1", "1.26s 复闪 2"]), "lightning anchors are not the STROKES times: " + JSON.stringify(r.anchors));
+    assert(r.anchorSeeks.length === 3, "expected three lightning anchor buttons");
+    const expectedAnchorTimes = [0.76, 1.04, 1.26];
+    for (const [i, seek] of r.anchorSeeks.entries()) {
+      assert(Math.abs(seek.T - expectedAnchorTimes[i]) < 0.03, `clicking anchor #${i} (${r.anchors[i]}) did not seek the shared timeline: T=${seek.T}`);
+    }
+    for (const [label, node] of [["firstStrike", r.firstStrike], ["secondStrike", r.secondStrike], ["thirdStrike", r.thirdStrike]]) {
+      assert(Math.abs(node.T - expectedAnchorTimes[["firstStrike", "secondStrike", "thirdStrike"].indexOf(label)]) < 0.03, `${label}: shared time ${node.T}`);
+      const visible = node.panels.filter((p) => p.opaque > 0).length;
+      assert(visible >= 1, `${label}: no panel rendered pixels at ${node.T.toFixed(2)}s`);
+    }
+    assert(r.firstStrike.panels.filter((p) => p.opaque > 0).length >= 2, "at the first strike only " + r.firstStrike.panels.filter((p) => p.opaque > 0).length + " panels render");
     const ended = r.afterEnd.panels.filter((p) => /已结束/.test(p.status));
     assert(ended.length >= 2, "one-shot panels did not report their own end: " + JSON.stringify(r.afterEnd.panels));
     const cleared = r.afterEnd.panels.filter((p) => p.opaque === 0).length;
     assert(cleared >= 2, "ended one-shot panels should stop drawing (contract: empty after duration)");
-    return { panels: r.initial.length, anchors: r.anchors, maxDuration: r.maxDur };
+    return { panels: r.initial.length, anchors: r.anchors, anchorSeeks: r.anchorSeeks.map((s) => +s.T.toFixed(3)), maxDuration: r.maxDur };
+  });
+
+  await check("fireball comparison shows visible flight and hit frames in all three styles", async () => {
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.closeCompare();
+      api.openCompare('pixelfx:moves/fireball-throw');
+      await new Promise((res) => setTimeout(res, 900));
+      document.querySelector('#comparePlay').click(); // pause before seeking
+      const range = document.querySelector('#compareRange');
+      const panels = () => [...document.querySelectorAll('#comparePanels .cmp-panel')].map((p) => {
+        const c = p.querySelector('canvas');
+        const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let o = 0, h = 0; for (let i=0;i<d.length;i+=4) { if (d[i+3]) o++; h = (h * 31 + d[i] + d[i+1] * 3 + d[i+2] * 7) >>> 0; }
+        return { uid: p.dataset.uid, w: c.width, h: c.height, opaque: o, hash: h, status: p.querySelector('.cmp-status').textContent };
+      });
+      const seek = async (t) => {
+        range.value = String(Math.round(t * 1000)); range.dispatchEvent(new Event('input'));
+        await new Promise((res) => setTimeout(res, 200));
+        return { T: api.compareState().T, panels: panels() };
+      };
+      const anchors = [...document.querySelectorAll('#compareAnchors .chip')].map((c) => c.textContent);
+      const flight = await seek(0.95);
+      const hit = await seek(1.41);
+      api.closeCompare();
+      return { anchors, flight, hit };
+    })()`);
+    assert(JSON.stringify(r.anchors) === JSON.stringify(["0.08s 蓄力", "0.95s 发射", "1.41s 命中"]), "fireball anchors changed: " + JSON.stringify(r.anchors));
+    assert(r.flight.panels.length >= 3, `fireball comparison panels ${r.flight.panels.length}`);
+    assert(Math.abs(r.flight.T - 0.95) < 0.03 && Math.abs(r.hit.T - 1.41) < 0.03, `fireball seek times ${r.flight.T}/${r.hit.T}`);
+    const problems = [];
+    const detail = {};
+    for (const [i, uid] of r.flight.panels.map((p) => p.uid).entries()) {
+      const f = r.flight.panels[i];
+      const h = r.hit.panels[i];
+      assert(h.uid === uid, "panel order changed between seeks");
+      if (f.opaque === 0) problems.push(`${uid}: no visible pixels during flight`);
+      if (h.opaque === 0) problems.push(`${uid}: no visible pixels at the hit`);
+      if (f.hash === h.hash) problems.push(`${uid}: flight and hit frames are identical`);
+      detail[uid] = { flightOpaque: f.opaque, hitOpaque: h.opaque, changed: f.hash !== h.hash };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return detail;
   });
 
   await check("WebGL2 realism cards respect the shared context cap and release resources", async () => {
