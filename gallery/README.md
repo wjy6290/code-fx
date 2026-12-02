@@ -76,10 +76,13 @@ node work/gallery-test.mjs
 | 输入版本 | pixelfx `5294518c…`（随 `tools/setup.mjs`）、Jeff FX `692db658…`、Pixel VFX Codex `7636ee64…`、目录夹具 `gallery/fixtures/references.fixture.json` |
 | 体积 | `index.html` ≈ 2.7 MB（内联渲染代码 + 8 条离线预览帧 0.37 MB + 全部许可正文） |
 
-**用已推送的参考目录（`origin/codex/fx-reference-intake` @ `74d7dbbe40053c4b21bb9d3cd3ca11a532d02e24`）
-做过验证构建**：1743 条目录条目（47 个项目，9 个仍为 blocked/reference-only 并带原因）→ 画廊 1747 条
-（实时 282 / 离线 8 / 官方链接 947 / 仅索引 510），`node work/gallery-test.mjs` 20/20 通过；
-本轮提交的产物仍用默认夹具，等参考目录/风格分支合入后 Codex 用下面的命令重建即可自动切到真实目录：
+**集成预验证（独立验证 worktree，未提交）**：同时纳入
+`origin/codex/fx-reference-intake` @ `69f551c5310d4eb83fdc6ca59c1fe11352afb8d1`（47 项目 1743 条）、
+`origin/codex/fx-cartoon-effects` @ `aba71fc8e72d0ef5a7d8ad69c586922b0b4cc6f9`（真实 Canvas2D 注册表 2 条）、
+`origin/codex/fx-realistic-effects` @ `99bf2c83a707bc1c86af1923c808bfc13ff3a60f`（真实 WebGL2 注册表 2 条）
+后重建：画廊 1747 条（实时 282 / 离线 8 / 官方链接 947 / 仅索引 510），`node work/gallery-test.mjs`
+20/20 通过（含真实卡通/写实条目的同技能并排与 WebGL2 共享池）。本轮提交的产物仍用默认夹具，
+等参考目录/风格分支合入后 Codex 用下面的命令重建即可自动切到真实目录与真实风格注册表：
 
 ```bash
 git show <reference-branch>:catalog/references.json > /tmp/references.json
