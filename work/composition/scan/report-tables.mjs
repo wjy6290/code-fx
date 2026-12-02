@@ -1,11 +1,12 @@
 // Emit the Markdown tables used by docs/10-effect-composition.md straight from the validated data set, so the
 // report and the machine-readable data can never drift apart.
 //
-//   node work/composition/scan/build-data.mjs          # first: writes data/{assets,projects,summary}.json
-//   node work/composition/scan/report-tables.mjs       # prints all tables
-//   node work/composition/scan/report-tables.mjs moves # only one table group
+//   node work/composition/scan/report-tables.mjs            # all tables
+//   node work/composition/scan/report-tables.mjs projects   # one group: projects|categories|depth|moves|jeff|alignment|unverified
 //
-// Groups: projects | categories | depth | moves | jeff | unverified
+// The project table is catalog-based: total/valid catalog entries, matched unique catalog keys, research-only
+// assets, itemized inventory, catalog-not-itemized remainder and unverified assets. Duplicate redistributions are
+// reported once (PixelForge AI) and never counted as a gap for canonical projects.
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,35 +23,58 @@ const group = process.argv[2] ?? "all";
 
 const esc = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const short = (sha) => (sha ? sha.slice(0, 8) : "—");
-const groupOf = (id) => projects.find((p) => p.id === id)?.section ?? "?";
-const remaining = (p) => (p.remaining ? "见项目记录" : "—");
 
 function projectsTable() {
   const lines = [
-    "| 项目 | 组 | 状态 / 处置 | commit | 枚举 | 清单 | 已分类 | 未逐项 | 说明 |",
-    "|---|---|---|---|---:|---:|---:|---:|---|",
+    "| 项目 | 组 | 状态 / 处置 | commit | 目录总数 | 有效键 | 已匹配唯一 | 已查清单 | 研究额外 | 目录未逐项 | 待核实 | 说明 |",
+    "|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|",
   ];
-  for (const row of summary.byProject) {
-    const cp = row.catalog;
+  for (const p of summary.byProject) {
+    const c = p.catalog;
     const note = [];
-    if (row.unverified) note.push(`${row.unverified} 条待核实`);
-    if (row.studyEnumerated !== undefined && row.studyEnumerated !== row.enumerated) note.push(`交接枚举 ${row.enumerated}，本研究独立枚举 ${row.studyEnumerated}`);
-    if (row.unitemized) note.push(`${row.unitemized} 条已枚举未逐项分类`);
-    if (row.remaining) note.push("余量见 remaining");
+    if (p.studyEnumerated !== undefined && c && p.studyEnumerated !== c.total) note.push(`本研究独立枚举 ${p.studyEnumerated}`);
+    if (p.researchOnly) note.push(`${p.researchOnly} 条目录未覆盖，保留研究 ID`);
+    if (p.unverified) note.push(`${p.unverified} 条待核实`);
+    if (p.remaining) note.push("余量见 remaining");
     lines.push(
-      `| \`${row.id}\` | ${row.section} | ${row.status} / ${row.disposition} | ${short(row.commit)} | ${row.enumerated} | ${row.inventory} | ${row.classified} | ${row.unitemized} | ${esc(note.join("；") || "—")} |`,
+      `| \`${p.id}\` | ${p.section} | ${p.status} / ${p.disposition} | ${short(p.commit)} | ${c?.total ?? 0} | ${c?.valid ?? 0} | ${c?.matchedUnique ?? 0} | ${p.inventory} | ${p.researchOnly} | ${p.unitemized} | ${p.unverified} | ${esc(note.join("；") || "—")} |`,
     );
   }
-  const t = summary.assets;
-  lines.push(`| **合计** | 46 项目 |  |  | **${t.enumerated}** | **${t.total}** | **${t.classified}** | **${t.unitemized}** | 其中重复再分发 ${t.duplicates} 条未计入清单 |`);
+  const a = summary.alignment;
+  lines.push(
+    `| **合计** | 46 项目 |  |  | **${summary.catalogHandoff.effects}** | **${a.catalogValidKeys}** | **${a.matchedUniqueKeys}** | **${summary.assets.total}** | **${a.researchExtras}** | **${a.catalogNotItemized}** | **${summary.assets.unverified}** | 重复再分发 ${a.duplicatesDeducted} 条单独扣减 |`,
+  );
   return lines.join("\n");
+}
+
+function alignmentTable() {
+  const a = summary.alignment;
+  const c = summary.catalogHandoff;
+  return [
+    `目录交接：\`${c.branch}@${c.commit}\`，\`${c.snapshot}\`；${c.projects} 个参考项目 / ${c.effects} 条 effect（有效唯一键 ${c.validKeys}，重复再分发 ${c.duplicateKeys}；${c.availableProjects} available / ${c.referenceOnlyProjects} reference-only / ${c.blockedProjects} blocked）。`,
+    "",
+    "| 项 | 数量 |",
+    "|---|---:|",
+    `| 对齐前未命中目录 ID 的本地条目 | ${a.initiallyUnmatched} |`,
+    `| 采用目录 ID（一对一同文件） | ${a.adoptedCatalogIds} |`,
+    `| 保留研究 ID + catalogEffectId（多对一/一对多/跨文件） | ${a.keptLocalIds} |`,
+    `| 目录未覆盖、保留研究 ID | ${a.researchExtras} |`,
+    `| 映射覆盖的目录唯一键 | ${a.matchedUniqueKeys - (summary.assets.total - a.initiallyUnmatched)} |`,
+    `| 全库已匹配唯一目录键 | ${a.matchedUniqueKeys} / ${a.catalogValidKeys} |`,
+    `| 目录未逐项（有效键 − 已匹配唯一键） | ${a.catalogNotItemized} |`,
+    `| 重复再分发扣减（PixelForge AI） | ${a.duplicatesDeducted} |`,
+    "",
+    `关系分布：${Object.entries(a.relations)
+      .map(([k, v]) => `${k} ${v}`)
+      .join("；")}。`,
+  ].join("\n");
 }
 
 function categoriesTable() {
   const c = summary.assets.byCategory;
   const d = summary.assets.byDepth;
   return [
-    "| 分类 | 中文 | 条数 |", 
+    "| 分类 | 中文 | 条数 |",
     "|---|---|---:|",
     `| \`overall\` | 整体 | ${c.overall} |`,
     `| \`layered\` | 内部拆层 | ${c.layered} |`,
@@ -64,6 +88,17 @@ function categoriesTable() {
     `| \`batch\` 全量枚举+抽样复核 | ${d.batch} |`,
     `| \`sample\` 只看清单/预览 | ${d.sample} |`,
   ].join("\n");
+}
+
+function sectionTable() {
+  const rows = Object.entries(summary.assets.bySection);
+  const lines = ["| 组 | 项目 | 目录总数 | 有效键 | 已匹配唯一 | 已查清单 | 研究额外 | 目录未逐项 | 待核实 |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|"];
+  for (const [section, v] of rows) {
+    lines.push(`| ${section} | ${v.projects} | ${v.catalog} | ${v.catalogValid} | ${v.matchedUnique} | ${v.inventory} | ${v.researchOnly} | ${v.unitemized} | ${v.unverified} |`);
+  }
+  const a = summary.alignment;
+  lines.push(`| **合计** | 46 | **${summary.catalogHandoff.effects}** | **${a.catalogValidKeys}** | **${a.matchedUniqueKeys}** | **${summary.assets.total}** | **${a.researchExtras}** | **${a.catalogNotItemized}** | **${summary.assets.unverified}** |`);
+  return lines.join("\n");
 }
 
 function movesTable() {
@@ -95,33 +130,37 @@ function jeffTable() {
 
 function unverifiedTable() {
   const un = assets.filter((a) => a.category === "unverified");
-  const blocked = summary.byProject.filter((p) => p.status === "blocked");
   const lines = ["### 待核实资产", ""];
-  if (!un.length) lines.push("无：本次交付的资产条目全部给出分类与证据。");
+  if (!un.length) lines.push("无。");
   else for (const a of un) lines.push(`- \`${a.id}\`（${a.depth}）：${a.reason}`);
-  lines.push("", "### blocked 项目", "");
-  if (!blocked.length) lines.push("无。");
-  else for (const p of blocked) lines.push(`- \`${p.id}\`：${p.remaining || p.notes || "未说明"}`);
+  lines.push("", "### 目录未覆盖、保留研究 ID 的条目（research-extra）", "");
+  const extras = summary.alignment?.researchExtrasList ?? [];
+  if (!extras.length) lines.push("无。");
+  else for (const e of extras) lines.push(`- \`${e.id}\`（${e.category}）：${e.basis}`);
+  lines.push("", "### 目录未逐项（按项目）", "");
+  const gaps = (summary.catalogGaps ?? []).filter((g) => g.notItemized);
+  gaps.sort((a, b) => b.notItemized - a.notItemized);
+  if (!gaps.length) lines.push("无。");
+  else lines.push(gaps.map((g) => `${g.id} ${g.notItemized}`).join("；"));
   return lines.join("\n");
 }
 
 const all = {
   projects: projectsTable,
+  alignment: alignmentTable,
   categories: categoriesTable,
-  depth: categoriesTable,
+  sections: sectionTable,
   moves: movesTable,
   jeff: jeffTable,
   unverified: unverifiedTable,
 };
 if (group === "all") {
   for (const [name, fn] of Object.entries(all)) {
-    if (name === "depth") continue;
     console.log(`\n<!-- ===== ${name} ===== -->\n`);
     console.log(fn());
   }
-} else if (all[group]) {
-  console.log(all[group]());
-} else {
+} else if (all[group]) console.log(all[group]());
+else {
   console.error(`unknown group ${group}; use one of ${Object.keys(all).join(", ")}`);
   process.exit(1);
 }

@@ -397,3 +397,216 @@ node work/composition/scan/scan-refs-other.mjs --no-files # 仅结构校验（�
 - 资产 ID：优先使用 catalog effect id（`<projectId>:<catalogEffectId>`），共 69 条；不在 catalog 的 15 条（shader-particle-engine 3、thebookofshaders 3、3d-shaders 3、awesome-unity-shader 3、shaders 3）为本会话独立核查 ID，evidence 已注明。
 - 未核实：各引擎示例未逐个运行（除 canvas-confetti 外均无浏览器出帧证据）；Unity/原生引擎项目（keijiro-*、the-forge、effekseer）本机无对应编辑器/构建链，未实跑；动画类（lottie/spine/rive）只做资产级核查，未运行播放器；逐项 layered/choreographed 拆分不在本批范围（全部按 overall 处理并在 reason 说明）。
 
+---
+
+# 返工批：外部 84 条代表性资产分类复核（overall → layered 修正）
+
+> 会话：external-classify-2（返工批，从干净基线重做；前一个同名子任务失败未留改动）。工作树 WT。
+> 基线：本文件 §1/§5 的 84 条（深度 batch 70 / sample 2 / source 12）原分类全部为 `overall`。
+> 复核范围：**84/84 条逐一回到源文件核对入口与内部结构**（本地 partial clone，HEAD 与记录 commit 一致，`--strict` 通过）；重点候选（tsparticles preset、proton bigfire/bomb/fireworks、pixi-particles explosion、three-quarks explosionDemo、three-nebula meteor-strike/fireworks、vfx-js particle-explode、particle-editor explosion/flame、keijiro 多 pass、canvas-confetti burst 组合、SPE explosion）逐条读源码。
+> 判定口径（对齐 CONTRACT §1）：`overall`=单一入口且源码中没有可辨识的独立阶段/绘制层/发射器；`layered`=同一入口内有可辨识阶段、绘制层或各自独立发射器，子件无独立入口、不能单独实例化/调度；`unverified`=缺源码/入口/运行证据。**本批 84 条均有源码可复核，不设 unverified**（无独立运行入口的库/滤镜/shader 资产按源码结构判定，并在 notes 注明证据边界）。
+> `features.stages` 口径（本批新增）：源码中可辨识的构成单元数（同帧并行的多发射器/绘制层、顺序多 pass 均按单元计）；`features.emitters`=实际参与渲染的独立发射器/粒子系统数（声明未挂载不计）。
+
+## R1. 实际命令（可复跑）
+
+```text
+# 0) 前置：本地参考检出 HEAD 与资产记录 commit 一致（--strict 校验）
+node work/composition/scan/scan-refs-other.mjs --strict
+
+# 1) 逐条取证（示例）：git -C work/reference/<project> show HEAD:<sourcePath>
+git -C work/reference/shader-particle-engine show HEAD:examples/explosion.html
+git -C work/reference/shader-particle-engine show HEAD:examples/multipleEmitters.html
+git -C work/reference/three-quarks show HEAD:packages/quarks.examples/public/ps.json
+git -C work/reference/vfx-js show HEAD:packages/effects/src/particle-explode.ts
+git -C work/reference/keijiro-kino show HEAD:Packages/jp.keijiro.kino.post-processing/Runtime/Streak.cs
+
+# 2) 应用复核结果（工作树临时脚本，gitignore：work/tmp/refs-engines/）
+node work/tmp/refs-engines/apply-review.mjs     # 更新 data/reference-assets-other.json（84 条 notes 全部追加复核结论）
+node work/tmp/refs-engines/append-notes.mjs     # 生成本节（追加，不删旧内容）
+
+# 3) 交付自检（exit 0）
+node work/composition/scan/scan-refs-other.mjs --strict
+# 输出：projects 36/36 | assets 84 | assets 按 category {"overall":59,"layered":25}
+#      [files] 本地检出复核: samplePaths 138 个、evidence 298 条
+```
+
+## R2. 新旧分类数量
+
+| category | 旧 | 新 |
+|---|---|---|
+| overall | 84 | 59 |
+| layered | 0 | 25 |
+| choreographed | 0 | 0（本批 15 条不在 catalog、无独立子件模块入口，不满足 choreographed） |
+| unverified | 0 | 0 |
+
+- layered=25：独立发射器/粒子系统 13 条（canvas-confetti realistic/fireworks、proton fireworks、three points_sprites、three-nebula arcane-vortex/meteor-strike/fireworks、three-quarks explosionDemo/muzzleFlashDemo/AcidBoiling、SPE explosion/multipleEmitters、phenomenon demo）；内部多 pass/多绘制层 11 条（three 后处理 2、postprocessing Bloom/GodRays、regl matrix_code、ogl post-bloom、vfx-js particle-explode/holo、pixi-filters bloom、keijiro-kino streak、awesome-unity-shader rapid-blur）；时间两阶段 1 条（tsparticles fireworks）。
+- overall=59：全部复核为单发射器/单粒子系统/单 filter/单 fragment shader/纯运动驱动（逐条依据见 R4 表）。
+
+## R3. 改判清单（25 条，全部 overall → layered）
+
+| # | id | 旧 | 新 | 依据行号 |
+|---|---|---|---|---|
+| 1 | `tsparticles:fireworks` | overall | **layered** | presets/fireworks/src/options.ts:208-222, 227-243, 232-241, 90-200 |
+| 2 | `canvas-confetti:realistic` | overall | **layered** | index.html:681-717, 695-716 |
+| 3 | `canvas-confetti:fireworks` | overall | **layered** | index.html:718-739, 736-737, 727-734 |
+| 4 | `proton:fireworks` | overall | **layered** | example/sparks/firework/fireworks.html:57-69, 79-85, 87-105, 107-125, 128-133 |
+| 5 | `three:webgl_points_sprites` | overall | **layered** | examples/webgl_points_sprites.html:84-90, 92-109, 177-214 |
+| 6 | `three:webgl_postprocessing_glitch` | overall | **layered** | examples/webgl_postprocessing_glitch.html:120-127, 152-157, 40-45 |
+| 7 | `three:webgl_postprocessing_unreal_bloom` | overall | **layered** | examples/webgl_postprocessing_unreal_bloom.html:105-117, 180-192 |
+| 8 | `postprocessing:BloomEffect` | overall | **layered** | src/effects/BloomEffect.js:82-104, 386-411 |
+| 9 | `postprocessing:GodRaysEffect` | overall | **layered** | src/effects/GodRaysEffect.js:159-196, 523-562 |
+| 10 | `regl:matrix_code` | overall | **layered** | example/matrix_code.js:162-221, 224-292, 297-328, 387-396 |
+| 11 | `ogl:post-bloom` | overall | **layered** | examples/post-bloom.html:146-176, 203-227 |
+| 12 | `three-nebula:arcane-vortex` | overall | **layered** | sandbox/experiments/arcane-vortex/index.js:43-62, 65-80, 90-93 |
+| 13 | `three-nebula:meteor-strike` | overall | **layered** | sandbox/experiments/meteor-strike/index.js:45-67, 71-93, 96-120, 142-144 |
+| 14 | `three-nebula:fireworks` | overall | **layered** | sandbox/experiments/fireworks/index.js:49-73, 76-100, 102-109 |
+| 15 | `three-quarks:explosionDemo` | overall | **layered** | packages/quarks.examples/explosionDemo.js:17-24, 41；packages/quarks.examples/public/ps.json:440-447, 610-1286 |
+| 16 | `three-quarks:muzzleFlashDemo` | overall | **layered** | packages/quarks.examples/muzzleFlashDemo.js:46-78, 119-145, 147-188, 190-236, 238-282, 290-303 |
+| 17 | `three-quarks:AcidBoiling` | overall | **layered** | packages/quarks.examples/public/AcidBoiling.json:151-159, 279-289, 467-468 |
+| 18 | `vfx-js:particle-explode` | overall | **layered** | packages/effects/src/particle-explode.ts:337-376, 432-472, 474-519 |
+| 19 | `vfx-js:holo` | overall | **layered** | packages/effects/src/holo.ts:1529-1640, 1690-1736, 2039-2156 |
+| 20 | `shader-particle-engine:explosion` | overall | **layered** | examples/explosion.html:61-176, 178-181, 34-38, 42-60, 23-32 |
+| 21 | `shader-particle-engine:multipleEmitters` | overall | **layered** | examples/multipleEmitters.html:19, 60-123, 133-154 |
+| 22 | `pixi-filters:bloom` | overall | **layered** | src/bloom/BloomFilter.ts:116-126, 138-152 |
+| 23 | `phenomenon:demo` | overall | **layered** | demo/src/index.js:22-30, 138-175, 178-180 |
+| 24 | `keijiro-kino:streak` | overall | **layered** | Packages/jp.keijiro.kino.post-processing/Runtime/Streak.cs:82-118；Packages/jp.keijiro.kino.post-processing/Resources/Streak.shader:128-158 |
+| 25 | `awesome-unity-shader:rapid-blur` | overall | **layered** | Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader:18-33, 36-49, 53-66 |
+
+## R4. 全部 84 条复核表（id | 旧 category | 新 category | 依据行号）
+
+| # | id | 旧 | 新 | 依据行号（源文件） |
+|---|---|---|---|---|
+| 1 | `pixi:particle-container_basic` | overall | **overall** | examples/particle-container_basic.ts:18-58, 71-98 |
+| 2 | `pixi:animated-sprite_particles` | overall | **overall** | examples/animated-sprite_particles.ts:28-39, 41-42 |
+| 3 | `pixi:misc_star-warp` | overall | **overall** | examples/misc_star-warp.ts:26-42, 61-91 |
+| 4 | `phaser:particle-emitter` | overall | **overall** | src/gameobjects/particles/ParticleEmitter.js:361-370, 921-929 |
+| 5 | `phaser:glow` | overall | **overall** | src/filters/Glow.js:53-170 |
+| 6 | `phaser:blocky` | overall | **overall** | src/filters/Blocky.js:50-119 |
+| 7 | `tsparticles:fireworks` | overall | **layered** | presets/fireworks/src/options.ts:208-222, 227-243, 232-241, 90-200 |
+| 8 | `tsparticles:fire` | overall | **overall** | presets/fire/src/options.ts:3-31, 32-40 |
+| 9 | `tsparticles:confetti` | overall | **overall** | presets/confetti/src/options.ts:7-110, 114-133 |
+| 10 | `tsparticles:snow` | overall | **overall** | presets/snow/src/options.ts:3-30 |
+| 11 | `canvas-confetti:realistic` | overall | **layered** | index.html:681-717, 695-716 |
+| 12 | `canvas-confetti:fireworks` | overall | **layered** | index.html:718-739, 736-737, 727-734 |
+| 13 | `canvas-confetti:snow` | overall | **overall** | index.html:740-774 |
+| 14 | `proton:bigfire` | overall | **overall** | example/sparks/bigfire/bigfire.html:68-84 |
+| 15 | `proton:bomb` | overall | **overall** | example/sparks/bomb/bomb.html:61-91, 93-111 |
+| 16 | `proton:fireworks` | overall | **layered** | example/sparks/firework/fireworks.html:57-69, 79-85, 87-105, 107-125, 128-133 |
+| 17 | `proton:fireball` | overall | **overall** | example/sparks/sun/fireball.html:75-94 |
+| 18 | `phenomenon:demo` | overall | **layered** | demo/src/index.js:22-30, 138-175, 178-180 |
+| 19 | `pixi-filters:bloom` | overall | **layered** | src/bloom/BloomFilter.ts:116-126, 138-152 |
+| 20 | `pixi-filters:glow` | overall | **overall** | src/glow/GlowFilter.ts:61-134 |
+| 21 | `pixi-filters:shockwave` | overall | **overall** | src/shockwave/ShockwaveFilter.ts:62-173 |
+| 22 | `pixi-filters:glitch` | overall | **overall** | src/glitch/GlitchFilter.ts:85-222 |
+| 23 | `pixi-particles:explosion` | overall | **overall** | docs/examples/explosion.html:31-143；docs/examples/js/ParticleExample.js:140-143, 44-73 |
+| 24 | `pixi-particles:flame` | overall | **overall** | docs/examples/flame.html:30-138 |
+| 25 | `pixi-particles:cartoonSmoke` | overall | **overall** | docs/examples/cartoonSmoke.html:30-138 |
+| 26 | `pixi-particles:snow` | overall | **overall** | docs/examples/snow.html:29-135 |
+| 27 | `three:webgl_points_sprites` | overall | **layered** | examples/webgl_points_sprites.html:84-90, 92-109, 177-214 |
+| 28 | `three:webgl_postprocessing_glitch` | overall | **layered** | examples/webgl_postprocessing_glitch.html:120-127, 152-157, 40-45 |
+| 29 | `three:webgl_points_waves` | overall | **overall** | examples/webgl_points_waves.html:114-131, 178-216 |
+| 30 | `three:webgl_postprocessing_unreal_bloom` | overall | **layered** | examples/webgl_postprocessing_unreal_bloom.html:105-117, 180-192 |
+| 31 | `postprocessing:BloomEffect` | overall | **layered** | src/effects/BloomEffect.js:82-104, 386-411 |
+| 32 | `postprocessing:GlitchEffect` | overall | **overall** | src/effects/GlitchEffect.js:33, 672-752 |
+| 33 | `postprocessing:ShockWaveEffect` | overall | **overall** | src/effects/ShockWaveEffect.js:18, 254-303 |
+| 34 | `postprocessing:GodRaysEffect` | overall | **layered** | src/effects/GodRaysEffect.js:159-196, 523-562 |
+| 35 | `regl:particles` | overall | **overall** | example/particles.js:32-95, 97-104 |
+| 36 | `regl:sprites` | overall | **overall** | example/sprites.js:24-85, 87-125, 165-174 |
+| 37 | `regl:matrix_code` | overall | **layered** | example/matrix_code.js:162-221, 224-292, 297-328, 387-396 |
+| 38 | `ogl:particles` | overall | **overall** | examples/particles.html:95-125 |
+| 39 | `ogl:gpgpu-particles` | overall | **overall** | examples/gpgpu-particles.html:168-190, 233-243 |
+| 40 | `ogl:post-bloom` | overall | **layered** | examples/post-bloom.html:146-176, 203-227 |
+| 41 | `three-nebula:arcane-vortex` | overall | **layered** | sandbox/experiments/arcane-vortex/index.js:43-62, 65-80, 90-93 |
+| 42 | `three-nebula:cauldron-smoke` | overall | **overall** | sandbox/experiments/cauldron-smoke/index.js:37-67 |
+| 43 | `three-nebula:meteor-strike` | overall | **layered** | sandbox/experiments/meteor-strike/index.js:45-67, 71-93, 96-120, 142-144 |
+| 44 | `three-nebula:fireworks` | overall | **layered** | sandbox/experiments/fireworks/index.js:49-73, 76-100, 102-109 |
+| 45 | `three-quarks:explosionDemo` | overall | **layered** | packages/quarks.examples/explosionDemo.js:17-24, 41；packages/quarks.examples/public/ps.json:440-447, 610-1286 |
+| 46 | `three-quarks:muzzleFlashDemo` | overall | **layered** | packages/quarks.examples/muzzleFlashDemo.js:46-78, 119-145, 147-188, 190-236, 238-282, 290-303 |
+| 47 | `three-quarks:trailDemo` | overall | **overall** | packages/quarks.examples/trailDemo.js:36-71 |
+| 48 | `three-quarks:AcidBoiling` | overall | **layered** | packages/quarks.examples/public/AcidBoiling.json:151-159, 279-289, 467-468 |
+| 49 | `vfx-js:glitch` | overall | **overall** | packages/effects/src/glitch.ts:98-119 |
+| 50 | `vfx-js:particle-explode` | overall | **layered** | packages/effects/src/particle-explode.ts:337-376, 432-472, 474-519 |
+| 51 | `vfx-js:holo` | overall | **layered** | packages/effects/src/holo.ts:1529-1640, 1690-1736, 2039-2156 |
+| 52 | `vfx-js:matrix` | overall | **overall** | packages/effects/src/matrix.ts:652-745 |
+| 53 | `particle-editor:explosion` | overall | **overall** | deploy/assets/config/explosion.json:1-44 |
+| 54 | `particle-editor:flame` | overall | **overall** | deploy/assets/config/flame.json:1-45 |
+| 55 | `particle-editor:cartoonSmoke` | overall | **overall** | deploy/assets/config/cartoonSmoke.json:1-40 |
+| 56 | `particle-editor:pixelTrail` | overall | **overall** | deploy/assets/config/pixelTrail.json:1-46 |
+| 57 | `particle-editor:trail` | overall | **overall** | deploy/assets/config/trail.json:1-39 |
+| 58 | `keijiro-skinner:skinner-particle` | overall | **overall** | Assets/Skinner/SkinnerParticle.cs:211-316 |
+| 59 | `keijiro-skinner:skinner-trail` | overall | **overall** | Assets/Skinner/SkinnerTrail.cs:129-208 |
+| 60 | `keijiro-skinner:skinner-glitch` | overall | **overall** | Assets/Skinner/SkinnerGlitch.cs:96-164 |
+| 61 | `keijiro-kino:streak` | overall | **layered** | Packages/jp.keijiro.kino.post-processing/Runtime/Streak.cs:82-118；Packages/jp.keijiro.kino.post-processing/Resources/Streak.shader:128-158 |
+| 62 | `keijiro-kino:glitch` | overall | **overall** | Packages/jp.keijiro.kino.post-processing/Runtime/Glitch.cs:103-108；Packages/jp.keijiro.kino.post-processing/Resources/Glitch.shader:5-47 |
+| 63 | `keijiro-kino:recolor` | overall | **overall** | Packages/jp.keijiro.kino.post-processing/Runtime/Recolor.cs:119-125 |
+| 64 | `keijiro-kino-glitch:analog-glitch` | overall | **overall** | Assets/Kino/Glitch/AnalogGlitch.cs:88-110 |
+| 65 | `keijiro-kino-glitch:digital-glitch` | overall | **overall** | Assets/Kino/Glitch/DigitalGlitch.cs:111-125 |
+| 66 | `keijiro-noise:simplex-noise-2d` | overall | **overall** | Packages/jp.keijiro.noiseshader/Shader/SimplexNoise2D.hlsl:24-66 |
+| 67 | `keijiro-noise:classic-perlin-noise-2d` | overall | **overall** | Packages/jp.keijiro.noiseshader/Shader/ClassicNoise2D.hlsl:27-59 |
+| 68 | `keijiro-klak:brownian-motion` | overall | **overall** | Assets/Klak/Motion/Runtime/BrownianMotion.cs:135-170 |
+| 69 | `keijiro-klak:constant-motion` | overall | **overall** | Assets/Klak/Motion/Runtime/ConstantMotion.cs:150-178 |
+| 70 | `shader-particle-engine:explosion` | overall | **layered** | examples/explosion.html:61-176, 178-181, 34-38, 42-60, 23-32 |
+| 71 | `shader-particle-engine:clouds` | overall | **overall** | examples/clouds.html:52, 83 |
+| 72 | `shader-particle-engine:multipleEmitters` | overall | **layered** | examples/multipleEmitters.html:19, 60-123, 133-154 |
+| 73 | `thebookofshaders:11/lava-lamp` | overall | **overall** | 11/lava-lamp.frag:45-66 |
+| 74 | `thebookofshaders:12/metaballs` | overall | **overall** | 12/metaballs.frag:16-55 |
+| 75 | `thebookofshaders:13/clouds` | overall | **overall** | 13/clouds.frag:54-82 |
+| 76 | `3d-shaders:bloom` | overall | **overall** | demonstration/shaders/fragment/bloom.frag:14-50 |
+| 77 | `3d-shaders:ssao` | overall | **overall** | demonstration/shaders/fragment/ssao.frag:23-89 |
+| 78 | `3d-shaders:depth-of-field` | overall | **overall** | demonstration/shaders/fragment/depth-of-field.frag:20-51 |
+| 79 | `awesome-unity-shader:rapid-blur` | overall | **layered** | Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader:18-33, 36-49, 53-66 |
+| 80 | `awesome-unity-shader:pixel-effect` | overall | **overall** | Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader:23-30 |
+| 81 | `awesome-unity-shader:motion-blur` | overall | **overall** | Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader:15-36 |
+| 82 | `shaders:glow` | overall | **overall** | packages/core/src/shaders/Glow/index.ts:10-44 |
+| 83 | `shaders:aurora` | overall | **overall** | packages/core/src/shaders/Aurora/index.ts:50-227 |
+| 84 | `shaders:bokeh-blur` | overall | **overall** | packages/core/src/shaders/BokehBlur/index.ts:19-99 |
+
+## R5. 重点回归项：SPE `shader-particle-engine:explosion`
+
+- 源文件：`work/reference/shader-particle-engine/examples/explosion.html`（CHECKOUT HEAD `05c3cbfdb44dff33b7b597452f81c0216da96e59` = 资产 commit，`--strict` 已校验）。
+- **发射器声明（声明行范围 L61-176，5 个）**：
+
+| 发射器 | 声明行 | 类型/参数摘要 |
+|---|---|---|
+| shockwave | L61-91 | DISC 分布 / particleCount 200 / activeMultiplier 2000 / maxAge 2 |
+| debris | L92-124 | SPHERE / particleCount 100 / activeMultiplier 40 / acceleration(0,-20,0) |
+| fireball | L125-145 | SPHERE / particleCount 20 / activeMultiplier 20 / size [20,100] |
+| mist | L146-164 | SPHERE spread(10,10,10) / particleCount 50 / activeMultiplier 2000 / size 40 |
+| flash | L165-176 | particleCount 50 / spread(5,5,5) / activeMultiplier 2000 / size [2,20,20,20] |
+
+- **两个 SPE.Group（绘制层）**：`group`（L42-52，sprite-explosion2 5×5 帧 / AdditiveBlending / scale 600）；`shockwaveGroup`（L53-60，smokeparticle / NormalBlending）。
+- **挂载行范围（L178-181）**：`group.addEmitter(fireball).addEmitter(flash)`（L178）；`shockwaveGroup.addEmitter(debris).addEmitter(mist)`（L179）；`scene.add(shockwaveGroup.mesh)`（L180）、`scene.add(group.mesh)`（L181）。**shockwave（L61）仅声明、未挂载任何 Group，不参与渲染**。
+- **渲染行范围（L23-39）**：rAF `animate()`（L23-32）→ `render()`（L34-38）：`group.tick()`（L36）+ `shockwaveGroup.tick()`（L37）+ `renderer.render(scene, camera)`（L38）；两个 Group 各自 tick 更新其已挂载发射器，单次 renderer 绘制两个 mesh。
+- **实际参与渲染的发射器 = 4**：fireball、flash（group）；debris、mist（shockwaveGroup）。资产 `features.emitters` 由 5 修正为 **4**；`features.stages=2`（两个 Group 绘制层）。
+- 运行时证据沿用本文件 §1 shader-particle-engine 条：headless Chrome 实跑 explosion.html 出帧（1258×702 PNG，非黑像素 31.26%，title="SPE: Explosion"）——该证据证明页面整体可渲染，不用于区分单个发射器。
+- 资产 reason/notes 已按「声明行范围 L61-176」「挂载/渲染行范围 L178-181 + L34-38」分别写入，evidence 新增 5 条 static 行号证据（声明/挂载/渲染/Group/rAF），保留原 runtime 证据。
+
+## R6. 其它点名候选的复核结论（源码逐项判断，不预设）
+
+| 候选 | 结论 | 依据（行号） |
+|---|---|---|
+| tsparticles preset（fireworks/fire/confetti/snow） | fireworks **layered**（两阶段）；fire/confetti/snow overall（单配置/单发射器） | fireworks options.ts L208-222 主发射器、L227-243 destroy.split 阶段；fire L3-31；confetti L114-133；snow L3-30 |
+| proton bigfire/bomb/fireworks/fireball | 仅 fireworks **layered**（主发射器+2 个死亡触发子发射器）；bigfire/bomb/fireball overall | fireworks.html L57-69/L79-85/L87-125；bomb.html L63 只调用 imageEmitter，L93-111 colorEmitter 未调用 |
+| pixi-particles explosion/flame/cartoonSmoke/snow | 全部 overall（单 emitter 配置，7 个 behavior 属同一发射器） | explosion.html L31-143；js/ParticleExample.js L140-143 单实例、L44-73 单更新循环 |
+| three-quarks explosionDemo | **layered**（Unity prefab ps.json 6 个 ParticleEmitter） | explosionDemo.js L17-24/L41；ps.json L447/610/781/930/1120/1286 |
+| three-quarks muzzleFlashDemo / trailDemo / AcidBoiling | muzzleFlashDemo **layered**（6 系统）；trailDemo overall（单系统）；AcidBoiling **layered**（3 emitter） | muzzleFlashDemo.js L46-282；trailDemo.js L36-71；AcidBoiling.json L158/L288/L467 |
+| three-nebula meteor-strike/fireworks/arcane-vortex/cauldron-smoke | meteor-strike **layered**（parent/child 3 发射器，death 触发）；fireworks **layered**（3 rocket + 3 burst）；arcane-vortex **layered**（2 发射器）；cauldron-smoke overall（1 发射器） | meteor-strike L45-67/L71-93/L96-120/L142-144；fireworks L49-73/L76-100/L102-109；arcane-vortex L43-62/L65-80/L90-93；cauldron-smoke L37-67 |
+| vfx-js particle-explode | **layered**（单 Effect 内 5 个 GPU pass） | particle-explode.ts L437/L458/L476/L504/L515 |
+| particle-editor explosion/flame 等 preset | 全部 overall（每个 JSON 是单个 emitter 配置，无 emitters 数组） | explosion.json L1-44；flame.json L1-45；cartoonSmoke L1-40；pixelTrail L1-46；trail L1-39 |
+| keijiro 多 pass | kino **streak layered**（4 pass）；kino glitch/recolor overall（多 pass 为互斥模式，单帧 1 次 DrawFullScreen）；kino-glitch analog/digital overall（单次 Blit）；skinner 3 条 overall（kernel 为模拟阶段、最终单次绘制） | Streak.cs L94/L98-101/L106-111/L115-117 + Streak.shader L131/138/145/152；Glitch.cs L103-108；Recolor.cs L119-125；DigitalGlitch.cs L111-125 |
+| canvas-confetti burst 组合 | realistic **layered**（5 burst 组合）；fireworks **layered**（左右 2 burst + 时间衰减）；snow overall（每帧 1 burst 单发射器） | index.html L681-717、L718-739、L740-774 |
+| three webgl 后处理示例 / postprocessing 多 pass | webgl_postprocessing_glitch、webgl_postprocessing_unreal_bloom **layered**（EffectComposer 3 pass）；BloomEffect、GodRaysEffect **layered**（内部 2-4 pass）；GlitchEffect、ShockWaveEffect overall（单 pass） | three html L120-127/L105-117；BloomEffect.js L82-104/L386-411；GodRaysEffect.js L159-196/L523-562 |
+| 其它源码多 pass | regl matrix_code **layered**（6 pass 串行）；ogl post-bloom **layered**（4 pass）；pixi-filters bloom **layered**（3 filter pass）；awesome-unity-shader rapid-blur **layered**（shader 内 3 Pass） | matrix_code.js L387-396；post-bloom.html L146-176/L203-227；BloomFilter.ts L116-149；RapidBlurEffect.shader L18/36/53 |
+
+## R7. 未核实项与边界判断（合并时可复核）
+
+- **未实跑**：除 SPE 3 条（上批已实跑）与 canvas-confetti（上批已实跑默认 burst）外，其余 LAYERED 判定均为静态源码证据；本批未新起浏览器/构建链实跑（需各引擎构建产物、Unity/HDRP、WebGPU 等）。
+- **awesome-unity-shader:rapid-blur**：仓库只含 `.shader`（3 个 Pass），未含调用这些 pass 的 C# 驱动；pass 执行顺序按命名与常见 blur 实现推断 → 已在 notes 标注「缺 C# 驱动」为未核实项。
+- **边界判断（列出以便合并时统一口径，均可 1 分钟内改回）**：
+  - three `webgl_postprocessing_glitch`/`unreal_bloom`：按 composer 的 3 个 Pass 对象判 layered（RenderPass/OutputPass 为管线样板，特效 pass 各 1 个）；若口径要求「只算特效 pass」则应为 overall。
+  - `phenomenon:demo`：10 个独立 Phenomenon 粒子实例（同 shader 复制铺量）按「多个独立粒子系统」判 layered；若视为「单效果复制」则 overall。
+  - `shader-particle-engine:multipleEmitters`：120 个独立发射器压测页按「多个独立发射器」判 layered。
+  - `keijiro-skinner:*`：多 kernel 属同一 GPU 粒子的模拟阶段（非独立绘制层/发射器），判 overall。
+  - `ogl:gpgpu-particles`、`regl:sprites`：GPGPU 状态更新 pass 不算独立绘制层，判 overall；`regl:matrix_code` 的字形渲染+泛光后处理链判 layered。
+  - library 类资产（pixi-filters/phaser filters/postprocessing Effect/keijiro shader/hlsl/frag）：按「源码构成」判定，不因无独立运行入口而标 unverified。
+- **统计口径**：本批 layered 25 条中，独立发射器/粒子系统 13 条（含 phenomenon、SPE multipleEmitters）、内部多 pass/多绘制层 11 条、时间两阶段 1 条（tsparticles fireworks）。

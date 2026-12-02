@@ -8,10 +8,15 @@
 //      every frame it was drawn, its anchor (options.x/options.y at draw time) and the painter fade it received.
 //   4. Asserts the three intended changes: one child's start/end time, one child's trajectory, one child replaced.
 //   5. Audits whole-move end / loop-child cut / player-level stop() fade / seek replay / act dependency.
-//   6. Renders contact sheets to work/tmp/composition/ (ignored; the tracked script is this file).
+//   6. Compares both arrangements on ONE fixed 30fps frame grid: both rows replay at the same step and are paired by
+//      the real frame number frame = round(t*fps), so no sparse time lookup can land on the wrong frame; labels are
+//      formatted from frame/fps, never from the grid time. Assertions prove the pairing, the frame mapping and the
+//      half-frame grid alignment.
+//   7. Runs the SAME check list and count with and without --no-sheets; --no-sheets only skips PNG rendering.
+//   8. Writes telemetry.json only after every assertion has run, then renders the sheets.
 //
-// Run: node work/composition/demo/verify.mjs            (exit 0 = all assertions pass)
-//      node work/composition/demo/verify.mjs --no-sheets (skip PNG rendering, assertions only)
+// Run: node work/composition/demo/verify.mjs            (assertions + PNG sheets, exit 0 = all assertions pass)
+//      node work/composition/demo/verify.mjs --no-sheets (assertions only; same check list and count)
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -55,6 +60,9 @@ const TMP = join(WT, "work", "tmp", "composition");
 const NO_SHEETS = process.argv.includes("--no-sheets");
 const FPS = 30;
 
+// One absolute time grid for both arrangements. Every column is sampled on the same 30fps frame in both rows.
+const COMPARE_GRID = [0.3, 0.8, 1.1, 1.4, 1.7, 2.0, 2.5, 3.5];
+
 mkdirSync(TMP, { recursive: true });
 
 // ---------------------------------------------------------------- helpers ------------------------------------------------
@@ -69,6 +77,15 @@ function hashFrame(f) {
       h ^= buf[i] >>> 0;
       h = Math.imul(h, 16777619) >>> 0;
     }
+  }
+  return h >>> 0;
+}
+
+function hashText(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
   }
   return h >>> 0;
 }
@@ -183,6 +200,53 @@ function sampledDraw(rec, frame) {
   return rec.draws.find((d) => d.frame === frame) ?? null;
 }
 
+/** Replay `module` at a fixed fps and return the frame at round(t*fps) for each requested time.
+ *
+ *  Both arrangements in the comparison call this with the same fps and the same time grid, and the sampled frame is
+ *  the real frame number from the replay (no sparse time list, no list-index fallback). Out-of-range times and times
+ *  that are not within half a frame of the grid throw immediately: an empty column can never be silently filled with
+ *  a different frame. Rendering mirrors selectedRender()'s `shown` path (backdrop + stand-in actor + edge fade) so the
+ *  two rows are directly comparable. */
+function gridReplay(module, times, { seed = 1, fps = FPS } = {}) {
+  const meta = module.meta;
+  const [W, H] = meta.size;
+  const [OX, OY] = meta.origin;
+  const total = Math.round(meta.duration * fps) + (meta.loop ? 0 : 1);
+  const frames = times.map((gridT, j) => {
+    if (!Number.isFinite(gridT) || gridT < 0) throw new Error(`grid[${j}]: bad sample time ${gridT}`);
+    const frame = Math.round(gridT * fps);
+    if (frame < 0 || frame >= total)
+      throw new Error(`grid[${j}]: frame ${frame} outside replay 0..${total - 1} (${meta.duration}s @ ${fps}fps)`);
+    if (Math.abs(frame / fps - gridT) > 0.5 / fps + 1e-9)
+      throw new Error(`grid[${j}]: ${gridT}s is farther than half a ${fps}fps frame from frame ${frame}`);
+    return { gridT, frame, time: frame / fps };
+  });
+  const byFrame = new Map();
+  for (const f of frames) {
+    if (!byFrame.has(f.frame)) byFrame.set(f.frame, []);
+    byFrame.get(f.frame).push(f);
+  }
+  const bg = meta.bg === "none" ? null : backdrop(meta.bg, W, H, OY);
+  const fadeEdges = !isScreen(meta);
+  const inst = createFx(module, { x: OX, y: OY, seed });
+  const actorObj = meta.actor ? inst.options.actor ?? stockActor() : null;
+  const shown = createFrame(W, H);
+  const renderCount = Math.max(...frames.map((f) => f.frame)) + 1;
+  for (let i = 0; i < renderCount; i++) {
+    if (i > 0) inst.update(1 / fps);
+    if (!byFrame.has(i)) continue;
+    clearFrame(shown);
+    inst.draw(shown, "back");
+    const tt = meta.loop ? inst.t % meta.duration : Math.min(inst.t, meta.duration);
+    if (actorObj) drawActor(painterFor(shown).place(OX, OY, false), actorObj, actorAlphaOf(module, tt, inst.options));
+    inst.draw(shown, "front");
+    if (fadeEdges) edgeFade(shown);
+    const color = composite(shown, new Uint8ClampedArray(W * H * 4), bg);
+    for (const f of byFrame.get(i)) f.color = color;
+  }
+  return { w: W, h: H, total, frames };
+}
+
 // ---------------------------------------------------------------- deterministic replay --------------------------------
 
 const originalReplay = replay(original);
@@ -218,11 +282,8 @@ for (const [name, module, run] of [
   ["adapted", adapted, adaptedReplay],
 ]) {
   for (const k of [50, 120]) {
-    check(
-      `seek/replay: ${name} frame ${k} == sequential`,
-      seekHash(module, k) === run.stats[k].hash,
-      `hash ${seekHash(module, k)}`,
-    );
+    const h = seekHash(module, k);
+    check(`seek/replay: ${name} frame ${k} == sequential`, h === run.stats[k].hash, `hash ${h}`);
   }
 }
 // player-level stop(): createFx.stop() sets the outer painter fade, but every chain child draws through its own
@@ -353,6 +414,9 @@ check(
 
 // ---------------------------------------------------------------- end / stop / tail --------------------------------------
 
+/** Step a fresh instance at the render frame rate until done() flips. A one-shot's done() is `t >= duration`, so the
+ *  first step that satisfies it necessarily lands in [duration, duration + 1/fps) — that is the real tolerance here,
+ *  and the detail text below reports exactly that instead of a misleading `t <= duration`. */
 function stepUntilDone(module, fps = FPS, limit = 30) {
   const inst = createFx(module, { x: module.meta.origin[0], y: module.meta.origin[1], seed: 1 });
   let t = 0;
@@ -361,15 +425,17 @@ function stepUntilDone(module, fps = FPS, limit = 30) {
     inst.update(dt);
     t += dt;
   }
-  return { done: inst.done(), t };
+  return { done: inst.done(), t, dt, firstStep: t - dt < module.meta.duration };
 }
 const origEnd = stepUntilDone(original);
 const adEnd = stepUntilDone(adapted);
+const endsWithinOneStep = (r, duration) => r.done && r.firstStep && r.t >= duration - 1e-12 && r.t <= duration + r.dt + 1e-12;
 check(
-  "whole move ends at its meta.duration (one-shot done() flips at 6.81 / 7.375 s)",
-  origEnd.done && Math.abs(origEnd.t - original.meta.duration) < 1 / FPS + 1e-9 &&
-    adEnd.done && Math.abs(adEnd.t - adapted.meta.duration) < 1 / FPS + 1e-9,
-  `original done at ${origEnd.t.toFixed(3)} <= ${original.meta.duration}, adapted done at ${adEnd.t.toFixed(3)} <= ${adapted.meta.duration}`,
+  "whole move ends on the first 30fps step at/after meta.duration (6.81 / 7.375 s)",
+  endsWithinOneStep(origEnd, original.meta.duration) && endsWithinOneStep(adEnd, adapted.meta.duration),
+  `original done at ${origEnd.t.toFixed(3)}s (first 30fps step >= duration ${original.meta.duration.toFixed(3)}s; ` +
+    `tolerance 1/${FPS}s), adapted done at ${adEnd.t.toFixed(3)}s (first 30fps step >= duration ` +
+    `${adapted.meta.duration.toFixed(3)}s; tolerance 1/${FPS}s)`,
 );
 
 // player-level stop(): createFx.stop() sets the outer painter fade, but every chain child draws through its own
@@ -423,42 +489,67 @@ check(
   `last frame with pixels: original ${origLastLit} (${(origLastLit / FPS).toFixed(2)} s), adapted ${adLastLit} (${(adLastLit / FPS).toFixed(2)} s)`,
 );
 
-// ---------------------------------------------------------------- telemetry report ----------------------------------------
+// ---------------------------------------------------------------- keyframe comparison -------------------------------------
 
-const telemetry = {
-  source: ARRANGEMENT_DATA.source,
-  commit: ARRANGEMENT_DATA.commit,
-  fps: FPS,
-  seed: 1,
-  node: process.version,
-  canvas: ARRANGEMENT_DATA.canvas,
-  original: {
-    duration: original.meta.duration,
-    frames: originalReplay.n,
-    children: {
-      charge: { module: "pixelfx:arcane/spell-charge", loop: true, firstFrame: origCharge.first, lastFrame: origCharge.last, seed: origCharge.seed },
-      fireball: { module: "pixelfx:fire/fireball", loop: true, firstFrame: origFireball.first, lastFrame: origFireball.last, seed: origFireball.seed, path: origPath },
-      blast: { module: "pixelfx:explosions/small-explosion", loop: false, firstFrame: origBlast.first, lastFrame: origBlast.last, seed: origBlast.seed },
-    },
-    lastLitFrame: origLastLit,
-    endAt: origEnd.t,
-  },
-  adapted: {
-    duration: adapted.meta.duration,
-    frames: adaptedReplay.n,
-    children: {
-      charge: { module: "pixelfx:arcane/spell-charge", loop: true, firstFrame: adCharge.first, lastFrame: adCharge.last, seed: adCharge.seed },
-      fireball: { module: "pixelfx:fire/fireball", loop: true, firstFrame: adFireball.first, lastFrame: adFireball.last, seed: adFireball.seed, path: adPath },
-      blast: { module: "pixelfx:impacts/ground-slam", loop: false, firstFrame: adBlast.first, lastFrame: adBlast.last, seed: adBlast.seed },
-    },
-    lastLitFrame: adLastLit,
-    endAt: adEnd.t,
-    act: { hit0: adTiming.hits[0].t, shiftHits: SHIFT_HIT, shiftThrow: SHIFT_THROW },
-  },
-  naiveAct: { hit0: naiveTiming.hits[0].t, mismatch: ADAPTED_TIMING.HIT - naiveTiming.hits[0].t },
-  checks,
-};
-writeFileSync(join(TMP, "telemetry.json"), JSON.stringify(telemetry, null, 2));
+// Both rows are replayed from 0 at the same fixed 30fps step and sampled by the same frame formula. The frames are
+// generated for the PNG as well, so the assertions below validate exactly what compare-keyframes.png contains.
+const originalCompare = gridReplay(original, COMPARE_GRID);
+const adaptedCompare = gridReplay(adapted, COMPARE_GRID);
+const compareColumns = COMPARE_GRID.map((gridT, j) => ({
+  gridT,
+  original: originalCompare.frames[j],
+  adapted: adaptedCompare.frames[j],
+}));
+
+const pairedOk = compareColumns.every(({ original: a, adapted: b }) =>
+  a.frame === b.frame && Math.abs(a.time - b.time) < 1e-9 && Math.abs(a.time - a.frame / FPS) < 1e-12 && Math.abs(b.time - b.frame / FPS) < 1e-12,
+);
+check(
+  "compare-keyframes: both rows show the same real frame and time in every column",
+  pairedOk,
+  `${compareColumns.length} columns, frames [${compareColumns.map((c) => c.original.frame).join(", ")}], ` +
+    `times [${compareColumns.map((c) => c.original.time.toFixed(3)).join(", ")}] s`,
+);
+
+const gridMapOk = compareColumns.every(({ gridT, original: a, adapted: b }) =>
+  [
+    [a, originalCompare.total],
+    [b, adaptedCompare.total],
+  ].every(
+    ([f, total]) =>
+      f.frame === Math.round(gridT * FPS) &&
+      Math.abs(f.frame / FPS - gridT) <= 1 / (2 * FPS) &&
+      f.frame >= 0 &&
+      f.frame < total,
+  ),
+);
+const gridDrift = Math.max(
+  ...compareColumns.flatMap(({ gridT, original: a, adapted: b }) => [a, b].map((f) => Math.abs(f.frame / FPS - gridT))),
+);
+check(
+  "compare-keyframes: sampled frame numbers are round(grid_t*30fps) and within half a frame",
+  gridMapOk,
+  `frame = round(grid_t*${FPS}); max |frame/${FPS} - grid_t| = ${gridDrift.toExponential(2)} s <= 1/${2 * FPS}s`,
+);
+
+// ---------------------------------------------------------------- standalone children --------------------------------------
+
+// Standalone playability is a replay-only fact, so these four checks run in both modes; only the sheet rendering below
+// is skipped by --no-sheets. This keeps the check list and count identical between the two modes.
+const standaloneChildren = [
+  ["charge", children.charge],
+  ["fireball", children.fireball],
+  ["small-explosion", children.smallExplosion],
+  ["ground-slam", children.groundSlam],
+];
+for (const [name, mod] of standaloneChildren) {
+  const standalone = replay(mod);
+  check(
+    `standalone: ${name} renders on its own`,
+    standalone.stats.some((s) => s.lit > 0),
+    `${standalone.stats.filter((s) => s.lit > 0).length}/${standalone.n} frames with pixels`,
+  );
+}
 
 // ---------------------------------------------------------------- contact sheets -----------------------------------------
 
@@ -509,89 +600,159 @@ function sheet(title, r, { zoom = 2, cols = 6, pad = 8, label = 16, head = 24 } 
   return img.png();
 }
 
+/** The two-row keyframe comparison: TOP = upstream original, BOTTOM = adapted, same 30fps frames. Column labels are
+ *  formatted from the sampled frame time (frame/fps), not from the requested grid time. */
+function compareSheet(columns, { pad = 8, gutter = 104, gap = 8, labelH = 18, head = 24, cw = 356, ch = 244 } = {}) {
+  const x0 = pad + gutter;
+  const topLabelY = head;
+  const topImgY = topLabelY + labelH;
+  const botLabelY = topImgY + ch + gap;
+  const botImgY = botLabelY + labelH;
+  const img = canvas(x0 + columns.length * cw + (columns.length - 1) * gap + pad, botImgY + ch + pad);
+  const label = (f) => `${(f.frame / FPS).toFixed(3)}s  f${f.frame}`;
+  img.text("Fireball throw: one fixed 30 fps frame grid - top = upstream original, bottom = adapted", pad, 6, 2);
+  img.text("ORIGINAL", pad, topLabelY + 2, 2, [200, 196, 214]);
+  img.text("ADAPTED", pad, botLabelY + 2, 2, [200, 196, 214]);
+  columns.forEach(({ original: a, adapted: b }, j) => {
+    const x = x0 + j * (cw + gap);
+    img.text(label(a), x, topLabelY, 2, [150, 144, 170]);
+    img.paste(upscale(a.color, cw, ch, 1), cw, ch, x, topImgY);
+    img.text(label(b), x, botLabelY, 2, [150, 144, 170]);
+    img.paste(upscale(b.color, cw, ch, 1), cw, ch, x, botImgY);
+  });
+  return img.png();
+}
+
+function actSelected(module, { seed = 1, fps = 20, times = [], pad = 6 } = {}) {
+  const b = actBounds(module);
+  const w = b.x1 - b.x0 + pad * 2;
+  const h = b.y1 - b.y0 + pad * 2;
+  const X = pad - b.x0;
+  const Y = pad - b.y0;
+  const frame = createFrame(w, h);
+  const meta = module.meta;
+  const bg = meta.bg === "none" ? null : backdrop(meta.bg, w, h, Y);
+  const act = createAct(module, { x: X, y: Y, seed });
+  const span = actSpan(module);
+  const n = Math.ceil((span.to - span.from) * fps);
+  const wanted = new Map(times.map((t) => [Math.round((t - span.from) * fps), t]));
+  const selected = [];
+  for (let i = 0; i <= n && !act.done(); i++) {
+    if (i > 0) act.update(1 / fps);
+    clearFrame(frame);
+    act.draw(frame, { body: true, target: true });
+    if (wanted.has(i)) selected.push({ t: act.t, color: composite(frame, new Uint8ClampedArray(w * h * 4), bg) });
+  }
+  return { w, h, selected };
+}
+
+const childTimes = (d) => [0.1, 0.3, 0.6, Math.min(1.0, d - 0.1), Math.min(1.5, d - 0.1), d - 0.05];
+
+const artifacts = {
+  contactOriginal: join(TMP, "contact-original.png"),
+  contactAdapted: join(TMP, "contact-adapted.png"),
+  compareKeyframes: join(TMP, "compare-keyframes.png"),
+  actOriginal: join(TMP, "act-original.png"),
+  actAdapted: join(TMP, "act-adapted.png"),
+  actNaive: join(TMP, "act-naive.png"),
+  children: Object.fromEntries(standaloneChildren.map(([name]) => [name, join(TMP, `child-${name}.png`)])),
+};
+let sheetsRendered = false;
+
 if (!NO_SHEETS) {
   const t0 = Date.now();
   const origEffect = selectedRender(original, { fps: 15, times: [0.2, 0.6, 0.95, 1.1, 1.3, 1.5, 2.0, 3.0, 4.5, 6.0] });
   const adEffect = selectedRender(adapted, { fps: 15, times: [0.2, 0.6, 1.35, 1.5, 1.7, 1.9, 2.0, 2.3, 3.0, 4.5] });
-  writeFileSync(join(TMP, "contact-original.png"), sheet("ORIGINAL  pixelfx:moves/fireball-throw  (upstream, untouched)", origEffect, { zoom: 2, cols: 5, title: "ORIGINAL" }));
-  writeFileSync(join(TMP, "contact-adapted.png"), sheet("ADAPTED  longer charge / arcing fireball / ground-slam replacement", adEffect, { zoom: 2, cols: 5, title: "ADAPTED" }));
+  writeFileSync(artifacts.contactOriginal, sheet("ORIGINAL  pixelfx:moves/fireball-throw  (upstream, untouched)", origEffect, { zoom: 2, cols: 5 }));
+  writeFileSync(artifacts.contactAdapted, sheet("ADAPTED  longer charge / arcing fireball / ground-slam replacement", adEffect, { zoom: 2, cols: 5 }));
 
-  // same absolute time grid, both arrangements (1 px = 1 px, two rows)
-  const grid = [0.3, 0.8, 1.1, 1.4, 1.7, 2.0, 2.5, 3.5];
-  const both = grid.map((t) => {
-    const pick = (r) => r.selected.find((f) => Math.abs(f.t - t) < 0.08) ?? r.selected[Math.min(r.selected.length - 1, Math.round(t * 15))];
-    return { t, original: pick(origEffect), adapted: pick(adEffect) };
-  });
-  const CW = 356;
-  const CH = 244;
-  const cmp = canvas(8 + grid.length * (CW + 8), 24 + 2 * (CH + 16 + 8) + 8);
-  cmp.text("Fireball throw: same absolute time - top = upstream original, bottom = adapted arrangement", 8, 8, 2);
-  both.forEach((b, j) => {
-    const x = 8 + j * (CW + 8);
-    const y = 24;
-    cmp.text(`${b.t.toFixed(2)}s`, x, y, 2, [150, 144, 170]);
-    cmp.paste(upscale(b.original.color, CW, CH, 1), CW, CH, x, y + 16);
-    cmp.text("adapted", x, y + 16 + CH + 2, 1, [140, 134, 160]);
-    cmp.paste(upscale(b.adapted.color, CW, CH, 1), CW, CH, x, y + 16 + CH + 16);
-  });
-  writeFileSync(join(TMP, "compare-keyframes.png"), cmp.png());
+  writeFileSync(artifacts.compareKeyframes, compareSheet(compareColumns));
 
   // act performance sheets: original / adapted (shifted act) / adapted with the upstream act reused unchanged
-  function actSelected(module, { seed = 1, fps = 20, times = [], pad = 6 } = {}) {
-    const b = actBounds(module);
-    const w = b.x1 - b.x0 + pad * 2;
-    const h = b.y1 - b.y0 + pad * 2;
-    const X = pad - b.x0;
-    const Y = pad - b.y0;
-    const frame = createFrame(w, h);
-    const meta = module.meta;
-    const bg = meta.bg === "none" ? null : backdrop(meta.bg, w, h, Y);
-    const act = createAct(module, { x: X, y: Y, seed });
-    const span = actSpan(module);
-    const n = Math.ceil((span.to - span.from) * fps);
-    const wanted = new Map(times.map((t) => [Math.round((t - span.from) * fps), t]));
-    const selected = [];
-    for (let i = 0; i <= n && !act.done(); i++) {
-      if (i > 0) act.update(1 / fps);
-      clearFrame(frame);
-      act.draw(frame, { body: true, target: true });
-      if (wanted.has(i)) selected.push({ t: act.t, color: composite(frame, new Uint8ClampedArray(w * h * 4), bg) });
-    }
-    return { w, h, selected };
-  }
   const actTimes = [0.3, 0.8, 1.2, 1.5, 1.8, 2.1, 2.6, 3.6, 5.0, 6.5];
   const actOrig = actSelected(original, { times: actTimes });
   const actAd = actSelected(adapted, { times: actTimes });
   const actNaive = actSelected(adaptedNaive, { times: actTimes });
-  writeFileSync(join(TMP, "act-original.png"), sheet("ACT original (upstream): hit at 1.41s", actOrig, { zoom: 2, cols: 5 }));
-  writeFileSync(join(TMP, "act-adapted.png"), sheet("ACT adapted (act keys shifted +0.4/+0.565s): hit at 1.975s", actAd, { zoom: 2, cols: 5 }));
-  writeFileSync(join(TMP, "act-naive.png"), sheet("ACT naive: adapted chain + upstream act (hit at 1.41s, 0.565s early)", actNaive, { zoom: 2, cols: 5 }));
+  writeFileSync(artifacts.actOriginal, sheet("ACT original (upstream): hit at 1.41s", actOrig, { zoom: 2, cols: 5 }));
+  writeFileSync(artifacts.actAdapted, sheet("ACT adapted (act keys shifted +0.4/+0.565s): hit at 1.975s", actAd, { zoom: 2, cols: 5 }));
+  writeFileSync(artifacts.actNaive, sheet("ACT naive: adapted chain + upstream act (hit at 1.41s, 0.565s early)", actNaive, { zoom: 2, cols: 5 }));
 
-  // standalone children: prove each sub-effect is independently playable
-  const childTimes = (d) => [0.1, 0.3, 0.6, Math.min(1.0, d - 0.1), Math.min(1.5, d - 0.1), d - 0.05];
-  for (const [name, mod] of [
-    ["charge", children.charge],
-    ["fireball", children.fireball],
-    ["small-explosion", children.smallExplosion],
-    ["ground-slam", children.groundSlam],
-  ]) {
+  for (const [name, mod] of standaloneChildren) {
     const r = selectedRender(mod, { fps: 10, times: childTimes(mod.meta.duration), actor: true });
-    const standalone = replay(mod);
-    check(
-      `standalone: ${name} renders on its own`,
-      standalone.stats.some((s) => s.lit > 0),
-      `${standalone.stats.filter((s) => s.lit > 0).length}/${standalone.n} frames with pixels, ${r.selected.length} sampled for the sheet`,
-    );
-    writeFileSync(join(TMP, `child-${name}.png`), sheet(`STANDALONE child: pixelfx ${name}`, r, { zoom: 3, cols: 6 }));
+    writeFileSync(artifacts.children[name], sheet(`STANDALONE child: pixelfx ${name}`, r, { zoom: 3, cols: 6 }));
   }
+  sheetsRendered = true;
   console.log(`[sheets] rendered in ${((Date.now() - t0) / 1000).toFixed(1)}s -> ${TMP}`);
 }
 
-// ---------------------------------------------------------------- report --------------------------------------------------
+// ---------------------------------------------------------------- telemetry report ----------------------------------------
+// Written only after every assertion above ran, in both modes. `assertions` carries the full count and an order-stable
+// hash of the check names so the sheets / --no-sheets runs can be compared line for line.
 
 const failed = checks.filter((c) => !c.ok);
+const passed = checks.length - failed.length;
+const checkListHash = hashText(checks.map((c) => c.name).join("\n"));
+const telemetryPath = join(TMP, "telemetry.json");
+
+const telemetry = {
+  source: ARRANGEMENT_DATA.source,
+  commit: ARRANGEMENT_DATA.commit,
+  fps: FPS,
+  seed: 1,
+  node: process.version,
+  mode: NO_SHEETS ? "no-sheets" : "sheets",
+  canvas: ARRANGEMENT_DATA.canvas,
+  assertions: {
+    total: checks.length,
+    passed,
+    failed: failed.length,
+    checkListHash,
+    // same list is required in both modes; verify.mjs builds it unconditionally, only PNG work is skipped
+    modeIndependent: true,
+  },
+  compareKeyframes: {
+    fps: FPS,
+    grid: compareColumns.map(({ gridT, original: a, adapted: b }) => ({
+      gridT,
+      original: { frame: a.frame, time: a.time },
+      adapted: { frame: b.frame, time: b.time },
+    })),
+  },
+  artifacts: { dir: TMP, sheetsGenerated: sheetsRendered, telemetry: telemetryPath, ...artifacts },
+  original: {
+    duration: original.meta.duration,
+    frames: originalReplay.n,
+    children: {
+      charge: { module: "pixelfx:arcane/spell-charge", loop: true, firstFrame: origCharge.first, lastFrame: origCharge.last, seed: origCharge.seed },
+      fireball: { module: "pixelfx:fire/fireball", loop: true, firstFrame: origFireball.first, lastFrame: origFireball.last, seed: origFireball.seed, path: origPath },
+      blast: { module: "pixelfx:explosions/small-explosion", loop: false, firstFrame: origBlast.first, lastFrame: origBlast.last, seed: origBlast.seed },
+    },
+    lastLitFrame: origLastLit,
+    endAt: origEnd.t,
+  },
+  adapted: {
+    duration: adapted.meta.duration,
+    frames: adaptedReplay.n,
+    children: {
+      charge: { module: "pixelfx:arcane/spell-charge", loop: true, firstFrame: adCharge.first, lastFrame: adCharge.last, seed: adCharge.seed },
+      fireball: { module: "pixelfx:fire/fireball", loop: true, firstFrame: adFireball.first, lastFrame: adFireball.last, seed: adFireball.seed, path: adPath },
+      blast: { module: "pixelfx:impacts/ground-slam", loop: false, firstFrame: adBlast.first, lastFrame: adBlast.last, seed: adBlast.seed },
+    },
+    lastLitFrame: adLastLit,
+    endAt: adEnd.t,
+    act: { hit0: adTiming.hits[0].t, shiftHits: SHIFT_HIT, shiftThrow: SHIFT_THROW },
+  },
+  naiveAct: { hit0: naiveTiming.hits[0].t, mismatch: ADAPTED_TIMING.HIT - naiveTiming.hits[0].t },
+  checks,
+};
+writeFileSync(telemetryPath, JSON.stringify(telemetry, null, 2));
+
+// ---------------------------------------------------------------- report --------------------------------------------------
+
 for (const c of checks) console.log(`${c.ok ? "PASS" : "FAIL"}  ${c.name}  ${c.detail ? `(${c.detail})` : ""}`);
-console.log(`\n${checks.length - failed.length}/${checks.length} checks passed`);
+console.log(`\n${passed}/${checks.length} checks passed (mode: ${NO_SHEETS ? "no-sheets" : "sheets"}, list ${checkListHash.toString(16)})`);
+console.log(`telemetry -> ${telemetryPath} (${checks.length} checks, ${compareColumns.length} compare columns)`);
+if (sheetsRendered) console.log(`sheets -> ${TMP}`);
 console.log(JSON.stringify({ original: telemetry.original.children, adapted: telemetry.adapted.children, tails: [origLastLit, adLastLit], naive: telemetry.naiveAct }, null, 2));
 if (failed.length) {
   console.error(`\n${failed.length} FAILED check(s)`);

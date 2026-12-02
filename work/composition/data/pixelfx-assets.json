@@ -81,7 +81,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（2 个不同模块、2 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 2 cue（projectiles/arrow t=0.56 until hit、impacts/hit-spark t=0.8）；act 的 LOOSE/HIT 常数与 cue 时间一致，箭的 x 是 t 的函数；import 其它特效模块：projectiles/arrow、impacts/hit-spark",
     "previewUrl": null,
@@ -168,7 +169,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（2 个不同模块、2 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 2 cue（melee/sword-slash t=0.16 x=116、impacts/crit-hit t=0.22 x=166）；act 的 CUT/HIT 与 cue 对齐；import 其它特效模块：melee/sword-slash、impacts/crit-hit",
     "previewUrl": null,
@@ -238,7 +240,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（1 个不同模块、1 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 仅 1 cue（nature/earth-spike t=0.06 x=112）；act 的 STOMP/RAM 与 cue 对齐，单子件；import 其它特效模块：nature/earth-spike",
     "previewUrl": null,
@@ -356,7 +359,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（3 个不同模块、3 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码 + 运行时探针：chain 3 cue（arcane/spell-charge t=0.08 until 0.95 palette=PAL.fire、fire/fireball t=0.95 until 1.41 x=(t)=>28+(t-THROW)*SPEED、explosions/small-explosion t=1.41 x=190）；运行时实测三个子件分别在父 t≈0.08/0.95/1.41 创建并被 chain 逐帧改写 opts.x；import 其它特效模块：arcane/spell-charge、fire/fireball、explosions/small-explosion",
     "previewUrl": null,
@@ -426,7 +430,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（1 个不同模块、1 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 仅 1 cue（impacts/ground-slam t=0.62）；act 的 LAND=0.62 与 cue 对齐，单子件；import 其它特效模块：impacts/ground-slam",
     "previewUrl": null,
@@ -496,7 +501,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（1 个不同模块、1 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 仅 1 cue（holy/smite t=0 x=118）；act 的 BOLT=0.47 与子件时序配合，单子件；import 其它特效模块：holy/smite",
     "previewUrl": null,
@@ -600,7 +606,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（3 个不同模块、3 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 3 cue（arcane/spell-charge t=0.06 until 0.8 palette=PAL.ice、ice/ice-lance t=0.8 until 1.14 x 为 t 的函数、ice/snowflake-burst t=1.14 x=170）；import 其它特效模块：arcane/spell-charge、ice/ice-lance、ice/snowflake-burst",
     "previewUrl": null,
@@ -670,7 +677,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（1 个不同模块、1 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 仅 1 cue（lightning/lightning-strike t=0 x=130）；act 的 BOLT=0.76 与子件时序配合，单子件；import 其它特效模块：lightning/lightning-strike",
     "previewUrl": null,
@@ -755,7 +763,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（2 个不同模块、2 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 2 cue（arcane/magic-circle-cast t=0、fire/meteor t=HIT-0.62=1.43 x=170）；act 的 BOLT/HIT 与 cue 对齐；import 其它特效模块：arcane/magic-circle-cast、fire/meteor",
     "previewUrl": null,
@@ -966,7 +975,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（3 个不同模块、9 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；pistol-shots 的 cue 由 SHOTS.flatMap 在运行时展开为 9 条；tracer 的 x 函数闭包变量 t 为该发时间；人工复核记录：逐条读源码 + 运行时捕获：chain 参数由 SHOTS.flatMap(3 发) 展开为 9 cue（每发 projectiles/muzzle-pistol t、projectiles/bullet-tracer t until t+FLY x 为函数、impacts/hit-spark t+FLY x=170）；运行时捕获确实 9 条 cue；import 其它特效模块：projectiles/muzzle-pistol、projectiles/bullet-tracer、impacts/hit-spark",
     "previewUrl": null,
@@ -1069,7 +1079,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（3 个不同模块、3 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 3 cue（projectiles/muzzle-shotgun t=0.6、projectiles/rocket t=0.6 until 1.16 x 为 t 的函数、explosions/small-explosion t=1.16 x=200）；import 其它特效模块：projectiles/muzzle-shotgun、projectiles/rocket、explosions/small-explosion",
     "previewUrl": null,
@@ -1169,7 +1180,8 @@
       "loop": false,
       "options": [
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "子件均有独立模块入口（3 个不同模块、3 个 cue），可单独 createFx；chain cue 能控制 start/end/position 与选项，不能改子件 anchor（meta.origin）；人工复核记录：逐条读源码：chain 3 cue（melee/sword-slash t=0、melee/double-slash t=0.5 x=10、melee/heavy-cleave t=1.04 x=20）；act 用 shiftKeys 复用三个子件的 poses/hits；import 其它特效模块：melee/sword-slash、melee/double-slash、melee/heavy-cleave",
     "previewUrl": null,
@@ -1184,7 +1196,7 @@
     "sourcePath": "src/fx/fire/brazier.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1198,6 +1210,12 @@
         "path": "src/fx/fire/brazier.js",
         "lines": "86",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/brazier.js",
+        "lines": "86-113",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L86-113) 单入口，火焰/烟/火星/落烬由 _lib.burn()（L94-101）与 looped()（L103-112）连续发射，无独立时间窗阶段、无 drawBack、0 发射器 → 维持 overall"
       }
     ],
     "standalonePlayable": true,
@@ -1218,9 +1236,10 @@
         "palette",
         "iron",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L86-113) 单入口，火焰/烟/火星/落烬由 _lib.burn()（L94-101）与 looped()（L103-112）连续发射，无独立时间窗阶段、无 drawBack、0 发射器 → 维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1233,7 +1252,7 @@
     "sourcePath": "src/fx/fire/campfire.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1247,6 +1266,12 @@
         "path": "src/fx/fire/campfire.js",
         "lines": "97",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/campfire.js",
+        "lines": "97-186",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L97-186) 单入口，火舌/烟/火星/余烬都是 looped() 在同一火堆上的持续发射（L122-175），窗口只属于粒子生命周期而非绘制阶段；0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1268,9 +1293,10 @@
         "wood",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L97-186) 单入口，火舌/烟/火星/余烬都是 looped() 在同一火堆上的持续发射（L122-175），窗口只属于粒子生命周期而非绘制阶段；0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1283,7 +1309,7 @@
     "sourcePath": "src/fx/fire/candle.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1297,6 +1323,12 @@
         "path": "src/fx/fire/candle.js",
         "lines": "75",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/candle.js",
+        "lines": "75-119",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L75-119) 单入口；蜡油滴落 L90-95 是同一蜡烛视觉的周期子动画（swell/slide/set），不构成内部阶段；无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1319,9 +1351,10 @@
         "wax",
         "brass",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L75-119) 单入口；蜡油滴落 L90-95 是同一蜡烛视觉的周期子动画（swell/slide/set），不构成内部阶段；无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1334,7 +1367,7 @@
     "sourcePath": "src/fx/fire/fire-breath.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1348,6 +1381,12 @@
         "path": "src/fx/fire/fire-breath.js",
         "lines": "30",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/fire-breath.js",
+        "lines": "30-99",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L30-99) 单入口，火舌/烟/火星由 looped() 连续发射，无阶段守卫、无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1369,9 +1408,10 @@
         "spread",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L30-99) 单入口，火舌/烟/火星由 looped() 连续发射，无阶段守卫、无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1398,6 +1438,12 @@
         "path": "src/fx/fire/fire-ring.js",
         "lines": "139",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/fire-ring.js",
+        "lines": "48-160",
+        "note": "批量扫描：可辨识 3 个内部阶段（L153 if(t < CHARGE) 时间窗绘制块；L154 if(t >= CHARGE && t < CHARGE + 0.1) 时间窗绘制块；L160 if(k > 0) 时间窗绘制块；L48 时间常量 CHARGE/SPREAD）"
       }
     ],
     "standalonePlayable": true,
@@ -1418,6 +1464,13 @@
         "palette",
         "reach",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L153 if(t < CHARGE) 时间窗绘制块",
+        "L154 if(t >= CHARGE && t < CHARGE + 0.1) 时间窗绘制块",
+        "L160 if(k > 0) 时间窗绘制块",
+        "L48 时间常量 CHARGE/SPREAD"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -1433,7 +1486,7 @@
     "sourcePath": "src/fx/fire/fire-tornado.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1447,6 +1500,12 @@
         "path": "src/fx/fire/fire-tornado.js",
         "lines": "25",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/fire-tornado.js",
+        "lines": "25-102",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L25-102) 单入口，漏斗/环火/烟/余烬在同一处连续计算（embers/ring 为前后 z 分层但同属一个程序化系统），无阶段窗口、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1467,9 +1526,10 @@
         "palette",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L25-102) 单入口，漏斗/环火/烟/余烬在同一处连续计算（embers/ring 为前后 z 分层但同属一个程序化系统），无阶段窗口、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1495,7 +1555,13 @@
         "kind": "static",
         "path": "src/fx/fire/fireball.js",
         "lines": "48",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口；人工复核：逐条读源码：纯函数 draw 单入口，粒子式拖尾/余烬都由 _lib 辅助函数在 draw 内临时计算，无发射器实例、无 drawBack → overall"
+        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/fireball.js",
+        "lines": "48-107",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L48-107) 单入口，火焰/烟/火星全部由 looped() 在 draw 内按粒子生命周期连续计算（L58-100），没有阶段窗口，无发射器实例、无 drawBack → 维持 overall"
       }
     ],
     "standalonePlayable": true,
@@ -1517,9 +1583,10 @@
         "radius",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：逐条读源码：纯函数 draw 单入口，粒子式拖尾/余烬都由 _lib 辅助函数在 draw 内临时计算，无发射器实例、无 drawBack → overall",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L48-107) 单入口，火焰/烟/火星全部由 looped() 在 draw 内按粒子生命周期连续计算（L58-100），没有阶段窗口，无发射器实例、无 drawBack → 维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1567,7 +1634,8 @@
         "stone",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -1582,7 +1650,7 @@
     "sourcePath": "src/fx/fire/flamethrower.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1596,6 +1664,12 @@
         "path": "src/fx/fire/flamethrower.js",
         "lines": "33",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/flamethrower.js",
+        "lines": "33-128",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L33-128) 单入口，喷流/烟/火星连续计算；L119-122 的 COUGH 是一处周期性喷溅子动画，不是可分层阶段；0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1618,9 +1692,10 @@
         "reach",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L33-128) 单入口，喷流/烟/火星连续计算；L119-122 的 COUGH 是一处周期性喷溅子动画，不是可分层阶段；0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1668,7 +1743,8 @@
         "stone",
         "rock",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -1683,7 +1759,7 @@
     "sourcePath": "src/fx/fire/spirit-flame.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -1697,6 +1773,12 @@
         "path": "src/fx/fire/spirit-flame.js",
         "lines": "41",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/spirit-flame.js",
+        "lines": "41-87",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L41-87) 单入口，鬼火主体/烟/冷火星由 looped() 连续计算；无阶段窗口、无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1716,9 +1798,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L41-87) 单入口，鬼火主体/烟/冷火星由 looped() 连续计算；无阶段窗口、无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1744,7 +1827,13 @@
         "kind": "static",
         "path": "src/fx/fire/torch.js",
         "lines": "80",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口；人工复核：逐条读源码：纯函数 export function draw(p,t,o)（loop 2s），光靠 _lib.burn() 内部的 p.glow 写 light，本模块无发射器实例、无 drawBack → overall"
+        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/fire/torch.js",
+        "lines": "80-90",
+        "note": "人工复核：基线 54 条复核：draw(L80-90) 单入口，火焰本体由 _lib.burn()（L86-90）在 draw 内连续计算，烟/余烬为持续发射系统；无时间窗阶段、无 drawBack、发射器构造点 0 → 维持 overall"
       },
       {
         "kind": "runtime",
@@ -1773,9 +1862,10 @@
         "wood",
         "iron",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：逐条读源码：纯函数 export function draw(p,t,o)（loop 2s），光靠 _lib.burn() 内部的 p.glow 写 light，本模块无发射器实例、无 drawBack → overall",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：draw(L80-90) 单入口，火焰本体由 _lib.burn()（L86-90）在 draw 内连续计算，烟/余烬为持续发射系统；无时间窗阶段、无 drawBack、发射器构造点 0 → 维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1829,7 +1919,8 @@
         "palette",
         "barrel",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；人工复核记录：逐条读源码：create() 返回对象含 drawBack，内部 4 个发射器实例（Particles/Blazes/Lights/Bits）；单入口、无子件模块 → layered",
     "previewUrl": null,
@@ -1878,7 +1969,8 @@
         "palette",
         "stone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -1893,8 +1985,8 @@
     "sourcePath": "src/fx/explosions/cartoon-pow.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
-    "reason": "单一 模拟型 create(o) 入口，仅 1 个发射器且无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "depth": "source",
+    "reason": "单一 模拟型 create(o) 入口，但入口内部可辨识 3 个内部阶段（L52 if(s > 0.02) 时间窗绘制块；L77 if(ru > 0 && ru < 1) 时间窗绘制块；L94 if(t > IN && t < IN + 0.12) 时间窗绘制块；L17 时间常量 N/IN/GO/END），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -1907,6 +1999,12 @@
         "path": "src/fx/explosions/cartoon-pow.js",
         "lines": "19",
         "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/explosions/cartoon-pow.js",
+        "lines": "47-95",
+        "note": "人工复核：基线 54 条复核（规则候选阶段 3，人工回退 overall）：create(L19-96) 单入口，L52 星星主体（缩放缓动 L50 的出现/回弹/缩没）、L70 action lines、L76 impact ring、L78-92 字母逐个落下、L94 sparkle 是同一 POW 爆发体内互相重叠的并发构件（窗口集中在 0.05-0.37s），不是先后可分的内部阶段；仅 1 个 Particles、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -1927,9 +2025,10 @@
         "palette",
         "text",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；阶段判据检测到 3 个候选时间窗（L52 if(s > 0.02) 时间窗绘制块；L77 if(ru > 0 && ru < 1) 时间窗绘制块；L94 if(t > IN && t < IN + 0.12) 时间窗绘制块；L17 时间常量 N/IN/GO/END），但人工复核判定为并发构件/循环相位，不构成内部阶段 → 维持 overall；人工复核记录：基线 54 条复核（规则候选阶段 3，人工回退 overall）：create(L19-96) 单入口，L52 星星主体（缩放缓动 L50 的出现/回弹/缩没）、L70 action lines、L76 impact ring、L78-92 字母逐个落下、L94 sparkle 是同一 POW 爆发体内互相重叠的并发构件（窗口集中在 0.05-0.37s），不是先后可分的内部阶段；仅 1 个 Particles、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -1976,7 +2075,8 @@
         "palette",
         "fire",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2025,7 +2125,8 @@
         "palette",
         "core",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2074,7 +2175,8 @@
         "palette",
         "tips",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2123,7 +2225,8 @@
         "palette",
         "body",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2171,7 +2274,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2200,6 +2304,12 @@
         "path": "src/fx/explosions/nuke.js",
         "lines": "91",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/explosions/nuke.js",
+        "lines": "19-129",
+        "note": "批量扫描：可辨识 3 个内部阶段（L112 if(t < FLASH) 时间窗绘制块；L120 if(f < 1) 时间窗绘制块；L129 if(u < 1) 时间窗绘制块；L19 时间常量 FLASH/LIFT）"
       }
     ],
     "standalonePlayable": true,
@@ -2220,6 +2330,13 @@
         "palette",
         "dust",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L112 if(t < FLASH) 时间窗绘制块",
+        "L120 if(f < 1) 时间窗绘制块",
+        "L129 if(u < 1) 时间窗绘制块",
+        "L19 时间常量 FLASH/LIFT"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -2249,6 +2366,12 @@
         "path": "src/fx/explosions/plasma-explosion.js",
         "lines": "52",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/explosions/plasma-explosion.js",
+        "lines": "58-83",
+        "note": "批量扫描：可辨识 4 个内部阶段（L58 if(t < BALL) 时间窗绘制块；L74 if(t < 0.07) 时间窗绘制块；L78 if(u1 < 1) 时间窗绘制块；L83 if(u2 > 0 && u2 < 1) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -2269,6 +2392,13 @@
         "palette",
         "accent",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L58 if(t < BALL) 时间窗绘制块",
+        "L74 if(t < 0.07) 时间窗绘制块",
+        "L78 if(u1 < 1) 时间窗绘制块",
+        "L83 if(u2 > 0 && u2 < 1) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -2319,7 +2449,8 @@
         "stone",
         "size",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2369,7 +2500,8 @@
         "canister",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2417,7 +2549,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2446,6 +2579,12 @@
         "path": "src/fx/water/drip.js",
         "lines": "56",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/water/drip.js",
+        "lines": "19-120",
+        "note": "批量扫描：可辨识 4 个内部阶段（L72 if(t < LET) 时间窗绘制块；L86 if(f > 0 && t < land) 时间窗绘制块；L93 if(u >= 0) 时间窗绘制块；L120 if(f > 0 && t < land) 时间窗绘制块；L19,66 时间常量 SY/G/LET/REBOUND/BACK）"
       }
     ],
     "standalonePlayable": true,
@@ -2467,6 +2606,14 @@
         "height",
         "source",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L72 if(t < LET) 时间窗绘制块",
+        "L86 if(f > 0 && t < land) 时间窗绘制块",
+        "L93 if(u >= 0) 时间窗绘制块",
+        "L120 if(f > 0 && t < land) 时间窗绘制块",
+        "L19,66 时间常量 SY/G/LET/REBOUND/BACK"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -2515,7 +2662,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2544,6 +2692,12 @@
         "path": "src/fx/water/geyser.js",
         "lines": "174",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/water/geyser.js",
+        "lines": "20-252",
+        "note": "批量扫描：可辨识 4 个内部阶段（L199 if(t < ERUPT + 0.05) 时间窗绘制块；L213 if(sp > 1 && H < 1) 时间窗绘制块；L244 if(f >= 0 && f < 1) 时间窗绘制块；L252 if(H > 1) 时间窗绘制块；L20 时间常量 SY/ERUPT/FALL/GONE）"
       }
     ],
     "standalonePlayable": true,
@@ -2564,6 +2718,14 @@
         "palette",
         "height",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L199 if(t < ERUPT + 0.05) 时间窗绘制块",
+        "L213 if(sp > 1 && H < 1) 时间窗绘制块",
+        "L244 if(f >= 0 && f < 1) 时间窗绘制块",
+        "L252 if(H > 1) 时间窗绘制块",
+        "L20 时间常量 SY/ERUPT/FALL/GONE"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -2612,7 +2774,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2660,7 +2823,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2689,6 +2853,12 @@
         "path": "src/fx/water/splash.js",
         "lines": "194",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/water/splash.js",
+        "lines": "20-244",
+        "note": "批量扫描：可辨识 3 个内部阶段（L230 if(u >= 0 && u < 0.07) 时间窗绘制块；L235 if(o.stone && t < HIT) 时间窗绘制块；L244 if(u > 0) 时间窗绘制块；L20 时间常量 SY/HIT）"
       }
     ],
     "standalonePlayable": true,
@@ -2709,6 +2879,13 @@
         "palette",
         "stone",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L230 if(u >= 0 && u < 0.07) 时间窗绘制块",
+        "L235 if(o.stone && t < HIT) 时间窗绘制块",
+        "L244 if(u > 0) 时间窗绘制块",
+        "L20 时间常量 SY/HIT"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -2724,7 +2901,7 @@
     "sourcePath": "src/fx/water/water-jet.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -2738,6 +2915,12 @@
         "path": "src/fx/water/water-jet.js",
         "lines": "26",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/water/water-jet.js",
+        "lines": "26-79",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L26-79) 单入口，水柱/水花/雾由 cycle 与逐像素计算连续生成，无阶段守卫、无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -2758,9 +2941,10 @@
         "palette",
         "length",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L26-79) 单入口，水柱/水花/雾由 cycle 与逐像素计算连续生成，无阶段守卫、无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -2787,6 +2971,12 @@
         "path": "src/fx/water/water-orb.js",
         "lines": "37",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/water/water-orb.js",
+        "lines": "20-101",
+        "note": "批量扫描：可辨识 3 个内部阶段（L89 if(m.z >= 0) 时间窗绘制块；L96 if(fall < 0 && dt > 0.2) 时间窗绘制块；L101 if(fall >= land) 时间窗绘制块；L20 时间常量 D/SY/G/DRIP/LET）"
       }
     ],
     "standalonePlayable": true,
@@ -2807,6 +2997,13 @@
         "palette",
         "radius",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L89 if(m.z >= 0) 时间窗绘制块",
+        "L96 if(fall < 0 && dt > 0.2) 时间窗绘制块",
+        "L101 if(fall >= land) 时间窗绘制块",
+        "L20 时间常量 D/SY/G/DRIP/LET"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -2858,7 +3055,8 @@
         "width",
         "ledge",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2906,7 +3104,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -2921,7 +3120,7 @@
     "sourcePath": "src/fx/water/whirlpool.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -2935,6 +3134,12 @@
         "path": "src/fx/water/whirlpool.js",
         "lines": "33",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/water/whirlpool.js",
+        "lines": "33-85",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L33-85) 单入口，涡流着色 + 两条 cycle 泡沫流是同一连续系统；无独立阶段窗口、无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -2954,9 +3159,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L33-85) 单入口，涡流着色 + 两条 cycle 泡沫流是同一连续系统；无独立阶段窗口、无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3003,7 +3209,8 @@
         "palette",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3032,6 +3239,12 @@
         "path": "src/fx/ice/freeze.js",
         "lines": "381",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ice/freeze.js",
+        "lines": "44-398",
+        "note": "批量扫描：可辨识 3 个内部阶段（L391 if(hold > 0) 时间窗绘制块；L395 if(t > CLIMB[0] && t < CLIMB[1]) 时间窗绘制块；L398 if(g > 0 && g < 0.3) 时间窗绘制块；L44,46 时间常量 SEAL/CRACK/FLASH/BURST）"
       }
     ],
     "standalonePlayable": true,
@@ -3051,6 +3264,13 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L391 if(hold > 0) 时间窗绘制块",
+        "L395 if(t > CLIMB[0] && t < CLIMB[1]) 时间窗绘制块",
+        "L398 if(g > 0 && g < 0.3) 时间窗绘制块",
+        "L44,46 时间常量 SEAL/CRACK/FLASH/BURST"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -3101,7 +3321,8 @@
         "spread",
         "power",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3169,7 +3390,8 @@
         "palette",
         "reach",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层对照：L187 drawBack(p) 与 L194 draw(p) 是同一 create 入口的两层，没有子件模块入口，不能单独播 snowflake/crystals/particles；drawBack 只是同一入口的另一层；人工复核记录：逐条读源码：create(o) 单入口内部 3 个发射器（new Particles/new Bits/new Lights）+ 独立 drawBack 后层；drawBack 与 draw 只是同一入口的两层，没有 snowflake/crystal/particle 子件模块，不能单独播",
     "previewUrl": null,
@@ -3218,7 +3440,8 @@
         "palette",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；人工复核记录：逐条读源码：export drawBack（阴影/地面冷光/背后 mote）+ export draw（水晶本体/前层 mote）两段，纯函数无发射器；同一入口的 back/front 两层 → layered",
     "previewUrl": null,
@@ -3233,7 +3456,7 @@
     "sourcePath": "src/fx/ice/ice-lance.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -3247,6 +3470,12 @@
         "path": "src/fx/ice/ice-lance.js",
         "lines": "42",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ice/ice-lance.js",
+        "lines": "42-98",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L42-98) 单入口，冰矛本体/冷环/碎片/霜片由 cycle 连续计算，无阶段守卫、无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -3267,9 +3496,10 @@
         "palette",
         "length",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L42-98) 单入口，冰矛本体/冷环/碎片/霜片由 cycle 连续计算，无阶段守卫、无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3315,7 +3545,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3365,7 +3596,8 @@
         "reach",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3413,7 +3645,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3462,7 +3695,8 @@
         "palette",
         "count",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3477,7 +3711,7 @@
     "sourcePath": "src/fx/lightning/ball-lightning.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -3491,6 +3725,12 @@
         "path": "src/fx/lightning/ball-lightning.js",
         "lines": "27",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/ball-lightning.js",
+        "lines": "27-83",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L27-83) 单入口，球体/尾迹/电弧连续绘制；L68-75 的 zap 是每周期一次的放电事件（循环相位），不是内部阶段分层；0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -3511,9 +3751,10 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L27-83) 单入口，球体/尾迹/电弧连续绘制；L68-75 的 zap 是每周期一次的放电事件（循环相位），不是内部阶段分层；0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3560,7 +3801,8 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3610,7 +3852,8 @@
         "sparks",
         "charge",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3659,7 +3902,8 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -3688,6 +3932,12 @@
         "path": "src/fx/lightning/lightning-strike.js",
         "lines": "149",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/lightning-strike.js",
+        "lines": "19-245",
+        "note": "批量扫描：可辨识 4 个内部阶段（L184 if(t > 0.15 && t < S1) 时间窗绘制块；L193 if(t >= LEAD0 && t < S1) 时间窗绘制块；L219 if(next && next !== STROKES[0] && t > next.t - 0.06) 时间窗绘制块；L245 if(s && s.a < 0.4) 时间窗绘制块；L19 时间常量 TOP/RX/SY/REACH/LEAD0/STEPS/MEET）"
       }
     ],
     "standalonePlayable": true,
@@ -3708,6 +3958,14 @@
         "palette",
         "sparks",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L184 if(t > 0.15 && t < S1) 时间窗绘制块",
+        "L193 if(t >= LEAD0 && t < S1) 时间窗绘制块",
+        "L219 if(next && next !== STROKES[0] && t > next.t - 0.06) 时间窗绘制块",
+        "L245 if(s && s.a < 0.4) 时间窗绘制块",
+        "L19 时间常量 TOP/RX/SY/REACH/LEAD0/STEPS/MEET"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -3723,7 +3981,7 @@
     "sourcePath": "src/fx/lightning/plasma-ball.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -3737,6 +3995,12 @@
         "path": "src/fx/lightning/plasma-ball.js",
         "lines": "43",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/plasma-ball.js",
+        "lines": "43-101",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L43-101) 单入口，玻璃球/触须/底座连续绘制，无阶段守卫、无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -3757,9 +4021,10 @@
         "palette",
         "tendrils",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L43-101) 单入口，玻璃球/触须/底座连续绘制，无阶段守卫、无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3772,8 +4037,8 @@
     "sourcePath": "src/fx/lightning/spark-arc.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
-    "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "depth": "source",
+    "reason": "单一 纯函数 draw(p,t,o) 入口，但入口内部可辨识 4 个内部阶段（L53 if(climbing) 时间窗绘制块；L64 if(a < 2 / FPS) 时间窗绘制块；L69 if(t > P - 0.16) 时间窗绘制块；L94 if(climbing || a < 0.25) 时间窗绘制块；L20 时间常量 FPS/N/P/SNAP/H），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -3786,6 +4051,12 @@
         "path": "src/fx/lightning/spark-arc.js",
         "lines": "26",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/spark-arc.js",
+        "lines": "26-95",
+        "note": "人工复核：基线 54 条复核（规则候选阶段 4，人工回退 overall）：纯函数 draw(L26-95) 单入口，L53 climbing / L64 snap / L69 anticipation 是同一循环电弧（P=2s）的循环相位，循环相位不是内部阶段；棒材冷却/烟/火花均在 draw 内连续计算，无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -3806,9 +4077,10 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；阶段判据检测到 4 个候选时间窗（L53 if(climbing) 时间窗绘制块；L64 if(a < 2 / FPS) 时间窗绘制块；L69 if(t > P - 0.16) 时间窗绘制块；L94 if(climbing || a < 0.25) 时间窗绘制块；L20 时间常量 FPS/N/P/SNAP/H），但人工复核判定为并发构件/循环相位，不构成内部阶段 → 维持 overall；人工复核记录：基线 54 条复核（规则候选阶段 4，人工回退 overall）：纯函数 draw(L26-95) 单入口，L53 climbing / L64 snap / L69 anticipation 是同一循环电弧（P=2s）的循环相位，循环相位不是内部阶段；棒材冷却/烟/火花均在 draw 内连续计算，无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3821,7 +4093,7 @@
     "sourcePath": "src/fx/lightning/storm-cloud.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -3835,6 +4107,12 @@
         "path": "src/fx/lightning/storm-cloud.js",
         "lines": "101",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/storm-cloud.js",
+        "lines": "101-151",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L101-151) 单入口，云/雨/闪/落雷是同一循环天气系统（BOLT 事件每周期一次），阶段守卫 2<3、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -3857,9 +4135,10 @@
         "cloud",
         "rain",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L101-151) 单入口，云/雨/闪/落雷是同一循环天气系统（BOLT 事件每周期一次），阶段守卫 2<3、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3872,7 +4151,7 @@
     "sourcePath": "src/fx/lightning/tesla-coil.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -3886,6 +4165,12 @@
         "path": "src/fx/lightning/tesla-coil.js",
         "lines": "124",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/tesla-coil.js",
+        "lines": "124-205",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L124-205) 单入口，弧光 volley/strike 由 plan() 时间表驱动但同属一个连续电弧系统；阶段守卫 2<3、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -3908,9 +4193,10 @@
         "copper",
         "steel",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L124-205) 单入口，弧光 volley/strike 由 plan() 时间表驱动但同属一个连续电弧系统；阶段守卫 2<3、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -3937,6 +4223,12 @@
         "path": "src/fx/lightning/thunderclap.js",
         "lines": "97",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/thunderclap.js",
+        "lines": "43-137",
+        "note": "批量扫描：可辨识 4 个内部阶段（L109 if(a >= 0 && a < 0.07) 时间窗绘制块；L110 if(a >= 0 && a < 0.2) 时间窗绘制块；L129 if(u > 0 && u < 1) 时间窗绘制块；L137 if(a > 0.2 && a < 0.9) 时间窗绘制块；L43 时间常量 CLAP/CY）"
       }
     ],
     "standalonePlayable": true,
@@ -3958,6 +4250,14 @@
         "sparks",
         "reach",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L109 if(a >= 0 && a < 0.07) 时间窗绘制块",
+        "L110 if(a >= 0 && a < 0.2) 时间窗绘制块",
+        "L129 if(u > 0 && u < 1) 时间窗绘制块",
+        "L137 if(a > 0.2 && a < 0.9) 时间窗绘制块",
+        "L43 时间常量 CLAP/CY"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -3987,6 +4287,12 @@
         "path": "src/fx/lightning/zap-hit.js",
         "lines": "80",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/lightning/zap-hit.js",
+        "lines": "99-130",
+        "note": "批量扫描：可辨识 3 个内部阶段（L99 if(t < 0.32) 时间窗绘制块；L110 if(t >= SNAP && t < 0.45) 时间窗绘制块；L130 if(t >= SNAP) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -4006,6 +4312,12 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L99 if(t < 0.32) 时间窗绘制块",
+        "L110 if(t >= SNAP && t < 0.45) 时间窗绘制块",
+        "L130 if(t >= SNAP) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -4056,7 +4368,8 @@
         "fringe",
         "radius",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4105,7 +4418,8 @@
         "palette",
         "metal",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4155,7 +4469,8 @@
         "sparks",
         "radius",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4170,8 +4485,8 @@
     "sourcePath": "src/fx/scifi/glitch.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
-    "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "depth": "source",
+    "reason": "单一 纯函数 draw(p,t,o) 入口，但入口内部可辨识 3 个内部阶段（L104 if(burst) 时间窗绘制块；L123 if(burst) 时间窗绘制块；L128 if(Math.abs(bar - (A.y + A.h / 2)) < A.h / 2 + 3) 时间窗绘制块），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -4184,6 +4499,12 @@
         "path": "src/fx/scifi/glitch.js",
         "lines": "46",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/scifi/glitch.js",
+        "lines": "46-129",
+        "note": "人工复核：基线 54 条复核（规则候选阶段 3，人工回退 overall）：纯函数 draw(L46-129) 单入口，L104/L123 的 burst 守卫是 BURSTS 时间表（L21 起）驱动的周期性信号破裂调制；角色本体/撕裂/RGB 分离共用同一绘制与状态，无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -4203,9 +4524,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；阶段判据检测到 3 个候选时间窗（L104 if(burst) 时间窗绘制块；L123 if(burst) 时间窗绘制块；L128 if(Math.abs(bar - (A.y + A.h / 2)) < A.h / 2 + 3) 时间窗绘制块），但人工复核判定为并发构件/循环相位，不构成内部阶段 → 维持 overall；人工复核记录：基线 54 条复核（规则候选阶段 3，人工回退 overall）：纯函数 draw(L46-129) 单入口，L104/L123 的 burst 守卫是 BURSTS 时间表（L21 起）驱动的周期性信号破裂调制；角色本体/撕裂/RGB 分离共用同一绘制与状态，无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -4218,7 +4540,7 @@
     "sourcePath": "src/fx/scifi/hologram.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -4232,6 +4554,12 @@
         "path": "src/fx/scifi/hologram.js",
         "lines": "32",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/scifi/hologram.js",
+        "lines": "32-139",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L32-139) 单入口，L34 的 GLITCHES 窗口是周期性全息闪烁调制，主体为同一投影视觉；无阶段守卫（1<3）、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -4253,9 +4581,10 @@
         "metal",
         "split",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L32-139) 单入口，L34 的 GLITCHES 窗口是周期性全息闪烁调制，主体为同一投影视觉；无阶段守卫（1<3）、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -4268,7 +4597,7 @@
     "sourcePath": "src/fx/scifi/jetpack.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -4282,6 +4611,12 @@
         "path": "src/fx/scifi/jetpack.js",
         "lines": "69",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/scifi/jetpack.js",
+        "lines": "69-110",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L69-110) 单入口，双推进器为镜像循环 + Ghosts 尾迹，同一连续视觉；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -4303,9 +4638,10 @@
         "metal",
         "length",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L69-110) 单入口，双推进器为镜像循环 + Ghosts 尾迹，同一连续视觉；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -4318,7 +4654,7 @@
     "sourcePath": "src/fx/scifi/laser-grid.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -4332,6 +4668,12 @@
         "path": "src/fx/scifi/laser-grid.js",
         "lines": "107",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/scifi/laser-grid.js",
+        "lines": "107-159",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L107-159) 单入口，光束/尘埃/焦痕连续计算（beams(t) 驱动），无阶段窗口、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -4352,9 +4694,10 @@
         "palette",
         "metal",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L107-159) 单入口，光束/尘埃/焦痕连续计算（beams(t) 驱动），无阶段窗口、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -4366,9 +4709,9 @@
     "style": "pixel",
     "sourcePath": "src/fx/scifi/scanner.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-    "category": "overall",
-    "depth": "batch",
-    "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "category": "layered",
+    "depth": "source",
+    "reason": "单一 纯函数 draw(p,t,o) 入口，但入口内部可辨识 5 个内部阶段（L88 if(vis > 0) 时间窗绘制块；L95 if(lk >= 0 && lk < 1) 时间窗绘制块；L104 if(t > SCAN0) 时间窗绘制块；L112 if(t > SCAN0 && t < SCAN1) 时间窗绘制块；L129 if(vis > 0 && lead > 0) 时间窗绘制块；L33 时间常量 D/LOCK/SCAN0/SCAN1/DONE/LET），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -4379,8 +4722,14 @@
       {
         "kind": "static",
         "path": "src/fx/scifi/scanner.js",
-        "lines": "81",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+        "lines": "33-129",
+        "note": "批量扫描：可辨识 5 个内部阶段（L88 if(vis > 0) 时间窗绘制块；L95 if(lk >= 0 && lk < 1) 时间窗绘制块；L104 if(t > SCAN0) 时间窗绘制块；L112 if(t > SCAN0 && t < SCAN1) 时间窗绘制块；L129 if(vis > 0 && lead > 0) 时间窗绘制块；L33 时间常量 D/LOCK/SCAN0/SCAN1/DONE/LET）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/scifi/scanner.js",
+        "lines": "81-146",
+        "note": "人工复核：基线 54 条复核（点名项）：纯函数 draw(L81-146) 单入口但内部 5 个可辨识阶段——锁定括号 L84-92（L85 lock/L86 vis）、锁定闪光框 L93-101（lk∈[0,1)，0.3s 窗口）、轮廓逐行冷却 L102-110（t>SCAN0 的 scanT 行时间窗）、扫描线 L111-126（t∈SCAN0..SCAN1）、读数 panel L127-144（leader/百分比/OK，L128-144）；时间常量 L33（LOCK/SCAN0/SCAN1/DONE/LET）驱动；共用同一 draw 入口与 ghosts 状态，子件不能单独实例化 → layered"
       }
     ],
     "standalonePlayable": true,
@@ -4400,9 +4749,18 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 5,
+      "stageEvidence": [
+        "L88 if(vis > 0) 时间窗绘制块",
+        "L95 if(lk >= 0 && lk < 1) 时间窗绘制块",
+        "L104 if(t > SCAN0) 时间窗绘制块",
+        "L112 if(t > SCAN0 && t < SCAN1) 时间窗绘制块",
+        "L129 if(vis > 0 && lead > 0) 时间窗绘制块",
+        "L33 时间常量 D/LOCK/SCAN0/SCAN1/DONE/LET"
       ]
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：5 个可辨识阶段（L88 if(vis > 0) 时间窗绘制块；L95 if(lk >= 0 && lk < 1) 时间窗绘制块；L104 if(t > SCAN0) 时间窗绘制块；L112 if(t > SCAN0 && t < SCAN1) 时间窗绘制块；L129 if(vis > 0 && lead > 0) 时间窗绘制块；L33 时间常量 D/LOCK/SCAN0/SCAN1/DONE/LET）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：基线 54 条复核（点名项）：纯函数 draw(L81-146) 单入口但内部 5 个可辨识阶段——锁定括号 L84-92（L85 lock/L86 vis）、锁定闪光框 L93-101（lk∈[0,1)，0.3s 窗口）、轮廓逐行冷却 L102-110（t>SCAN0 的 scanT 行时间窗）、扫描线 L111-126（t∈SCAN0..SCAN1）、读数 panel L127-144（leader/百分比/OK，L128-144）；时间常量 L33（LOCK/SCAN0/SCAN1/DONE/LET）驱动；共用同一 draw 入口与 ghosts 状态，子件不能单独实例化 → layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -4449,7 +4807,8 @@
         "palette",
         "metal",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4499,7 +4858,8 @@
         "hull",
         "stone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4548,7 +4908,8 @@
         "palette",
         "width",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4596,7 +4957,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4645,7 +5007,8 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4694,7 +5057,8 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4743,7 +5107,8 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4792,7 +5157,8 @@
         "palette",
         "stone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4821,6 +5187,12 @@
         "path": "src/fx/melee/heavy-cleave.js",
         "lines": "138",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/melee/heavy-cleave.js",
+        "lines": "46-199",
+        "note": "批量扫描：可辨识 4 个内部阶段（L160 if(t < RAISE + 0.03) 时间窗绘制块；L165 if(q >= 0) 时间窗绘制块；L188 if(t > RAISE && t < HIT + 0.05) 时间窗绘制块；L199 if(q >= 0 && q < 0.2) 时间窗绘制块；L46,49 时间常量 RAISE/HOLD/TRAIL）"
       }
     ],
     "standalonePlayable": true,
@@ -4841,6 +5213,14 @@
         "palette",
         "stone",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L160 if(t < RAISE + 0.03) 时间窗绘制块",
+        "L165 if(q >= 0) 时间窗绘制块",
+        "L188 if(t > RAISE && t < HIT + 0.05) 时间窗绘制块",
+        "L199 if(q >= 0 && q < 0.2) 时间窗绘制块",
+        "L46,49 时间常量 RAISE/HOLD/TRAIL"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -4889,7 +5269,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4939,7 +5320,8 @@
         "sparks",
         "stone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -4968,6 +5350,12 @@
         "path": "src/fx/melee/spin-slash.js",
         "lines": "139",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/melee/spin-slash.js",
+        "lines": "146-153",
+        "note": "批量扫描：可辨识 3 个内部阶段（L146 if(t < 0.06) 时间窗绘制块；L151 if(g > 0 && g < 0.24) 时间窗绘制块；L153 if(t < SW + 0.05) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -4989,6 +5377,12 @@
         "sparks",
         "radius",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L146 if(t < 0.06) 时间窗绘制块",
+        "L151 if(g > 0 && g < 0.24) 时间窗绘制块",
+        "L153 if(t < SW + 0.05) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -5017,7 +5411,13 @@
         "kind": "static",
         "path": "src/fx/melee/sword-slash.js",
         "lines": "98",
-        "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器；人工复核：逐条读源码：create() 单入口，仅 1 个 new Particles；draw 内连续两次 drawSlash（主刀光+回声）但都是同一函数内的绘制，不是独立入口 → overall"
+        "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/melee/sword-slash.js",
+        "lines": "98-137",
+        "note": "人工复核：基线 54 条复核：create(L98-137) 单入口，drawSlash 主刀光 A + 回声 E（L125-126）是同一 helper 的两组参数（同函数内连续调用），tip glint L129/L131 为窗口叠加；仅 1 个 Particles、无 drawBack，规则候选阶段 2<3 → 维持 overall"
       }
     ],
     "standalonePlayable": true,
@@ -5039,9 +5439,10 @@
         "sparks",
         "radius",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：逐条读源码：create() 单入口，仅 1 个 new Particles；draw 内连续两次 drawSlash（主刀光+回声）但都是同一函数内的绘制，不是独立入口 → overall",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：create(L98-137) 单入口，drawSlash 主刀光 A + 回声 E（L125-126）是同一 helper 的两组参数（同函数内连续调用），tip glint L129/L131 为窗口叠加；仅 1 个 Particles、无 drawBack，规则候选阶段 2<3 → 维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5068,6 +5469,12 @@
         "path": "src/fx/melee/thrust.js",
         "lines": "63",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/melee/thrust.js",
+        "lines": "43-125",
+        "note": "批量扫描：可辨识 3 个内部阶段（L98 if(t < 0.05) 时间窗绘制块；L118 if(t < OUT + HOLD + PULL) 时间窗绘制块；L125 if(q >= 0 && q < 0.2) 时间窗绘制块；L43,44 时间常量 OUT/HOLD/PULL）"
       }
     ],
     "standalonePlayable": true,
@@ -5089,9 +5496,16 @@
         "sparks",
         "reach",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L98 if(t < 0.05) 时间窗绘制块",
+        "L118 if(t < OUT + HOLD + PULL) 时间窗绘制块",
+        "L125 if(q >= 0 && q < 0.2) 时间窗绘制块",
+        "L43,44 时间常量 OUT/HOLD/PULL"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L98 if(t < 0.05) 时间窗绘制块；L118 if(t < OUT + HOLD + PULL) 时间窗绘制块；L125 if(q >= 0 && q < 0.2) 时间窗绘制块；L43,44 时间常量 OUT/HOLD/PULL）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5118,6 +5532,12 @@
         "path": "src/fx/melee/uppercut.js",
         "lines": "46",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/melee/uppercut.js",
+        "lines": "81-106",
+        "note": "批量扫描：可辨识 5 个内部阶段（L81 if(u > 0 && u < 0.16) 时间窗绘制块；L86 if(u > 0 && u < A.sweep + 0.06) 时间窗绘制块；L92 if(q >= 0 && q < 0.36) 时间窗绘制块；L101 if(q >= 0.02 && q < 0.24) 时间窗绘制块；L106 if(q >= 0.02 && q < 0.2) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5139,9 +5559,17 @@
         "outline",
         "sparks",
         "seed"
+      ],
+      "stages": 5,
+      "stageEvidence": [
+        "L81 if(u > 0 && u < 0.16) 时间窗绘制块",
+        "L86 if(u > 0 && u < A.sweep + 0.06) 时间窗绘制块",
+        "L92 if(q >= 0 && q < 0.36) 时间窗绘制块",
+        "L101 if(q >= 0.02 && q < 0.24) 时间窗绘制块",
+        "L106 if(q >= 0.02 && q < 0.2) 时间窗绘制块"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：5 个可辨识阶段（L81 if(u > 0 && u < 0.16) 时间窗绘制块；L86 if(u > 0 && u < A.sweep + 0.06) 时间窗绘制块；L92 if(q >= 0 && q < 0.36) 时间窗绘制块；L101 if(q >= 0.02 && q < 0.24) 时间窗绘制块；L106 if(q >= 0.02 && q < 0.2) 时间窗绘制块）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5168,6 +5596,12 @@
         "path": "src/fx/melee/whip-crack.js",
         "lines": "49",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/melee/whip-crack.js",
+        "lines": "98-140",
+        "note": "批量扫描：可辨识 3 个内部阶段（L98 if(t < end) 时间窗绘制块；L130 if(q >= 0.02 && q < 0.2) 时间窗绘制块；L140 if(q >= 0 && q < 0.15) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5189,9 +5623,15 @@
         "sparks",
         "length",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L98 if(t < end) 时间窗绘制块",
+        "L130 if(q >= 0.02 && q < 0.2) 时间窗绘制块",
+        "L140 if(q >= 0 && q < 0.15) 时间窗绘制块"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L98 if(t < end) 时间窗绘制块；L130 if(q >= 0.02 && q < 0.2) 时间窗绘制块；L140 if(q >= 0 && q < 0.15) 时间窗绘制块）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5241,7 +5681,8 @@
         "clod",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -5270,6 +5711,12 @@
         "path": "src/fx/impacts/bullet-impact.js",
         "lines": "66",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/bullet-impact.js",
+        "lines": "72-93",
+        "note": "批量扫描：可辨识 3 个内部阶段（L72 if(fade > 0) 时间窗绘制块；L82 if(u >= 0 && u < 1) 时间窗绘制块；L93 if(pop > 0.02) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5291,6 +5738,12 @@
         "stone",
         "height",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L72 if(fade > 0) 时间窗绘制块",
+        "L82 if(u >= 0 && u < 1) 时间窗绘制块",
+        "L93 if(pop > 0.02) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -5320,6 +5773,12 @@
         "path": "src/fx/impacts/crit-hit.js",
         "lines": "43-44",
         "note": "批量扫描：3 个独立发射器构造点（Particles+Bits+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/crit-hit.js",
+        "lines": "86-107",
+        "note": "批量扫描：可辨识 3 个内部阶段（L86 if(t >= 0.03 && u < 1) 时间窗绘制块；L96 if(f > 0 && f < 1) 时间窗绘制块；L107 if(pop > 0.02) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5341,9 +5800,15 @@
         "height",
         "aim",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L86 if(t >= 0.03 && u < 1) 时间窗绘制块",
+        "L96 if(f > 0 && f < 1) 时间窗绘制块",
+        "L107 if(pop > 0.02) 时间窗绘制块"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L86 if(t >= 0.03 && u < 1) 时间窗绘制块；L96 if(f > 0 && f < 1) 时间窗绘制块；L107 if(pop > 0.02) 时间窗绘制块）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5370,6 +5835,12 @@
         "path": "src/fx/impacts/ground-slam.js",
         "lines": "134",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/ground-slam.js",
+        "lines": "153-160",
+        "note": "批量扫描：可辨识 3 个内部阶段（L153 if(t < 0.035) 时间窗绘制块；L158 if(t < 0.14) 时间窗绘制块；L160 if(H > 0) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5391,6 +5862,12 @@
         "stone",
         "reach",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L153 if(t < 0.035) 时间窗绘制块",
+        "L158 if(t < 0.14) 时间窗绘制块",
+        "L160 if(H > 0) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -5420,6 +5897,12 @@
         "path": "src/fx/impacts/heavy-landing.js",
         "lines": "101",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/heavy-landing.js",
+        "lines": "113-115",
+        "note": "批量扫描：可辨识 3 个内部阶段（L113 if(t < 0.035) 时间窗绘制块；L114 if(t < 0.07) 时间窗绘制块；L115 if(t < 0.12) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5440,6 +5923,12 @@
         "palette",
         "stone",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L113 if(t < 0.035) 时间窗绘制块",
+        "L114 if(t < 0.07) 时间窗绘制块",
+        "L115 if(t < 0.12) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -5468,7 +5957,13 @@
         "kind": "static",
         "path": "src/fx/impacts/hit-flash.js",
         "lines": "33",
-        "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器；人工复核：逐条读源码：create() 单入口，仅 1 个 new Lights（角色闪白/描边由 act.onBody 驱动）；无 drawBack → overall"
+        "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/hit-flash.js",
+        "lines": "33-102",
+        "note": "人工复核：基线 54 条复核：create(L33-102) 单入口，beat() 白色/红色/描边/冷却四段（BEATS L30-31、L53-56）是同一受击闪白的颜色衰减，burst（L78-86）与 hit lines（L88-97）为并发叠加；无 drawBack、仅 1 个 Lights → 单次闪白不成阶段，维持 overall"
       }
     ],
     "standalonePlayable": true,
@@ -5490,9 +5985,10 @@
         "lines",
         "side",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：逐条读源码：create() 单入口，仅 1 个 new Lights（角色闪白/描边由 act.onBody 驱动）；无 drawBack → overall",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：create(L33-102) 单入口，beat() 白色/红色/描边/冷却四段（BEATS L30-31、L53-56）是同一受击闪白的颜色衰减，burst（L78-86）与 hit lines（L88-97）为并发叠加；无 drawBack、仅 1 个 Lights → 单次闪白不成阶段，维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5540,7 +6036,8 @@
         "height",
         "aim",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -5554,9 +6051,9 @@
     "style": "pixel",
     "sourcePath": "src/fx/impacts/impact-frame.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-    "category": "overall",
-    "depth": "batch",
-    "reason": "单一 模拟型 create(o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "category": "layered",
+    "depth": "source",
+    "reason": "单一 模拟型 create(o) 入口，但入口内部可辨识 3 个内部阶段（L64 f=Math.floor(t…) 帧阶梯，阈值 2/3/4），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -5567,8 +6064,14 @@
       {
         "kind": "static",
         "path": "src/fx/impacts/impact-frame.js",
-        "lines": "29",
-        "note": "批量扫描：create(o) 单一实例入口"
+        "lines": "64",
+        "note": "批量扫描：可辨识 3 个内部阶段（L64 f=Math.floor(t…) 帧阶梯，阈值 2/3/4）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/impact-frame.js",
+        "lines": "29-75",
+        "note": "人工复核：基线 54 条复核（规则判 layered，人工确认）：create(L29-75) 预生成 8 帧掩码（L35-57）：f<4 为 ink/paper 爆裂帧（0-1 白、2-3 反色，inv=f===2||f===3 L67），f>=4 为纸色速度线拉出（L63-73 按 f 取掩码）；固定帧阶梯共 3 个可辨识阶段（白闪/反色/拉出），共用同一 shade 绘制入口、帧表预计算 → layered"
       }
     ],
     "standalonePlayable": true,
@@ -5589,9 +6092,13 @@
         "palette",
         "lines",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L64 f=Math.floor(t…) 帧阶梯，阈值 2/3/4"
       ]
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L64 f=Math.floor(t…) 帧阶梯，阈值 2/3/4）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：基线 54 条复核（规则判 layered，人工确认）：create(L29-75) 预生成 8 帧掩码（L35-57）：f<4 为 ink/paper 爆裂帧（0-1 白、2-3 反色，inv=f===2||f===3 L67），f>=4 为纸色速度线拉出（L63-73 按 f 取掩码）；固定帧阶梯共 3 个可辨识阶段（白闪/反色/拉出），共用同一 shade 绘制入口、帧表预计算 → layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5618,6 +6125,12 @@
         "path": "src/fx/impacts/parry.js",
         "lines": "21-22",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/impacts/parry.js",
+        "lines": "56-77",
+        "note": "批量扫描：可辨识 3 个内部阶段（L56 if(u >= 0 && u < 1) 时间窗绘制块；L63 if(t < 0.058) 时间窗绘制块；L77 if(pop > 0.02) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -5638,9 +6151,15 @@
         "palette",
         "height",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L56 if(u >= 0 && u < 1) 时间窗绘制块",
+        "L63 if(t < 0.058) 时间窗绘制块",
+        "L77 if(pop > 0.02) 时间窗绘制块"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L56 if(u >= 0 && u < 1) 时间窗绘制块；L63 if(t < 0.058) 时间窗绘制块；L77 if(pop > 0.02) 时间窗绘制块）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5687,7 +6206,8 @@
         "palette",
         "stone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -5736,7 +6256,8 @@
         "palette",
         "sparks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -5751,7 +6272,7 @@
     "sourcePath": "src/fx/projectiles/arrow.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -5765,6 +6286,12 @@
         "path": "src/fx/projectiles/arrow.js",
         "lines": "31",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/arrow.js",
+        "lines": "31-61",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L31-61) 单入口，箭体 + beat()/cycle 风痕连续发射；无阶段守卫（1<3）、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -5787,9 +6314,10 @@
         "steel",
         "wind",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L31-61) 单入口，箭体 + beat()/cycle 风痕连续发射；无阶段守卫（1<3）、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5802,7 +6330,7 @@
     "sourcePath": "src/fx/projectiles/bullet-tracer.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -5816,6 +6344,12 @@
         "path": "src/fx/projectiles/bullet-tracer.js",
         "lines": "27",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/bullet-tracer.js",
+        "lines": "27-73",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L27-73) 单入口，弹体/尾焰/烟/火花连续计算；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -5838,9 +6372,10 @@
         "length",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L27-73) 单入口，弹体/尾焰/烟/火花连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5889,7 +6424,8 @@
         "iron",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -5904,7 +6440,7 @@
     "sourcePath": "src/fx/projectiles/energy-disc.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -5918,6 +6454,12 @@
         "path": "src/fx/projectiles/energy-disc.js",
         "lines": "19",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/energy-disc.js",
+        "lines": "19-70",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L19-70) 单入口，锯齿盘面/电弧/火花连续计算；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -5940,9 +6482,10 @@
         "teeth",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L19-70) 单入口，锯齿盘面/电弧/火花连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -5990,7 +6533,8 @@
         "smoke",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6019,6 +6563,12 @@
         "path": "src/fx/projectiles/homing-missile.js",
         "lines": "113",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/homing-missile.js",
+        "lines": "146-167",
+        "note": "批量扫描：可辨识 3 个内部阶段（L146 if(t < FLY) 时间窗绘制块；L161 if(k >= 0 && k < 0.07) 时间窗绘制块；L167 if(k >= 0 && k < 0.3) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -6041,6 +6591,12 @@
         "smoke",
         "stone",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L146 if(t < FLY) 时间窗绘制块",
+        "L161 if(k >= 0 && k < 0.07) 时间窗绘制块",
+        "L167 if(k >= 0 && k < 0.3) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -6056,7 +6612,7 @@
     "sourcePath": "src/fx/projectiles/laser-bolt.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -6070,6 +6626,12 @@
         "path": "src/fx/projectiles/laser-bolt.js",
         "lines": "19",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/laser-bolt.js",
+        "lines": "19-57",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L19-57) 单入口，弹体/脉冲/尾焰连续计算；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -6090,9 +6652,10 @@
         "palette",
         "length",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L19-57) 单入口，弹体/脉冲/尾焰连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6140,7 +6703,8 @@
         "height",
         "reach",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6154,9 +6718,9 @@
     "style": "pixel",
     "sourcePath": "src/fx/projectiles/muzzle-pistol.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-    "category": "overall",
-    "depth": "batch",
-    "reason": "单一 模拟型 create(o) 入口，仅 1 个发射器且无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "category": "layered",
+    "depth": "source",
+    "reason": "单一 create(o) 入口，内部有 2 套独立粒子系统（new Particles 火星/余烬与 new Smoke 烟云，L29）及独立时间窗阶段（弹壳抛物线 L62、闪焰两帧 L64-67、光斑 L70-72）；共用同一入口/状态，子件不能单独实例化/调度（默认 emitter 口径只数 Particles/Bits/Lights/Blazes，漏计 Smoke，故人工改判 layered）",
     "evidence": [
       {
         "kind": "static",
@@ -6169,6 +6733,12 @@
         "path": "src/fx/projectiles/muzzle-pistol.js",
         "lines": "27",
         "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/muzzle-pistol.js",
+        "lines": "27-74",
+        "note": "人工复核：可辨识阶段 3：L29 create 内 2 套独立粒子系统 new Particles(L29) + new Smoke(L29)，各自 update/draw；L62 弹壳窗口 t<meta.duration + L64-67 闪焰两帧窗口 t<2*F1；L42-47 烟雾云 + L68 ps.draw 火星 + L70-72 光斑，各自独立生命周期；人工复核：基线 54 条复核（人工改判 layered）：create(L27-74) 单入口，但内部有 2 套独立粒子系统——new Particles（L29，火星/余烬）与 new Smoke（L29，烟云）——外加程序化闪焰两帧窗口 L64-67、弹壳抛物线窗口 L62、光斑 L70-72；共用同一入口/时间状态，子件不能单独实例化。默认 emitter 口径只数 Particles/Bits/Lights/Blazes，Smoke 未计入，故规则仅 2 个时间窗、漏判；据 CONTRACT「各自的发射器/阶段」人工改判 layered"
       }
     ],
     "standalonePlayable": true,
@@ -6191,9 +6761,15 @@
         "smoke",
         "height",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L29 create 内 2 套独立粒子系统 new Particles(L29) + new Smoke(L29)，各自 update/draw",
+        "L62 弹壳窗口 t<meta.duration + L64-67 闪焰两帧窗口 t<2*F1",
+        "L42-47 烟雾云 + L68 ps.draw 火星 + L70-72 光斑，各自独立生命周期"
       ]
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L29 create 内 2 套独立粒子系统 new Particles(L29) + new Smoke(L29)，各自 update/draw；L62 弹壳窗口 t<meta.duration + L64-67 闪焰两帧窗口 t<2*F1；L42-47 烟雾云 + L68 ps.draw 火星 + L70-72 光斑，各自独立生命周期）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：基线 54 条复核（人工改判 layered）：create(L27-74) 单入口，但内部有 2 套独立粒子系统——new Particles（L29，火星/余烬）与 new Smoke（L29，烟云）——外加程序化闪焰两帧窗口 L64-67、弹壳抛物线窗口 L62、光斑 L70-72；共用同一入口/时间状态，子件不能单独实例化。默认 emitter 口径只数 Particles/Bits/Lights/Blazes，Smoke 未计入，故规则仅 2 个时间窗、漏判；据 CONTRACT「各自的发射器/阶段」人工改判 layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6205,9 +6781,9 @@
     "style": "pixel",
     "sourcePath": "src/fx/projectiles/muzzle-shotgun.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-    "category": "overall",
-    "depth": "batch",
-    "reason": "单一 模拟型 create(o) 入口，仅 1 个发射器且无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "category": "layered",
+    "depth": "source",
+    "reason": "单一 模拟型 create(o) 入口，但入口内部可辨识 3 个内部阶段（L75 if(t > shell.t0 && t < meta.duration - 0.05) 时间窗绘制块；L83 if(t < 3 * F1) 时间窗绘制块；L88 if(t < 0.2) 时间窗绘制块），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -6218,8 +6794,14 @@
       {
         "kind": "static",
         "path": "src/fx/projectiles/muzzle-shotgun.js",
-        "lines": "39",
-        "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+        "lines": "75-88",
+        "note": "批量扫描：可辨识 3 个内部阶段（L75 if(t > shell.t0 && t < meta.duration - 0.05) 时间窗绘制块；L83 if(t < 3 * F1) 时间窗绘制块；L88 if(t < 0.2) 时间窗绘制块）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/muzzle-shotgun.js",
+        "lines": "39-105",
+        "note": "人工复核：基线 54 条复核（规则判 layered，人工确认）：create(L39-105) 单入口内部 3 个时间窗阶段——延迟抛壳 t∈[shell.t0=0.42, duration-0.05)（L75-80）、闪焰 3 帧 t<3*F1（L83-86）、弹丸流 t<0.2（L88-98）；另有持续烟雾/火星/光斑；同一入口共享 update 时间 t，不能单独调度 → layered"
       }
     ],
     "standalonePlayable": true,
@@ -6242,9 +6824,15 @@
         "shell",
         "height",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L75 if(t > shell.t0 && t < meta.duration - 0.05) 时间窗绘制块",
+        "L83 if(t < 3 * F1) 时间窗绘制块",
+        "L88 if(t < 0.2) 时间窗绘制块"
       ]
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L75 if(t > shell.t0 && t < meta.duration - 0.05) 时间窗绘制块；L83 if(t < 3 * F1) 时间窗绘制块；L88 if(t < 0.2) 时间窗绘制块）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：基线 54 条复核（规则判 layered，人工确认）：create(L39-105) 单入口内部 3 个时间窗阶段——延迟抛壳 t∈[shell.t0=0.42, duration-0.05)（L75-80）、闪焰 3 帧 t<3*F1（L83-86）、弹丸流 t<0.2（L88-98）；另有持续烟雾/火星/光斑；同一入口共享 update 时间 t，不能单独调度 → layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6256,9 +6844,9 @@
     "style": "pixel",
     "sourcePath": "src/fx/projectiles/muzzle-smg.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-    "category": "overall",
-    "depth": "batch",
-    "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "category": "layered",
+    "depth": "source",
+    "reason": "单一 纯函数 draw(p,t,o) 入口，但入口内部可辨识 6 个内部阶段（L37,41,59,65,73,85 shots(t, …) 以 6 组不同 life/window 参数重复调用），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -6269,8 +6857,14 @@
       {
         "kind": "static",
         "path": "src/fx/projectiles/muzzle-smg.js",
-        "lines": "32",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+        "lines": "37-85",
+        "note": "批量扫描：可辨识 6 个内部阶段（L37,41,59,65,73,85 shots(t, …) 以 6 组不同 life/window 参数重复调用）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/muzzle-smg.js",
+        "lines": "32-91",
+        "note": "人工复核：基线 54 条复核（点名项）：纯函数 draw(L32-91) 单入口，本地 helper shots()（L27-30，按 SHOTS 多发时间窗遍历）被 6 次以不同 life/window 参数调用——pop 光 L36-37（0.2s）、烟 L39-56（2.2s）、弹壳 L58-62（D）、闪焰 L64-70（2*F1）、火星 L72-82（0.3s）、光 L84-90（0.15s），构成 6 个可辨识阶段；时间常量 SHOTS/F1 L25；共用同一 draw 入口与时间状态 → layered"
       }
     ],
     "standalonePlayable": true,
@@ -6293,9 +6887,13 @@
         "smoke",
         "height",
         "seed"
+      ],
+      "stages": 6,
+      "stageEvidence": [
+        "L37,41,59,65,73,85 shots(t, …) 以 6 组不同 life/window 参数重复调用"
       ]
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：6 个可辨识阶段（L37,41,59,65,73,85 shots(t, …) 以 6 组不同 life/window 参数重复调用）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：基线 54 条复核（点名项）：纯函数 draw(L32-91) 单入口，本地 helper shots()（L27-30，按 SHOTS 多发时间窗遍历）被 6 次以不同 life/window 参数调用——pop 光 L36-37（0.2s）、烟 L39-56（2.2s）、弹壳 L58-62（D）、闪焰 L64-70（2*F1）、火星 L72-82（0.3s）、光 L84-90（0.15s），构成 6 个可辨识阶段；时间常量 SHOTS/F1 L25；共用同一 draw 入口与时间状态 → layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6308,7 +6906,7 @@
     "sourcePath": "src/fx/projectiles/plasma-shot.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -6322,6 +6920,12 @@
         "path": "src/fx/projectiles/plasma-shot.js",
         "lines": "24",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/plasma-shot.js",
+        "lines": "24-109",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L24-109) 单入口，等离子体/尾滴/电晕连续计算；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -6343,9 +6947,10 @@
         "size",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L24-109) 单入口，等离子体/尾滴/电晕连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6358,7 +6963,7 @@
     "sourcePath": "src/fx/projectiles/rocket.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -6372,6 +6977,12 @@
         "path": "src/fx/projectiles/rocket.js",
         "lines": "76",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/projectiles/rocket.js",
+        "lines": "76-133",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L76-133) 单入口，尾焰/烟/火花由 beat() 持续发射；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -6395,9 +7006,10 @@
         "smoke",
         "speed",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L76-133) 单入口，尾焰/烟/火花由 beat() 持续发射；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6445,7 +7057,8 @@
         "smoke",
         "coins",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6474,6 +7087,12 @@
         "path": "src/fx/spawn/disintegrate.js",
         "lines": "130",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/spawn/disintegrate.js",
+        "lines": "37-170",
+        "note": "批量扫描：可辨识 3 个内部阶段（L141 if(t < FLASH) 时间窗绘制块；L151 if(t >= FLASH - 0.1) 时间窗绘制块；L170 if(t >= P0 && f < 1.05) 时间窗绘制块；L37 时间常量 FLASH/CORE_Y）"
       }
     ],
     "standalonePlayable": true,
@@ -6495,6 +7114,13 @@
         "accent",
         "wind",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L141 if(t < FLASH) 时间窗绘制块",
+        "L151 if(t >= FLASH - 0.1) 时间窗绘制块",
+        "L170 if(t >= P0 && f < 1.05) 时间窗绘制块",
+        "L37 时间常量 FLASH/CORE_Y"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -6544,7 +7170,8 @@
         "palette",
         "ash",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6573,6 +7200,12 @@
         "path": "src/fx/spawn/egg-hatch.js",
         "lines": "207",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/spawn/egg-hatch.js",
+        "lines": "23-297",
+        "note": "批量扫描：可辨识 3 个内部阶段（L261 if(popped && q < 1.2 && !crumbled && g > 0.22) 时间窗绘制块；L285 if(!popped && g > 0) 时间窗绘制块；L297 if(popped && q < 0.9) 时间窗绘制块；L23 时间常量 POP/EH/ZY）"
       }
     ],
     "standalonePlayable": true,
@@ -6594,6 +7227,13 @@
         "glow",
         "speckle",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L261 if(popped && q < 1.2 && !crumbled && g > 0.22) 时间窗绘制块",
+        "L285 if(!popped && g > 0) 时间窗绘制块",
+        "L297 if(popped && q < 0.9) 时间窗绘制块",
+        "L23 时间常量 POP/EH/ZY"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -6643,7 +7283,8 @@
         "palette",
         "stars",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6672,6 +7313,12 @@
         "path": "src/fx/spawn/respawn-beam.js",
         "lines": "97",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/spawn/respawn-beam.js",
+        "lines": "139-173",
+        "note": "批量扫描：可辨识 4 个内部阶段（L139 if(sk > 0 && sk < 1) 时间窗绘制块；L150 if(t >= WRITE0 && t < DONE + 0.05) 时间窗绘制块；L168 if(fk > 0 && fk < 1) 时间窗绘制块；L173 if(w > 0.2) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -6692,6 +7339,13 @@
         "palette",
         "width",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L139 if(sk > 0 && sk < 1) 时间窗绘制块",
+        "L150 if(t >= WRITE0 && t < DONE + 0.05) 时间窗绘制块",
+        "L168 if(fk > 0 && fk < 1) 时间窗绘制块",
+        "L173 if(w > 0.2) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -6740,7 +7394,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6789,7 +7444,8 @@
         "palette",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6818,6 +7474,12 @@
         "path": "src/fx/spawn/spawn-portal.js",
         "lines": "205",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/spawn/spawn-portal.js",
+        "lines": "23-248",
+        "note": "批量扫描：可辨识 3 个内部阶段（L27-32 radius(t) 阶段函数 3 个返回分支；顶层另有 2 个时间窗绘制守卫（L235,248）；L23 时间常量 OPEN/BURST/SHUT/POP）"
       }
     ],
     "standalonePlayable": true,
@@ -6838,6 +7500,12 @@
         "palette",
         "width",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L27-32 radius(t) 阶段函数 3 个返回分支",
+        "顶层另有 2 个时间窗绘制守卫（L235,248）",
+        "L23 时间常量 OPEN/BURST/SHUT/POP"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -6889,7 +7557,8 @@
         "horn",
         "stone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -6904,7 +7573,7 @@
     "sourcePath": "src/fx/arcane/arcane-beam.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -6918,6 +7587,12 @@
         "path": "src/fx/arcane/arcane-beam.js",
         "lines": "41",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/arcane/arcane-beam.js",
+        "lines": "41-119",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L41-119) 单入口，光束/脉冲/发射端/末端连续计算（cycle 粒子）；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -6937,9 +7612,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L41-119) 单入口，光束/脉冲/发射端/末端连续计算（cycle 粒子）；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -6985,7 +7661,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7033,7 +7710,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7062,6 +7740,12 @@
         "path": "src/fx/arcane/blink-in.js",
         "lines": "83",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/arcane/blink-in.js",
+        "lines": "7-117",
+        "note": "批量扫描：可辨识 4 个内部阶段（L101 if(t >= LINE - 0.04 && t < LINE) 时间窗绘制块；L105 if(t >= LINE && t < LINE + GROW) 时间窗绘制块；L112 if(t >= LINE + GROW && t < ARRIVE) 时间窗绘制块；L117 if(t >= ARRIVE && t < ARRIVE + 0.42) 时间窗绘制块；L7 时间常量 LINE/GROW/OPEN）"
       }
     ],
     "standalonePlayable": true,
@@ -7081,6 +7765,14 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L101 if(t >= LINE - 0.04 && t < LINE) 时间窗绘制块",
+        "L105 if(t >= LINE && t < LINE + GROW) 时间窗绘制块",
+        "L112 if(t >= LINE + GROW && t < ARRIVE) 时间窗绘制块",
+        "L117 if(t >= ARRIVE && t < ARRIVE + 0.42) 时间窗绘制块",
+        "L7 时间常量 LINE/GROW/OPEN"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -7110,6 +7802,12 @@
         "path": "src/fx/arcane/blink-out.js",
         "lines": "80",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/arcane/blink-out.js",
+        "lines": "7-128",
+        "note": "批量扫描：可辨识 6 个内部阶段（L93 if(t < OUT) 时间窗绘制块；L105 if(t < OUT + 0.05) 时间窗绘制块；L108 if(t < OUT + SQUEEZE) 时间窗绘制块；L113 if(t < POP) 时间窗绘制块；L121 if(t >= POP && t < POP + 0.22) 时间窗绘制块；L128 if(t > POP && t < POP + 0.3) 时间窗绘制块；L7 时间常量 OUT/SQUEEZE/COLLAPSE）"
       }
     ],
     "standalonePlayable": true,
@@ -7129,6 +7827,16 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 6,
+      "stageEvidence": [
+        "L93 if(t < OUT) 时间窗绘制块",
+        "L105 if(t < OUT + 0.05) 时间窗绘制块",
+        "L108 if(t < OUT + SQUEEZE) 时间窗绘制块",
+        "L113 if(t < POP) 时间窗绘制块",
+        "L121 if(t >= POP && t < POP + 0.22) 时间窗绘制块",
+        "L128 if(t > POP && t < POP + 0.3) 时间窗绘制块",
+        "L7 时间常量 OUT/SQUEEZE/COLLAPSE"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -7177,7 +7885,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7225,7 +7934,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7275,7 +7985,8 @@
         "width",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7323,7 +8034,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7351,7 +8063,13 @@
         "kind": "static",
         "path": "src/fx/arcane/spell-charge.js",
         "lines": "73",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口；人工复核：逐条读源码：纯函数 draw 单入口（loop 1.6s），环/条纹/球体都由 cycle 与 _lib 辅助在 draw 内计算，无发射器实例、无 drawBack → overall"
+        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/arcane/spell-charge.js",
+        "lines": "73-133",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L73-133) 单入口（loop 1.6s），环/条纹/球体/电弧都由 cycle 与 _lib 辅助连续计算，无阶段窗口、无 drawBack、0 发射器 → 维持 overall"
       }
     ],
     "standalonePlayable": true,
@@ -7371,9 +8089,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：逐条读源码：纯函数 draw 单入口（loop 1.6s），环/条纹/球体都由 cycle 与 _lib 辅助在 draw 内计算，无发射器实例、无 drawBack → overall",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L73-133) 单入口（loop 1.6s），环/条纹/球体/电弧都由 cycle 与 _lib 辅助连续计算，无阶段窗口、无 drawBack、0 发射器 → 维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -7419,7 +8138,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7448,6 +8168,12 @@
         "path": "src/fx/arcane/time-stop.js",
         "lines": "145",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/arcane/time-stop.js",
+        "lines": "6-177",
+        "note": "批量扫描：可辨识 4 个内部阶段（L154 if(t < SHATTER) 时间窗绘制块；L163 if(t < 0.35) 时间窗绘制块；L170 if(t < SHATTER) 时间窗绘制块；L177 if(t >= SHATTER && t < SHATTER + 0.2) 时间窗绘制块；L6 时间常量 CY/RC/OPEN/FREEZE/CRACK/SHATTER）"
       }
     ],
     "standalonePlayable": true,
@@ -7467,6 +8193,14 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L154 if(t < SHATTER) 时间窗绘制块",
+        "L163 if(t < 0.35) 时间窗绘制块",
+        "L170 if(t < SHATTER) 时间窗绘制块",
+        "L177 if(t >= SHATTER && t < SHATTER + 0.2) 时间窗绘制块",
+        "L6 时间常量 CY/RC/OPEN/FREEZE/CRACK/SHATTER"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -7515,7 +8249,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7564,7 +8299,8 @@
         "palette",
         "radius",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7593,6 +8329,12 @@
         "path": "src/fx/holy/feather-burst.js",
         "lines": "71",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/holy/feather-burst.js",
+        "lines": "78-83",
+        "note": "批量扫描：可辨识 3 个内部阶段（L78 if(t < 0.07) 时间窗绘制块；L79 if(t < 0.25) 时间窗绘制块；L83 if(t < 0.2) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -7613,6 +8355,12 @@
         "palette",
         "glow",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L78 if(t < 0.07) 时间窗绘制块",
+        "L79 if(t < 0.25) 时间窗绘制块",
+        "L83 if(t < 0.2) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -7641,7 +8389,13 @@
         "kind": "static",
         "path": "src/fx/holy/halo.js",
         "lines": "28",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口；人工复核：逐条读源码：纯函数 draw 单入口，光环/尘埃均由 cycle+sparkle 在 draw 内计算，无发射器实例、无 drawBack → overall"
+        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/holy/halo.js",
+        "lines": "28-75",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L28-75) 单入口，光环/glint/尘埃均由 cycle+sparkle 在 draw 内连续计算；无发射器实例、无 drawBack，候选阶段 1<3 → 维持 overall"
       }
     ],
     "standalonePlayable": true,
@@ -7661,9 +8415,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：逐条读源码：纯函数 draw 单入口，光环/尘埃均由 cycle+sparkle 在 draw 内计算，无发射器实例、无 drawBack → overall",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L28-75) 单入口，光环/glint/尘埃均由 cycle+sparkle 在 draw 内连续计算；无发射器实例、无 drawBack，候选阶段 1<3 → 维持 overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -7709,7 +8464,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7758,7 +8514,8 @@
         "palette",
         "reach",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7807,7 +8564,8 @@
         "palette",
         "shafts",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7856,7 +8614,8 @@
         "palette",
         "ash",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -7885,6 +8644,12 @@
         "path": "src/fx/holy/smite.js",
         "lines": "130",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/holy/smite.js",
+        "lines": "17-175",
+        "note": "批量扫描：可辨识 5 个内部阶段（L138 if(t < HIT) 时间窗绘制块；L154 if(t > HIT + 0.04 && ai < 1) 时间窗绘制块；L163 if(t >= HIT && d < 1) 时间窗绘制块；L169 if(t >= HIT && t < HIT + 0.07) 时间窗绘制块；L175 if(t >= HIT && t < HIT + 0.25) 时间窗绘制块；L17 时间常量 TOP/SY/MARK/HIT）"
       }
     ],
     "standalonePlayable": true,
@@ -7905,6 +8670,15 @@
         "palette",
         "stone",
         "seed"
+      ],
+      "stages": 5,
+      "stageEvidence": [
+        "L138 if(t < HIT) 时间窗绘制块",
+        "L154 if(t > HIT + 0.04 && ai < 1) 时间窗绘制块",
+        "L163 if(t >= HIT && d < 1) 时间窗绘制块",
+        "L169 if(t >= HIT && t < HIT + 0.07) 时间窗绘制块",
+        "L175 if(t >= HIT && t < HIT + 0.25) 时间窗绘制块",
+        "L17 时间常量 TOP/SY/MARK/HIT"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -7920,7 +8694,7 @@
     "sourcePath": "src/fx/holy/sunburst.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -7934,6 +8708,12 @@
         "path": "src/fx/holy/sunburst.js",
         "lines": "35",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/holy/sunburst.js",
+        "lines": "35-69",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L35-69) 单入口，核心/射线/glint/尘埃由 cycle 与逐像素计算连续生成；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -7954,9 +8734,10 @@
         "palette",
         "rays",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L35-69) 单入口，核心/射线/glint/尘埃由 cycle 与逐像素计算连续生成；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -8003,7 +8784,8 @@
         "palette",
         "rock",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8032,6 +8814,12 @@
         "path": "src/fx/shadow/curse.js",
         "lines": "196",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/shadow/curse.js",
+        "lines": "38-228",
+        "note": "批量扫描：可辨识 3 个内部阶段（L204 if(A && flood > 0 && ebb > 0) 时间窗绘制块；L222 if(t < STAMP) 时间窗绘制块；L228 if(t >= STAMP && t < BREAK) 时间窗绘制块；L38,62 时间常量 SY/STAMP/CRACK/BREAK/SW/SH）"
       }
     ],
     "standalonePlayable": true,
@@ -8052,6 +8840,13 @@
         "palette",
         "bone",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L204 if(A && flood > 0 && ebb > 0) 时间窗绘制块",
+        "L222 if(t < STAMP) 时间窗绘制块",
+        "L228 if(t >= STAMP && t < BREAK) 时间窗绘制块",
+        "L38,62 时间常量 SY/STAMP/CRACK/BREAK/SW/SH"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -8081,6 +8876,12 @@
         "path": "src/fx/shadow/dark-explosion.js",
         "lines": "246",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/shadow/dark-explosion.js",
+        "lines": "21-303",
+        "note": "批量扫描：可辨识 4 个内部阶段（L258 if(t < REL) 时间窗绘制块；L270 if(fu >= 0 && fu < 1) 时间窗绘制块；L297 if(pu >= 0 && pu < 1) 时间窗绘制块；L303 if(sr > 1) 时间窗绘制块；L21 时间常量 Y/REL/BURN/POP）"
       }
     ],
     "standalonePlayable": true,
@@ -8100,6 +8901,14 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L258 if(t < REL) 时间窗绘制块",
+        "L270 if(fu >= 0 && fu < 1) 时间窗绘制块",
+        "L297 if(pu >= 0 && pu < 1) 时间窗绘制块",
+        "L303 if(sr > 1) 时间窗绘制块",
+        "L21 时间常量 Y/REL/BURN/POP"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -8149,7 +8958,8 @@
         "palette",
         "pearl",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8197,7 +9007,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8245,7 +9056,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8294,7 +9106,8 @@
         "palette",
         "dark",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8343,7 +9156,8 @@
         "palette",
         "bone",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8391,7 +9205,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8439,7 +9254,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8488,7 +9304,8 @@
         "palette",
         "soul",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8536,7 +9353,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8584,7 +9402,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8613,6 +9432,12 @@
         "path": "src/fx/status/burning.js",
         "lines": "74",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/status/burning.js",
+        "lines": "34-126",
+        "note": "批量扫描：可辨识 3 个内部阶段（L93 if(ph < 0.034) 时间窗绘制块；L94 if(ph < 0.22) 时间窗绘制块；L126 if(ph < 0.3) 时间窗绘制块；L34 时间常量 D/TICK/WIND）"
       }
     ],
     "standalonePlayable": true,
@@ -8634,6 +9459,13 @@
         "char",
         "smoke",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L93 if(ph < 0.034) 时间窗绘制块",
+        "L94 if(ph < 0.22) 时间窗绘制块",
+        "L126 if(ph < 0.3) 时间窗绘制块",
+        "L34 时间常量 D/TICK/WIND"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -8682,7 +9514,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8731,7 +9564,8 @@
         "palette",
         "marks",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8779,7 +9613,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8808,6 +9643,12 @@
         "path": "src/fx/status/frozen.js",
         "lines": "98",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/status/frozen.js",
+        "lines": "118-160",
+        "note": "批量扫描：可辨识 3 个内部阶段（L118 if(u < grow) 时间窗绘制块；L155 if(ph < 0.5) 时间窗绘制块；L160 if(ph < 0.25) 时间窗绘制块）"
       }
     ],
     "standalonePlayable": true,
@@ -8827,6 +9668,12 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L118 if(u < grow) 时间窗绘制块",
+        "L155 if(ph < 0.5) 时间窗绘制块",
+        "L160 if(ph < 0.25) 时间窗绘制块"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -8876,7 +9723,8 @@
         "palette",
         "dust",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8924,7 +9772,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -8973,7 +9822,8 @@
         "palette",
         "veins",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9023,7 +9873,8 @@
         "heat",
         "steam",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9038,7 +9889,7 @@
     "sourcePath": "src/fx/status/sleep.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -9052,6 +9903,12 @@
         "path": "src/fx/status/sleep.js",
         "lines": "57",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/status/sleep.js",
+        "lines": "57-102",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L57-102) 单入口，闭眼/呼吸光/Z 字（NZ 循环 L77-101）/梦尘连续计算；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -9071,9 +9928,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L57-102) 单入口，闭眼/呼吸光/Z 字（NZ 循环 L77-101）/梦尘连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -9100,6 +9958,12 @@
         "path": "src/fx/status/slowed.js",
         "lines": "78",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/status/slowed.js",
+        "lines": "25-34",
+        "note": "批量扫描：可辨识 3 个内部阶段（L28-34 hand(t) 阶段函数 3 个返回分支；L25 时间常量 D/TICKS）"
       }
     ],
     "standalonePlayable": true,
@@ -9119,6 +9983,11 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L28-34 hand(t) 阶段函数 3 个返回分支",
+        "L25 时间常量 D/TICKS"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -9169,7 +10038,8 @@
         "birds",
         "beak",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9217,7 +10087,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9246,6 +10117,12 @@
         "path": "src/fx/nature/boulder.js",
         "lines": "102",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/nature/boulder.js",
+        "lines": "25-136",
+        "note": "批量扫描：可辨识 3 个内部阶段（L119 if(t < tHit) 时间窗绘制块；L131 if(e >= 0 && e < 0.07) 时间窗绘制块；L136 if(e >= 0 && e < 0.14) 时间窗绘制块；L25 时间常量 VX/VY/G）"
       }
     ],
     "standalonePlayable": true,
@@ -9267,6 +10144,13 @@
         "sparks",
         "size",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L119 if(t < tHit) 时间窗绘制块",
+        "L131 if(e >= 0 && e < 0.07) 时间窗绘制块",
+        "L136 if(e >= 0 && e < 0.14) 时间窗绘制块",
+        "L25 时间常量 VX/VY/G"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -9296,6 +10180,12 @@
         "path": "src/fx/nature/earth-spike.js",
         "lines": "177",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/nature/earth-spike.js",
+        "lines": "25-219",
+        "note": "批量扫描：可辨识 3 个内部阶段（L195 if(t < UP + 0.02) 时间窗绘制块；L214 if(leak > 0) 时间窗绘制块；L219 if(e > 0 && e < 0.2) 时间窗绘制块；L25 时间常量 UP/RISE/CRACK/SPLIT/FALL/SINK）"
       }
     ],
     "standalonePlayable": true,
@@ -9317,6 +10207,13 @@
         "glow",
         "height",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L195 if(t < UP + 0.02) 时间窗绘制块",
+        "L214 if(leak > 0) 时间窗绘制块",
+        "L219 if(e > 0 && e < 0.2) 时间窗绘制块",
+        "L25 时间常量 UP/RISE/CRACK/SPLIT/FALL/SINK"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -9367,7 +10264,8 @@
         "petal",
         "heart",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9416,7 +10314,8 @@
         "palette",
         "leaves",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9465,7 +10364,8 @@
         "palette",
         "spread",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9515,7 +10415,8 @@
         "glow",
         "reach",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9564,7 +10465,8 @@
         "palette",
         "glow",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9614,7 +10516,8 @@
         "cap",
         "stem",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9665,7 +10568,8 @@
         "soil",
         "count",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9716,7 +10620,8 @@
         "leaves",
         "height",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9766,7 +10671,8 @@
         "sheen",
         "width",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9795,6 +10701,12 @@
         "path": "src/fx/nature/vine-whip.js",
         "lines": "164",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/nature/vine-whip.js",
+        "lines": "25-194",
+        "note": "批量扫描：可辨识 3 个内部阶段（L178 if(t > LASH + 0.04 && t < CRACK + 0.1) 时间窗绘制块；L191 if(lk > 0) 时间窗绘制块；L194 if(e >= 0 && e < 0.12) 时间窗绘制块；L25 时间常量 N/LASH）"
       }
     ],
     "standalonePlayable": true,
@@ -9816,6 +10728,13 @@
         "thorn",
         "soil",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L178 if(t > LASH + 0.04 && t < CRACK + 0.1) 时间窗绘制块",
+        "L191 if(lk > 0) 时间窗绘制块",
+        "L194 if(e >= 0 && e < 0.12) 时间窗绘制块",
+        "L25 时间常量 N/LASH"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -9831,7 +10750,7 @@
     "sourcePath": "src/fx/weather/aurora.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -9845,6 +10764,12 @@
         "path": "src/fx/weather/aurora.js",
         "lines": "64",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/weather/aurora.js",
+        "lines": "64-105",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L64-105) 单入口，星空/极光帘/光线由场函数逐帧连续生成；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -9865,9 +10790,10 @@
         "palette",
         "upper",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L64-105) 单入口，星空/极光帘/光线由场函数逐帧连续生成；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -9913,7 +10839,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9961,7 +10888,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -9976,7 +10904,7 @@
     "sourcePath": "src/fx/weather/clouds.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -9990,6 +10918,12 @@
         "path": "src/fx/weather/clouds.js",
         "lines": "32",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/weather/clouds.js",
+        "lines": "32-41",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L32-41) 单入口，月亮 + 三层云由 cloud() 连续绘制；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -10009,9 +10943,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L32-41) 单入口，月亮 + 三层云由 cloud() 连续绘制；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -10059,7 +10994,8 @@
         "reds",
         "golds",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10108,7 +11044,8 @@
         "palette",
         "grass",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10156,7 +11093,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10204,7 +11142,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10253,7 +11192,8 @@
         "palette",
         "density",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10268,7 +11208,7 @@
     "sourcePath": "src/fx/weather/shooting-stars.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -10282,6 +11222,12 @@
         "path": "src/fx/weather/shooting-stars.js",
         "lines": "37",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/weather/shooting-stars.js",
+        "lines": "37-40",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L37-40) 单入口，星空 + METEORS 数据表驱动的流星连续绘制（每颗自己的 t0/TRAIN），无绘制阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -10302,9 +11248,10 @@
         "palette",
         "sky",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L37-40) 单入口，星空 + METEORS 数据表驱动的流星连续绘制（每颗自己的 t0/TRAIN），无绘制阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -10350,7 +11297,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10399,7 +11347,8 @@
         "palette",
         "bolt",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10450,7 +11399,8 @@
         "title",
         "text",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10479,6 +11429,12 @@
         "path": "src/fx/ui/coin-collect.js",
         "lines": "113",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ui/coin-collect.js",
+        "lines": "19-159",
+        "note": "批量扫描：可辨识 4 个内部阶段（L124 if(t < POP + 0.02) 时间窗绘制块；L141 if(pk > 0 && pk < 1) 时间窗绘制块；L145 if(rk > 0 && rk < 1) 时间窗绘制块；L159 if(open > 0.04) 时间窗绘制块；L19,21 时间常量 POP/FOLD/CY/HX/HY/HW/HH）"
       }
     ],
     "standalonePlayable": true,
@@ -10500,6 +11456,14 @@
         "count",
         "from",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L124 if(t < POP + 0.02) 时间窗绘制块",
+        "L141 if(pk > 0 && pk < 1) 时间窗绘制块",
+        "L145 if(rk > 0 && rk < 1) 时间窗绘制块",
+        "L159 if(open > 0.04) 时间窗绘制块",
+        "L19,21 时间常量 POP/FOLD/CY/HX/HY/HW/HH"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -10529,6 +11493,12 @@
         "path": "src/fx/ui/combo-counter.js",
         "lines": "33",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ui/combo-counter.js",
+        "lines": "17-125",
+        "note": "批量扫描：可辨识 4 个内部阶段（L78 if(hk >= 0 && hk < 0.07) 时间窗绘制块；L87 if(rk > 0 && rk < 1) 时间窗绘制块；L111 if(a > 0) 时间窗绘制块；L125 if(g > 0 && g < 1) 时间窗绘制块；L17 时间常量 HIT/BEAT/OUT）"
       }
     ],
     "standalonePlayable": true,
@@ -10550,9 +11520,17 @@
         "count",
         "label",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L78 if(hk >= 0 && hk < 0.07) 时间窗绘制块",
+        "L87 if(rk > 0 && rk < 1) 时间窗绘制块",
+        "L111 if(a > 0) 时间窗绘制块",
+        "L125 if(g > 0 && g < 1) 时间窗绘制块",
+        "L17 时间常量 HIT/BEAT/OUT"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：4 个可辨识阶段（L78 if(hk >= 0 && hk < 0.07) 时间窗绘制块；L87 if(rk > 0 && rk < 1) 时间窗绘制块；L111 if(a > 0) 时间窗绘制块；L125 if(g > 0 && g < 1) 时间窗绘制块；L17 时间常量 HIT/BEAT/OUT）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -10598,7 +11576,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10649,7 +11628,8 @@
         "from",
         "word",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10678,6 +11658,12 @@
         "path": "src/fx/ui/crit-number.js",
         "lines": "81",
         "note": "批量扫描：3 个独立发射器构造点（Particles+Bits+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ui/crit-number.js",
+        "lines": "17-193",
+        "note": "批量扫描：可辨识 3 个内部阶段（L158 if(rk > 0 && rk < 1) 时间窗绘制块；L164 if(pu >= 1) 时间窗绘制块；L193 if(t < 0.12) 时间窗绘制块；L17 时间常量 FOLD/TAGOUT/POP/SX/NS/NY）"
       }
     ],
     "standalonePlayable": true,
@@ -10699,9 +11685,16 @@
         "text",
         "label",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L158 if(rk > 0 && rk < 1) 时间窗绘制块",
+        "L164 if(pu >= 1) 时间窗绘制块",
+        "L193 if(t < 0.12) 时间窗绘制块",
+        "L17 时间常量 FOLD/TAGOUT/POP/SX/NS/NY"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L158 if(rk > 0 && rk < 1) 时间窗绘制块；L164 if(pu >= 1) 时间窗绘制块；L193 if(t < 0.12) 时间窗绘制块；L17 时间常量 FOLD/TAGOUT/POP/SX/NS/NY）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -10732,6 +11725,12 @@
       {
         "kind": "static",
         "path": "src/fx/ui/damage-number.js",
+        "lines": "58-76",
+        "note": "批量扫描：可辨识 4 个内部阶段（L58 if(t < 0.07) 时间窗绘制块；L70 if(t < 0.16) 时间窗绘制块；L72 if(rk < 1) 时间窗绘制块；L76 if(out < 1) 时间窗绘制块）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ui/damage-number.js",
         "lines": "19",
         "note": "人工复核：逐条读源码：create() 单入口，内部 Particles+Lights 两个发射器 + 程序化数字本体；无 drawBack → layered"
       }
@@ -10754,9 +11753,16 @@
         "palette",
         "text",
         "seed"
+      ],
+      "stages": 4,
+      "stageEvidence": [
+        "L58 if(t < 0.07) 时间窗绘制块",
+        "L70 if(t < 0.16) 时间窗绘制块",
+        "L72 if(rk < 1) 时间窗绘制块",
+        "L76 if(out < 1) 时间窗绘制块"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；人工复核记录：逐条读源码：create() 单入口，内部 Particles+Lights 两个发射器 + 程序化数字本体；无 drawBack → layered",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：4 个可辨识阶段（L58 if(t < 0.07) 时间窗绘制块；L70 if(t < 0.16) 时间窗绘制块；L72 if(rk < 1) 时间窗绘制块；L76 if(out < 1) 时间窗绘制块）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：逐条读源码：create() 单入口，内部 Particles+Lights 两个发射器 + 程序化数字本体；无 drawBack → layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -10802,7 +11808,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10852,7 +11859,8 @@
         "from",
         "to",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10900,7 +11908,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -10929,6 +11938,12 @@
         "path": "src/fx/ui/level-up.js",
         "lines": "251",
         "note": "批量扫描：create 返回对象内的 drawBack(p) 方法（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ui/level-up.js",
+        "lines": "46-328",
+        "note": "批量扫描：可辨识 5 个内部阶段（L291 if(t < REL) 时间窗绘制块；L294 if(t < REL + 0.22) 时间窗绘制块；L318 if(shine !== null && shine > X0 && shine < right) 时间窗绘制块；L320 if(hold > 0) 时间窗绘制块；L328 if(g > 0 && g < 1) 时间窗绘制块；L46 时间常量 REL/RET/GONE/TY/LANDED/SHINE/EXIT）"
       }
     ],
     "standalonePlayable": true,
@@ -10949,6 +11964,15 @@
         "palette",
         "text",
         "seed"
+      ],
+      "stages": 5,
+      "stageEvidence": [
+        "L291 if(t < REL) 时间窗绘制块",
+        "L294 if(t < REL + 0.22) 时间窗绘制块",
+        "L318 if(shine !== null && shine > X0 && shine < right) 时间窗绘制块",
+        "L320 if(hold > 0) 时间窗绘制块",
+        "L328 if(g > 0 && g < 1) 时间窗绘制块",
+        "L46 时间常量 REL/RET/GONE/TY/LANDED/SHINE/EXIT"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -10978,6 +12002,12 @@
         "path": "src/fx/ui/quest-complete.js",
         "lines": "88",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/ui/quest-complete.js",
+        "lines": "22-154",
+        "note": "批量扫描：可辨识 3 个内部阶段（L127 if(shine !== null) 时间窗绘制块；L143 if(dk > 0 && pk < 0.08) 时间窗绘制块；L154 if(rk > 0 && rk < 1) 时间窗绘制块；L22 时间常量 L/BH/OPEN/TYPE/STEP/STAMP/SX/SY/POPSEAL/ROLL）"
       }
     ],
     "standalonePlayable": true,
@@ -10999,9 +12029,16 @@
         "ribbon",
         "text",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L127 if(shine !== null) 时间窗绘制块",
+        "L143 if(dk > 0 && pk < 0.08) 时间窗绘制块",
+        "L154 if(rk > 0 && rk < 1) 时间窗绘制块",
+        "L22 时间常量 L/BH/OPEN/TYPE/STEP/STAMP/SX/SY/POPSEAL/ROLL"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L127 if(shine !== null) 时间窗绘制块；L143 if(dk > 0 && pk < 0.08) 时间窗绘制块；L154 if(rk > 0 && rk < 1) 时间窗绘制块；L22 时间常量 L/BH/OPEN/TYPE/STEP/STAMP/SX/SY/POPSEAL/ROLL）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11049,7 +12086,8 @@
         "wood",
         "coins",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11097,7 +12135,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11112,8 +12151,8 @@
     "sourcePath": "src/fx/pickups/collect-burst.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
-    "reason": "单一 模拟型 create(o) 入口，仅 1 个发射器且无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "depth": "source",
+    "reason": "单一 模拟型 create(o) 入口，但入口内部可辨识 4 个内部阶段（L51 if(t < 0.07) 时间窗绘制块；L52 if(t < 0.16) 时间窗绘制块；L60 if(u1 < 1) 时间窗绘制块；L66 if(u2 > 0 && u2 < 1) 时间窗绘制块），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -11126,6 +12165,12 @@
         "path": "src/fx/pickups/collect-burst.js",
         "lines": "21",
         "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/pickups/collect-burst.js",
+        "lines": "21-88",
+        "note": "人工复核：基线 54 条复核（规则候选阶段 4，人工回退 overall）：create(L21-88) 单入口，L51 白闪（t<0.07）、L52 十字光（t<0.16）、L60 细环（u1）、L66 软环（u2）是同一拾取爆发在 0-0.5s 内互相重叠的并发构件，twinkles（L71-77，从 t=0 起）与 motes（L79-85，延迟 0.05-0.25）只是粒子生命周期；仅 1 个 Lights、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -11145,9 +12190,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；阶段判据检测到 4 个候选时间窗（L51 if(t < 0.07) 时间窗绘制块；L52 if(t < 0.16) 时间窗绘制块；L60 if(u1 < 1) 时间窗绘制块；L66 if(u2 > 0 && u2 < 1) 时间窗绘制块），但人工复核判定为并发构件/循环相位，不构成内部阶段 → 维持 overall；人工复核记录：基线 54 条复核（规则候选阶段 4，人工回退 overall）：create(L21-88) 单入口，L51 白闪（t<0.07）、L52 十字光（t<0.16）、L60 细环（u1）、L66 软环（u2）是同一拾取爆发在 0-0.5s 内互相重叠的并发构件，twinkles（L71-77，从 t=0 起）与 motes（L79-85，延迟 0.05-0.25）只是粒子生命周期；仅 1 个 Lights、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11193,7 +12239,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11241,7 +12288,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11289,7 +12337,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11337,7 +12386,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11385,7 +12435,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11433,7 +12484,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11481,7 +12533,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11529,7 +12582,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -11544,7 +12598,7 @@
     "sourcePath": "src/fx/transitions/blinds.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 模拟型 create(o) 入口，仅 1 个发射器且无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -11558,6 +12612,12 @@
         "path": "src/fx/transitions/blinds.js",
         "lines": "22",
         "note": "批量扫描：create(o) 单一实例入口 + 1 个发射器"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/blinds.js",
+        "lines": "37-93",
+        "note": "人工复核：基线 54 条复核：create(L22-93) 单入口，百叶窗闭合/打开由同一 angle() 机制（L16-20 两个分支）正反驱动，各叶片的 t 窗口在数据层；全屏过渡是同一 slat 视觉的镜像过程，无独立层/发射器（Particles 1 个）、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -11577,9 +12637,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：create(L22-93) 单入口，百叶窗闭合/打开由同一 angle() 机制（L16-20 两个分支）正反驱动，各叶片的 t 窗口在数据层；全屏过渡是同一 slat 视觉的镜像过程，无独立层/发射器（Particles 1 个）、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11631,7 +12692,8 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；人工复核记录：逐条读源码：create() 单入口，内部 3 个发射器实例（Particles 火焰/灰烬 + Lights）；全屏过渡靠 clipTo 直接改像素，无 drawBack → 按多发射器判 layered",
     "previewUrl": null,
@@ -11645,9 +12707,9 @@
     "style": "pixel",
     "sourcePath": "src/fx/transitions/crt-off.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-    "category": "overall",
-    "depth": "batch",
-    "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "category": "layered",
+    "depth": "source",
+    "reason": "单一 纯函数 draw(p,t,o) 入口，但入口内部可辨识 6 个内部阶段（L20-27 shape(t) 阶段函数 6 个返回分支；顶层另有 7 个时间窗绘制守卫（L31,43,44,45,57,72,86）；L17 时间常量 SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -11658,8 +12720,14 @@
       {
         "kind": "static",
         "path": "src/fx/transitions/crt-off.js",
-        "lines": "29",
-        "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+        "lines": "17-86",
+        "note": "批量扫描：可辨识 6 个内部阶段（L20-27 shape(t) 阶段函数 6 个返回分支；顶层另有 7 个时间窗绘制守卫（L31,43,44,45,57,72,86）；L17 时间常量 SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/crt-off.js",
+        "lines": "16-86",
+        "note": "人工复核：基线 54 条复核（点名项）：纯函数 draw(L29-87) 单入口但内部 6 个可辨识阶段——shape(t) 分段 L20-27（关屏挤压→线→点→黑场→亮线→开屏 6 个返回分支）、开灯暖机辉光 L31-39、压扁画面 L42-53、亮线/亮点 L55-70（dotPhase L56）、点余辉 L71-83、开点弹光 L84-86；时间常量 L17（SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1）；同一入口/状态，子件不能单独调度 → layered"
       }
     ],
     "standalonePlayable": true,
@@ -11679,9 +12747,15 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 6,
+      "stageEvidence": [
+        "L20-27 shape(t) 阶段函数 6 个返回分支",
+        "顶层另有 7 个时间窗绘制守卫（L31,43,44,45,57,72,86）",
+        "L17 时间常量 SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1"
       ]
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：6 个可辨识阶段（L20-27 shape(t) 阶段函数 6 个返回分支；顶层另有 7 个时间窗绘制守卫（L31,43,44,45,57,72,86）；L17 时间常量 SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度；人工复核记录：基线 54 条复核（点名项）：纯函数 draw(L29-87) 单入口但内部 6 个可辨识阶段——shape(t) 分段 L20-27（关屏挤压→线→点→黑场→亮线→开屏 6 个返回分支）、开灯暖机辉光 L31-39、压扁画面 L42-53、亮线/亮点 L55-70（dotPhase L56）、点余辉 L71-83、开点弹光 L84-86；时间常量 L17（SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1）；同一入口/状态，子件不能单独调度 → layered",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11694,7 +12768,7 @@
     "sourcePath": "src/fx/transitions/diamond-wipe.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -11708,6 +12782,12 @@
         "path": "src/fx/transitions/diamond-wipe.js",
         "lines": "34",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/diamond-wipe.js",
+        "lines": "34-88",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L34-88) 单入口，每颗钻石的 tin/tout 数据窗口（L28）驱动同一波次覆盖/揭开，两段是同一 lattice 机制的正反镜像；无独立绘制阶段/层、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -11727,9 +12807,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L34-88) 单入口，每颗钻石的 tin/tout 数据窗口（L28）驱动同一波次覆盖/揭开，两段是同一 lattice 机制的正反镜像；无独立绘制阶段/层、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11742,7 +12823,7 @@
     "sourcePath": "src/fx/transitions/glitch-wipe.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -11756,6 +12837,12 @@
         "path": "src/fx/transitions/glitch-wipe.js",
         "lines": "44",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/glitch-wipe.js",
+        "lines": "44-101",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L44-101) 单入口，每条带的 t0/t1、o0/o1 数据窗口（L26）由同一 tear() 机制驱动（L35-42），in/out 是同一撕裂过程的正反段；无独立绘制阶段/层、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -11776,9 +12863,10 @@
         "palette",
         "split",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L44-101) 单入口，每条带的 t0/t1、o0/o1 数据窗口（L26）由同一 tear() 机制驱动（L35-42），in/out 是同一撕裂过程的正反段；无独立绘制阶段/层、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11805,6 +12893,12 @@
         "path": "src/fx/transitions/iris.js",
         "lines": "19",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/iris.js",
+        "lines": "14-116",
+        "note": "批量扫描：可辨识 6 个内部阶段（L75 if(t < OPEN + 0.05 && !(t >= SHUT && t < POP && r <= 0)) 时间窗绘制块；L99 if(t >= SHUT && t < POP) 时间窗绘制块；L101 if(r > 0 && r < 80 && t < SHUT) 时间窗绘制块；L107 if(t > 0.08 && t < SNAP) 时间窗绘制块；L113 if(s > -0.06 && s < 0.22) 时间窗绘制块；L116 if(u >= 0 && u < 0.18) 时间窗绘制块；L14 时间常量 CLOSE/SNAP/SHUT/POP/OPEN/RW/GLO）"
       }
     ],
     "standalonePlayable": true,
@@ -11825,9 +12919,19 @@
         "palette",
         "focus",
         "seed"
+      ],
+      "stages": 6,
+      "stageEvidence": [
+        "L75 if(t < OPEN + 0.05 && !(t >= SHUT && t < POP && r <= 0)) 时间窗绘制块",
+        "L99 if(t >= SHUT && t < POP) 时间窗绘制块",
+        "L101 if(r > 0 && r < 80 && t < SHUT) 时间窗绘制块",
+        "L107 if(t > 0.08 && t < SNAP) 时间窗绘制块",
+        "L113 if(s > -0.06 && s < 0.22) 时间窗绘制块",
+        "L116 if(u >= 0 && u < 0.18) 时间窗绘制块",
+        "L14 时间常量 CLOSE/SNAP/SHUT/POP/OPEN/RW/GLO"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：6 个可辨识阶段（L75 if(t < OPEN + 0.05 && !(t >= SHUT && t < POP && r <= 0)) 时间窗绘制块；L99 if(t >= SHUT && t < POP) 时间窗绘制块；L101 if(r > 0 && r < 80 && t < SHUT) 时间窗绘制块；L107 if(t > 0.08 && t < SNAP) 时间窗绘制块；L113 if(s > -0.06 && s < 0.22) 时间窗绘制块；L116 if(u >= 0 && u < 0.18) 时间窗绘制块；L14 时间常量 CLOSE/SNAP/SHUT/POP/OPEN/RW/GLO）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11840,7 +12944,7 @@
     "sourcePath": "src/fx/transitions/pixel-dissolve.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -11854,6 +12958,12 @@
         "path": "src/fx/transitions/pixel-dissolve.js",
         "lines": "62",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/pixel-dissolve.js",
+        "lines": "62-106",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L62-106) 单入口，每个 block 的 tin/tout 数据窗口（L36-37）驱动同一 wink in/out 机制，无独立绘制阶段/层、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -11873,9 +12983,10 @@
       "options": [
         "palette",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L62-106) 单入口，每个 block 的 tin/tout 数据窗口（L36-37）驱动同一 wink in/out 机制，无独立绘制阶段/层、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11902,6 +13013,12 @@
         "path": "src/fx/transitions/shatter-wipe.js",
         "lines": "97-98",
         "note": "批量扫描：3 个独立发射器构造点（Particles+Bits+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/shatter-wipe.js",
+        "lines": "15-185",
+        "note": "批量扫描：可辨识 3 个内部阶段（L26-30 paneY(t) 阶段函数 3 个返回分支；顶层另有 1 个时间窗绘制守卫（L185）；L15 时间常量 LAND/CRACK/BREAK）"
       }
     ],
     "standalonePlayable": true,
@@ -11921,9 +13038,15 @@
       "options": [
         "palette",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L26-30 paneY(t) 阶段函数 3 个返回分支",
+        "顶层另有 1 个时间窗绘制守卫（L185）",
+        "L15 时间常量 LAND/CRACK/BREAK"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L26-30 paneY(t) 阶段函数 3 个返回分支；顶层另有 1 个时间窗绘制守卫（L185）；L15 时间常量 LAND/CRACK/BREAK）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11950,6 +13073,12 @@
         "path": "src/fx/transitions/slash-wipe.js",
         "lines": "30",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/slash-wipe.js",
+        "lines": "19-168",
+        "note": "批量扫描：可辨识 3 个内部阶段（L115 if(t < CUT + CSW + CHOLD + 0.02 || t < SLIP) 时间窗绘制块；L141 if(t >= SLIP) 时间窗绘制块；L168 if(u >= 0 && u < CSW + CHOLD + CTRAIL + 0.25) 时间窗绘制块；L19,21 时间常量 HALO/CUT/CSW/CHOLD/CTRAIL）"
       }
     ],
     "standalonePlayable": true,
@@ -11970,9 +13099,16 @@
         "palette",
         "sparks",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L115 if(t < CUT + CSW + CHOLD + 0.02 || t < SLIP) 时间窗绘制块",
+        "L141 if(t >= SLIP) 时间窗绘制块",
+        "L168 if(u >= 0 && u < CSW + CHOLD + CTRAIL + 0.25) 时间窗绘制块",
+        "L19,21 时间常量 HALO/CUT/CSW/CHOLD/CTRAIL"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L115 if(t < CUT + CSW + CHOLD + 0.02 || t < SLIP) 时间窗绘制块；L141 if(t >= SLIP) 时间窗绘制块；L168 if(u >= 0 && u < CSW + CHOLD + CTRAIL + 0.25) 时间窗绘制块；L19,21 时间常量 HALO/CUT/CSW/CHOLD/CTRAIL）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -11999,6 +13135,12 @@
         "path": "src/fx/transitions/star-iris.js",
         "lines": "30",
         "note": "批量扫描：2 个独立发射器构造点（Particles+Lights）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/transitions/star-iris.js",
+        "lines": "14-111",
+        "note": "批量扫描：可辨识 3 个内部阶段（L17-22 starAt(t) 阶段函数 3 个返回分支；顶层另有 4 个时间窗绘制守卫（L64,65,109,111）；L14 时间常量 CLOSE/OPEN0/OPEN1/RMAX/RW）"
       }
     ],
     "standalonePlayable": true,
@@ -12019,9 +13161,15 @@
         "palette",
         "focus",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L17-22 starAt(t) 阶段函数 3 个返回分支",
+        "顶层另有 4 个时间窗绘制守卫（L64,65,109,111）",
+        "L14 时间常量 CLOSE/OPEN0/OPEN1/RMAX/RW"
       ]
     },
-    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
+    "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）；内部拆层（阶段）：3 个可辨识阶段（L17-22 starAt(t) 阶段函数 3 个返回分支；顶层另有 4 个时间窗绘制守卫（L64,65,109,111）；L14 时间常量 CLOSE/OPEN0/OPEN1/RMAX/RW）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -12034,7 +13182,7 @@
     "sourcePath": "src/fx/critters/bat.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -12048,6 +13196,12 @@
         "path": "src/fx/critters/bat.js",
         "lines": "73",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/bat.js",
+        "lines": "73-106",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L73-106) 单入口，蝙蝠按 FRAMES 姿态帧与 at(t) 路径连续绘制，cycle 尘埃持续发射；无阶段窗口、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -12068,9 +13222,10 @@
         "palette",
         "eyes",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L73-106) 单入口，蝙蝠按 FRAMES 姿态帧与 at(t) 路径连续绘制，cycle 尘埃持续发射；无阶段窗口、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -12083,8 +13238,8 @@
     "sourcePath": "src/fx/critters/bird.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
-    "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
+    "depth": "source",
+    "reason": "单一 纯函数 draw(p,t,o) 入口，但入口内部可辨识 3 个内部阶段（L33-47 wing(t) 阶段函数 3 个返回分支；顶层另有 2 个时间窗绘制守卫（L106,117）；L21,32 时间常量 D/FLAPS/GLIDE），各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度",
     "evidence": [
       {
         "kind": "static",
@@ -12097,6 +13252,12 @@
         "path": "src/fx/critters/bird.js",
         "lines": "102",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/bird.js",
+        "lines": "102-125",
+        "note": "人工复核：基线 54 条复核（规则候选阶段 3，人工回退 overall）：纯函数 draw(L102-125) 单入口，wing(t)（L33-47）的 3 个 return 是拍翅循环的姿态插值（下扑/上收/滑翔），属同一翅膀动画的相位而非绘制阶段；羽毛/尾羽/粒子连续绘制，无 drawBack、0 发射器 → overall"
       }
     ],
     "standalonePlayable": true,
@@ -12117,9 +13278,10 @@
         "palette",
         "breast",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；阶段判据检测到 3 个候选时间窗（L33-47 wing(t) 阶段函数 3 个返回分支；顶层另有 2 个时间窗绘制守卫（L106,117）；L21,32 时间常量 D/FLAPS/GLIDE），但人工复核判定为并发构件/循环相位，不构成内部阶段 → 维持 overall；人工复核记录：基线 54 条复核（规则候选阶段 3，人工回退 overall）：纯函数 draw(L102-125) 单入口，wing(t)（L33-47）的 3 个 return 是拍翅循环的姿态插值（下扑/上收/滑翔），属同一翅膀动画的相位而非绘制阶段；羽毛/尾羽/粒子连续绘制，无 drawBack、0 发射器 → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -12132,7 +13294,7 @@
     "sourcePath": "src/fx/critters/butterfly.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -12146,6 +13308,12 @@
         "path": "src/fx/critters/butterfly.js",
         "lines": "121",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/butterfly.js",
+        "lines": "121-139",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L121-139) 单入口，翅膀 fold(t) 姿态 + 光尘 cycle 连续绘制；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -12166,9 +13334,10 @@
         "palette",
         "spots",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L121-139) 单入口，翅膀 fold(t) 姿态 + 光尘 cycle 连续绘制；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -12217,7 +13386,8 @@
         "iris",
         "hover",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -12232,7 +13402,7 @@
     "sourcePath": "src/fx/critters/fish-school.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -12246,6 +13416,12 @@
         "path": "src/fx/critters/fish-school.js",
         "lines": "86",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/fish-school.js",
+        "lines": "86-114",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L86-114) 单入口，鱼群/气泡/焦散连续计算；无阶段守卫、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -12266,9 +13442,10 @@
         "palette",
         "stripe",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L86-114) 单入口，鱼群/气泡/焦散连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -12317,7 +13494,8 @@
         "hover",
         "floor",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -12346,6 +13524,12 @@
         "path": "src/fx/critters/frog.js",
         "lines": "165",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/frog.js",
+        "lines": "21-140",
+        "note": "批量扫描：可辨识 3 个内部阶段（L48-57 fly(t) 阶段函数 3 个返回分支；顶层另有 2 个时间窗绘制守卫（L131,140）；L21,22 时间常量 D/T_UP/T_LAND/T_SNAP/T_BACK）"
       }
     ],
     "standalonePlayable": true,
@@ -12366,6 +13550,12 @@
         "palette",
         "belly",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L48-57 fly(t) 阶段函数 3 个返回分支",
+        "顶层另有 2 个时间窗绘制守卫（L131,140）",
+        "L21,22 时间常量 D/T_UP/T_LAND/T_SNAP/T_BACK"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -12415,7 +13605,8 @@
         "palette",
         "hover",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -12430,7 +13621,7 @@
     "sourcePath": "src/fx/critters/jellyfish.js",
     "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
     "category": "overall",
-    "depth": "batch",
+    "depth": "source",
     "reason": "单一 纯函数 draw(p,t,o) 入口，无独立发射器实例、无 drawBack 后层；内部无可独立实例化的阶段/子件，属整体特效",
     "evidence": [
       {
@@ -12444,6 +13635,12 @@
         "path": "src/fx/critters/jellyfish.js",
         "lines": "168",
         "note": "批量扫描：draw(p,t,o) 单一绘制入口"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/jellyfish.js",
+        "lines": "168-226",
+        "note": "人工复核：基线 54 条复核：纯函数 draw(L168-226) 单入口，钟体脉动（BEAT 周期）+ 触须/气泡连续绘制；两个气泡窗口属粒子生命周期而非绘制阶段（候选 2<3）、0 发射器、无 drawBack → overall"
       }
     ],
     "standalonePlayable": true,
@@ -12464,9 +13661,10 @@
         "palette",
         "glow",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
-    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）",
+    "notes": "无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）；人工复核记录：基线 54 条复核：纯函数 draw(L168-226) 单入口，钟体脉动（BEAT 周期）+ 触须/气泡连续绘制；两个气泡窗口属粒子生命周期而非绘制阶段（候选 2<3）、0 发射器、无 drawBack → overall",
     "previewUrl": null,
     "canonicalEffectId": null
   },
@@ -12493,6 +13691,12 @@
         "path": "src/fx/critters/slime.js",
         "lines": "211",
         "note": "批量扫描：export function/const drawBack（同一入口的后层绘制边界）"
+      },
+      {
+        "kind": "static",
+        "path": "src/fx/critters/slime.js",
+        "lines": "21-206",
+        "note": "批量扫描：可辨识 3 个内部阶段（L158 if(t >= POP && t < POP + 0.16) 时间窗绘制块；L195 if(P.q > 0.4 && P.q < 0.64) 时间窗绘制块；L206 if(t >= T_LAND || t < T_SQ) 时间窗绘制块；L21,22,119 时间常量 D/T_SQ/T_LAND/G/NDROP/POP）"
       }
     ],
     "standalonePlayable": true,
@@ -12513,6 +13717,13 @@
         "palette",
         "hop",
         "seed"
+      ],
+      "stages": 3,
+      "stageEvidence": [
+        "L158 if(t >= POP && t < POP + 0.16) 时间窗绘制块",
+        "L195 if(P.q > 0.4 && P.q < 0.64) 时间窗绘制块",
+        "L206 if(t >= T_LAND || t < T_SQ) 时间窗绘制块",
+        "L21,22,119 时间常量 D/T_SQ/T_LAND/G/NDROP/POP"
       ]
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
@@ -12562,7 +13773,8 @@
         "palette",
         "belly",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,
@@ -12611,7 +13823,8 @@
         "palette",
         "hover",
         "seed"
-      ]
+      ],
+      "stages": 1
     },
     "notes": "内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）",
     "previewUrl": null,

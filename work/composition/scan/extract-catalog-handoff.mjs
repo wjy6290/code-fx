@@ -2,7 +2,7 @@
 // (catalog/references.json, ~1.3 MB) is owned by the intake session and keeps changing; this study only needs the
 // fields it cross-checks against: project id/status/commit and effect id/sourcePath/recommendedUse.
 //
-//   node work/composition/scan/extract-catalog-handoff.mjs [--catalog <path>] [--commit 3bdc81c] [--out <path>]
+//   node work/composition/scan/extract-catalog-handoff.mjs [--catalog <path>] [--commit <03 最终完整 SHA>] [--out <path>]
 //
 // Default input search order: work/tmp/composition/catalog-checkpoint.json -> intake worktree live catalog ->
 // main worktree catalog/references.json. Default output: work/composition/data/catalog-handoff.json.
@@ -20,8 +20,12 @@ const argOf = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const OUT = resolve(argOf("--out", join(DATA, "catalog-handoff.json")));
-const COMMIT = argOf("--commit", "3bdc81c");
+const COMMIT = argOf("--commit", "");
 const LABEL = argOf("--label", "");
+if (!/^[0-9a-f]{40}$/i.test(COMMIT)) {
+  console.error(`extract-catalog-handoff: --commit must be the full 40-char SHA of the published intake catalog (got "${COMMIT}")`);
+  process.exit(2);
+}
 const CANDIDATES = [
   join(WT, "work", "tmp", "composition", "catalog-checkpoint.json"),
   resolve(WT, "..", "fx-reference-intake", "catalog", "references.json"),
@@ -52,6 +56,8 @@ const handoff = {
     commit: COMMIT,
     published: "2026-12-02",
     extractedFrom: LABEL || catalogPath.replace(WT, ".").replace(/\\/g, "/"),
+    projects: projects.length,
+    effects: projects.reduce((n, p) => n + p.effects.length, 0),
     note: "参考清单交接检查点的派生子集：只保留本研究交叉核对用到的项目/提交/特效 id/sourcePath/推荐用途。完整文件由盘点会话维护。",
   },
   summary: catalog.summary ?? null,

@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const DATA = join(ROOT, "work", "composition", "data");
 const REF = join(ROOT, "work", "reference");
-const CATALOG = join(ROOT, "work", "tmp", "composition", "catalog-checkpoint.json");
+const CATALOG = join(ROOT, "work", "composition", "data", "catalog-handoff.json");
 const args = new Set(process.argv.slice(2));
 const NO_FILES = args.has("--no-files");
 const STRICT = args.has("--strict");

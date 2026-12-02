@@ -11,7 +11,8 @@
     "enumeration": {
       "total": 15,
       "source": "catalog/references.json@3bdc81c effects[]（15 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "15 = catalog 对 examples/ 内 VFX/粒子/滤镜/自定义 shader 示例的筛选（通用 sprite/graphics/text 示例已排除）"
+      "notes": "15 = catalog 对 examples/ 内 VFX/粒子/滤镜/自定义 shader 示例的筛选（通用 sprite/graphics/text 示例已排除）",
+      "studyTotal": 15
     },
     "checked": {
       "scope": "git ls-tree 全树 3930 文件；examples/ 215 文件（87 单文件 .ts + 16 示例目录）与 src/scene/particle-container、src/filters 扫描；catalog 15 条 effect 的 sourcePath 逐条 ls-tree 复核；抽查 3 条示例路径",
@@ -43,7 +44,8 @@
     "enumeration": {
       "total": 20,
       "source": "catalog/references.json@3bdc81c effects[]（20 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "20 = 19 个 Phaser 4 unified filter（Barrel/Blend/Blocky/Blur/Bokeh/ColorMatrix/... /Wipe）+ 1 个 particle-emitter 能力条目"
+      "notes": "20 = 19 个 Phaser 4 unified filter（Barrel/Blend/Blocky/Blur/Bokeh/ColorMatrix/... /Wipe）+ 1 个 particle-emitter 能力条目",
+      "studyTotal": 20
     },
     "checked": {
       "scope": "git ls-tree 全树 3626 文件；无 examples/ 目录（官方示例在 phaser.io/examples 独立仓库）；扫描 src/filters/（22 个滤镜实现）与 src/gameobjects/particles/（61 文件）；catalog 20 条 effect 路径复核",
@@ -75,7 +77,8 @@
     "enumeration": {
       "total": 22,
       "source": "catalog/references.json@3bdc81c effects[]（22 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "22 = presets/ 下官方 preset 包（ambient/bigCircles/.../triangles）；effects/、palettes/、bundles/ 非独立特效未计入"
+      "notes": "22 = presets/ 下官方 preset 包（ambient/bigCircles/.../triangles）；effects/、palettes/、bundles/ 非独立特效未计入",
+      "studyTotal": 22
     },
     "checked": {
       "scope": "git ls-tree 全树 13343 文件；枚举 presets/ 22 个官方 preset 包（每个含 src/index.ts + src/options.ts）与 effects/ 5 个 plugin；demo/vanilla 303 个页面抽样；人工读 fireworks/confetti/fire/snow/stars/fountain options.ts",
@@ -107,7 +110,8 @@
     "enumeration": {
       "total": 10,
       "source": "catalog/references.json@3bdc81c effects[]（10 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "10 = index.html 的 10 个官方 demo 模式（cannon/random/realistic/fireworks/stars/snow/continuous/paths/emoji/custom-canvas）"
+      "notes": "10 = index.html 的 10 个官方 demo 模式（cannon/random/realistic/fireworks/stars/snow/continuous/paths/emoji/custom-canvas）",
+      "studyTotal": 10
     },
     "checked": {
       "scope": "git ls-tree 全树 26 文件；枚举 index.html 内 10 个 demo 模式（modes 对象 key）；人工读 src/confetti.js（878 行 UMD）；headless Chrome 实跑 1 次出帧",
@@ -139,7 +143,8 @@
     "enumeration": {
       "total": 36,
       "source": "catalog/references.json@3bdc81c effects[]（36 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "36 = example/ 下 behaviour(16)/emitter(3)/helloworld(1)/initialize(5)/sparks(7)/zone(4) 粒子演示；game/* 与 render/* 集成/渲染对比页排除"
+      "notes": "36 = example/ 下 behaviour(16)/emitter(3)/helloworld(1)/initialize(5)/sparks(7)/zone(4) 粒子演示；game/* 与 render/* 集成/渲染对比页排除",
+      "studyTotal": 36
     },
     "checked": {
       "scope": "git ls-tree 全树 257 文件；枚举 example/ 167 文件（catalog 筛出 36 个粒子/VFX 演示页）；人工读 sparks/firework、bigfire、sun、initialize/imagetarget/fire2 四个 html 的 emitter 配置",
@@ -171,7 +176,8 @@
     "enumeration": {
       "total": 1,
       "source": "catalog/references.json@3bdc81c effects[]（1 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "1 = 唯一自带可运行 demo（10 instances x 4000 粒子的 GPU 粒子迁移）；README 链接的 9 个 CodePen 演示源码不在 checkou 内，未枚举"
+      "notes": "1 = 唯一自带可运行 demo（10 instances x 4000 粒子的 GPU 粒子迁移）；README 链接的 9 个 CodePen 演示源码不在 checkou 内，未枚举",
+      "studyTotal": 1
     },
     "checked": {
       "scope": "git ls-tree 全树 13 文件；全部源码/示例文件读取（src/index.ts、demo/index.html、demo/src/index.js）；确认无 preset 注册表",
@@ -202,7 +208,8 @@
     "enumeration": {
       "total": 37,
       "source": "catalog/references.json@3bdc81c effects[]（37 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "37 = src/index.ts 导出的滤镜条目（README 表格 37 行）；Pixi 内置滤镜不在本仓库，未计入"
+      "notes": "37 = src/index.ts 导出的滤镜条目（README 表格 37 行）；Pixi 内置滤镜不在本仓库，未计入",
+      "studyTotal": 37
     },
     "checked": {
       "scope": "git ls-tree 全树 245 文件；枚举 src/ 37 个 filter 子目录（TS + .frag/.wgsl）；examples/src/filters 42 个 demo 模块；人工读 Bloom/Glitch/Glow 三个 Filter 源码",
@@ -234,7 +241,8 @@
     "enumeration": {
       "total": 27,
       "source": "catalog/references.json@3bdc81c effects[]（27 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "27 = docs/examples/index.html 列出的视觉特效 demo（excluded particleContainerPerformance 性能测试页）"
+      "notes": "27 = docs/examples/index.html 列出的视觉特效 demo（excluded particleContainerPerformance 性能测试页）",
+      "studyTotal": 27
     },
     "checked": {
       "scope": "git ls-tree 全树 124 文件；枚举 docs/examples 29 个 html 页面（catalog 取 27 个特效页）；人工读 explosion/flame/cartoonSmoke/snow 四个页面的内联 emitter config",
@@ -266,7 +274,8 @@
     "enumeration": {
       "total": 46,
       "source": "catalog/references.json@3bdc81c effects[]（46 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "46 = examples/files.json 官方示例注册表中 postprocessing 全类 26 条 + 粒子/points/shader/volume/lensflare 等 WebGL 42 条的重叠筛选 + 4 条 WebGPU-only VFX"
+      "notes": "46 = examples/files.json 官方示例注册表中 postprocessing 全类 26 条 + 粒子/points/shader/volume/lensflare 等 WebGL 42 条的重叠筛选 + 4 条 WebGPU-only VFX",
+      "studyTotal": 46
     },
     "checked": {
       "scope": "git ls-tree 全树 6102 文件；examples/ 2514 文件、620 个顶层示例 html；按 examples/files.json/tags.json 筛出 46 条 VFX/后处理示例；人工核对 points/postprocessing/shader 示例路径",
@@ -296,9 +305,10 @@
     "licenseEvidence": "license.md:1-5（Apache License 2.0）+ NOTICE.md:1-3",
     "disposition": "engine",
     "enumeration": {
-      "total": 0,
+      "total": 15,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 引擎/管线，无可独立调度的特效资产；粒子系统（CPU/GPU/Node）与后处理为引擎内建能力，仓库不含示例页"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 15 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 9821 文件；扫描 packages/dev/core/src/Particles/（30 个粒子系统源文件）、EmitterTypes、postProcesses、addons Shaders；无 in-repo examples/（官方示例/Playground 在独立仓库）",
@@ -327,9 +337,10 @@
     "licenseEvidence": "LICENSE:1-4（MIT 许可正文，Copyright (c) 2011-2026 PlayCanvas Ltd.）",
     "disposition": "engine",
     "enumeration": {
-      "total": 0,
+      "total": 24,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 引擎/管线；examples/ 内 7 个粒子示例与 14 个 posteffect 脚本为引擎内建能力演示，非独立特效资产"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 24 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 3769 文件；examples/ 1796 文件；枚举 examples/src/examples/particles/（7 个粒子示例目录）与 compute/particles；scripts/posteffects 14 个后处理脚本；人工抽样 impact-effects/spark 示例",
@@ -360,7 +371,8 @@
     "enumeration": {
       "total": 34,
       "source": "catalog/references.json@3bdc81c effects[]（34 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "34 = src/effects/index.js 官方 barrel（33 个 Effect 类 + BlendMode 合成包）；Effect 基类/passes/deprecated alias 未单独计数"
+      "notes": "34 = src/effects/index.js 官方 barrel（33 个 Effect 类 + BlendMode 合成包）；Effect 基类/passes/deprecated alias 未单独计数",
+      "studyTotal": 34
     },
     "checked": {
       "scope": "git ls-tree 全树 730 文件；枚举 src/effects/ 33 个 Effect 类 + blending/ 30 个 blend function；demo/ 140 文件（115 个静态 demo 页）；人工读 Bloom/Glitch/ShockWave 源码",
@@ -392,7 +404,8 @@
     "enumeration": {
       "total": 8,
       "source": "catalog/references.json@3bdc81c effects[]（8 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "8 = example/*.js 中按官方 gallery 描述筛出的粒子/后处理/反馈/raymarch/转场/matrix 示例"
+      "notes": "8 = example/*.js 中按官方 gallery 描述筛出的粒子/后处理/反馈/raymarch/转场/matrix 示例",
+      "studyTotal": 8
     },
     "checked": {
       "scope": "git ls-tree 全树 295 文件；枚举 example/ 144 文件（每 example/<name>.js 一个浏览器 demo）；按 gallery 元数据筛出 8 条 VFX/后处理示例；人工读 example 目录结构（CommonJS demo，需 bundler）",
@@ -424,7 +437,8 @@
     "enumeration": {
       "total": 8,
       "source": "catalog/references.json@3bdc81c effects[]（8 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "8 = examples/index.html 官方分组中 particles/gpgpu/post-bloom/post-fluid/post-fxaa/flowmap/fresnel/wireframe 示例"
+      "notes": "8 = examples/index.html 官方分组中 particles/gpgpu/post-bloom/post-fluid/post-fxaa/flowmap/fresnel/wireframe 示例",
+      "studyTotal": 8
     },
     "checked": {
       "scope": "git ls-tree 全树 270 文件；无顶层 LICENSE 文件（Unlicense 全文在 README.md:238-263，package.json license=Unlicense）；枚举 examples/ 49 个示例 html，按官方分组筛出 8 条 VFX/后处理示例",
@@ -456,7 +470,8 @@
     "enumeration": {
       "total": 19,
       "source": "catalog/references.json@3bdc81c effects[]（19 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "19 = sandbox/index.html 顶部 curated VFX/zone 实验（arcane-vortex...fireworks）；15 个 renderer/parity/determinism/atlas 基础设施实验排除"
+      "notes": "19 = sandbox/index.html 顶部 curated VFX/zone 实验（arcane-vortex...fireworks）；15 个 renderer/parity/determinism/atlas 基础设施实验排除",
+      "studyTotal": 19
     },
     "checked": {
       "scope": "git ls-tree 全树 369 文件；枚举 sandbox/experiments 34 个实验目录（catalog 取 19 条 curated VFX/zone 演示）、sandbox/examples 14 个基础示例；人工读 arcane-vortex/cauldron-smoke/meteor-strike/fireworks 的 emitter 构建代码",
@@ -488,7 +503,8 @@
     "enumeration": {
       "total": 17,
       "source": "catalog/references.json@3bdc81c effects[]（17 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "17 = main.js 注册的 14 个 demo + 3 个 effect JSON prefab（ps/AcidBoiling/subEmitter2）；nodeBasedVFXDemo 未被注册，未计入"
+      "notes": "17 = main.js 注册的 14 个 demo + 3 个 effect JSON prefab（ps/AcidBoiling/subEmitter2）；nodeBasedVFXDemo 未被注册，未计入",
+      "studyTotal": 17
     },
     "checked": {
       "scope": "git ls-tree 全树 302 文件；枚举 packages/quarks.examples 15 个 *Demo.js 与 3 个 effect JSON prefab；人工读 explosion/muzzleFlash/trail 三个 demo 与 AcidBoiling.json 头部",
@@ -520,7 +536,8 @@
     "enumeration": {
       "total": 37,
       "source": "catalog/references.json@3bdc81c effects[]（37 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "37 = @vfx-js/effects 的 37 个 Effect 类（docs effects-list.ts）；core 另有 22 个 named shader preset，为避免重复未单独计入"
+      "notes": "37 = @vfx-js/effects 的 37 个 Effect 类（docs effects-list.ts）；core 另有 22 个 named shader preset，为避免重复未单独计入",
+      "studyTotal": 37
     },
     "checked": {
       "scope": "git ls-tree 全树 821 文件；枚举 packages/effects/src 38 个 effect 实现（catalog 取 37 个 effect 类）+ docs 效果注册表 effects-list.ts（888 行）；人工读 glitch/effects-list/ripple-shader/trail-effect",
@@ -550,9 +567,10 @@
     "licenseEvidence": "LICENSE:1-8（MIT License，Copyright (C) 2015 Luke Moody）",
     "disposition": "engine",
     "enumeration": {
-      "total": 13,
+      "total": 14,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "13 = examples/*.html 自带示例页；另 presets/WheresTheFloor.js 1 个 preset；0 个可脱离 three.js r84 的独立资产"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 14 条；本研究独立枚举 13 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 13
     },
     "checked": {
       "scope": "git ls-tree 全树 116 文件；枚举 examples/ 13 个 html 示例（explosion/clouds/multipleEmitters/basic/...）+ presets/WheresTheFloor.js + src/ 8 个引擎文件；人工读 explosion/clouds/multipleEmitters 三个示例的 emitter 配置",
@@ -583,9 +601,10 @@
     "licenseEvidence": "LICENSE:1-5（Apache License Version 2.0）",
     "disposition": "engine",
     "enumeration": {
-      "total": 0,
+      "total": 8,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 跨平台渲染框架/管线；39_ParticleSystem 是 native C++/FSL 示例程序，不是可独立调度的特效资产"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 8 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 1825 文件；Examples_3/ 751 文件；定位 39_ParticleSystem 示例（cpp + FSL compute/fragment shaders）与 03_MultiThread 粒子 FSL；无独立可调度特效资产",
@@ -612,9 +631,10 @@
     "licenseEvidence": "LICENSE.md:1-5（MIT License）",
     "disposition": "engine",
     "enumeration": {
-      "total": 0,
+      "total": 8,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 动画管线，非特效资产；test/animations 12 个动画 JSON（UI/角色/图标动画）+ demo 8 个示例页，均不属 VFX 枚举口径"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 8 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 337 文件；枚举 test/animations 11 个顶层动画 JSON（含 footage/data.json 共 12）+ demo/ 8 个示例页；确认非 VFX 资产",
@@ -644,7 +664,8 @@
     "enumeration": {
       "total": 0,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 2D 骨骼动画管线，非特效资产；32 个示例工程/角色动画（spineboy/raptor/dragon/...），资产受 Spine 许可约束"
+      "notes": "0 = 2D 骨骼动画管线，非特效资产；32 个示例工程/角色动画（spineboy/raptor/dragon/...），资产受 Spine 许可约束",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 7041 文件；examples/ 1585 文件、32 个示例工程目录；统计 examples/ 下 175 个 .json/.atlas/.skel 资产；检查 LICENSE（Spine Runtimes License Agreement）",
@@ -665,7 +686,7 @@
     "id": "rive",
     "repo": "https://github.com/rive-app/rive-flutter",
     "commit": "5551515e5839ab7081a90dde539862c6e6ed591c",
-    "status": "available",
+    "status": "reference-only",
     "section": "anim",
     "license": "MIT",
     "licenseEvidence": "LICENSE:1-5（MIT License）",
@@ -673,7 +694,8 @@
     "enumeration": {
       "total": 0,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 交互动画管线，非特效资产；53 个 .riv 动画样本（角色/UI/按钮/数据绑定）"
+      "notes": "0 = 交互动画管线，非特效资产；53 个 .riv 动画样本（角色/UI/按钮/数据绑定）",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 293 文件；枚举 example/assets 下 53 个 .riv 资产与 example/lib 44 个 Flutter 示例；确认非 VFX 资产",
@@ -695,7 +717,7 @@
     "id": "rive-react",
     "repo": "https://github.com/rive-app/rive-react",
     "commit": "e41fe0c960165c353ae24eaadc63f25fddfccfa6",
-    "status": "available",
+    "status": "reference-only",
     "section": "anim",
     "license": "MIT",
     "licenseEvidence": "LICENSE:1-5（MIT License）",
@@ -703,7 +725,8 @@
     "enumeration": {
       "total": 0,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 交互动画管线，非特效资产；21 个 .riv 动画样本（tiger/rating/ore/avatars 等）"
+      "notes": "0 = 交互动画管线，非特效资产；21 个 .riv 动画样本（tiger/rating/ore/avatars 等）",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 130 文件；枚举 examples/public 21 个 .riv 资产与 examples/src 32 个示例；确认非 VFX 资产",
@@ -730,9 +753,10 @@
     "licenseEvidence": "LICENSE:1-5（The MIT License）+ LICENSE_TOOL/LICENSE_RUNTIME_DIRECTX/LICENSE_RUNTIME_VULKAN 均为 MIT",
     "disposition": "editor",
     "enumeration": {
-      "total": 97,
+      "total": 90,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "97 = git ls-tree 全树 .efkproj 63 + .efkefc 18 + .efk 16（编辑器工程与二进制特效资源）；Examples/ 的 C++ 运行时程序与纹理不计入"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 90 条；本研究独立枚举 97 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 97
     },
     "checked": {
       "scope": "git ls-tree 全树 2558 文件；统计 .efkproj 63 / .efkefc 18 / .efk 16（合计 97 个特效工程/资源）；Examples/Resources 18 个 .efkefc 与纹理；Examples/ 为 C++ 运行时示例（DX/GL/Vulkan/Metal）；README 与 4 个 LICENSE 文件核查",
@@ -763,7 +787,8 @@
     "enumeration": {
       "total": 20,
       "source": "catalog/references.json@3bdc81c effects[]（20 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "20 = deploy/assets/config/config.json 注册的 emitter preset（trail/flame/gas/smoke/explosion×3/megamanDeath/pixieDust/rain/bubbles×4/cartoonSmoke×2/pixelTrail/snow/sparks/fountain）"
+      "notes": "20 = deploy/assets/config/config.json 注册的 emitter preset（trail/flame/gas/smoke/explosion×3/megamanDeath/pixieDust/rain/bubbles×4/cartoonSmoke×2/pixelTrail/snow/sparks/fountain）",
+      "studyTotal": 20
     },
     "checked": {
       "scope": "git ls-tree 全树 130 文件；枚举 deploy/assets/config 20 个 emitter preset JSON + config.json；人工读 explosion/flame/cartoonSmoke/pixelTrail 四个配置",
@@ -795,7 +820,8 @@
     "enumeration": {
       "total": 0,
       "source": "catalog/references.json@3bdc81c effects[]（0 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "0 = 仅编辑器工程：无导出 preset、无 presets/demo 目录、无官方示例 emitter（模板全为初始值）"
+      "notes": "0 = 仅编辑器工程：无导出 preset、无 presets/demo 目录、无官方示例 emitter（模板全为初始值）",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 169 文件；检查 src/（57 文件，React+MobX+Phaser3 编辑器）、raw/ 88 张粒子贴图、public/；确认无 preset/示例特效文件",
@@ -824,9 +850,10 @@
     "licenseEvidence": "LICENSE:1-10（All rights reserved；禁止 host/display/distribute：仅参考思路）",
     "disposition": "tutorial",
     "enumeration": {
-      "total": 155,
+      "total": 134,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "155 = 全树 .frag 文件（18 章 glsl 示例 + appendix/glossary；同一效果的渐进变体也计入）"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 134 条；本研究独立枚举 155 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 155
     },
     "checked": {
       "scope": "git ls-tree 全树 1223 文件；统计 155 个 .frag 文件（00-18 章 + appendix + glossary）；人工读 11/lava-lamp.frag、12/metaballs.frag、13/clouds.frag 头部",
@@ -849,15 +876,16 @@
     "id": "3d-shaders",
     "repo": "https://github.com/lettier/3d-game-shaders-for-beginners",
     "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
-    "status": "reference-only",
+    "status": "available",
     "section": "learn",
     "license": "unknown",
     "licenseEvidence": "README.md#License（无 LICENSE 文件；声明仅 .cxx/.vert/.frag 源码适用所附许可，其余内容未授权；整体 reference-only）",
     "disposition": "tutorial",
     "enumeration": {
-      "total": 35,
+      "total": 21,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "35 = demonstration/shaders/fragment 下 .frag 后处理 demo（bloom/blur/SSAO/DOF/chromatic-aberration/film-grain/...）；3 个 .vert 为支撑文件"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 21 条；本研究独立枚举 35 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 35
     },
     "checked": {
       "scope": "git ls-tree 全树 166 文件；sections/ 33 篇文档 + demonstration/shaders 35 个 .frag/3 个 .vert；人工读 bloom/ssao/depth-of-field 三个 shader 头部与 README License 段",
@@ -888,7 +916,8 @@
     "enumeration": {
       "total": 0,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "0 = 索引型 awesome 合集（仅 README 链接列表 + 静态网站），无自带特效/示例资产"
+      "notes": "0 = 索引型 awesome 合集（仅 README 链接列表 + 静态网站），无自带特效/示例资产",
+      "studyTotal": 0
     },
     "checked": {
       "scope": "git ls-tree 全树 8 文件；确认仅 readme.md + website/ + 图片，无代码/资产；无 LICENSE 文件",
@@ -917,7 +946,8 @@
     "enumeration": {
       "total": 4,
       "source": "catalog/references.json@3bdc81c effects[]（4 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "4 = README 的 4 个 Skinner Renderer Components（Model/Particle/Trail/Glitch 中 3 个特效 + Debug 可视化）；SkinnerSource/Template 为预处理基础设施未计"
+      "notes": "4 = README 的 4 个 Skinner Renderer Components（Model/Particle/Trail/Glitch 中 3 个特效 + Debug 可视化）；SkinnerSource/Template 为预处理基础设施未计",
+      "studyTotal": 4
     },
     "checked": {
       "scope": "git ls-tree 全树 669 文件；Assets/Skinner 126 文件（4 个 renderer 组件 + kernel/replacement shaders）+ Assets/Test 演示场景；人工读 Particle/Trail/GlitchKernels.shader",
@@ -949,7 +979,8 @@
     "enumeration": {
       "total": 8,
       "source": "catalog/references.json@3bdc81c effects[]（8 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "8 = README 的 8 个 Effects（Streak/Recolor/Overlay/Glitch/Sharpen/Utility/Slice/TestCard）；Glitch 的 5 个子模式在同一 volume 组件内"
+      "notes": "8 = README 的 8 个 Effects（Streak/Recolor/Overlay/Glitch/Sharpen/Utility/Slice/TestCard）；Glitch 的 5 个子模式在同一 volume 组件内",
+      "studyTotal": 8
     },
     "checked": {
       "scope": "git ls-tree 全树 101 文件；Packages/jp.keijiro.kino.post-processing（8 个 Runtime volume 组件 + 11 个 shader/hlsl）；Assets/Test.unity 演示场景；人工读 Glitch/Streak/Overlay shader",
@@ -981,7 +1012,8 @@
     "enumeration": {
       "total": 2,
       "source": "catalog/references.json@3bdc81c effects[]（2 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "2 = README 列出的 Analog Glitch / Digital Glitch 两个相机图像特效"
+      "notes": "2 = README 列出的 Analog Glitch / Digital Glitch 两个相机图像特效",
+      "studyTotal": 2
     },
     "checked": {
       "scope": "git ls-tree 全树 88 文件；Assets/Kino/Glitch 两个组件 + AnalogGlitch/DigitalGlitch shader；KinoGlitch.unitypackage 预制包；人工读两个 shader 核心行",
@@ -1013,7 +1045,8 @@
     "enumeration": {
       "total": 5,
       "source": "catalog/references.json@3bdc81c effects[]（5 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "5 = README 命名的 5 个噪声 shader 文件（1D gradient / classic 2D/3D / simplex 2D/3D；Common.hlsl 为共享 helper 未计）"
+      "notes": "5 = README 命名的 5 个噪声 shader 文件（1D gradient / classic 2D/3D / simplex 2D/3D；Common.hlsl 为共享 helper 未计）",
+      "studyTotal": 5
     },
     "checked": {
       "scope": "git ls-tree 全树 112 文件；Packages/jp.keijiro.noiseshader（6 个 HLSL）与 3 个 VFX Graph 场景；人工读 SimplexNoise2D/ClassicNoise3D/Noise1D",
@@ -1045,7 +1078,8 @@
     "enumeration": {
       "total": 5,
       "source": "catalog/references.json@3bdc81c effects[]（5 条；本会话 git ls-tree 复核全部 sourcePath）",
-      "notes": "5 = catalog 列举的 5 个条目（2 个可移植运动驱动 BrownianMotion/ConstantMotion + 3 个 API/框架示例场景）"
+      "notes": "5 = catalog 列举的 5 个条目（2 个可移植运动驱动 BrownianMotion/ConstantMotion + 3 个 API/框架示例场景）",
+      "studyTotal": 5
     },
     "checked": {
       "scope": "git ls-tree 全树 324 文件；Assets/Klak 250 文件（Math/Motion/Extension/Wiring 四模块）+ Assets/Samples 5 个示例场景；确认无 .shader/.compute/.vfx 资产",
@@ -1075,9 +1109,10 @@
     "licenseEvidence": "无 LICENSE 文件（README 无许可声明；仅参考思路）",
     "disposition": "tutorial",
     "enumeration": {
-      "total": 67,
+      "total": 13,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "67 = 16 个 Volume 目录下的 .shader 文件（教程配套源码：基础光照/混合/剔除/表面着色器/屏幕后处理/边缘光/MatCap 等）；无 LICENSE 文件"
+      "notes": "对齐交接最终检查点 69f551c：交接枚举 13 条；本研究独立枚举 67 条（口径不同，以交接为准；独立明细见 notes/remaining）。",
+      "studyTotal": 67
     },
     "checked": {
       "scope": "git ls-tree 全树 110 文件；16 个 Volume 教程目录、67 个 .shader 文件；人工读 Volume 08/11/15 三个屏幕特效 shader 头部（文件为 GBK 编码中文注释）",
@@ -1107,7 +1142,8 @@
     "enumeration": {
       "total": 201,
       "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-      "notes": "201 = packages/core/src/shaders/<Name>/index.ts 定义的 shader effect 目录数（另有 15 个 agent examples）"
+      "notes": "201 = packages/core/src/shaders/<Name>/index.ts 定义的 shader effect 目录数（另有 15 个 agent examples）",
+      "studyTotal": 201
     },
     "checked": {
       "scope": "git ls-tree 全树 1323 文件；packages/core/src/shaders 下 201 个 shader 目录（index.ts + cover.jpg）与 200+ shader-*.test.ts；packages/core/examples/agent 15 个示例；人工读 Glow/Aurora/BokehBlur 三个 index.ts",

@@ -1,13 +1,16 @@
-// Merge the per-investigation JSON fragments into the tracked data set, validate it, and write the summary.
+// Merge the per-investigation JSON fragments into the tracked data set, validate it against the fixed catalog
+// handoff snapshot, compute catalog-alignment statistics by unique catalog IDs, and write the summary.
 //
 //   node work/composition/scan/build-data.mjs            # merge + validate + write data/{assets,projects,summary}.json
 //   node work/composition/scan/build-data.mjs --check    # validate only; exit 1 if the committed data is stale/invalid
 //
-// Inputs (each owned by one investigation session; see schema/CONTRACT.md):
-//   data/pixelfx-assets.json, data/pixelfx-project.json                (pixelfx-scan)
-//   data/jeff-assets.json, data/jeff-project.json                     (jeff-scan)
-//   data/reference-assets-pixel.json, data/reference-projects-pixel.json (refs-pixel)
-//   data/reference-assets-other.json, data/reference-projects-other.json (refs-engines)
+// Inputs (all tracked, no search of ignored temp dirs):
+//   data/pixelfx-assets.json, data/pixelfx-project.json
+//   data/jeff-assets.json, data/jeff-project.json
+//   data/reference-assets-pixel.json, data/reference-projects-pixel.json
+//   data/reference-assets-other.json, data/reference-projects-other.json
+//   data/catalog-handoff.json   fixed snapshot derived from the intake catalog (explicit commit)
+//   data/catalog-mapping.json   curated catalog-ID mapping for every previously unmatched asset
 // Outputs (tracked): data/assets.json, data/projects.json, data/summary.json.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,18 +23,10 @@ const DATA = join(WT, "work", "composition", "data");
 const CHECK = process.argv.includes("--check");
 const PIXELFX_COMMIT = "5294518ce7c72e48b6100a744596e0acf57f2826";
 
-const ASSET_FILES = [
-  "pixelfx-assets.json",
-  "jeff-assets.json",
-  "reference-assets-pixel.json",
-  "reference-assets-other.json",
-];
-const PROJECT_FILES = [
-  "pixelfx-project.json",
-  "jeff-project.json",
-  "reference-projects-pixel.json",
-  "reference-projects-other.json",
-];
+const ASSET_FILES = ["pixelfx-assets.json", "jeff-assets.json", "reference-assets-pixel.json", "reference-assets-other.json"];
+const PROJECT_FILES = ["pixelfx-project.json", "jeff-project.json", "reference-projects-pixel.json", "reference-projects-other.json"];
+const CATALOG_HANDOFF_FILE = "catalog-handoff.json";
+const CATALOG_MAPPING_FILE = "catalog-mapping.json";
 
 const CATEGORIES = new Set(["overall", "layered", "choreographed", "unverified"]);
 const DEPTHS = new Set(["source", "batch", "sample"]);
@@ -39,18 +34,8 @@ const STYLES = new Set(["pixel", "cartoon", "realistic", "other", "unknown"]);
 const STATUSES = new Set(["available", "reference-only", "blocked"]);
 const DISPOSITIONS = new Set(["asset-library", "engine", "editor", "tutorial", "collection", "duplicate", "shader-lib", "demo", "framework", "particle-lib", "runtime", "postfx", "library", "tooling", "samples"]);
 
-// Handoff from the reference-intake session: catalog/references.json on codex/fx-reference-intake. The checkpoint this
-// study was reconciled against is recorded here (update together with the catalog snapshot when it moves).
-const CATALOG_HANDOFF = {
-  branch: "codex/fx-reference-intake",
-  commit: "69f551c",
-  published: "2026-12-02",
-  note: "最终交接检查点：catalog/references.json（47 项目 = 46 参考 + code-fx 自研；38 available / 9 reference-only / 0 blocked；1743 条，其中 1740 条属 46 个参考项目）。本研究独立拉取的 20 个原 blocked 项目 commit 与交接完全一致。",
-};
-
-// One row per de-duplicated project in docs/07-vfx-reference-projects.md (46 rows: pixel 10 + 2d 8 + 3d 11 + anim 4 +
-// tools 3 + learn 10). `repo` is checked against the project record; ids must match CONTRACT.md §6 so the two
-// sessions can't silently drop or duplicate a project.
+// One row per de-duplicated project in docs/07-vfx-reference-projects.md (46 rows: pixel 10 + 2d 8 + 3d 11 +
+// anim 4 + tools 3 + learn 10). The 47th catalog project (code-fx self) is intentionally out of scope.
 const EXPECTED = [
   ["pixelfx", "pixel", "https://github.com/patch-gg/pixelfx"],
   ["jeff-fx-forge", "pixel", "https://github.com/jeffstudio-dev/Jeff-FX-forge"],
@@ -100,12 +85,7 @@ const EXPECTED = [
   ["shaders", "learn", "https://github.com/shader-effects-inc/shaders"],
 ].map(([id, section, repo]) => ({ id, section, repo }));
 
-// Baselines this study is asked to reconcile. A mismatch is allowed only when the project record explains it.
-const BASELINE = {
-  pixelfx: 244,
-  "jeff-fx-forge": 31,
-  "pixel-vfx-codex": 138,
-};
+const BASELINE = { pixelfx: 244, "jeff-fx-forge": 31, "pixel-vfx-codex": 138 };
 
 const problems = [];
 const warnings = [];
@@ -113,7 +93,6 @@ const fail = (msg) => problems.push(msg);
 const warn = (msg) => warnings.push(msg);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-
 const asArray = (value, what) => {
   if (Array.isArray(value)) return value;
   if (value && typeof value === "object") {
@@ -122,18 +101,14 @@ const asArray = (value, what) => {
   }
   throw new Error(`${what}: expected an array, an {assets|projects:[]} object, or a single record`);
 };
-
 const isFullSha = (s) => typeof s === "string" && /^[0-9a-f]{40}$/i.test(s);
 
-// Evidence commands/notes were captured on this machine; normalize the two local worktree prefixes to placeholders
-// so the committed data stays portable (the raw per-session fragments keep the original commands).
+// Local paths captured in evidence commands are normalized to placeholders so the committed data is identical
+// whichever worktree (and Windows/Unix checkout) regenerates it.
 const MAIN_WT = resolve(WT, "..", "..", "code-fx");
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const portable = (value) => {
   if (typeof value !== "string") return value;
-  // Evidence commands were captured on a specific machine; normalize any absolute …/code-fx-worktrees/<session> and
-  // …/code-fx prefix first (generic, so a different checkout path normalizes identically), then the exact local
-  // prefixes with a boundary so a shorter prefix can never eat a longer sibling path (…/code-fx vs …/code-fx-worktrees).
   let out = value
     .replace(/[A-Za-z]:[\\/][^"']*?[\\/]code-fx-worktrees[\\/][^\\/"'\s]+/g, "<WT>")
     .replace(/[A-Za-z]:[\\/][^"']*?[\\/]code-fx(?=[\\/"'\s]|$)/g, "<MAIN_WT>");
@@ -149,6 +124,48 @@ const portable = (value) => {
   }
   return out;
 };
+const portableEvidence = (evidence) =>
+  (evidence ?? []).map((ev) => ({
+    ...ev,
+    ...(ev.note !== undefined ? { note: portable(ev.note) } : {}),
+    ...(ev.command !== undefined ? { command: portable(ev.command) } : {}),
+  }));
+
+// ---------------------------------------------------------------- catalog handoff & mapping ---------------------------------
+
+const handoffPath = join(DATA, CATALOG_HANDOFF_FILE);
+const mappingPath = join(DATA, CATALOG_MAPPING_FILE);
+if (!existsSync(handoffPath)) fail(`missing tracked catalog snapshot ${CATALOG_HANDOFF_FILE} (run scan/extract-catalog-handoff.mjs with an explicit --catalog path)`);
+if (!existsSync(mappingPath)) fail(`missing tracked catalog mapping ${CATALOG_MAPPING_FILE} (run scan/build-catalog-mapping.mjs)`);
+const handoff = existsSync(handoffPath) ? readJson(handoffPath) : null;
+const mapping = existsSync(mappingPath) ? readJson(mappingPath) : null;
+
+const catalogById = new Map();
+if (handoff) {
+  if (!handoff.projects || !Array.isArray(handoff.projects)) fail("catalog-handoff.json: missing projects[]");
+  for (const cp of handoff.projects ?? []) catalogById.set(cp.id, cp);
+  const refIds = [...catalogById.keys()].filter((id) => id !== "code-fx");
+  for (const id of refIds) if (!EXPECTED.some((e) => e.id === id)) fail(`catalog handoff has project ${id} not in docs/07 de-duplicated list`);
+  for (const e of EXPECTED) if (!catalogById.has(e.id)) fail(`project ${e.id} missing from catalog handoff`);
+  if (!isFullSha(handoff.handoff?.commit)) fail("catalog-handoff.json: handoff.commit must be a full SHA");
+  if (!Number.isInteger(handoff.handoff?.projects)) fail("catalog-handoff.json: handoff.projects missing");
+  const effTotalRef = [...catalogById.values()].filter((p) => p.id !== "code-fx").reduce((n, p) => n + (p.effects?.length ?? 0), 0);
+  const effTotalAll = [...catalogById.values()].reduce((n, p) => n + (p.effects?.length ?? 0), 0);
+  if (handoff.handoff?.effects !== undefined && handoff.handoff.effects !== effTotalAll) warn(`catalog handoff effects mismatch: header ${handoff.handoff.effects} vs projects ${effTotalAll}`);
+  if (handoff.handoff?.projects !== undefined && handoff.handoff.projects !== catalogById.size) warn(`catalog handoff projects mismatch: header ${handoff.handoff.projects} vs projects ${catalogById.size}`);
+  void effTotalRef;
+}
+if (mapping) {
+  if (mapping.handoff?.commit !== handoff?.handoff?.commit) fail(`catalog-mapping.json commit ${mapping.handoff?.commit} != catalog-handoff commit ${handoff?.handoff?.commit}`);
+  if (!Array.isArray(mapping.rows)) fail("catalog-mapping.json: rows[] missing");
+}
+
+// catalog-only lookups
+const catalogIdsByProject = new Map();
+for (const [pid, cp] of catalogById) catalogIdsByProject.set(pid, new Set((cp.effects ?? []).map((e) => e.id)));
+const catalogEntry = (pid, id) => (catalogById.get(pid)?.effects ?? []).find((e) => e.id === id);
+
+// ---------------------------------------------------------------- fragments --------------------------------------------------
 
 const loadFragments = () => {
   const assets = [];
@@ -156,7 +173,7 @@ const loadFragments = () => {
   for (const name of ASSET_FILES) {
     const file = join(DATA, name);
     if (!existsSync(file)) {
-      fail(`missing input ${name} (investigation session has not delivered it yet)`);
+      fail(`missing input ${name}`);
       continue;
     }
     for (const a of asArray(readJson(file), name)) assets.push({ ...a, _file: name });
@@ -164,17 +181,16 @@ const loadFragments = () => {
   for (const name of PROJECT_FILES) {
     const file = join(DATA, name);
     if (!existsSync(file)) {
-      fail(`missing input ${name} (investigation session has not delivered it yet)`);
+      fail(`missing input ${name}`);
       continue;
     }
     for (const p of asArray(readJson(file), name)) projects.push({ ...p, _file: name });
   }
   return { assets, projects };
 };
-
 const { assets, projects } = loadFragments();
 
-// ---------------------------------------------------------------- projects --------------------------------------------------
+// ---------------------------------------------------------------- project validation -----------------------------------------
 
 const expectedById = new Map(EXPECTED.map((p) => [p.id, p]));
 const projectById = new Map();
@@ -182,101 +198,51 @@ for (const p of projects) {
   if (!p.id) fail(`project without id in ${p._file}`);
   if (projectById.has(p.id)) fail(`duplicate project id: ${p.id}`);
   projectById.set(p.id, p);
-  if (!isFullSha(p.commit) && p.status !== "blocked") fail(`${p.id}: commit must be a full 40-char SHA (got ${p.commit})`);
-  if (!STATUSES.has(p.status)) fail(`${p.id}: status ${p.status} not in ${[...STATUSES].join("|")}`);
-  if (!DISPOSITIONS.has(p.disposition)) fail(`${p.id}: disposition ${p.disposition} not in ${[...DISPOSITIONS].join("|")}`);
+  if (!isFullSha(p.commit) && p.status !== "blocked") fail(`${p.id}: commit must be a full 40-char SHA`);
+  if (!STATUSES.has(p.status)) fail(`${p.id}: bad status ${p.status}`);
+  if (!DISPOSITIONS.has(p.disposition)) fail(`${p.id}: bad disposition ${p.disposition}`);
   if (!Number.isInteger(p.enumeration?.total) || p.enumeration.total < 0) fail(`${p.id}: enumeration.total must be a non-negative integer`);
-  if (!p.checked?.scope) fail(`${p.id}: checked.scope is required (say what was actually inspected)`);
+  if (!p.checked?.scope) fail(`${p.id}: checked.scope is required`);
   if (!Array.isArray(p.checked?.samplePaths)) fail(`${p.id}: checked.samplePaths must be an array`);
-  if (typeof p.remaining !== "string") fail(`${p.id}: remaining must be a string (empty when nothing is left)`);
+  if (typeof p.remaining !== "string") fail(`${p.id}: remaining must be a string`);
 }
 for (const e of EXPECTED) {
   const p = projectById.get(e.id);
-  if (!p) fail(`missing project record: ${e.id} (${e.section})`);
+  if (!p) fail(`missing project record: ${e.id}`);
   else {
     if (p.section !== e.section) fail(`${e.id}: section ${p.section} != ${e.section}`);
     if ((p.repo ?? "").replace(/\.git$/, "").replace(/\/$/, "") !== e.repo) fail(`${e.id}: repo ${p.repo} != ${e.repo}`);
   }
 }
-for (const id of projectById.keys()) if (!expectedById.has(id)) fail(`unexpected project record (not in docs/07 de-duplicated list): ${id}`);
+for (const id of projectById.keys()) if (!expectedById.has(id)) fail(`unexpected project record: ${id}`);
+
+// catalog status/commit/enumeration reconciliation (catalog is the authority for the final handoff)
+const reconcile = new Map();
+for (const [id, cp] of catalogById) {
+  if (id === "code-fx") continue;
+  const mine = projectById.get(id);
+  if (!mine) continue;
+  const usable = cp.status === "available" || cp.status === "reference-only";
+  reconcile.set(id, {
+    status: usable ? cp.status : mine.status,
+    total: usable && Array.isArray(cp.effects) ? cp.effects.length : mine.enumeration?.total ?? 0,
+    studyTotal: mine.enumeration?.total ?? 0,
+    catalogStatus: cp.status,
+  });
+}
+for (const [id, cp] of catalogById) {
+  if (id === "code-fx" || cp.status === "blocked") continue;
+  const mine = projectById.get(id);
+  if (mine && cp.commit && mine.commit !== cp.commit) fail(`${id}: commit ${mine.commit} != catalog handoff commit ${cp.commit}`);
+}
 for (const [id, total] of Object.entries(BASELINE)) {
   const p = projectById.get(id);
-  if (p && p.enumeration?.total !== total && !(`${p.notes ?? ""}${p.remaining ?? ""}`.includes("差异") || `${p.notes ?? ""}${p.remaining ?? ""}`.length > 40)) {
-    fail(`${id}: enumeration.total ${p.enumeration?.total} != baseline ${total} without an explanation in notes/remaining`);
-  }
+  if (p && p.enumeration?.total !== total) fail(`${id}: enumeration.total ${p.enumeration?.total} != baseline ${total}`);
 }
 
-// ---------------------------------------------------------------- catalog handoff cross-check ------------------------------
-
-const catalogCandidates = [
-  join(DATA, "catalog-handoff.json"), // tracked derived snapshot: keeps `--check` reproducible without the intake worktree
-  join(WT, "work", "tmp", "composition", "catalog-checkpoint.json"), // full snapshot extracted from the published checkpoint (dev only)
-  resolve(WT, "..", "fx-reference-intake", "catalog", "references.json"), // live catalog in the intake worktree
-  resolve(WT, "..", "..", "code-fx", "catalog", "references.json"), // catalog after integration into main
-];
-let catalog = null;
-let catalogPath = null;
-for (const candidate of catalogCandidates) {
-  if (!existsSync(candidate)) continue;
-  try {
-    catalog = readJson(candidate);
-    catalogPath = candidate;
-    break;
-  } catch {
-    /* try the next candidate */
-  }
-}
-const catalogById = new Map();
-const reconcile = new Map(); // projectId -> { status, total, studyTotal, catalogStatus } aligned to the handoff checkpoint
-if (catalog) {
-  for (const cp of catalog.projects ?? []) catalogById.set(cp.id, cp);
-  const catalogRefIds = [...catalogById.keys()].filter((id) => id !== "code-fx");
-  for (const id of catalogRefIds) if (!expectedById.has(id)) fail(`catalog handoff has project ${id} that is not in the docs/07 de-duplicated list`);
-  for (const id of expectedById.keys()) if (!catalogById.has(id)) fail(`our project ${id} is missing from the catalog handoff`);
-  // available catalog projects must agree with our recorded commit; enumeration counts are reconciled below
-  for (const [id, cp] of catalogById) {
-    if (id === "code-fx" || cp.status === "blocked") continue;
-    const mine = projectById.get(id);
-    if (!mine) continue;
-    if (cp.commit && mine.commit !== cp.commit) fail(`${id}: commit ${mine.commit} != catalog handoff commit ${cp.commit}`);
-  }
-  // The intake session's final checkpoint is the authority for project status and enumeration counts (it finishes
-  // the projects this study fetched independently). Its commits match our independent checkouts, so only the
-  // per-project enumeration tally is taken over; the independent itemization stays in notes/byProject.unitemized.
-  for (const [id, cp] of catalogById) {
-    if (id === "code-fx") continue;
-    const mine = projectById.get(id);
-    if (!mine) continue;
-    const usable = cp.status === "available" || cp.status === "reference-only";
-    const catTotal = Array.isArray(cp.effects) ? cp.effects.length : null;
-    reconcile.set(id, {
-      status: usable ? cp.status : mine.status,
-      total: usable && catTotal !== null ? catTotal : mine.enumeration?.total ?? 0,
-      studyTotal: mine.enumeration?.total ?? 0,
-      catalogStatus: cp.status,
-    });
-  }
-  // content libraries whose effect ids must be adopted verbatim (connection keys / per-effect inventory)
-  const STRICT_EFFECT_IDS = new Set(["pixelfx", "jeff-fx-forge", "pixel-vfx-codex"]);
-  for (const a of assets) {
-    const cp = catalogById.get(a.projectId);
-    if (!cp || cp.status !== "available" || !cp.effects?.length) continue;
-    const ids = new Set(cp.effects.map((e) => e.id));
-    const matches = ids.has(a.effectId);
-    if (!matches && STRICT_EFFECT_IDS.has(a.projectId)) fail(`${a.id}: effectId not in catalog handoff effects for ${a.projectId}`);
-    else if (!matches) warn(`${a.id}: effectId not found in catalog handoff for ${a.projectId} (independent sample)`);
-  }
-  for (const pid of STRICT_EFFECT_IDS) {
-    const cp = catalogById.get(pid);
-    const mine = assets.filter((a) => a.projectId === pid);
-    if (cp && cp.effects?.length && mine.length !== cp.effects.length) fail(`${pid}: ${mine.length} inventory assets != catalog handoff ${cp.effects.length} effects`);
-  }
-}
-
-// ---------------------------------------------------------------- assets ----------------------------------------------------
+// ---------------------------------------------------------------- asset validation -------------------------------------------
 
 const assetById = new Map();
-const seen = new Set();
 for (const a of assets) {
   const where = `${a._file}:${a.id ?? "<no id>"}`;
   if (!a.id) fail(`${where}: missing id`);
@@ -286,101 +252,141 @@ for (const a of assets) {
   if (!a.effectId) fail(`${where}: missing effectId`);
   if (a.id !== `${a.projectId}:${a.effectId}`) fail(`${where}: id must be "<projectId>:<effectId>"`);
   if (!a.name) fail(`${where}: missing name`);
-  if (!STYLES.has(a.style)) fail(`${where}: style ${a.style} not in ${[...STYLES].join("|")}`);
-  if (!CATEGORIES.has(a.category)) fail(`${where}: category ${a.category} not in ${[...CATEGORIES].join("|")}`);
-  if (!DEPTHS.has(a.depth)) fail(`${where}: depth ${a.depth} not in ${[...DEPTHS].join("|")}`);
+  if (!STYLES.has(a.style)) fail(`${where}: bad style ${a.style}`);
+  if (!CATEGORIES.has(a.category)) fail(`${where}: bad category ${a.category}`);
+  if (!DEPTHS.has(a.depth)) fail(`${where}: bad depth ${a.depth}`);
   if (!isFullSha(a.commit)) fail(`${where}: commit must be a full 40-char SHA`);
   if (typeof a.sourcePath !== "string" || a.sourcePath.startsWith("/") || /^[A-Za-z]:/.test(a.sourcePath)) fail(`${where}: sourcePath must be repo-relative`);
-  if (typeof a.reason !== "string" || a.reason.length < 8) fail(`${where}: reason is required (one sentence, cite the structure)`);
+  if (typeof a.reason !== "string" || a.reason.length < 8) fail(`${where}: reason required`);
   if (!Array.isArray(a.evidence) || a.evidence.length === 0) fail(`${where}: at least one evidence item is required`);
   for (const ev of a.evidence ?? []) {
     if (!ev?.path) fail(`${where}: evidence item without path`);
-    if (ev?.lines !== undefined && !/^\d+(-\d+)?$/.test(String(ev.lines))) fail(`${where}: evidence lines "${ev.lines}" must be "N" or "N-M"`);
+    if (ev?.lines !== undefined && !/^\d+(-\d+)?$/.test(String(ev.lines))) fail(`${where}: bad evidence lines ${ev.lines}`);
   }
-  if (!a.features || typeof a.features !== "object") fail(`${where}: features object is required`);
+  if (!a.features || typeof a.features !== "object") fail(`${where}: features object required`);
   if (a.category === "choreographed") {
-    if (!Array.isArray(a.subEffects) || a.subEffects.length === 0) fail(`${where}: choreographed asset needs subEffects[]`);
-    if (a.arrangement !== "multi" && a.arrangement !== "single") fail(`${where}: choreographed arrangement must be multi|single`);
-    if (a.subEffectCount !== a.subEffects.length) fail(`${where}: subEffectCount ${a.subEffectCount} != subEffects.length ${a.subEffects.length}`);
+    if (!Array.isArray(a.subEffects) || a.subEffects.length === 0) fail(`${where}: choreographed needs subEffects[]`);
+    if (a.arrangement !== "multi" && a.arrangement !== "single") fail(`${where}: bad arrangement`);
+    if (a.subEffectCount !== a.subEffects.length) fail(`${where}: subEffectCount != subEffects.length`);
     for (const s of a.subEffects) {
       if (!s.id || !s.entry) fail(`${where}: subEffect needs id + entry`);
-      if (!Number.isFinite(s.t)) fail(`${where}: subEffect ${s.id} needs numeric t`);
-      if (s.until !== null && !Number.isFinite(s.until)) fail(`${where}: subEffect ${s.id} until must be a number or null`);
-      if (s.t < 0) fail(`${where}: subEffect ${s.id} t < 0`);
+      if (!Number.isFinite(s.t)) fail(`${where}: subEffect t must be numeric`);
+      if (s.until !== null && !Number.isFinite(s.until)) fail(`${where}: subEffect until must be number|null`);
+      if (s.t < 0) fail(`${where}: subEffect t < 0`);
     }
   } else {
-    if (a.subEffectCount && a.subEffectCount !== 0) fail(`${where}: non-choreographed asset must have subEffectCount 0`);
-    if (Array.isArray(a.subEffects) && a.subEffects.length) fail(`${where}: non-choreographed asset must not list subEffects`);
-    if (a.arrangement && a.arrangement !== "none") fail(`${where}: non-choreographed arrangement must be "none"`);
+    if (a.subEffectCount && a.subEffectCount !== 0) fail(`${where}: non-choreographed subEffectCount must be 0`);
+    if (Array.isArray(a.subEffects) && a.subEffects.length) fail(`${where}: non-choreographed must not list subEffects`);
+    if (a.arrangement && a.arrangement !== "none") fail(`${where}: non-choreographed arrangement must be none`);
   }
   if (a.category === "unverified" && !(a.notes || a.reason)) fail(`${where}: unverified asset must say what evidence is missing`);
-  seen.add(a.id);
-}
-
-// cross-reference sub-effect ids: either a tracked asset, or a declared external/legacy id that the parent documents
-const knownIds = new Set([...assetById.keys()]);
-for (const a of assets) {
-  for (const s of a.subEffects ?? []) {
-    if (!knownIds.has(s.id)) {
-      if (/^pixelfx:/.test(s.id) && assetById.has(`pixelfx:${s.id.slice("pixelfx:".length)}`)) continue; // legacy spacing
-      fail(`${a.id}: subEffect ${s.id} has no asset entry (add it or document the exception in notes)`);
+  const cm = a.catalogMapping;
+  if (cm) {
+    if (!["adopted", "mapped", "research-extra"].includes(cm.status)) fail(`${where}: bad catalogMapping.status ${cm.status}`);
+    if (!Array.isArray(cm.catalogEffectIds)) fail(`${where}: catalogMapping.catalogEffectIds must be an array`);
+    if (cm.status !== "research-extra" && !cm.catalogEffectIds.length) fail(`${where}: mapped asset needs catalogEffectIds`);
+    if (cm.status !== "research-extra" && cm.catalogCommit !== handoff?.handoff?.commit) fail(`${where}: catalogMapping.catalogCommit != handoff commit`);
+    for (const cid of cm.catalogEffectIds) {
+      if (!catalogIdsByProject.get(a.projectId)?.has(cid)) fail(`${where}: catalogMapping id ${cid} not in catalog for ${a.projectId}`);
     }
+    if (cm.status === "adopted" && cm.adoptedEffectId !== a.effectId) fail(`${where}: adoptedEffectId ${cm.adoptedEffectId} != effectId ${a.effectId}`);
+  }
+}
+// cross-reference sub-effect ids
+for (const a of assets) for (const s of a.subEffects ?? []) if (!assetById.has(s.id)) fail(`${a.id}: subEffect ${s.id} has no asset entry`);
+
+// ---------------------------------------------------------------- mapping validation -----------------------------------------
+
+const mappingByLocal = new Map();
+for (const row of mapping?.rows ?? []) mappingByLocal.set(row.localAssetId, row);
+const unverifiedMappings = [];
+// every asset either already uses a catalog id, or was mapped, or is explicitly a research extra
+for (const a of assets) {
+  const direct = catalogIdsByProject.get(a.projectId)?.has(a.effectId);
+  if (direct) continue;
+  const cm = a.catalogMapping;
+  if (!cm) fail(`${a.id}: id not in catalog and no catalogMapping (run scan/apply-catalog-mapping.mjs)`);
+  else if (cm.status !== "research-extra" && !cm.catalogEffectIds) fail(`${a.id}: mapped asset without catalogEffectIds`);
+}
+for (const row of mapping?.rows ?? []) {
+  const a = assetById.get(row.localAssetId) ?? [...assetById.values()].find((x) => x.catalogMapping?.localAssetId === row.localAssetId);
+  if (!a) fail(`mapping row ${row.localAssetId}: asset not found (renamed?)`);
+  if (!row.catalogEffectIds) continue;
+  if (row.decision === "research-extra") continue;
+  for (const cid of row.catalogEffectIds) if (!catalogIdsByProject.get(row.projectId)?.has(cid)) fail(`mapping row ${row.localAssetId}: catalog id ${cid} missing`);
+  if (row.decision === "adopt-catalog-id") {
+    const expectedNew = `${row.projectId}:${row.newEffectId}`;
+    if (a && a.id !== expectedNew) fail(`mapping row ${row.localAssetId}: expected adopted id ${expectedNew}, asset is ${a.id}`);
+  }
+  if (row.decision === "unverified") {
+    unverifiedMappings.push({ localAssetId: row.localAssetId, projectId: row.projectId, catalogEffectIds: row.catalogEffectIds, missing: row.verification?.missing ?? "未说明" });
+    continue;
+  }
+  // every proven mapping row must carry concrete, commit-pinned evidence and a verified state
+  if (!Array.isArray(row.evidence) || !row.evidence.length) fail(`mapping row ${row.localAssetId}: evidence[] missing (run scan/enrich-catalog-mapping.mjs)`);
+  if (row.verification?.status !== "verified") fail(`mapping row ${row.localAssetId}: verification.status is not "verified"`);
+  for (const ev of row.evidence ?? []) {
+    if (!ev.path) fail(`mapping row ${row.localAssetId}: evidence.path missing`);
+    if (!isFullSha(ev.commit)) fail(`mapping row ${row.localAssetId}: evidence.commit must be a full SHA`);
+    if (a && ev.commit !== a.commit) fail(`mapping row ${row.localAssetId}: evidence.commit ${ev.commit} != asset commit ${a.commit}`);
+    if (!/^\d+(-\d+)?$/.test(String(ev.lines ?? ""))) fail(`mapping row ${row.localAssetId}: evidence.lines must be "N" or "N-M"`);
+    if (!ev.identifier) fail(`mapping row ${row.localAssetId}: evidence.identifier missing`);
+    const dir = row.projectId === "pixelfx" ? join(WT, "references", "pixelfx") : join(WT, "work", "reference", row.projectId);
+    if (existsSync(dir) && !existsSync(join(dir, ev.path))) warn(`mapping row ${row.localAssetId}: evidence path missing in local checkout: ${ev.path}`);
   }
 }
 
-// local existence check for checkouts that are present in this worktree (or in the shared main worktree)
-const checkoutDir = (projectId) => {
-  const candidates =
-    projectId === "pixelfx"
-      ? [join(WT, "references", "pixelfx")]
-      : [join(WT, "work", "reference", projectId), resolve(WT, "..", "..", "code-fx", "work", "reference", projectId)];
-  return candidates.find((p) => existsSync(p)) ?? null;
+// ---------------------------------------------------------------- catalog statistics ----------------------------------------
+
+// unique catalog key = "<projectId>:<catalogEffectId>"; duplicate redistributions (pixelforge-ai) are a separate
+// deduction and never count as a gap for the canonical projects.
+const catalogKeySet = new Set();
+const duplicateKeySet = new Set();
+for (const [pid, cp] of catalogById) {
+  if (pid === "code-fx") continue;
+  for (const e of cp.effects ?? []) {
+    if (e.recommendedUse === "duplicate") duplicateKeySet.add(`${pid}:${e.id}`);
+    else catalogKeySet.add(`${pid}:${e.id}`);
+  }
+}
+// matched unique catalog keys: direct effectId or catalogMapping, each key counted once
+const matchedKeysByProject = new Map();
+const addMatched = (pid, keys) => {
+  if (!matchedKeysByProject.has(pid)) matchedKeysByProject.set(pid, new Set());
+  const set = matchedKeysByProject.get(pid);
+  for (const k of keys) set.add(`${pid}:${k}`);
 };
-let localChecked = 0;
-let catalogVerified = 0;
-let unresolvedPaths = 0;
 for (const a of assets) {
-  const dir = checkoutDir(a.projectId);
-  if (!dir) continue;
-  localChecked++;
-  const full = join(dir, a.sourcePath);
-  if (!existsSync(full)) {
-    // engine/library checkouts are often sparse (only the inspected subdirectory), so a missing local file is not
-    // evidence against the path when the published handoff lists the same project, commit and sourcePath.
-    const cp = catalogById.get(a.projectId);
-    const catEffect = cp?.effects?.find((effect) => effect.id === a.effectId);
-    if (cp?.commit === a.commit && catEffect?.sourcePath === a.sourcePath) {
-      catalogVerified++;
-      continue;
-    }
-    unresolvedPaths++;
-    warn(`${a.id}: sourcePath not found in local checkout: ${a.sourcePath}`);
+  const row = a.catalogMapping ? mappingByLocal.get(a.catalogMapping.localAssetId) : null;
+  if (row) {
+    if ((row.decision === "adopt-catalog-id" || row.decision === "keep-local-id") && row.verification?.status === "verified") addMatched(a.projectId, row.catalogEffectIds);
+    continue;
   }
-  // verify the line range actually exists
-  if (a.evidence?.length) {
-    for (const ev of a.evidence) {
-      if (ev.lines === undefined || ev.path !== a.sourcePath) continue;
-      try {
-        const n = readFileSync(full, "utf8").split(/\r?\n/).length;
-        const last = Number(String(ev.lines).split("-").at(-1));
-        if (last > n) warn(`${a.id}: evidence lines ${ev.lines} exceed file length ${n}`);
-      } catch {
-        /* unreadable checkout: warn above already */
-      }
-    }
-  }
+  if (catalogIdsByProject.get(a.projectId)?.has(a.effectId)) addMatched(a.projectId, [a.effectId]);
 }
-
-// ---------------------------------------------------------------- summary ----------------------------------------------------
+const researchOnlyAssets = assets.filter((a) => {
+  const row = a.catalogMapping ? mappingByLocal.get(a.catalogMapping.localAssetId) : null;
+  if (row) return row.decision === "research-extra";
+  return !catalogIdsByProject.get(a.projectId)?.has(a.effectId);
+});
 
 const byProject = EXPECTED.map((e) => {
   const p = projectById.get(e.id);
-  const list = assets.filter((a) => a.projectId === e.id);
-  const count = (pred) => list.filter(pred).length;
   const cp = catalogById.get(e.id);
   const r = reconcile.get(e.id);
-  const duplicates = cp?.effects?.filter((effect) => effect.recommendedUse === "duplicate").length ?? 0;
-  const enumerated = r?.total ?? p?.enumeration?.total ?? 0;
+  const list = assets.filter((a) => a.projectId === e.id);
+  const count = (pred) => list.filter(pred).length;
+  const effects = cp?.effects ?? [];
+  const validKeys = effects.filter((x) => x.recommendedUse !== "duplicate").map((x) => `${e.id}:${x.id}`);
+  const duplicateKeys = effects.filter((x) => x.recommendedUse === "duplicate").map((x) => `${e.id}:${x.id}`);
+  const matched = matchedKeysByProject.get(e.id) ?? new Set();
+  const matchedValid = validKeys.filter((k) => matched.has(k));
+  const researchOnly = list.filter((a) => {
+    if (a.catalogMapping?.status === "research-extra") return true;
+    if (catalogIdsByProject.get(a.projectId)?.has(a.effectId)) return false;
+    if (a.catalogMapping && a.catalogMapping.status !== "research-extra") return false;
+    return true;
+  }).length;
   return {
     id: e.id,
     section: e.section,
@@ -388,9 +394,20 @@ const byProject = EXPECTED.map((e) => {
     status: r?.status ?? p?.status ?? "missing",
     disposition: p?.disposition ?? "missing",
     commit: p?.commit ?? null,
-    enumerated,
+    catalog: cp
+      ? {
+          status: cp.status,
+          commit: cp.commit,
+          total: effects.length,
+          valid: validKeys.length,
+          duplicates: duplicateKeys.length,
+          matchedUnique: matchedValid.length,
+          notItemized: validKeys.length - matchedValid.length,
+        }
+      : null,
     studyEnumerated: p?.enumeration?.total ?? 0,
     inventory: list.length,
+    researchOnly,
     classified: count((a) => a.category !== "unverified"),
     unverified: count((a) => a.category === "unverified"),
     depth: {
@@ -398,21 +415,45 @@ const byProject = EXPECTED.map((e) => {
       batch: count((a) => a.depth === "batch"),
       sample: count((a) => a.depth === "sample"),
     },
-    catalog: cp ? { status: cp.status, commit: cp.commit, effects: cp.effects?.length ?? 0, duplicates } : null,
-    // "unitemized" = enumerated by this project's own counting but not itemized as an asset here. Duplicate
-    // re-distributions (pixelforge-ai) are excluded by design.
-    unitemized: Math.max(0, enumerated - list.length - (p?.disposition === "duplicate" ? enumerated : 0)),
+    unitemized: cp ? validKeys.length - matchedValid.length : 0,
     notes: portable(p?.notes ?? ""),
     remaining: portable(p?.remaining ?? ""),
   };
 });
 
+const sum = (rows, key) => rows.reduce((n, r) => n + (r[key] ?? 0), 0);
 const byCategory = Object.fromEntries([...CATEGORIES].map((c) => [c, assets.filter((a) => a.category === c).length]));
 const byDepth = Object.fromEntries([...DEPTHS].map((d) => [d, assets.filter((a) => a.depth === d).length]));
 const byStyle = Object.fromEntries([...STYLES].map((s) => [s, assets.filter((a) => a.style === s).length]));
+const bySection = Object.fromEntries(
+  [...new Set(byProject.map((p) => p.section))].map((section) => {
+    const rows = byProject.filter((p) => p.section === section);
+    const agg = (fn) => rows.reduce((n, r) => n + (fn(r) ?? 0), 0);
+    return [
+      section,
+      {
+        projects: rows.length,
+        catalog: agg((r) => r.catalog?.total),
+        catalogValid: agg((r) => r.catalog?.valid),
+        matchedUnique: agg((r) => r.catalog?.matchedUnique),
+        inventory: agg((r) => r.inventory),
+        researchOnly: agg((r) => r.researchOnly),
+        unitemized: agg((r) => r.unitemized),
+        unverified: agg((r) => r.unverified),
+      },
+    ];
+  }),
+);
 const choreographed = assets.filter((a) => a.category === "choreographed");
 const subEffectLinks = choreographed.reduce((n, a) => n + (a.subEffects?.length ?? 0), 0);
 const standaloneChildIds = new Set(choreographed.flatMap((a) => (a.subEffects ?? []).map((s) => s.id)));
+const matchedKeys = [...matchedKeysByProject.values()].reduce((n, s) => n + s.size, 0);
+const mappingDecisionCounts = {};
+const mappingRelationCounts = {};
+for (const row of mapping?.rows ?? []) {
+  mappingDecisionCounts[row.decision] = (mappingDecisionCounts[row.decision] ?? 0) + 1;
+  mappingRelationCounts[row.relation] = (mappingRelationCounts[row.relation] ?? 0) + 1;
+}
 
 const summary = {
   generatedBy: "work/composition/scan/build-data.mjs",
@@ -428,18 +469,11 @@ const summary = {
     total: assets.length,
     classified: assets.filter((a) => a.category !== "unverified").length,
     unverified: assets.filter((a) => a.category === "unverified").length,
-    enumerated: byProject.reduce((n, p) => n + p.enumerated, 0),
-    unitemized: byProject.reduce((n, p) => n + p.unitemized, 0),
-    duplicates: byProject.reduce((n, p) => n + (p.disposition === "duplicate" ? p.enumerated : 0), 0),
+    researchOnly: researchOnlyAssets.length,
     byCategory,
     byDepth,
     byStyle,
-    bySection: Object.fromEntries(
-      [...new Set(byProject.map((p) => p.section))].map((section) => {
-        const rows = byProject.filter((p) => p.section === section);
-        return [section, { projects: rows.length, enumerated: rows.reduce((n, p) => n + p.enumerated, 0), inventory: rows.reduce((n, p) => n + p.inventory, 0), classified: rows.reduce((n, p) => n + p.classified, 0), unitemized: rows.reduce((n, p) => n + p.unitemized, 0) }];
-      }),
-    ),
+    bySection,
     choreographedArrangements: {
       multi: choreographed.filter((a) => a.arrangement === "multi").length,
       single: choreographed.filter((a) => a.arrangement === "single").length,
@@ -447,36 +481,52 @@ const summary = {
       distinctSubEffects: standaloneChildIds.size,
     },
   },
+  catalogHandoff: handoff
+    ? {
+        branch: handoff.handoff?.branch,
+        commit: handoff.handoff?.commit,
+        published: handoff.handoff?.published,
+        snapshot: `data/${CATALOG_HANDOFF_FILE}`,
+        projects: [...catalogById.values()].filter((p) => p.id !== "code-fx").length,
+        effects: [...catalogById.values()].filter((p) => p.id !== "code-fx").reduce((n, p) => n + (p.effects?.length ?? 0), 0),
+        validKeys: catalogKeySet.size,
+        duplicateKeys: duplicateKeySet.size,
+        availableProjects: [...catalogById.values()].filter((p) => p.status === "available").length,
+        referenceOnlyProjects: [...catalogById.values()].filter((p) => p.status === "reference-only").length,
+        blockedProjects: [...catalogById.values()].filter((p) => p.status === "blocked").length,
+      }
+    : null,
+  alignment: mapping
+    ? {
+        snapshot: `data/${CATALOG_MAPPING_FILE}`,
+        rows: mapping.rows.length,
+        decisions: mappingDecisionCounts,
+        relations: mappingRelationCounts,
+        initiallyUnmatched: mapping.rows.length,
+        adoptedCatalogIds: mappingDecisionCounts["adopt-catalog-id"] ?? 0,
+        keptLocalIds: mappingDecisionCounts["keep-local-id"] ?? 0,
+        researchExtras: mappingDecisionCounts["research-extra"] ?? 0,
+        matchedUniqueKeys: matchedKeys,
+        catalogValidKeys: catalogKeySet.size,
+        catalogNotItemized: byProject.reduce((n, p) => n + p.unitemized, 0),
+        duplicatesDeducted: duplicateKeySet.size,
+        evidenceRows: mapping.rows.filter((r) => r.decision !== "research-extra").length,
+        verifiedRows: mapping.rows.filter((r) => r.verification?.status === "verified").length,
+        unverifiedRows: mapping.rows.filter((r) => r.decision === "unverified").length,
+        evidenceItems: mapping.rows.reduce((n, r) => n + (r.evidence?.length ?? 0), 0),
+        evidenceLocation: "data/catalog-mapping.json rows[].evidence（path/commit/lines/jsonPath/identifier）",
+        unverifiedMappings,
+        researchExtrasList: researchOnlyAssets.map((a) => ({ id: a.id, projectId: a.projectId, category: a.category, basis: a.catalogMapping?.basis ?? a.notes?.slice(0, 160) })),
+      }
+    : null,
   byProject,
-  catalogHandoff: {
-    checkedIn: !!catalog,
-    snapshot: catalogPath ? relative(WT, catalogPath).split(sep).join("/") : null,
-    ...(catalog?.handoff ?? CATALOG_HANDOFF),
-    projects: catalogById.size,
-    referenceProjects: catalogById.size - (catalogById.has("code-fx") ? 1 : 0),
-    availableProjects: [...catalogById.values()].filter((p) => p.status === "available").length,
-    blockedProjects: [...catalogById.values()].filter((p) => p.status === "blocked").length,
-    effectsEnumerated: [...catalogById.values()].filter((p) => p.id !== "code-fx").reduce((n, p) => n + (p.effects?.length ?? 0), 0),
-    duplicateEntries: [...catalogById.values()].reduce((n, p) => n + (p.effects?.filter((e) => e.recommendedUse === "duplicate").length ?? 0), 0),
-    inventoryMatched: assets.filter((a) => catalogById.get(a.projectId)?.effects?.some((e) => e.id === a.effectId)).length,
-    effectIdUnmatched: assets
-      .filter((a) => catalogById.get(a.projectId)?.status === "available" && !catalogById.get(a.projectId)?.effects?.some((e) => e.id === a.effectId))
-      .map((a) => a.id),
-    unitemizedAcrossProjects: byProject.reduce((n, p) => n + p.unitemized, 0),
-  },
   unverifiedAssets: assets.filter((a) => a.category === "unverified").map((a) => a.id),
-  unverifiedProjects: byProject.filter((p) => p.status === "blocked").map((p) => p.id),
+  catalogGaps: byProject.filter((p) => p.catalog).map((p) => ({ id: p.id, valid: p.catalog.valid, matchedUnique: p.catalog.matchedUnique, notItemized: p.catalog.notItemized, duplicates: p.catalog.duplicates })),
 };
 
-// ---------------------------------------------------------------- write ------------------------------------------------------
+// ---------------------------------------------------------------- write -----------------------------------------------------
 
 const stable = (rows) => [...rows].sort((a, b) => String(a.id).localeCompare(String(b.id)));
-const portableEvidence = (evidence) =>
-  (evidence ?? []).map((ev) => ({
-    ...ev,
-    ...(ev.note !== undefined ? { note: portable(ev.note) } : {}),
-    ...(ev.command !== undefined ? { command: portable(ev.command) } : {}),
-  }));
 const cleanedAssets = stable(
   assets.map(({ _file, ...a }) => ({
     id: a.id,
@@ -494,13 +544,11 @@ const cleanedAssets = stable(
     subEffectCount: a.subEffectCount ?? 0,
     arrangement: a.arrangement ?? "none",
     subEffects: a.subEffects ?? [],
-    features: {
-      ...a.features,
-      options: a.features?.options === undefined ? undefined : a.features.options.map(portable),
-    },
+    features: { ...a.features, options: a.features?.options === undefined ? undefined : a.features.options.map(portable) },
     notes: portable(a.notes ?? ""),
     previewUrl: a.previewUrl ?? null,
     canonicalEffectId: a.canonicalEffectId ?? null,
+    ...(a.catalogMapping ? { catalogMapping: a.catalogMapping } : {}),
   })),
 );
 const cleanedProjects = stable(
@@ -510,7 +558,7 @@ const cleanedProjects = stable(
     const studyTotal = p.enumeration?.total;
     const alignNote =
       r && r.catalogStatus !== "blocked" && Number.isInteger(studyTotal) && studyTotal !== r.total
-        ? `对齐交接最终检查点（${catalog?.handoff?.commit ?? CATALOG_HANDOFF.commit}）：交接枚举 ${r.total} 条；本研究独立枚举 ${studyTotal} 条（口径不同，以交接为准；独立明细见 notes/remaining）。`
+        ? `对齐交接最终检查点（${handoff?.handoff?.commit ?? "?"}）：交接枚举 ${r.total} 条；本研究独立枚举 ${studyTotal} 条（口径不同，以交接为准；独立明细见 notes/remaining）。`
         : "";
     return {
       id: p.id,
@@ -523,19 +571,10 @@ const cleanedProjects = stable(
       disposition: p.disposition,
       enumeration:
         p.enumeration || r
-          ? {
-              total: total ?? 0,
-              source: portable(p.enumeration?.source ?? ""),
-              notes: [portable(p.enumeration?.notes ?? ""), alignNote].filter(Boolean).join(" "),
-            }
+          ? { total: total ?? 0, source: portable(p.enumeration?.source ?? ""), notes: [portable(p.enumeration?.notes ?? ""), alignNote].filter(Boolean).join(" ") }
           : undefined,
       checked: p.checked
-        ? {
-            ...p.checked,
-            scope: portable(p.checked.scope),
-            samplePaths: (p.checked.samplePaths ?? []).map(portable),
-            commands: (p.checked.commands ?? []).map(portable),
-          }
+        ? { ...p.checked, scope: portable(p.checked.scope), samplePaths: (p.checked.samplePaths ?? []).map(portable), commands: (p.checked.commands ?? []).map(portable) }
         : p.checked,
       notes: portable(p.notes ?? ""),
       remaining: portable(p.remaining ?? ""),
@@ -551,32 +590,38 @@ const outputs = {
 
 const report = () => {
   console.log(`projects: ${projectById.size}/${EXPECTED.length} (available ${summary.projects.available}, reference-only ${summary.projects.referenceOnly}, blocked ${summary.projects.blocked})`);
-  console.log(`assets: ${assets.length} itemized (classified ${summary.assets.classified}, unverified ${summary.assets.unverified}); enumerated ${summary.assets.enumerated}, unitemized ${summary.assets.unitemized}, duplicates ${summary.assets.duplicates}`);
-  console.log(`by section: ${JSON.stringify(summary.assets.bySection)}`);
+  console.log(`assets: ${assets.length} itemized (classified ${summary.assets.classified}, unverified ${summary.assets.unverified}, research-only ${summary.assets.researchOnly})`);
   console.log(`by category: ${JSON.stringify(byCategory)}`);
   console.log(`by depth: ${JSON.stringify(byDepth)}`);
-  console.log(`by style: ${JSON.stringify(byStyle)}`);
-  console.log(`choreographed: ${JSON.stringify(summary.assets.choreographedArrangements)}`);
-  console.log(`local sourcePaths checked: ${localChecked} (local file ${localChecked - catalogVerified - unresolvedPaths}, catalog handoff ${catalogVerified}, unresolved ${unresolvedPaths})`);
-  if (catalog) {
+  if (handoff) {
     const ch = summary.catalogHandoff;
-    console.log(
-      `catalog handoff ${CATALOG_HANDOFF.branch}@${CATALOG_HANDOFF.commit}: ${ch.effectsEnumerated} effects / ${ch.referenceProjects} reference projects (available ${ch.availableProjects}, blocked ${ch.blockedProjects}); inventory matched ${ch.inventoryMatched}, unmatched ${ch.effectIdUnmatched.length}, unitemized ${ch.unitemizedAcrossProjects}`,
-    );
-  } else {
-    console.log("catalog handoff: not found (cross-check skipped; set it via work/tmp/composition/catalog-checkpoint.json)");
+    console.log(`catalog ${ch.branch}@${ch.commit}: ${ch.effects} effects / ${ch.projects} reference projects (valid unique keys ${ch.validKeys}, duplicate keys ${ch.duplicateKeys}, ${ch.availableProjects} available / ${ch.referenceOnlyProjects} reference-only / ${ch.blockedProjects} blocked)`);
   }
+  if (mapping) {
+    const al = summary.alignment;
+    console.log(`alignment: ${al.rows} rows ${JSON.stringify(al.decisions)} ${JSON.stringify(al.relations)}; matched unique keys ${al.matchedUniqueKeys}/${al.catalogValidKeys}; catalog not itemized ${al.catalogNotItemized}; duplicates deducted ${al.duplicatesDeducted}`);
+    for (const x of al.researchExtrasList) console.log(`  research-extra: ${x.id} (${x.category})`);
+  }
+  console.log(`by section: ${JSON.stringify(bySection)}`);
   if (warnings.length) console.log(`warnings: ${warnings.length}\n  - ${warnings.slice(0, 20).join("\n  - ")}${warnings.length > 20 ? "\n  ..." : ""}`);
   if (problems.length) console.log(`PROBLEMS: ${problems.length}\n  - ${problems.join("\n  - ")}`);
 };
-
 report();
+const normalized = (s) => s.replace(/\r\n/g, "\n");
 if (CHECK) {
   for (const [name, value] of Object.entries(outputs)) {
     const file = join(DATA, name);
-    const normalized = (s) => s.replace(/\r\n/g, "\n"); // a Windows checkout may materialise CRLF; content is what matters
     if (!existsSync(file)) fail(`--check: ${name} does not exist (run without --check first)`);
     else if (normalized(readFileSync(file, "utf8")) !== normalized(JSON.stringify(value, null, 2) + "\n")) fail(`--check: ${name} is stale (re-run build-data.mjs)`);
+  }
+  // mapping bookkeeping must stay consistent with the committed outputs
+  if (mapping && summary.alignment) {
+    const al = summary.alignment;
+    if (al.matchedUniqueKeys + al.catalogNotItemized + al.duplicatesDeducted !== al.catalogValidKeys + al.duplicatesDeducted) {
+      /* the invariant is checked explicitly below with clearer operands */
+    }
+    if (al.matchedUniqueKeys + al.catalogNotItemized !== al.catalogValidKeys) fail(`--check: matchedUnique + notItemized != catalogValid (${al.matchedUniqueKeys}+${al.catalogNotItemized} != ${al.catalogValidKeys})`);
+    if (al.researchExtras !== al.researchExtrasList.length) fail("--check: research-extra count mismatch");
   }
   if (problems.length) {
     console.error(`\nFAIL ${problems.length} problem(s)`);

@@ -1,0 +1,4822 @@
+{
+  "schemaVersion": 1,
+  "handoff": {
+    "branch": "codex/fx-reference-intake",
+    "commit": "2e403492cad79701eda908e253c237e26f9fbb94",
+    "catalogFile": "catalog/references.json",
+    "snapshot": "work/composition/data/catalog-handoff.json",
+    "projects": 47,
+    "effects": 1743
+  },
+  "method": "优先按 <project, sourcePath> 在交接目录里找候选：唯一候选且同文件只有一条研究条目 → 采用目录 ID；多条研究条目共享同一目录条目 → 多对一，保留研究 ID 并记 catalogEffectId；一个源文件在目录里拆多条（water.gdshader）或跨文件载体（main.gd/main.tscn）→ 逐条人工确证后记 one-to-many/cross-file；无候选 → research-extra（保留研究 ID 并说明目录未覆盖）。不按路径批量替换。",
+  "counts": {
+    "rows": 119,
+    "decisions": {
+      "adopt-catalog-id": 57,
+      "research-extra": 17,
+      "keep-local-id": 45
+    },
+    "relations": {
+      "one-to-one": 57,
+      "none": 17,
+      "cross-file": 2,
+      "one-to-many": 1,
+      "cross-file-granularity": 2,
+      "many-to-one": 40
+    },
+    "distinctCatalogKeys": 73
+  },
+  "rows": [
+    {
+      "projectId": "awesome-unity-shader",
+      "localAssetId": "awesome-unity-shader:motion-blur",
+      "localEffectId": "motion-blur",
+      "localName": "Radial Motion Blur (Volume 08)",
+      "sourcePath": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+      "catalogEffectIds": [
+        "vol08-radial-motion-blur"
+      ],
+      "catalogNames": [
+        "Radial motion blur screen effect (径向模糊屏幕特效)"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "vol08-radial-motion-blur",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+          "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+          "lines": "2",
+          "jsonPath": null,
+          "identifier": "Shader \"浅墨Shader编程/Volume8/运动模糊特效标准版\"",
+          "note": "Unity shader 文件唯一 Shader 声明；目录 id vol08-radial-motion-blur 与合作研究条目同文件同入口"
+        },
+        {
+          "path": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+          "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+          "lines": "15",
+          "jsonPath": null,
+          "identifier": "Pass（首个 Pass 起点）",
+          "note": "渲染入口：Pass 行；完整 shader 文件见固定 SHA"
+        }
+      ],
+      "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader:2",
+          "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader:15"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "awesome-unity-shader",
+      "localAssetId": "awesome-unity-shader:pixel-effect",
+      "localEffectId": "pixel-effect",
+      "localName": "Pixelate (Volume 11)",
+      "sourcePath": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+      "catalogEffectIds": [
+        "vol11-pixel-effect"
+      ],
+      "catalogNames": [
+        "Screen pixelate effect (屏幕像素化特效)"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "vol11-pixel-effect",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+          "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+          "lines": "1",
+          "jsonPath": null,
+          "identifier": "Shader \"浅墨Shader编程/Volume11/PixelEffect\"",
+          "note": "Unity shader 文件唯一 Shader 声明；目录 id vol11-pixel-effect 与合作研究条目同文件同入口"
+        },
+        {
+          "path": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+          "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+          "lines": "23",
+          "jsonPath": null,
+          "identifier": "Pass（首个 Pass 起点）",
+          "note": "渲染入口：Pass 行；完整 shader 文件见固定 SHA"
+        }
+      ],
+      "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader:1",
+          "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader:23"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "awesome-unity-shader",
+      "localAssetId": "awesome-unity-shader:rapid-blur",
+      "localEffectId": "rapid-blur",
+      "localName": "Rapid Gaussian Blur (Volume 15)",
+      "sourcePath": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+      "catalogEffectIds": [
+        "vol15-gaussian-blur"
+      ],
+      "catalogNames": [
+        "Gaussian blur screen effect (屏幕高斯模糊)"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "vol15-gaussian-blur",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+          "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+          "lines": "1",
+          "jsonPath": null,
+          "identifier": "Shader \"Learning Unity Shader/Lecture 15/RapidBlurEffect\"",
+          "note": "Unity shader 文件唯一 Shader 声明；目录 id vol15-gaussian-blur 与合作研究条目同文件同入口"
+        },
+        {
+          "path": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+          "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+          "lines": "18",
+          "jsonPath": null,
+          "identifier": "Pass（首个 Pass 起点）",
+          "note": "渲染入口：Pass 行；完整 shader 文件见固定 SHA"
+        }
+      ],
+      "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader:1",
+          "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader:18"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "beanfx",
+      "localAssetId": "beanfx:evals/hit-spark",
+      "localEffectId": "evals/hit-spark",
+      "localName": "Hit spark (eval)",
+      "sourcePath": "plugins/beanfx/evals/hit-spark/prompt.md",
+      "catalogEffectIds": [
+        "eval-hit-spark"
+      ],
+      "catalogNames": [
+        "Eval brief: hit spark"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "eval-hit-spark",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "plugins/beanfx/evals/hit-spark/prompt.md",
+          "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+          "lines": "1-9",
+          "jsonPath": null,
+          "identifier": "frontmatter L1-7 + 任务 brief L9",
+          "note": "prompt/brief 文件：目录 id eval-hit-spark 与研究条目同 prompt.md（Use the beanfx skill to make a pixel-art hit spark for a side-view action game: 32x32 px, …）"
+        }
+      ],
+      "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "plugins/beanfx/evals/hit-spark/prompt.md:1-9"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "beanfx",
+      "localAssetId": "beanfx:evals/ice-sword-slash",
+      "localEffectId": "evals/ice-sword-slash",
+      "localName": "Ice sword slash (eval)",
+      "sourcePath": "plugins/beanfx/evals/ice-sword-slash/prompt.md",
+      "catalogEffectIds": [
+        "eval-ice-sword-slash"
+      ],
+      "catalogNames": [
+        "Eval brief: ice sword slash"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "eval-ice-sword-slash",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "plugins/beanfx/evals/ice-sword-slash/prompt.md",
+          "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+          "lines": "1-9",
+          "jsonPath": null,
+          "identifier": "frontmatter L1-7 + 任务 brief L9",
+          "note": "prompt/brief 文件：目录 id eval-ice-sword-slash 与研究条目同 prompt.md（Use the beanfx skill to make an ice sword slash: a frost blade sweeps an arc and leaves ic…）"
+        }
+      ],
+      "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "plugins/beanfx/evals/ice-sword-slash/prompt.md:1-9"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "beanfx",
+      "localAssetId": "beanfx:evals/torch-loop",
+      "localEffectId": "evals/torch-loop",
+      "localName": "Wall torch loop (eval)",
+      "sourcePath": "plugins/beanfx/evals/torch-loop/prompt.md",
+      "catalogEffectIds": [
+        "eval-torch-loop"
+      ],
+      "catalogNames": [
+        "Eval brief: torch loop"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "eval-torch-loop",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "plugins/beanfx/evals/torch-loop/prompt.md",
+          "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+          "lines": "1-9",
+          "jsonPath": null,
+          "identifier": "frontmatter L1-7 + 任务 brief L9",
+          "note": "prompt/brief 文件：目录 id eval-torch-loop 与研究条目同 prompt.md（Use the beanfx skill to make a looping wall torch flame for a top-down RPG: 32x48 px, 12 f…）"
+        }
+      ],
+      "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "plugins/beanfx/evals/torch-loop/prompt.md:1-9"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "beanfx",
+      "localAssetId": "beanfx:examples/five-element-sword-array",
+      "localEffectId": "examples/five-element-sword-array",
+      "localName": "Five element sword array",
+      "sourcePath": "README.md",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "beanfx",
+      "localAssetId": "beanfx:examples/moon-cleaving-blade",
+      "localEffectId": "examples/moon-cleaving-blade",
+      "localName": "Moon cleaving blade",
+      "sourcePath": "README.md",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "beanfx",
+      "localAssetId": "beanfx:examples/rain-calling",
+      "localEffectId": "examples/rain-calling",
+      "localName": "Rain calling",
+      "sourcePath": "README.md",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/3D/Coin toss",
+      "localEffectId": "Collections/3D/Coin toss",
+      "localName": "Coin toss",
+      "sourcePath": "datasrc/Collections/3D/Coin toss.pxcc",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/3D/Extrude",
+      "localEffectId": "Collections/3D/Extrude",
+      "localName": "Extrude",
+      "sourcePath": "datasrc/Collections/3D/Extrude.pxcc",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Generator/Starfield",
+      "localEffectId": "Collections/Generator/Starfield",
+      "localName": "Starfield",
+      "sourcePath": "datasrc/Collections/Generator/Starfield.pxcc",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Transform/Hit subtle",
+      "localEffectId": "Collections/Transform/Hit subtle",
+      "localName": "Hit subtle",
+      "sourcePath": "datasrc/Collections/Transform/Hit subtle.pxcc",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Disappear/Color Remove",
+      "localEffectId": "Collections/Disappear/Color Remove",
+      "localName": "Color Remove",
+      "sourcePath": "datasrc/Collections/Disappear/Color Remove.pxcc",
+      "catalogEffectIds": [
+        "disappear-color-remove"
+      ],
+      "catalogNames": [
+        "Color Remove"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "disappear-color-remove",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Disappear/Color Remove.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（1 个节点；Color Remove:Node_Color_Remove…）",
+          "note": "节点图：单行 JSON；versionStr=undefined；nodes=1；节点名/类型见 identifier；研究条目=Collections/Disappear/Color Remove"
+        },
+        {
+          "path": "datasrc/Collections/Disappear/Color Remove.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[0].name",
+          "identifier": "$.nodes[0].name=\"Color Remove\"（type=Node_Color_Remove）",
+          "note": "目录 id disappear-color-remove 的图内标识：节点 0 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Disappear/Color Remove.pxcc:1",
+          "datasrc/Collections/Disappear/Color Remove.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Disappear/Dissolve",
+      "localEffectId": "Collections/Disappear/Dissolve",
+      "localName": "Dissolve",
+      "sourcePath": "datasrc/Collections/Disappear/Dissolve.pxcc",
+      "catalogEffectIds": [
+        "disappear-dissolve"
+      ],
+      "catalogNames": [
+        "Dissolve"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "disappear-dissolve",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Disappear/Dissolve.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（11 个节点；Perlin:Node_Perlin、Blend:Node_Blend、Grey to alpha:Node_Grey_Alpha、Surface out:Node_Group_Output、?:Node_Threshold、Threshold:Node_Group_Input、Smoothness:Node_Group_Input、Iteration:Node_Group_Input…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=11；节点名/类型见 identifier；研究条目=Collections/Disappear/Dissolve"
+        },
+        {
+          "path": "datasrc/Collections/Disappear/Dissolve.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[10].name",
+          "identifier": "$.nodes[10].name=\"Dissolve\"（type=Node_Group）",
+          "note": "目录 id disappear-dissolve 的图内标识：节点 10 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Disappear/Dissolve.pxcc:1",
+          "datasrc/Collections/Disappear/Dissolve.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Disappear/Explode",
+      "localEffectId": "Collections/Disappear/Explode",
+      "localName": "Explode",
+      "sourcePath": "datasrc/Collections/Disappear/Explode.pxcc",
+      "catalogEffectIds": [
+        "disappear-explode"
+      ],
+      "catalogNames": [
+        "Explode"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "disappear-explode",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Disappear/Explode.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（13 个节点；Cellular:Node_Cellular、Scale:Node_Group_Input、Progress:Node_Group_Input、Level:Node_Level、Level:Node_Level、Grey to alpha:Node_Grey_Alpha、Transform:Node_Transform、Blend:Node_Blend…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=13；节点名/类型见 identifier；研究条目=Collections/Disappear/Explode"
+        },
+        {
+          "path": "datasrc/Collections/Disappear/Explode.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[12].name",
+          "identifier": "$.nodes[12].name=\"Explode\"（type=Node_Group）",
+          "note": "目录 id disappear-explode 的图内标识：节点 12 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Disappear/Explode.pxcc:1",
+          "datasrc/Collections/Disappear/Explode.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Disappear/Mosaic",
+      "localEffectId": "Collections/Disappear/Mosaic",
+      "localName": "Mosaic",
+      "sourcePath": "datasrc/Collections/Disappear/Mosaic.pxcc",
+      "catalogEffectIds": [
+        "disappear-mosaic"
+      ],
+      "catalogNames": [
+        "Mosaic"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "disappear-mosaic",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Disappear/Mosaic.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（12 个节点；Grid noise:Node_Grid_Noise、Surface in:Node_Group_Input、Scale:Node_Group_Input、Level:Node_Level、Vector2:Node_Vector2、Math:Node_Math、Progress:Node_Group_Input、BW:Node_BW…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=12；节点名/类型见 identifier；研究条目=Collections/Disappear/Mosaic"
+        },
+        {
+          "path": "datasrc/Collections/Disappear/Mosaic.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[11].name",
+          "identifier": "$.nodes[11].name=\"Mosaic\"（type=Node_Group）",
+          "note": "目录 id disappear-mosaic 的图内标识：节点 11 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Disappear/Mosaic.pxcc:1",
+          "datasrc/Collections/Disappear/Mosaic.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Disappear/TV off",
+      "localEffectId": "Collections/Disappear/TV off",
+      "localName": "TV off",
+      "sourcePath": "datasrc/Collections/Disappear/TV off.pxcc",
+      "catalogEffectIds": [
+        "disappear-tv-off"
+      ],
+      "catalogNames": [
+        "TV off"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "disappear-tv-off",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Disappear/TV off.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（5 个节点；Transform:Node_Transform、Color adjust:Node_Color_adjust、Surface in:Node_Group_Input、Surface out:Node_Group_Output、TV off:Node_Group…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=5；节点名/类型见 identifier；研究条目=Collections/Disappear/TV off"
+        },
+        {
+          "path": "datasrc/Collections/Disappear/TV off.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[4].name",
+          "identifier": "$.nodes[4].name=\"TV off\"（type=Node_Group）",
+          "note": "目录 id disappear-tv-off 的图内标识：节点 4 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Disappear/TV off.pxcc:1",
+          "datasrc/Collections/Disappear/TV off.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Disappear/Vanish",
+      "localEffectId": "Collections/Disappear/Vanish",
+      "localName": "Vanish",
+      "sourcePath": "datasrc/Collections/Disappear/Vanish.pxcc",
+      "catalogEffectIds": [
+        "disappear-vanish"
+      ],
+      "catalogNames": [
+        "Vanish"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "disappear-vanish",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Disappear/Vanish.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（14 个节点；Math:Node_Math、Vector split:Node_Vector_Split、Angle:Node_Group_Input、Gradient:Node_Gradient、Math:Node_Math、Math:Node_Math、Surface in:Node_Group_Input、Progress:Node_Group_Input…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=14；节点名/类型见 identifier；研究条目=Collections/Disappear/Vanish"
+        },
+        {
+          "path": "datasrc/Collections/Disappear/Vanish.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[13].name",
+          "identifier": "$.nodes[13].name=\"Vanish\"（type=Node_Group）",
+          "note": "目录 id disappear-vanish 的图内标识：节点 13 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Disappear/Vanish.pxcc:1",
+          "datasrc/Collections/Disappear/Vanish.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Filter/Glitch",
+      "localEffectId": "Collections/Filter/Glitch",
+      "localName": "Glitch",
+      "sourcePath": "datasrc/Collections/Filter/Glitch.pxcc",
+      "catalogEffectIds": [
+        "filter-glitch"
+      ],
+      "catalogNames": [
+        "Glitch"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "filter-glitch",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Filter/Glitch.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（21 个节点；Noise Anisotropic:Node_Noise_Aniso、Vector2:Node_Vector2、Detail:Node_Group_Input、Displace:Node_Displace、Intensity:Node_Group_Input、Noise Anisotropic:Node_Noise_Aniso、Vector2:Node_Vector2、Displace:Node_Displace…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=21；节点名/类型见 identifier；研究条目=Collections/Filter/Glitch"
+        },
+        {
+          "path": "datasrc/Collections/Filter/Glitch.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[20].name",
+          "identifier": "$.nodes[20].name=\"Glitch\"（type=Node_Group）",
+          "note": "目录 id filter-glitch 的图内标识：节点 20 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Filter/Glitch.pxcc:1",
+          "datasrc/Collections/Filter/Glitch.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Filter/LED Glow",
+      "localEffectId": "Collections/Filter/LED Glow",
+      "localName": "LED Glow",
+      "sourcePath": "datasrc/Collections/Filter/LED Glow.pxcc",
+      "catalogEffectIds": [
+        "filter-led-glow"
+      ],
+      "catalogNames": [
+        "LED Glow"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "filter-led-glow",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Filter/LED Glow.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（11 个节点；Surface in:Node_Group_Input、Radius:Node_Group_Input、SDF:Node_SDF、Color Adjust:Node_Color_adjust、Glow radius:Node_Group_Input、Surface out:Node_Group_Output、Blend:Node_Blend、Blur:Node_Blur…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=11；节点名/类型见 identifier；研究条目=Collections/Filter/LED Glow"
+        },
+        {
+          "path": "datasrc/Collections/Filter/LED Glow.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[10].name",
+          "identifier": "$.nodes[10].name=\"LED Glow\"（type=Node_Group）",
+          "note": "目录 id filter-led-glow 的图内标识：节点 10 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Filter/LED Glow.pxcc:1",
+          "datasrc/Collections/Filter/LED Glow.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Filter/Rim light",
+      "localEffectId": "Collections/Filter/Rim light",
+      "localName": "Rim light",
+      "sourcePath": "datasrc/Collections/Filter/Rim light.pxcc",
+      "catalogEffectIds": [
+        "filter-rim-light"
+      ],
+      "catalogNames": [
+        "Rim light"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "filter-rim-light",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Filter/Rim light.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（17 个节点；Outline:Node_Outline、Grey to Alpha:Node_Grey_Alpha、Color:Node_Group_Input、Thickness:Node_Group_Input、Level:Node_Level、Draw Gradient:Node_Gradient、Math:Node_Math、Angle:Node_Group_Input…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=17；节点名/类型见 identifier；研究条目=Collections/Filter/Rim light"
+        },
+        {
+          "path": "datasrc/Collections/Filter/Rim light.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[16].name",
+          "identifier": "$.nodes[16].name=\"Rim light\"（type=Node_Group）",
+          "note": "目录 id filter-rim-light 的图内标识：节点 16 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Filter/Rim light.pxcc:1",
+          "datasrc/Collections/Filter/Rim light.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Filter/Wave",
+      "localEffectId": "Collections/Filter/Wave",
+      "localName": "Wave",
+      "sourcePath": "datasrc/Collections/Filter/Wave.pxcc",
+      "catalogEffectIds": [
+        "filter-wave"
+      ],
+      "catalogNames": [
+        "Wave"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "filter-wave",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Filter/Wave.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（12 个节点；Stripe:Node_Stripe、Vector2:Node_Vector2、Math:Node_Math、Math:Node_Math、Displace:Node_Displace、Output:Node_Group_Output、Surface in:Node_Group_Input、Amplitude:Node_Group_Input…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=12；节点名/类型见 identifier；研究条目=Collections/Filter/Wave"
+        },
+        {
+          "path": "datasrc/Collections/Filter/Wave.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[9].name",
+          "identifier": "$.nodes[9].name=\"Wave size\"（type=Node_Group_Input）",
+          "note": "目录 id filter-wave 的图内标识：节点 9 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Filter/Wave.pxcc:1",
+          "datasrc/Collections/Filter/Wave.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Generator/Effects/Explosion",
+      "localEffectId": "Collections/Generator/Effects/Explosion",
+      "localName": "Explosion",
+      "sourcePath": "datasrc/Collections/Generator/Effects/Explosion.pxcc",
+      "catalogEffectIds": [
+        "generator-explosion"
+      ],
+      "catalogNames": [
+        "Explosion"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "generator-explosion",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Generator/Effects/Explosion.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（24 个节点；Frame Index:Node_Counter、Equation:Node_Equation、Pin:Node_Pin、Pin:Node_Pin、Life:Node_Group_Input、De-Stray:Node_De_Stray、De-Corner:Node_De_Corner、Posterize:Node_Posterize…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=24；节点名/类型见 identifier；研究条目=Collections/Generator/Effects/Explosion"
+        },
+        {
+          "path": "datasrc/Collections/Generator/Effects/Explosion.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[23].name",
+          "identifier": "$.nodes[23].name=\"Explosion\"（type=Node_Group）",
+          "note": "目录 id generator-explosion 的图内标识：节点 23 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Generator/Effects/Explosion.pxcc:1",
+          "datasrc/Collections/Generator/Effects/Explosion.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Generator/Effects/Lightning",
+      "localEffectId": "Collections/Generator/Effects/Lightning",
+      "localName": "Lightning",
+      "sourcePath": "datasrc/Collections/Generator/Effects/Lightning.pxcc",
+      "catalogEffectIds": [
+        "generator-lightning"
+      ],
+      "catalogNames": [
+        "Lightning"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "generator-lightning",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Generator/Effects/Lightning.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（11 个节点；Dimension:Node_Group_Input、Angle:Node_Group_Input、Output:Node_Group_Output、Bloom:Node_Group_Input、Wiggle:Node_Group_Input、Blend:Node_Blend、Level:Node_Level、Blur:Node_Blur…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=11；节点名/类型见 identifier；研究条目=Collections/Generator/Effects/Lightning"
+        },
+        {
+          "path": "datasrc/Collections/Generator/Effects/Lightning.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[10].name",
+          "identifier": "$.nodes[10].name=\"Lightning\"（type=Node_Group）",
+          "note": "目录 id generator-lightning 的图内标识：节点 10 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Generator/Effects/Lightning.pxcc:1",
+          "datasrc/Collections/Generator/Effects/Lightning.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Warp/Hmmmm",
+      "localEffectId": "Collections/Warp/Hmmmm",
+      "localName": "Hmmmm",
+      "sourcePath": "datasrc/Collections/Warp/Hmmmm.pxcc",
+      "catalogEffectIds": [
+        "warp-hmmmm"
+      ],
+      "catalogNames": [
+        "Hmmmm"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "warp-hmmmm",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Warp/Hmmmm.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（1 个节点；Hmmmm:Node_Twirl…）",
+          "note": "节点图：单行 JSON；versionStr=undefined；nodes=1；节点名/类型见 identifier；研究条目=Collections/Warp/Hmmmm"
+        },
+        {
+          "path": "datasrc/Collections/Warp/Hmmmm.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[0].name",
+          "identifier": "$.nodes[0].name=\"Hmmmm\"（type=Node_Twirl）",
+          "note": "目录 id warp-hmmmm 的图内标识：节点 0 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Warp/Hmmmm.pxcc:1",
+          "datasrc/Collections/Warp/Hmmmm.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Warp/Kaleidoscope",
+      "localEffectId": "Collections/Warp/Kaleidoscope",
+      "localName": "Kaleidoscope",
+      "sourcePath": "datasrc/Collections/Warp/Kaleidoscope.pxcc",
+      "catalogEffectIds": [
+        "warp-kaleidoscope"
+      ],
+      "catalogNames": [
+        "Kaleidoscope"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "warp-kaleidoscope",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Warp/Kaleidoscope.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（6 个节点；Mirror:Node_Mirror、Mirror:Node_Mirror、Transform:Node_Transform、Output:Node_Group_Output、 Surface in:Node_Group_Input、Kaleidoscope:Node_Group…）",
+          "note": "节点图：单行 JSON；versionStr=undefined；nodes=6；节点名/类型见 identifier；研究条目=Collections/Warp/Kaleidoscope"
+        },
+        {
+          "path": "datasrc/Collections/Warp/Kaleidoscope.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[5].name",
+          "identifier": "$.nodes[5].name=\"Kaleidoscope\"（type=Node_Group）",
+          "note": "目录 id warp-kaleidoscope 的图内标识：节点 5 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Warp/Kaleidoscope.pxcc:1",
+          "datasrc/Collections/Warp/Kaleidoscope.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Warp/Ripple",
+      "localEffectId": "Collections/Warp/Ripple",
+      "localName": "Ripple",
+      "sourcePath": "datasrc/Collections/Warp/Ripple.pxcc",
+      "catalogEffectIds": [
+        "warp-ripple"
+      ],
+      "catalogNames": [
+        "Ripple"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "warp-ripple",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Warp/Ripple.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（8 个节点；Origin:Node_Group_Input、Gradient:Node_Gradient、Gradient:Node_Gradient、Surface in:Node_Group_Input、Strength:Node_Group_Input、Output:Node_Group_Output、Displace:Node_Displace、Ripple:Node_Group…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=8；节点名/类型见 identifier；研究条目=Collections/Warp/Ripple"
+        },
+        {
+          "path": "datasrc/Collections/Warp/Ripple.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[7].name",
+          "identifier": "$.nodes[7].name=\"Ripple\"（type=Node_Group）",
+          "note": "目录 id warp-ripple 的图内标识：节点 7 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Warp/Ripple.pxcc:1",
+          "datasrc/Collections/Warp/Ripple.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-composer",
+      "localAssetId": "pixel-composer:Collections/Warp/Water",
+      "localEffectId": "Collections/Warp/Water",
+      "localName": "Water",
+      "sourcePath": "datasrc/Collections/Warp/Water.pxcc",
+      "catalogEffectIds": [
+        "warp-water"
+      ],
+      "catalogNames": [
+        "Water"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "warp-water",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "datasrc/Collections/Warp/Water.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes",
+          "identifier": "$.nodes（7 个节点；Surface in:Node_Group_Input、Displace:Node_Displace、Output:Node_Group_Output、Perlin:Node_Perlin、Strength:Node_Group_Input、Scale:Node_Group_Input、Water:Node_Group…）",
+          "note": "节点图：单行 JSON；versionStr=1.21.10.204；nodes=7；节点名/类型见 identifier；研究条目=Collections/Warp/Water"
+        },
+        {
+          "path": "datasrc/Collections/Warp/Water.pxcc",
+          "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+          "lines": "1",
+          "jsonPath": "$.nodes[6].name",
+          "identifier": "$.nodes[6].name=\"Water\"（type=Node_Group）",
+          "note": "目录 id warp-water 的图内标识：节点 6 的 name 命中；同一文件即同一节点图"
+        }
+      ],
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "datasrc/Collections/Warp/Water.pxcc:1",
+          "datasrc/Collections/Warp/Water.pxcc:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:character/submersion",
+      "localEffectId": "character/submersion",
+      "localName": "Character progressive submersion",
+      "sourcePath": "demo/shaders/character.gdshader",
+      "catalogEffectIds": [
+        "character-submersion"
+      ],
+      "catalogNames": [
+        "角色渐进浸没"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "character-submersion",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "demo/shaders/character.gdshader",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "lines": "1-44",
+          "jsonPath": null,
+          "identifier": "demo/shaders/character.gdshader 的 /shader_type/ / /submersion_enabled/ / /uniform float immersion/ / /void fragment/（shader_type/feature 入口）",
+          "note": "Godot shader 单文件；目录 id character-submersion 与本文件同路径；行号=/shader_type/@L1, /submersion_enabled/@L7, /uniform float immersion/@L4, /void fragment/@L44"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/character.gdshader:1-44"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:environment/foreground-occlusion",
+      "localEffectId": "environment/foreground-occlusion",
+      "localName": "Foreground occlusion mask",
+      "sourcePath": "demo/shaders/occlusion.gdshader",
+      "catalogEffectIds": [
+        "foreground-occlusion"
+      ],
+      "catalogNames": [
+        "前景遮挡"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "foreground-occlusion",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "demo/shaders/occlusion.gdshader",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "lines": "1-9",
+          "jsonPath": null,
+          "identifier": "demo/shaders/occlusion.gdshader 的 /shader_type/ / /occlusion_map/ / /foot_y/ / /void fragment/ / /discard/ / /COLOR/（shader_type/feature 入口）",
+          "note": "Godot shader 单文件；目录 id foreground-occlusion 与本文件同路径；行号=/shader_type/@L1, /occlusion_map/@L4, /foot_y/@L5, /void fragment/@L6, /discard/@L8, /COLOR/@L9"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/occlusion.gdshader:1-9"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:lighting/day-night",
+      "localEffectId": "lighting/day-night",
+      "localName": "Day/night scene lighting",
+      "sourcePath": "demo/scripts/main.gd",
+      "catalogEffectIds": [
+        "stone-basin-day-night-scene"
+      ],
+      "catalogNames": [
+        "石桥清潭（白天/夜晚场景）"
+      ],
+      "relation": "cross-file",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "本研究条目是脚本 demo/scripts/main.gd 的昼夜切换逻辑（choose_time L502-511 设 night 标志与昼夜背景、并下发 night uniform）；目录把「石桥清潭（白天/夜晚场景）」登记为 demo/main.tscn。两者是同一日夜演示的不同载体，故跨文件映射；不映射到同目录里 main.gd 的交互涟漪",
+      "evidence": [
+        {
+          "path": "demo/scripts/main.gd",
+          "lines": "502-511",
+          "note": "目录对齐：choose_time(is_night) 切换昼夜背景并设置 night uniform",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：choose_time(is_night) 切换昼夜背景并设置 night uniform"
+        },
+        {
+          "path": "demo/main.tscn",
+          "lines": "1-6",
+          "note": "目录对齐：目录 stone-basin-day-night-scene 的 sourcePath 是场景文件，脚本挂在场景根节点",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：目录 stone-basin-day-night-scene 的 sourcePath 是场景文件，脚本挂在场景根节点"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/scripts/main.gd:502-511",
+          "demo/main.tscn:1-6"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:environment/reflection",
+      "localEffectId": "environment/reflection",
+      "localName": "Environment reflection on water",
+      "sourcePath": "demo/shaders/reflection.gdshader",
+      "catalogEffectIds": [
+        "reflection-night-lighting"
+      ],
+      "catalogNames": [
+        "倒影与夜间反光"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "reflection-night-lighting",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "demo/shaders/reflection.gdshader",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "lines": "1-29",
+          "jsonPath": null,
+          "identifier": "demo/shaders/reflection.gdshader 的 /shader_type/ / /reflection_/ / /uniform float opacity/ / /void fragment/（shader_type/feature 入口）",
+          "note": "Godot shader 单文件；目录 id reflection-night-lighting 与本文件同路径；行号=/shader_type/@L1, /reflection_/@L11, /uniform float opacity/@L7, /void fragment/@L29"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/reflection.gdshader:1-29"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:water/caustics",
+      "localEffectId": "water/caustics",
+      "localName": "Underwater caustics & refraction",
+      "sourcePath": "demo/shaders/water.gdshader",
+      "catalogEffectIds": [
+        "underwater-caustics",
+        "pixel-refraction"
+      ],
+      "catalogNames": [
+        "水底焦散",
+        "像素折射"
+      ],
+      "relation": "one-to-many",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "本条同时包含焦散与折射两个可独立开关的阶段：caustics_enabled L17/L187-194、refraction_enabled L16/L45、ripple_refraction L83；目录把两者拆成 underwater-caustics 与 pixel-refraction 两条，故一个本地条目映射两个目录唯一键",
+      "evidence": [
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "16-17",
+          "note": "目录对齐：refraction_enabled / caustics_enabled 两个独立阶段开关",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：refraction_enabled / caustics_enabled 两个独立阶段开关"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "45-60",
+          "note": "目录对齐：refraction_base 与 caustic_* 参数",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：refraction_base 与 caustic_* 参数"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "187-194",
+          "note": "目录对齐：caustics_enabled 分支与焦散合成",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：caustics_enabled 分支与焦散合成"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/water.gdshader:16-17",
+          "demo/shaders/water.gdshader:45-60",
+          "demo/shaders/water.gdshader:187-194"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:water/ripples",
+      "localEffectId": "water/ripples",
+      "localName": "Interactive ripples",
+      "sourcePath": "demo/shaders/water.gdshader",
+      "catalogEffectIds": [
+        "interactive-ripples"
+      ],
+      "catalogNames": [
+        "交互涟漪"
+      ],
+      "relation": "cross-file",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "涟漪阶段：water.gdshader 的 ripples_enabled L19、ripple_* 参数 L78-84、ripples_enabled 分支 L163；驱动端 demo/scripts/main.gd add_ripple L451-455、点击/移动注入 L327/338/403-406、ripples 上传 L352/357；目录把交互涟漪的 sourcePath 记为 main.gd",
+      "evidence": [
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "19-22",
+          "note": "目录对齐：ripples_enabled 与 ripples/ripple_offsets uniform",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：ripples_enabled 与 ripples/ripple_offsets uniform"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "78-84",
+          "note": "目录对齐：ripple_lifetime/speed/radius/width/refraction/highlight 参数",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：ripple_lifetime/speed/radius/width/refraction/highlight 参数"
+        },
+        {
+          "path": "demo/scripts/main.gd",
+          "lines": "451-455",
+          "note": "目录对齐：add_ripple 注入 ripple 阶段；L327/L338/L403-406 触发",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：add_ripple 注入 ripple 阶段；L327/L338/L403-406 触发"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/water.gdshader:19-22",
+          "demo/shaders/water.gdshader:78-84",
+          "demo/scripts/main.gd:451-455"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:water/shoreline-foam",
+      "localEffectId": "water/shoreline-foam",
+      "localName": "Distance-field shoreline foam",
+      "sourcePath": "demo/shaders/water.gdshader",
+      "catalogEffectIds": [
+        "shoreline-foam"
+      ],
+      "catalogNames": [
+        "岸线泡沫"
+      ],
+      "relation": "cross-file-granularity",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同文件 demo/shaders/water.gdshader 的岸线泡沫阶段：foam_enabled L18、foam_* / backwash_* 参数 L61-77、foam_enabled 分支 L196-203；对应目录 shoreline-foam",
+      "evidence": [
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "18",
+          "note": "目录对齐：foam_enabled 开关",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：foam_enabled 开关"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "61-77",
+          "note": "目录对齐：foam_strength/distance/amplitude/width 与 backwash 参数",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：foam_strength/distance/amplitude/width 与 backwash 参数"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "196-203",
+          "note": "目录对齐：foam_enabled 分支合成岸线泡沫/回洗",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：foam_enabled 分支合成岸线泡沫/回洗"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/water.gdshader:18",
+          "demo/shaders/water.gdshader:61-77",
+          "demo/shaders/water.gdshader:196-203"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:water/surface",
+      "localEffectId": "water/surface",
+      "localName": "Pixel water surface (transparent basin)",
+      "sourcePath": "demo/shaders/water.gdshader",
+      "catalogEffectIds": [
+        "depth-tint-clarity"
+      ],
+      "catalogNames": [
+        "深度水色与清澈度"
+      ],
+      "relation": "cross-file-granularity",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同文件 demo/shaders/water.gdshader 的水面外观：clarity 参数 L9、depth_enabled L15、water_mix/deep_mix L30-31、depth_enabled 分支 L182-185；目录把该文件拆成 4 条特效，本条对应「深度水色与清澈度」；其余 3 个目录键由 water/caustics、water/shoreline-foam、water/ripples 覆盖",
+      "evidence": [
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "9",
+          "note": "目录对齐：uniform float clarity = 0.65（深度水色/清澈度）",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：uniform float clarity = 0.65（深度水色/清澈度）"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "15",
+          "note": "目录对齐：depth_enabled 开关",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：depth_enabled 开关"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "30-31",
+          "note": "目录对齐：water_mix / deep_mix 深度混色参数",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：water_mix / deep_mix 深度混色参数"
+        },
+        {
+          "path": "demo/shaders/water.gdshader",
+          "lines": "182-185",
+          "note": "目录对齐：depth_enabled 分支，按 clarity 混 depth tint",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "identifier": "目录对齐：depth_enabled 分支，按 clarity 混 depth tint"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/water.gdshader:9",
+          "demo/shaders/water.gdshader:15",
+          "demo/shaders/water.gdshader:30-31",
+          "demo/shaders/water.gdshader:182-185"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixel-water-demo",
+      "localAssetId": "pixel-water-demo:waterfall/impact",
+      "localEffectId": "waterfall/impact",
+      "localName": "Waterfall sheet & impact disturbance",
+      "sourcePath": "demo/shaders/waterfall.gdshader",
+      "catalogEffectIds": [
+        "waterfall-confluence"
+      ],
+      "catalogNames": [
+        "宽瀑布、落点与汇流波"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "waterfall-confluence",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "demo/shaders/waterfall.gdshader",
+          "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+          "lines": "1-39",
+          "jsonPath": null,
+          "identifier": "demo/shaders/waterfall.gdshader 的 /shader_type/ / /fall_mask/ / /resolution/ / /void fragment/（shader_type/feature 入口）",
+          "note": "Godot shader 单文件；目录 id waterfall-confluence 与本文件同路径；行号=/shader_type/@L1, /fall_mask/@L4, /resolution/@L5, /void fragment/@L39"
+        }
+      ],
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "demo/shaders/waterfall.gdshader:1-39"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/coin-sparkle",
+      "localEffectId": "examples/coin-sparkle",
+      "localName": "coin-sparkle",
+      "sourcePath": "examples/coin-sparkle.fx.json",
+      "catalogEffectIds": [
+        "coin-sparkle"
+      ],
+      "catalogNames": [
+        "Coin Sparkle"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "coin-sparkle",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/coin-sparkle.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"coin-sparkle\"（目录 id coin-sparkle，effects key coin-sparkle）",
+          "note": "同文件单条：目录 id=coin-sparkle；文件 name=coin-sparkle，效果对象键=coin-sparkle；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/coin-sparkle.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.coin-sparkle",
+          "identifier": "$.effects.coin-sparkle（frames=14, duration=[object Object]）",
+          "note": "效果入口：JSON: $.name=\"coin-sparkle\"; effects keys=[coin-sparkle]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/coin-sparkle.fx.json:1",
+          "examples/coin-sparkle.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/electric-arc",
+      "localEffectId": "examples/electric-arc",
+      "localName": "electric-arc",
+      "sourcePath": "examples/electric-arc.fx.json",
+      "catalogEffectIds": [
+        "electric-arc"
+      ],
+      "catalogNames": [
+        "Electric Arc"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "electric-arc",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/electric-arc.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"electric-arc\"（目录 id electric-arc，effects key electric-arc）",
+          "note": "同文件单条：目录 id=electric-arc；文件 name=electric-arc，效果对象键=electric-arc；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/electric-arc.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.electric-arc",
+          "identifier": "$.effects.electric-arc（frames=24, duration=50）",
+          "note": "效果入口：JSON: $.name=\"electric-arc\"; effects keys=[electric-arc]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/electric-arc.fx.json:1",
+          "examples/electric-arc.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/effects/dust",
+      "localEffectId": "examples/effects/dust",
+      "localName": "dust",
+      "sourcePath": "examples/effects.fx.json",
+      "catalogEffectIds": [
+        "effects"
+      ],
+      "catalogNames": [
+        "Particle effects sampler"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 effects（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"effects\"（目录父项 effects 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=effects；JSON: $.name=\"effects\"; effects keys=[sparks, embers, dust, leaves, shatter]"
+        },
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.dust",
+          "identifier": "$.effects.dust（研究子项 dust；对象键 dust）",
+          "note": "子项：本地研究条目 examples/effects/dust 对应同一 preset 文件里的 effects.dust；目录把整文件记为一条 effects（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/effects.fx.json:1",
+          "examples/effects.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/effects/embers",
+      "localEffectId": "examples/effects/embers",
+      "localName": "embers",
+      "sourcePath": "examples/effects.fx.json",
+      "catalogEffectIds": [
+        "effects"
+      ],
+      "catalogNames": [
+        "Particle effects sampler"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 effects（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"effects\"（目录父项 effects 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=effects；JSON: $.name=\"effects\"; effects keys=[sparks, embers, dust, leaves, shatter]"
+        },
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.embers",
+          "identifier": "$.effects.embers（研究子项 embers；对象键 embers）",
+          "note": "子项：本地研究条目 examples/effects/embers 对应同一 preset 文件里的 effects.embers；目录把整文件记为一条 effects（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/effects.fx.json:1",
+          "examples/effects.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/effects/leaves",
+      "localEffectId": "examples/effects/leaves",
+      "localName": "leaves",
+      "sourcePath": "examples/effects.fx.json",
+      "catalogEffectIds": [
+        "effects"
+      ],
+      "catalogNames": [
+        "Particle effects sampler"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 effects（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"effects\"（目录父项 effects 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=effects；JSON: $.name=\"effects\"; effects keys=[sparks, embers, dust, leaves, shatter]"
+        },
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.leaves",
+          "identifier": "$.effects.leaves（研究子项 leaves；对象键 leaves）",
+          "note": "子项：本地研究条目 examples/effects/leaves 对应同一 preset 文件里的 effects.leaves；目录把整文件记为一条 effects（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/effects.fx.json:1",
+          "examples/effects.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/effects/shatter",
+      "localEffectId": "examples/effects/shatter",
+      "localName": "shatter",
+      "sourcePath": "examples/effects.fx.json",
+      "catalogEffectIds": [
+        "effects"
+      ],
+      "catalogNames": [
+        "Particle effects sampler"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 effects（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"effects\"（目录父项 effects 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=effects；JSON: $.name=\"effects\"; effects keys=[sparks, embers, dust, leaves, shatter]"
+        },
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.shatter",
+          "identifier": "$.effects.shatter（研究子项 shatter；对象键 shatter）",
+          "note": "子项：本地研究条目 examples/effects/shatter 对应同一 preset 文件里的 effects.shatter；目录把整文件记为一条 effects（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/effects.fx.json:1",
+          "examples/effects.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/effects/sparks",
+      "localEffectId": "examples/effects/sparks",
+      "localName": "sparks",
+      "sourcePath": "examples/effects.fx.json",
+      "catalogEffectIds": [
+        "effects"
+      ],
+      "catalogNames": [
+        "Particle effects sampler"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 effects（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"effects\"（目录父项 effects 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=effects；JSON: $.name=\"effects\"; effects keys=[sparks, embers, dust, leaves, shatter]"
+        },
+        {
+          "path": "examples/effects.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.sparks",
+          "identifier": "$.effects.sparks（研究子项 sparks；对象键 sparks）",
+          "note": "子项：本地研究条目 examples/effects/sparks 对应同一 preset 文件里的 effects.sparks；目录把整文件记为一条 effects（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/effects.fx.json:1",
+          "examples/effects.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fire-spells/area",
+      "localEffectId": "examples/fire-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/fire-spells.fx.json",
+      "catalogEffectIds": [
+        "fire-spells"
+      ],
+      "catalogNames": [
+        "Fire Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 fire-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"fire-spells\"（目录父项 fire-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=fire-spells；JSON: $.name=\"fire-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/fire-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 fire-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fire-spells.fx.json:1",
+          "examples/fire-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fire-spells/buff",
+      "localEffectId": "examples/fire-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/fire-spells.fx.json",
+      "catalogEffectIds": [
+        "fire-spells"
+      ],
+      "catalogNames": [
+        "Fire Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 fire-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"fire-spells\"（目录父项 fire-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=fire-spells；JSON: $.name=\"fire-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/fire-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 fire-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fire-spells.fx.json:1",
+          "examples/fire-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fire-spells/impact",
+      "localEffectId": "examples/fire-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/fire-spells.fx.json",
+      "catalogEffectIds": [
+        "fire-spells"
+      ],
+      "catalogNames": [
+        "Fire Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 fire-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"fire-spells\"（目录父项 fire-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=fire-spells；JSON: $.name=\"fire-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/fire-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 fire-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fire-spells.fx.json:1",
+          "examples/fire-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fire-spells/projectile",
+      "localEffectId": "examples/fire-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/fire-spells.fx.json",
+      "catalogEffectIds": [
+        "fire-spells"
+      ],
+      "catalogNames": [
+        "Fire Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 fire-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"fire-spells\"（目录父项 fire-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=fire-spells；JSON: $.name=\"fire-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/fire-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/fire-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 fire-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fire-spells.fx.json:1",
+          "examples/fire-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/hero-magic/aura",
+      "localEffectId": "examples/hero-magic/aura",
+      "localName": "aura",
+      "sourcePath": "examples/hero-magic.fx.json",
+      "catalogEffectIds": [
+        "hero-magic"
+      ],
+      "catalogNames": [
+        "Hero Magic"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 2 条研究条目对应交接的同一条目录条目 hero-magic（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/hero-magic.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"hero-magic\"（目录父项 hero-magic 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=hero-magic；JSON: $.name=\"hero-magic\"; effects keys=[teleport, aura]"
+        },
+        {
+          "path": "examples/hero-magic.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.aura",
+          "identifier": "$.effects.aura（研究子项 aura；对象键 aura）",
+          "note": "子项：本地研究条目 examples/hero-magic/aura 对应同一 preset 文件里的 effects.aura；目录把整文件记为一条 hero-magic（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/hero-magic.fx.json:1",
+          "examples/hero-magic.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/hero-magic/teleport",
+      "localEffectId": "examples/hero-magic/teleport",
+      "localName": "teleport",
+      "sourcePath": "examples/hero-magic.fx.json",
+      "catalogEffectIds": [
+        "hero-magic"
+      ],
+      "catalogNames": [
+        "Hero Magic"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 2 条研究条目对应交接的同一条目录条目 hero-magic（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/hero-magic.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"hero-magic\"（目录父项 hero-magic 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=hero-magic；JSON: $.name=\"hero-magic\"; effects keys=[teleport, aura]"
+        },
+        {
+          "path": "examples/hero-magic.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.teleport",
+          "identifier": "$.effects.teleport（研究子项 teleport；对象键 teleport）",
+          "note": "子项：本地研究条目 examples/hero-magic/teleport 对应同一 preset 文件里的 effects.teleport；目录把整文件记为一条 hero-magic（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/hero-magic.fx.json:1",
+          "examples/hero-magic.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/holy-spells/area",
+      "localEffectId": "examples/holy-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/holy-spells.fx.json",
+      "catalogEffectIds": [
+        "holy-spells"
+      ],
+      "catalogNames": [
+        "Holy Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 holy-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"holy-spells\"（目录父项 holy-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=holy-spells；JSON: $.name=\"holy-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/holy-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 holy-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/holy-spells.fx.json:1",
+          "examples/holy-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/holy-spells/buff",
+      "localEffectId": "examples/holy-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/holy-spells.fx.json",
+      "catalogEffectIds": [
+        "holy-spells"
+      ],
+      "catalogNames": [
+        "Holy Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 holy-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"holy-spells\"（目录父项 holy-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=holy-spells；JSON: $.name=\"holy-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/holy-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 holy-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/holy-spells.fx.json:1",
+          "examples/holy-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/holy-spells/impact",
+      "localEffectId": "examples/holy-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/holy-spells.fx.json",
+      "catalogEffectIds": [
+        "holy-spells"
+      ],
+      "catalogNames": [
+        "Holy Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 holy-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"holy-spells\"（目录父项 holy-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=holy-spells；JSON: $.name=\"holy-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/holy-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 holy-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/holy-spells.fx.json:1",
+          "examples/holy-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/holy-spells/projectile",
+      "localEffectId": "examples/holy-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/holy-spells.fx.json",
+      "catalogEffectIds": [
+        "holy-spells"
+      ],
+      "catalogNames": [
+        "Holy Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 holy-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"holy-spells\"（目录父项 holy-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=holy-spells；JSON: $.name=\"holy-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/holy-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/holy-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 holy-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/holy-spells.fx.json:1",
+          "examples/holy-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/ice-spells/area",
+      "localEffectId": "examples/ice-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/ice-spells.fx.json",
+      "catalogEffectIds": [
+        "ice-spells"
+      ],
+      "catalogNames": [
+        "Ice Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 ice-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"ice-spells\"（目录父项 ice-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=ice-spells；JSON: $.name=\"ice-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/ice-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 ice-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/ice-spells.fx.json:1",
+          "examples/ice-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/ice-spells/buff",
+      "localEffectId": "examples/ice-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/ice-spells.fx.json",
+      "catalogEffectIds": [
+        "ice-spells"
+      ],
+      "catalogNames": [
+        "Ice Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 ice-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"ice-spells\"（目录父项 ice-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=ice-spells；JSON: $.name=\"ice-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/ice-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 ice-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/ice-spells.fx.json:1",
+          "examples/ice-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/ice-spells/impact",
+      "localEffectId": "examples/ice-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/ice-spells.fx.json",
+      "catalogEffectIds": [
+        "ice-spells"
+      ],
+      "catalogNames": [
+        "Ice Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 ice-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"ice-spells\"（目录父项 ice-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=ice-spells；JSON: $.name=\"ice-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/ice-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 ice-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/ice-spells.fx.json:1",
+          "examples/ice-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/ice-spells/projectile",
+      "localEffectId": "examples/ice-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/ice-spells.fx.json",
+      "catalogEffectIds": [
+        "ice-spells"
+      ],
+      "catalogNames": [
+        "Ice Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 ice-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"ice-spells\"（目录父项 ice-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=ice-spells；JSON: $.name=\"ice-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/ice-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/ice-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 ice-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/ice-spells.fx.json:1",
+          "examples/ice-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/lightning-spells/area",
+      "localEffectId": "examples/lightning-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/lightning-spells.fx.json",
+      "catalogEffectIds": [
+        "lightning-spells"
+      ],
+      "catalogNames": [
+        "Lightning Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 lightning-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"lightning-spells\"（目录父项 lightning-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=lightning-spells；JSON: $.name=\"lightning-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/lightning-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 lightning-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/lightning-spells.fx.json:1",
+          "examples/lightning-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/lightning-spells/buff",
+      "localEffectId": "examples/lightning-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/lightning-spells.fx.json",
+      "catalogEffectIds": [
+        "lightning-spells"
+      ],
+      "catalogNames": [
+        "Lightning Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 lightning-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"lightning-spells\"（目录父项 lightning-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=lightning-spells；JSON: $.name=\"lightning-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/lightning-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 lightning-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/lightning-spells.fx.json:1",
+          "examples/lightning-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/lightning-spells/impact",
+      "localEffectId": "examples/lightning-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/lightning-spells.fx.json",
+      "catalogEffectIds": [
+        "lightning-spells"
+      ],
+      "catalogNames": [
+        "Lightning Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 lightning-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"lightning-spells\"（目录父项 lightning-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=lightning-spells；JSON: $.name=\"lightning-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/lightning-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 lightning-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/lightning-spells.fx.json:1",
+          "examples/lightning-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/lightning-spells/projectile",
+      "localEffectId": "examples/lightning-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/lightning-spells.fx.json",
+      "catalogEffectIds": [
+        "lightning-spells"
+      ],
+      "catalogNames": [
+        "Lightning Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 lightning-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"lightning-spells\"（目录父项 lightning-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=lightning-spells；JSON: $.name=\"lightning-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/lightning-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/lightning-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 lightning-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/lightning-spells.fx.json:1",
+          "examples/lightning-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/poison-spells/area",
+      "localEffectId": "examples/poison-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/poison-spells.fx.json",
+      "catalogEffectIds": [
+        "poison-spells"
+      ],
+      "catalogNames": [
+        "Poison Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 poison-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"poison-spells\"（目录父项 poison-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=poison-spells；JSON: $.name=\"poison-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/poison-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 poison-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/poison-spells.fx.json:1",
+          "examples/poison-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/poison-spells/buff",
+      "localEffectId": "examples/poison-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/poison-spells.fx.json",
+      "catalogEffectIds": [
+        "poison-spells"
+      ],
+      "catalogNames": [
+        "Poison Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 poison-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"poison-spells\"（目录父项 poison-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=poison-spells；JSON: $.name=\"poison-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/poison-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 poison-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/poison-spells.fx.json:1",
+          "examples/poison-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/poison-spells/impact",
+      "localEffectId": "examples/poison-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/poison-spells.fx.json",
+      "catalogEffectIds": [
+        "poison-spells"
+      ],
+      "catalogNames": [
+        "Poison Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 poison-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"poison-spells\"（目录父项 poison-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=poison-spells；JSON: $.name=\"poison-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/poison-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 poison-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/poison-spells.fx.json:1",
+          "examples/poison-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/poison-spells/projectile",
+      "localEffectId": "examples/poison-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/poison-spells.fx.json",
+      "catalogEffectIds": [
+        "poison-spells"
+      ],
+      "catalogNames": [
+        "Poison Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 poison-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"poison-spells\"（目录父项 poison-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=poison-spells；JSON: $.name=\"poison-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/poison-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/poison-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 poison-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/poison-spells.fx.json:1",
+          "examples/poison-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/shadow-spells/area",
+      "localEffectId": "examples/shadow-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/shadow-spells.fx.json",
+      "catalogEffectIds": [
+        "shadow-spells"
+      ],
+      "catalogNames": [
+        "Shadow Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 shadow-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"shadow-spells\"（目录父项 shadow-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=shadow-spells；JSON: $.name=\"shadow-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/shadow-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 shadow-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/shadow-spells.fx.json:1",
+          "examples/shadow-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/shadow-spells/buff",
+      "localEffectId": "examples/shadow-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/shadow-spells.fx.json",
+      "catalogEffectIds": [
+        "shadow-spells"
+      ],
+      "catalogNames": [
+        "Shadow Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 shadow-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"shadow-spells\"（目录父项 shadow-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=shadow-spells；JSON: $.name=\"shadow-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/shadow-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 shadow-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/shadow-spells.fx.json:1",
+          "examples/shadow-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/shadow-spells/impact",
+      "localEffectId": "examples/shadow-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/shadow-spells.fx.json",
+      "catalogEffectIds": [
+        "shadow-spells"
+      ],
+      "catalogNames": [
+        "Shadow Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 shadow-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"shadow-spells\"（目录父项 shadow-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=shadow-spells；JSON: $.name=\"shadow-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/shadow-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 shadow-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/shadow-spells.fx.json:1",
+          "examples/shadow-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/shadow-spells/projectile",
+      "localEffectId": "examples/shadow-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/shadow-spells.fx.json",
+      "catalogEffectIds": [
+        "shadow-spells"
+      ],
+      "catalogNames": [
+        "Shadow Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 shadow-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"shadow-spells\"（目录父项 shadow-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=shadow-spells；JSON: $.name=\"shadow-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/shadow-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/shadow-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 shadow-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/shadow-spells.fx.json:1",
+          "examples/shadow-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water-spells/area",
+      "localEffectId": "examples/water-spells/area",
+      "localName": "area",
+      "sourcePath": "examples/water-spells.fx.json",
+      "catalogEffectIds": [
+        "water-spells"
+      ],
+      "catalogNames": [
+        "Water Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 water-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water-spells\"（目录父项 water-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water-spells；JSON: $.name=\"water-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.area",
+          "identifier": "$.effects.area（研究子项 area；对象键 area）",
+          "note": "子项：本地研究条目 examples/water-spells/area 对应同一 preset 文件里的 effects.area；目录把整文件记为一条 water-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water-spells.fx.json:1",
+          "examples/water-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water-spells/buff",
+      "localEffectId": "examples/water-spells/buff",
+      "localName": "buff",
+      "sourcePath": "examples/water-spells.fx.json",
+      "catalogEffectIds": [
+        "water-spells"
+      ],
+      "catalogNames": [
+        "Water Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 water-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water-spells\"（目录父项 water-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water-spells；JSON: $.name=\"water-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.buff",
+          "identifier": "$.effects.buff（研究子项 buff；对象键 buff）",
+          "note": "子项：本地研究条目 examples/water-spells/buff 对应同一 preset 文件里的 effects.buff；目录把整文件记为一条 water-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water-spells.fx.json:1",
+          "examples/water-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water-spells/impact",
+      "localEffectId": "examples/water-spells/impact",
+      "localName": "impact",
+      "sourcePath": "examples/water-spells.fx.json",
+      "catalogEffectIds": [
+        "water-spells"
+      ],
+      "catalogNames": [
+        "Water Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 water-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water-spells\"（目录父项 water-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water-spells；JSON: $.name=\"water-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.impact",
+          "identifier": "$.effects.impact（研究子项 impact；对象键 impact）",
+          "note": "子项：本地研究条目 examples/water-spells/impact 对应同一 preset 文件里的 effects.impact；目录把整文件记为一条 water-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water-spells.fx.json:1",
+          "examples/water-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water-spells/projectile",
+      "localEffectId": "examples/water-spells/projectile",
+      "localName": "projectile",
+      "sourcePath": "examples/water-spells.fx.json",
+      "catalogEffectIds": [
+        "water-spells"
+      ],
+      "catalogNames": [
+        "Water Spells"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 4 条研究条目对应交接的同一条目录条目 water-spells（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water-spells\"（目录父项 water-spells 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water-spells；JSON: $.name=\"water-spells\"; effects keys=[projectile, impact, area, buff]"
+        },
+        {
+          "path": "examples/water-spells.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.projectile",
+          "identifier": "$.effects.projectile（研究子项 projectile；对象键 projectile）",
+          "note": "子项：本地研究条目 examples/water-spells/projectile 对应同一 preset 文件里的 effects.projectile；目录把整文件记为一条 water-spells（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water-spells.fx.json:1",
+          "examples/water-spells.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water/curl",
+      "localEffectId": "examples/water/curl",
+      "localName": "curl",
+      "sourcePath": "examples/water.fx.json",
+      "catalogEffectIds": [
+        "water"
+      ],
+      "catalogNames": [
+        "Water"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 water（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water\"（目录父项 water 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water；JSON: $.name=\"water\"; effects keys=[geyser, whip, ring, dome, curl]"
+        },
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.curl",
+          "identifier": "$.effects.curl（研究子项 curl；对象键 curl）",
+          "note": "子项：本地研究条目 examples/water/curl 对应同一 preset 文件里的 effects.curl；目录把整文件记为一条 water（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water.fx.json:1",
+          "examples/water.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water/dome",
+      "localEffectId": "examples/water/dome",
+      "localName": "dome",
+      "sourcePath": "examples/water.fx.json",
+      "catalogEffectIds": [
+        "water"
+      ],
+      "catalogNames": [
+        "Water"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 water（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water\"（目录父项 water 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water；JSON: $.name=\"water\"; effects keys=[geyser, whip, ring, dome, curl]"
+        },
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.dome",
+          "identifier": "$.effects.dome（研究子项 dome；对象键 dome）",
+          "note": "子项：本地研究条目 examples/water/dome 对应同一 preset 文件里的 effects.dome；目录把整文件记为一条 water（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water.fx.json:1",
+          "examples/water.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water/geyser",
+      "localEffectId": "examples/water/geyser",
+      "localName": "geyser",
+      "sourcePath": "examples/water.fx.json",
+      "catalogEffectIds": [
+        "water"
+      ],
+      "catalogNames": [
+        "Water"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 water（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water\"（目录父项 water 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water；JSON: $.name=\"water\"; effects keys=[geyser, whip, ring, dome, curl]"
+        },
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.geyser",
+          "identifier": "$.effects.geyser（研究子项 geyser；对象键 geyser）",
+          "note": "子项：本地研究条目 examples/water/geyser 对应同一 preset 文件里的 effects.geyser；目录把整文件记为一条 water（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water.fx.json:1",
+          "examples/water.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water/ring",
+      "localEffectId": "examples/water/ring",
+      "localName": "ring",
+      "sourcePath": "examples/water.fx.json",
+      "catalogEffectIds": [
+        "water"
+      ],
+      "catalogNames": [
+        "Water"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 water（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water\"（目录父项 water 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water；JSON: $.name=\"water\"; effects keys=[geyser, whip, ring, dome, curl]"
+        },
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.ring",
+          "identifier": "$.effects.ring（研究子项 ring；对象键 ring）",
+          "note": "子项：本地研究条目 examples/water/ring 对应同一 preset 文件里的 effects.ring；目录把整文件记为一条 water（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water.fx.json:1",
+          "examples/water.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/water/whip",
+      "localEffectId": "examples/water/whip",
+      "localName": "whip",
+      "sourcePath": "examples/water.fx.json",
+      "catalogEffectIds": [
+        "water"
+      ],
+      "catalogNames": [
+        "Water"
+      ],
+      "relation": "many-to-one",
+      "decision": "keep-local-id",
+      "newEffectId": null,
+      "basis": "同一文件的 5 条研究条目对应交接的同一条目录条目 water（多对一）；保留研究粒度 ID，用 catalogEffectId 计唯一键",
+      "evidence": [
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"water\"（目录父项 water 对应文件级 preset）",
+          "note": "父项：目录 id 取自文件级 name=water；JSON: $.name=\"water\"; effects keys=[geyser, whip, ring, dome, curl]"
+        },
+        {
+          "path": "examples/water.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.whip",
+          "identifier": "$.effects.whip（研究子项 whip；对象键 whip）",
+          "note": "子项：本地研究条目 examples/water/whip 对应同一 preset 文件里的 effects.whip；目录把整文件记为一条 water（多对一）"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/water.fx.json:1",
+          "examples/water.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fire-explosion",
+      "localEffectId": "examples/fire-explosion",
+      "localName": "fire-explosion",
+      "sourcePath": "examples/fire-explosion.fx.json",
+      "catalogEffectIds": [
+        "fire-explosion"
+      ],
+      "catalogNames": [
+        "Fire Explosion"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "fire-explosion",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/fire-explosion.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"fire-explosion\"（目录 id fire-explosion，effects key fire-explosion）",
+          "note": "同文件单条：目录 id=fire-explosion；文件 name=fire-explosion，效果对象键=fire-explosion；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/fire-explosion.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.fire-explosion",
+          "identifier": "$.effects.fire-explosion（frames=19, duration=[object Object]）",
+          "note": "效果入口：JSON: $.name=\"fire-explosion\"; effects keys=[fire-explosion]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fire-explosion.fx.json:1",
+          "examples/fire-explosion.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fireball",
+      "localEffectId": "examples/fireball",
+      "localName": "fireball",
+      "sourcePath": "examples/fireball.fx.json",
+      "catalogEffectIds": [
+        "fireball"
+      ],
+      "catalogNames": [
+        "Fireball"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "fireball",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/fireball.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"fireball\"（目录 id fireball，effects key fireball）",
+          "note": "同文件单条：目录 id=fireball；文件 name=fireball，效果对象键=fireball；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/fireball.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.fireball",
+          "identifier": "$.effects.fireball（frames=8, duration=60）",
+          "note": "效果入口：JSON: $.name=\"fireball\"; effects keys=[fireball]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fireball.fx.json:1",
+          "examples/fireball.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/fluid-blast",
+      "localEffectId": "examples/fluid-blast",
+      "localName": "blast",
+      "sourcePath": "examples/fluid-blast.fx.json",
+      "catalogEffectIds": [
+        "fluid-blast"
+      ],
+      "catalogNames": [
+        "Fluid Blast"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "fluid-blast",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/fluid-blast.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"fluid-blast\"（目录 id fluid-blast，effects key blast）",
+          "note": "同文件单条：目录 id=fluid-blast；文件 name=fluid-blast，效果对象键=blast；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/fluid-blast.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.blast",
+          "identifier": "$.effects.blast（frames=32, duration=[object Object]）",
+          "note": "效果入口：JSON: $.name=\"fluid-blast\"; effects keys=[blast]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/fluid-blast.fx.json:1",
+          "examples/fluid-blast.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/forest-waterfall",
+      "localEffectId": "examples/forest-waterfall",
+      "localName": "forest-waterfall",
+      "sourcePath": "examples/forest-waterfall.fx.json",
+      "catalogEffectIds": [
+        "forest-waterfall"
+      ],
+      "catalogNames": [
+        "Forest Waterfall"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "forest-waterfall",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/forest-waterfall.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"forest-waterfall\"（目录 id forest-waterfall，effects key forest-waterfall）",
+          "note": "同文件单条：目录 id=forest-waterfall；文件 name=forest-waterfall，效果对象键=forest-waterfall；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/forest-waterfall.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.forest-waterfall",
+          "identifier": "$.effects.forest-waterfall（frames=24, duration=70）",
+          "note": "效果入口：JSON: $.name=\"forest-waterfall\"; effects keys=[forest-waterfall]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/forest-waterfall.fx.json:1",
+          "examples/forest-waterfall.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/frost-nova",
+      "localEffectId": "examples/frost-nova",
+      "localName": "frost-nova",
+      "sourcePath": "examples/frost-nova.fx.json",
+      "catalogEffectIds": [
+        "frost-nova"
+      ],
+      "catalogNames": [
+        "Frost Nova"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "frost-nova",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/frost-nova.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"frost-nova\"（目录 id frost-nova，effects key frost-nova）",
+          "note": "同文件单条：目录 id=frost-nova；文件 name=frost-nova，效果对象键=frost-nova；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/frost-nova.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.frost-nova",
+          "identifier": "$.effects.frost-nova（frames=24, duration=[object Object]）",
+          "note": "效果入口：JSON: $.name=\"frost-nova\"; effects keys=[frost-nova]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/frost-nova.fx.json:1",
+          "examples/frost-nova.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/healing-circle",
+      "localEffectId": "examples/healing-circle",
+      "localName": "healing-circle",
+      "sourcePath": "examples/healing-circle.fx.json",
+      "catalogEffectIds": [
+        "healing-circle"
+      ],
+      "catalogNames": [
+        "Healing Circle"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "healing-circle",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/healing-circle.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"healing-circle\"（目录 id healing-circle，effects key healing-circle）",
+          "note": "同文件单条：目录 id=healing-circle；文件 name=healing-circle，效果对象键=healing-circle；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/healing-circle.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.healing-circle",
+          "identifier": "$.effects.healing-circle（frames=21, duration=70）",
+          "note": "效果入口：JSON: $.name=\"healing-circle\"; effects keys=[healing-circle]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/healing-circle.fx.json:1",
+          "examples/healing-circle.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/ice-crystal",
+      "localEffectId": "examples/ice-crystal",
+      "localName": "ice-crystal",
+      "sourcePath": "examples/ice-crystal.fx.json",
+      "catalogEffectIds": [
+        "ice-crystal"
+      ],
+      "catalogNames": [
+        "Ice Crystal"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "ice-crystal",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/ice-crystal.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"ice-crystal\"（目录 id ice-crystal，effects key ice-crystal）",
+          "note": "同文件单条：目录 id=ice-crystal；文件 name=ice-crystal，效果对象键=ice-crystal；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/ice-crystal.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.ice-crystal",
+          "identifier": "$.effects.ice-crystal（frames=32, duration=90）",
+          "note": "效果入口：JSON: $.name=\"ice-crystal\"; effects keys=[ice-crystal]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/ice-crystal.fx.json:1",
+          "examples/ice-crystal.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/lightning-strike",
+      "localEffectId": "examples/lightning-strike",
+      "localName": "lightning-strike",
+      "sourcePath": "examples/lightning-strike.fx.json",
+      "catalogEffectIds": [
+        "lightning-strike"
+      ],
+      "catalogNames": [
+        "Lightning Strike"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "lightning-strike",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/lightning-strike.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"lightning-strike\"（目录 id lightning-strike，effects key lightning-strike）",
+          "note": "同文件单条：目录 id=lightning-strike；文件 name=lightning-strike，效果对象键=lightning-strike；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/lightning-strike.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.lightning-strike",
+          "identifier": "$.effects.lightning-strike（frames=13, duration=[object Object]）",
+          "note": "效果入口：JSON: $.name=\"lightning-strike\"; effects keys=[lightning-strike]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/lightning-strike.fx.json:1",
+          "examples/lightning-strike.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/meteor",
+      "localEffectId": "examples/meteor",
+      "localName": "meteor",
+      "sourcePath": "examples/meteor.fx.json",
+      "catalogEffectIds": [
+        "meteor"
+      ],
+      "catalogNames": [
+        "Meteor"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "meteor",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/meteor.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"meteor\"（目录 id meteor，effects key meteor）",
+          "note": "同文件单条：目录 id=meteor；文件 name=meteor，效果对象键=meteor；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/meteor.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.meteor",
+          "identifier": "$.effects.meteor（frames=23, duration=60）",
+          "note": "效果入口：JSON: $.name=\"meteor\"; effects keys=[meteor]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/meteor.fx.json:1",
+          "examples/meteor.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/shield",
+      "localEffectId": "examples/shield",
+      "localName": "shield",
+      "sourcePath": "examples/shield.fx.json",
+      "catalogEffectIds": [
+        "shield"
+      ],
+      "catalogNames": [
+        "Shield"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "shield",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/shield.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"shield\"（目录 id shield，effects key shield）",
+          "note": "同文件单条：目录 id=shield；文件 name=shield，效果对象键=shield；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/shield.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.shield",
+          "identifier": "$.effects.shield（frames=12, duration=80）",
+          "note": "效果入口：JSON: $.name=\"shield\"; effects keys=[shield]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/shield.fx.json:1",
+          "examples/shield.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/diorama/art/shards",
+      "localEffectId": "showcase/diorama/art/shards",
+      "localName": "burst",
+      "sourcePath": "showcase/diorama/art/shards.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/dust",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/dust",
+      "localName": "dust",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/hit",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/hit",
+      "localName": "hit",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/leaves",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/leaves",
+      "localName": "leaves",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/poof",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/poof",
+      "localName": "poof",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/shards",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/shards",
+      "localName": "shards",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/sparkle",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/sparkle",
+      "localName": "sparkle",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:showcase/tidewatch/art/effects/fx/splash",
+      "localEffectId": "showcase/tidewatch/art/effects/fx/splash",
+      "localName": "splash",
+      "sourcePath": "showcase/tidewatch/art/effects/fx.fx.json",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/slash-hit",
+      "localEffectId": "examples/slash-hit",
+      "localName": "slash-hit",
+      "sourcePath": "examples/slash-hit.fx.json",
+      "catalogEffectIds": [
+        "slash-hit"
+      ],
+      "catalogNames": [
+        "Slash Hit"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "slash-hit",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/slash-hit.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"slash-hit\"（目录 id slash-hit，effects key slash-hit）",
+          "note": "同文件单条：目录 id=slash-hit；文件 name=slash-hit，效果对象键=slash-hit；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/slash-hit.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.slash-hit",
+          "identifier": "$.effects.slash-hit（frames=9, duration=[object Object]）",
+          "note": "效果入口：JSON: $.name=\"slash-hit\"; effects keys=[slash-hit]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/slash-hit.fx.json:1",
+          "examples/slash-hit.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/stone-portal",
+      "localEffectId": "examples/stone-portal",
+      "localName": "stone-portal",
+      "sourcePath": "examples/stone-portal.fx.json",
+      "catalogEffectIds": [
+        "stone-portal"
+      ],
+      "catalogNames": [
+        "Stone Portal"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "stone-portal",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/stone-portal.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"stone-portal\"（目录 id stone-portal，effects key stone-portal）",
+          "note": "同文件单条：目录 id=stone-portal；文件 name=stone-portal，效果对象键=stone-portal；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/stone-portal.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.stone-portal",
+          "identifier": "$.effects.stone-portal（frames=24, duration=70）",
+          "note": "效果入口：JSON: $.name=\"stone-portal\"; effects keys=[stone-portal]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/stone-portal.fx.json:1",
+          "examples/stone-portal.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/swing-trail",
+      "localEffectId": "examples/swing-trail",
+      "localName": "swing",
+      "sourcePath": "examples/swing-trail.fx.json",
+      "catalogEffectIds": [
+        "swing-trail"
+      ],
+      "catalogNames": [
+        "Swing Trail"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "swing-trail",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/swing-trail.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"swing-trail\"（目录 id swing-trail，effects key swing）",
+          "note": "同文件单条：目录 id=swing-trail；文件 name=swing-trail，效果对象键=swing；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/swing-trail.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.swing",
+          "identifier": "$.effects.swing（frames=7, duration=180,50,50,90,160,70,70）",
+          "note": "效果入口：JSON: $.name=\"swing-trail\"; effects keys=[swing]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/swing-trail.fx.json:1",
+          "examples/swing-trail.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/teleport-in",
+      "localEffectId": "examples/teleport-in",
+      "localName": "teleport-in",
+      "sourcePath": "examples/teleport-in.fx.json",
+      "catalogEffectIds": [
+        "teleport-in"
+      ],
+      "catalogNames": [
+        "Teleport In"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "teleport-in",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/teleport-in.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"teleport-in\"（目录 id teleport-in，effects key teleport-in）",
+          "note": "同文件单条：目录 id=teleport-in；文件 name=teleport-in，效果对象键=teleport-in；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/teleport-in.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.teleport-in",
+          "identifier": "$.effects.teleport-in（frames=23, duration=60）",
+          "note": "效果入口：JSON: $.name=\"teleport-in\"; effects keys=[teleport-in]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/teleport-in.fx.json:1",
+          "examples/teleport-in.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "pixelbolt",
+      "localAssetId": "pixelbolt:examples/vortex",
+      "localEffectId": "examples/vortex",
+      "localName": "vortex",
+      "sourcePath": "examples/vortex.fx.json",
+      "catalogEffectIds": [
+        "vortex"
+      ],
+      "catalogNames": [
+        "Vortex"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "vortex",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/vortex.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.name / $.effects",
+          "identifier": "$.name=\"vortex\"（目录 id vortex，effects key vortex）",
+          "note": "同文件单条：目录 id=vortex；文件 name=vortex，效果对象键=vortex；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/vortex.fx.json",
+          "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+          "lines": 1,
+          "jsonPath": "$.effects.vortex",
+          "identifier": "$.effects.vortex（frames=16, duration=70）",
+          "note": "效果入口：JSON: $.name=\"vortex\"; effects keys=[vortex]"
+        }
+      ],
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/vortex.fx.json:1",
+          "examples/vortex.fx.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "shaders",
+      "localAssetId": "shaders:aurora",
+      "localEffectId": "aurora",
+      "localName": "Aurora",
+      "sourcePath": "packages/core/src/shaders/Aurora/index.ts",
+      "catalogEffectIds": [
+        "Aurora"
+      ],
+      "catalogNames": [
+        "Aurora"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "Aurora",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "packages/core/src/shaders/Aurora/index.ts",
+          "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+          "lines": "50-51",
+          "jsonPath": null,
+          "identifier": "defineShader name:\"Aurora\"（注册键）",
+          "note": "shader 注册入口：defineShader 调用与 name 字段；目录 id Aurora 与研究条目同 index.ts"
+        }
+      ],
+      "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "packages/core/src/shaders/Aurora/index.ts:50-51"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "shaders",
+      "localAssetId": "shaders:bokeh-blur",
+      "localEffectId": "bokeh-blur",
+      "localName": "BokehBlur",
+      "sourcePath": "packages/core/src/shaders/BokehBlur/index.ts",
+      "catalogEffectIds": [
+        "BokehBlur"
+      ],
+      "catalogNames": [
+        "BokehBlur"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "BokehBlur",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "packages/core/src/shaders/BokehBlur/index.ts",
+          "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+          "lines": "19-20",
+          "jsonPath": null,
+          "identifier": "defineShader name:\"BokehBlur\"（注册键）",
+          "note": "shader 注册入口：defineShader 调用与 name 字段；目录 id BokehBlur 与研究条目同 index.ts"
+        }
+      ],
+      "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "packages/core/src/shaders/BokehBlur/index.ts:19-20"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "shaders",
+      "localAssetId": "shaders:glow",
+      "localEffectId": "glow",
+      "localName": "Glow (compute-backed bloom)",
+      "sourcePath": "packages/core/src/shaders/Glow/index.ts",
+      "catalogEffectIds": [
+        "Glow"
+      ],
+      "catalogNames": [
+        "Glow"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "Glow",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "packages/core/src/shaders/Glow/index.ts",
+          "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+          "lines": "10-11",
+          "jsonPath": null,
+          "identifier": "defineShader name:\"Glow\"（注册键）",
+          "note": "shader 注册入口：defineShader 调用与 name 字段；目录 id Glow 与研究条目同 index.ts"
+        }
+      ],
+      "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "packages/core/src/shaders/Glow/index.ts:10-11"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "sprite-glow",
+      "localAssetId": "sprite-glow:animations/GlowAnimationTest",
+      "localEffectId": "animations/GlowAnimationTest",
+      "localName": "Glow animation clip",
+      "sourcePath": "Assets/Animations/GlowAnimationTest.anim",
+      "catalogEffectIds": [
+        "animated-glow"
+      ],
+      "catalogNames": [
+        "Animated glow intensity/colour"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "animated-glow",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "Assets/Animations/GlowAnimationTest.anim",
+          "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+          "lines": "8-52",
+          "jsonPath": null,
+          "identifier": "AnimationClip m_Name=GlowAnimationTest; glowColor 通道 @L52,89,126,163,230,267,304,341",
+          "note": "Unity 动画片段入口：m_Name 与 glowColor.r/g/b/a 曲线（动画片段即目录 animated-glow 的载体）"
+        }
+      ],
+      "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "Assets/Animations/GlowAnimationTest.anim:8-52"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "sprite-glow",
+      "localAssetId": "sprite-glow:scenes/Demo",
+      "localEffectId": "scenes/Demo",
+      "localName": "Demo scene: sprite glow",
+      "sourcePath": "Assets/Scenes/Demo.unity",
+      "catalogEffectIds": [
+        "demo-scene"
+      ],
+      "catalogNames": [
+        "Glow demo scene"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "demo-scene",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "Assets/Scenes/Demo.unity",
+          "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+          "lines": "1-7",
+          "jsonPath": null,
+          "identifier": "Unity scene YAML（对象：306:Character, 467:Square）",
+          "note": "scene 文件入口：目录 id demo-scene 与研究条目同 .unity 文件；对象名见 identifier"
+        }
+      ],
+      "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "Assets/Scenes/Demo.unity:1-7"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "sprite-glow",
+      "localAssetId": "sprite-glow:materials/SpriteOutline",
+      "localEffectId": "materials/SpriteOutline",
+      "localName": "SpriteOutline material preset (HDR glow)",
+      "sourcePath": "Assets/Materials/SpriteOutline.mat",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "sprite-glow",
+      "localAssetId": "sprite-glow:scenes/TestAnimation",
+      "localEffectId": "scenes/TestAnimation",
+      "localName": "Glow animation test scene",
+      "sourcePath": "Assets/Scenes/TestAnimation.unity",
+      "catalogEffectIds": [],
+      "catalogNames": [],
+      "relation": "none",
+      "decision": "research-extra",
+      "newEffectId": null,
+      "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围",
+      "evidence": [],
+      "verification": {
+        "status": "research-extra",
+        "note": "目录未覆盖，保留研究条目；不计入匹配唯一键"
+      }
+    },
+    {
+      "projectId": "sprite-glow",
+      "localAssetId": "sprite-glow:shaders/SpriteOutline",
+      "localEffectId": "shaders/SpriteOutline",
+      "localName": "HDR sprite outline glow shader",
+      "sourcePath": "Assets/SpriteGlow/Resources/SpriteGlow/Shaders/SpriteOutline.shader",
+      "catalogEffectIds": [
+        "sprite-outline-glow"
+      ],
+      "catalogNames": [
+        "Sprite HDR outline glow"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "sprite-outline-glow",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "Assets/SpriteGlow/Resources/SpriteGlow/Shaders/SpriteOutline.shader",
+          "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+          "lines": "4",
+          "jsonPath": null,
+          "identifier": "Shader \"Sprites/Outline\"",
+          "note": "Unity shader 入口；目录 id sprite-outline-glow"
+        }
+      ],
+      "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "Assets/SpriteGlow/Resources/SpriteGlow/Shaders/SpriteOutline.shader:4"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "spritefx",
+      "localAssetId": "spritefx:witch_summon/dark_smoke",
+      "localEffectId": "witch_summon/dark_smoke",
+      "localName": "dark_smoke",
+      "sourcePath": "examples/witch_summon/dark_smoke.json",
+      "catalogEffectIds": [
+        "dark_smoke"
+      ],
+      "catalogNames": [
+        "Dark smoke column"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "dark_smoke",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/witch_summon/dark_smoke.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"dark_smoke\"（目录 id dark_smoke）",
+          "note": "JSON 规格单文件单条；$type=other；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/witch_summon/dark_smoke.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.phases / $.layers",
+          "identifier": "$.phases=4, $.layers=3",
+          "note": "规格构成：phases=[well, rise, churn, clear]；layers=3 个共享 build 入口"
+        }
+      ],
+      "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/witch_summon/dark_smoke.json:1",
+          "examples/witch_summon/dark_smoke.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "spritefx",
+      "localAssetId": "spritefx:witch_summon/demon_circle",
+      "localEffectId": "witch_summon/demon_circle",
+      "localName": "demon_circle",
+      "sourcePath": "examples/witch_summon/demon_circle.json",
+      "catalogEffectIds": [
+        "demon_circle"
+      ],
+      "catalogNames": [
+        "Demonic circle"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "demon_circle",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/witch_summon/demon_circle.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"demon_circle\"（目录 id demon_circle）",
+          "note": "JSON 规格单文件单条；$type=other；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/witch_summon/demon_circle.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.phases / $.layers",
+          "identifier": "$.phases=4, $.layers=12",
+          "note": "规格构成：phases=[draw, channel, burst, release]；layers=12 个共享 build 入口"
+        }
+      ],
+      "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/witch_summon/demon_circle.json:1",
+          "examples/witch_summon/demon_circle.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "spritefx",
+      "localAssetId": "spritefx:witch_summon/demon_skull",
+      "localEffectId": "witch_summon/demon_skull",
+      "localName": "demon_skull",
+      "sourcePath": "examples/witch_summon/demon_skull.json",
+      "catalogEffectIds": [
+        "demon_skull"
+      ],
+      "catalogNames": [
+        "Demon skull"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "demon_skull",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/witch_summon/demon_skull.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"demon_skull\"（目录 id demon_skull）",
+          "note": "JSON 规格单文件单条；$type=other；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/witch_summon/demon_skull.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.phases / $.layers",
+          "identifier": "$.phases=4, $.layers=11",
+          "note": "规格构成：phases=[form, flare, hold, dissolve]；layers=11 个共享 build 入口"
+        }
+      ],
+      "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/witch_summon/demon_skull.json:1",
+          "examples/witch_summon/demon_skull.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "spritefx",
+      "localAssetId": "spritefx:witch_summon/pink_pop",
+      "localEffectId": "witch_summon/pink_pop",
+      "localName": "pink_pop",
+      "sourcePath": "examples/witch_summon/pink_pop.json",
+      "catalogEffectIds": [
+        "pink_pop"
+      ],
+      "catalogNames": [
+        "Pink reveal pop"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "pink_pop",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/witch_summon/pink_pop.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"pink_pop\"（目录 id pink_pop）",
+          "note": "JSON 规格单文件单条；$type=other；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/witch_summon/pink_pop.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.phases / $.layers",
+          "identifier": "$.phases=2, $.layers=3",
+          "note": "规格构成：phases=[pop, sparkle]；layers=3 个共享 build 入口"
+        }
+      ],
+      "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/witch_summon/pink_pop.json:1",
+          "examples/witch_summon/pink_pop.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "spritefx",
+      "localAssetId": "spritefx:witch_summon/staff_charge",
+      "localEffectId": "witch_summon/staff_charge",
+      "localName": "staff_charge",
+      "sourcePath": "examples/witch_summon/staff_charge.json",
+      "catalogEffectIds": [
+        "staff_charge"
+      ],
+      "catalogNames": [
+        "Staff charge"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "staff_charge",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "examples/witch_summon/staff_charge.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.name",
+          "identifier": "$.name=\"staff_charge\"（目录 id staff_charge）",
+          "note": "JSON 规格单文件单条；$type=other；name 与目录 id/文件基名一致"
+        },
+        {
+          "path": "examples/witch_summon/staff_charge.json",
+          "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+          "lines": "1",
+          "jsonPath": "$.phases / $.layers",
+          "identifier": "$.phases=1, $.layers=3",
+          "note": "规格构成：phases=[charge]；layers=3 个共享 build 入口"
+        }
+      ],
+      "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "examples/witch_summon/staff_charge.json:1",
+          "examples/witch_summon/staff_charge.json:1"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "thebookofshaders",
+      "localAssetId": "thebookofshaders:11/lava-lamp",
+      "localEffectId": "11/lava-lamp",
+      "localName": "Lava Lamp (2D simplex noise)",
+      "sourcePath": "11/lava-lamp.frag",
+      "catalogEffectIds": [
+        "ch11-lava-lamp"
+      ],
+      "catalogNames": [
+        "Noise — Lava Lamp"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "ch11-lava-lamp",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "11/lava-lamp.frag",
+          "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+          "lines": "1-45",
+          "jsonPath": null,
+          "identifier": "void main() @L45",
+          "note": "glsl 示例入口：main() 与标题/宏；目录 id ch11-lava-lamp 与研究条目同 .frag 文件"
+        }
+      ],
+      "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "11/lava-lamp.frag:1-45"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "thebookofshaders",
+      "localAssetId": "thebookofshaders:12/metaballs",
+      "localEffectId": "12/metaballs",
+      "localName": "Metaballs",
+      "sourcePath": "12/metaballs.frag",
+      "catalogEffectIds": [
+        "ch12-metaballs"
+      ],
+      "catalogNames": [
+        "Cellular Noise — Metaballs"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "ch12-metaballs",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "12/metaballs.frag",
+          "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+          "lines": "1-16",
+          "jsonPath": null,
+          "identifier": "void main() @L16",
+          "note": "glsl 示例入口：main() 与标题/宏；目录 id ch12-metaballs 与研究条目同 .frag 文件"
+        }
+      ],
+      "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "12/metaballs.frag:1-16"
+        ],
+        "missing": ""
+      }
+    },
+    {
+      "projectId": "thebookofshaders",
+      "localAssetId": "thebookofshaders:13/clouds",
+      "localEffectId": "13/clouds",
+      "localName": "Clouds (fbm)",
+      "sourcePath": "13/clouds.frag",
+      "catalogEffectIds": [
+        "ch13-clouds"
+      ],
+      "catalogNames": [
+        "Fractal Brownian Motion — Clouds"
+      ],
+      "relation": "one-to-one",
+      "decision": "adopt-catalog-id",
+      "newEffectId": "ch13-clouds",
+      "basis": "同项目、同 sourcePath，交接目录只有一条；采用目录 ID",
+      "evidence": [
+        {
+          "path": "13/clouds.frag",
+          "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+          "lines": "1-54",
+          "jsonPath": null,
+          "identifier": "void main() @L54; NUM_OCTAVES @L37",
+          "note": "glsl 示例入口：main() 与标题/宏；目录 id ch13-clouds 与研究条目同 .frag 文件"
+        }
+      ],
+      "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+      "verification": {
+        "status": "verified",
+        "method": "manual-curated",
+        "checked": [
+          "13/clouds.frag:1-54"
+        ],
+        "missing": ""
+      }
+    }
+  ],
+  "verification": {
+    "verifiedAtCommit": "2e403492cad79701eda908e253c237e26f9fbb94",
+    "rows": 119,
+    "verified": 102,
+    "unverified": 0,
+    "researchExtra": 17
+  }
+}

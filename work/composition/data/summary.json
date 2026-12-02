@@ -12,18 +12,16 @@
     "total": 636,
     "classified": 630,
     "unverified": 6,
-    "enumerated": 1740,
-    "unitemized": 860,
-    "duplicates": 244,
+    "researchOnly": 17,
     "byCategory": {
-      "overall": 307,
-      "layered": 311,
+      "overall": 276,
+      "layered": 342,
       "choreographed": 12,
       "unverified": 6
     },
     "byDepth": {
-      "source": 73,
-      "batch": 521,
+      "source": 121,
+      "batch": 473,
       "sample": 42
     },
     "byStyle": {
@@ -36,45 +34,63 @@
     "bySection": {
       "pixel": {
         "projects": 10,
-        "enumerated": 831,
+        "catalog": 831,
+        "catalogValid": 587,
+        "matchedUnique": 506,
         "inventory": 552,
-        "classified": 546,
-        "unitemized": 35
+        "researchOnly": 17,
+        "unitemized": 81,
+        "unverified": 6
       },
       "2d": {
         "projects": 8,
-        "enumerated": 168,
+        "catalog": 168,
+        "catalogValid": 168,
+        "matchedUnique": 26,
         "inventory": 26,
-        "classified": 26,
-        "unitemized": 142
+        "researchOnly": 0,
+        "unitemized": 142,
+        "unverified": 0
       },
       "3d": {
         "projects": 11,
-        "enumerated": 230,
+        "catalog": 230,
+        "catalogValid": 230,
+        "matchedUnique": 29,
         "inventory": 29,
-        "classified": 29,
-        "unitemized": 201
+        "researchOnly": 0,
+        "unitemized": 201,
+        "unverified": 0
       },
       "anim": {
         "projects": 4,
-        "enumerated": 8,
+        "catalog": 8,
+        "catalogValid": 8,
+        "matchedUnique": 0,
         "inventory": 0,
-        "classified": 0,
-        "unitemized": 8
+        "researchOnly": 0,
+        "unitemized": 8,
+        "unverified": 0
       },
       "tools": {
         "projects": 3,
-        "enumerated": 110,
+        "catalog": 110,
+        "catalogValid": 110,
+        "matchedUnique": 5,
         "inventory": 5,
-        "classified": 5,
-        "unitemized": 105
+        "researchOnly": 0,
+        "unitemized": 105,
+        "unverified": 0
       },
       "learn": {
         "projects": 10,
-        "enumerated": 393,
+        "catalog": 393,
+        "catalogValid": 393,
+        "matchedUnique": 24,
         "inventory": 24,
-        "classified": 24,
-        "unitemized": 369
+        "researchOnly": 0,
+        "unitemized": 369,
+        "unverified": 0
       }
     },
     "choreographedArrangements": {
@@ -84,6 +100,154 @@
       "distinctSubEffects": 21
     }
   },
+  "catalogHandoff": {
+    "branch": "codex/fx-reference-intake",
+    "commit": "2e403492cad79701eda908e253c237e26f9fbb94",
+    "published": "2026-12-02",
+    "snapshot": "data/catalog-handoff.json",
+    "projects": 46,
+    "effects": 1740,
+    "validKeys": 1496,
+    "duplicateKeys": 244,
+    "availableProjects": 38,
+    "referenceOnlyProjects": 9,
+    "blockedProjects": 0
+  },
+  "alignment": {
+    "snapshot": "data/catalog-mapping.json",
+    "rows": 119,
+    "decisions": {
+      "adopt-catalog-id": 57,
+      "research-extra": 17,
+      "keep-local-id": 45
+    },
+    "relations": {
+      "one-to-one": 57,
+      "none": 17,
+      "cross-file": 2,
+      "one-to-many": 1,
+      "cross-file-granularity": 2,
+      "many-to-one": 40
+    },
+    "initiallyUnmatched": 119,
+    "adoptedCatalogIds": 57,
+    "keptLocalIds": 45,
+    "researchExtras": 17,
+    "matchedUniqueKeys": 590,
+    "catalogValidKeys": 1496,
+    "catalogNotItemized": 906,
+    "duplicatesDeducted": 244,
+    "evidenceRows": 102,
+    "verifiedRows": 102,
+    "unverifiedRows": 0,
+    "evidenceItems": 193,
+    "evidenceLocation": "data/catalog-mapping.json rows[].evidence（path/commit/lines/jsonPath/identifier）",
+    "unverifiedMappings": [],
+    "researchExtrasList": [
+      {
+        "id": "beanfx:examples/five-element-sword-array",
+        "projectId": "beanfx",
+        "category": "unverified",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "beanfx:examples/moon-cleaving-blade",
+        "projectId": "beanfx",
+        "category": "unverified",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "beanfx:examples/rain-calling",
+        "projectId": "beanfx",
+        "category": "unverified",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixel-composer:Collections/3D/Coin toss",
+        "projectId": "pixel-composer",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixel-composer:Collections/3D/Extrude",
+        "projectId": "pixel-composer",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixel-composer:Collections/Generator/Starfield",
+        "projectId": "pixel-composer",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixel-composer:Collections/Transform/Hit subtle",
+        "projectId": "pixel-composer",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/diorama/art/shards",
+        "projectId": "pixelbolt",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/dust",
+        "projectId": "pixelbolt",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/hit",
+        "projectId": "pixelbolt",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/leaves",
+        "projectId": "pixelbolt",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/poof",
+        "projectId": "pixelbolt",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/shards",
+        "projectId": "pixelbolt",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/sparkle",
+        "projectId": "pixelbolt",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "pixelbolt:showcase/tidewatch/art/effects/fx/splash",
+        "projectId": "pixelbolt",
+        "category": "layered",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "sprite-glow:materials/SpriteOutline",
+        "projectId": "sprite-glow",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      },
+      {
+        "id": "sprite-glow:scenes/TestAnimation",
+        "projectId": "sprite-glow",
+        "category": "overall",
+        "basis": "交接目录未列出该 sourcePath 的条目；保留研究 ID，并在 notes 说明目录未覆盖的依据与已查范围"
+      }
+    ]
+  },
   "byProject": [
     {
       "id": "pixelfx",
@@ -92,25 +256,28 @@
       "status": "available",
       "disposition": "asset-library",
       "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-      "enumerated": 244,
-      "studyEnumerated": 244,
-      "inventory": 244,
-      "classified": 244,
-      "unverified": 0,
-      "depth": {
-        "source": 23,
-        "batch": 221,
-        "sample": 0
-      },
       "catalog": {
         "status": "available",
         "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
-        "effects": 244,
-        "duplicates": 0
+        "total": 244,
+        "valid": 244,
+        "duplicates": 0,
+        "matchedUnique": 244,
+        "notItemized": 0
+      },
+      "studyEnumerated": 244,
+      "inventory": 244,
+      "researchOnly": 0,
+      "classified": 244,
+      "unverified": 0,
+      "depth": {
+        "source": 71,
+        "batch": 173,
+        "sample": 0
       },
       "unitemized": 0,
-      "notes": "构成分类：choreographed 12（multi 8 / single 4）、layered 178（drawBack 层 149 + 仅多发射器 29）、overall 54、unverified 0；共 31 个 cue，涉及 21 个不同子件模块。\n与 docs/01 基线复核：244 特效 ✓；12 moves 全部调用 chain() ✓；8 multi / 4 single ✓；act 73 ✓；loop 108 ✓；pure/sim 112/132 ✓。drawBack 有两个口径：docs/01 的 66 只是\"顶层 export function drawBack\"（纯函数型）；实测该口径 66 个，另有 83 个模拟型把 drawBack 写成 create() 返回对象的方法（docs/01 漏计），模块自带后层合计 149 个；再加 12 个 moves 由 chain() 把子件 drawBack 转发到同一 draw(frame, layer) → 运行时可 drawBack 161 个（features.drawBackStyle 区分 export 66 / create-return 83 / chain 12）。\nlead 侧独立复核与本扫描一致：244 总数；12 moves（8 multi / 4 single）；export const act 73；loop:true 108；export function draw 112 / export function create 120 + moves 12 = 模拟型 132；drawBack 66 + create-return 83 = 149；emitter 分布 {\"0\":124,\"1\":11,\"2\":68,\"3\":36,\"4\":5}（Particles/Bits/Lights/Blazes 构造点）。\nmoves 之外没有任何特效 import 其它特效模块（0 个），即 Pixelfx 的\"可独立调度子件\"只存在于 12 个 moves；其余 232 条都是单入口。layered 的多发射器判据把内部多个 Particle/Bits/Lights/Blazes 实例算作层（CONTRACT §3 features.emitters 口径），其中仅因多发射器（无 drawBack）判 layered 的有 29 条。\n运行时验证：4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）全部出帧，非空帧 ice/frost-nova 102/103、moves/fireball-throw 193/205、fire/torch 60/60、explosions/barrel-explosion 156/157（空帧出现在招式起手前/收尾后或循环末帧，符合预期）；fireball-throw 探针：Spell charge create@父t=0.1、Fireball create@父t=0.967、Explosion create@父t=1.433，draw 时 chain 逐帧改写 opts.x → 子件确可独立调度。\n人工复核：23 条 depth=source（清单与理由见 scan/overrides-pixelfx.json 与 scan/notes-pixelfx-scan.md），其余 221 条为批量扫描（结构字段由脚本机械提取，evidence 标注\"批量扫描\"）；本次没有条目需要覆盖脚本的分类结果。",
-      "remaining": "244 条的结构字段为脚本批量提取 + 抽样人工复核（23 条 depth=source），未逐条人工精读全部 244 个源文件的绘制细节；分类依赖机械判据（drawBack 定义 / new Particles|Bits|Lights|Blazes 实例数 ≥2）。 未对每个特效逐帧人工评估视觉质量与美术构成；运行验证只覆盖 4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）。 act 的舞蹈时序/命中参数（docs/01 的 actTiming）未展开分析，只记录 act 是否存在。"
+      "notes": "构成分类：choreographed 12（multi 8 / single 4）、layered 184（drawBack 层 149 + 仅多发射器 29 + 新增阶段判据 6）、overall 48、unverified 0；共 31 个 cue，涉及 21 个不同子件模块。features.stages 分布 {\"1\":187,\"3\":36,\"4\":13,\"5\":4,\"6\":4}（1 = 未确认额外内部阶段，含未检出与人工判定候选不成立；3–6 = 规则/人工确认的阶段组，均落在 layered）。\n与 docs/01 基线复核：244 特效 ✓；12 moves 全部调用 chain() ✓；8 multi / 4 single ✓；act 73 ✓；loop 108 ✓；pure/sim 112/132 ✓。drawBack 三口径未变：顶层 export 66（docs/01 口径 66）+ 模拟型 create-return 83（docs/01 漏计）= 模块自带后层 149（149），再加 12 个 moves 由 chain() 转发 → 运行时可 drawBack 161（161）；emitters 分布 {\"0\":124,\"1\":11,\"2\":68,\"3\":36,\"4\":5}（Particles/Bits/Lights/Blazes 构造点）未变。相对上一版 Pixelfx 数据只有分类分布变化：overall 54→48、layered 178→184，全部由新增的「同一入口内可辨识阶段」判据产生（下条），其余结构字段逐项不变。\n新增阶段判据（CONTRACT 之外的 features 扩展，旧字段全部保留）：在单入口 draw/create 主体内检测 4 类机械信号并取最大值——(1) draw 主体顶层、以 t 或其派生变量为条件、守卫绘图调用的 if 时间窗绘制块；(2) 以 t 为第一参数、≥3 个 return 分支的模块级阶段函数（如 crt-off shape(t) 的 6 段）；(3) 以 t 为第一参数、≥3 次不同 life/window 参数重复调用的本地绘制 helper（如 muzzle-smg 的 shots() 6 组窗口）；(4) t 派生帧号 Math.floor(t/FRAME) 的 ≥3 阈值帧阶梯（如 impact-frame 8 帧 3 段）。阶段数 ≥3 且无独立模块子件入口 → layered；它们共用同一入口/状态，阶段间有时序依赖，不能单独 createFx 或按时间/位置调度（CONTRACT §1）。该判据不改变 drawBack/发射器/act/loop 等既有字段口径；每条的信号与真实行号写入 evidence 的「批量扫描：可辨识 N 个内部阶段」与 features.stageEvidence。\n基线 54 条 overall 已逐条重读源码复核（复核表见 scan/notes-pixelfx-scan.md §5，机器记录见 overrides-pixelfx.json 的 category/review）：3 条点名项改判 layered——scifi/scanner 5 阶段（锁定括号/锁定闪光/轮廓冷却/扫描线/读数 panel）、transitions/crt-off 6 阶段（shape 分段/暖机辉光/压扁画面/亮线亮点/点余辉/开点弹光）、projectiles/muzzle-smg 6 阶段（pop/烟/弹壳/闪焰/火星/光 各自的 shots() 窗口）；另按同一判据改判 impacts/impact-frame（白闪 2 帧→反色 2 帧→拉出 4 帧的 3 段帧阶梯）与 projectiles/muzzle-shotgun（延迟抛壳/3 帧闪焰/弹丸流 3 个时间窗）为 layered；projectiles/muzzle-pistol 的 create 内含 Particles+Smoke 两套独立粒子系统与闪焰/弹壳/光斑构件（Smoke 未计入 emitter 口径故规则漏判），人工改判 layered。其余 48 条维持 overall；其中 pickups/collect-burst、explosions/cartoon-pow、lightning/spark-arc、scifi/glitch、critters/bird 被规则标出候选，但人工复核判定为并发构件/循环相位/拍翅姿态插值，已用 override 回退 overall 并写明理由。最终 54 条中 6 条改判 layered、48 条维持 overall。\nmoves 之外没有任何特效 import 其它特效模块（0 个），即 Pixelfx 的\"可独立调度子件\"只存在于 12 个 moves；其余 232 条都是单入口（layered 的内部层/阶段均不能单独实例化）。layered 的三条来由：drawBack 层 149 条、仅多发射器 29 条、新增阶段判据 6 条。\n运行时验证：4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）全部出帧，非空帧 ice/frost-nova 102/103、moves/fireball-throw 193/205、fire/torch 60/60、explosions/barrel-explosion 156/157（空帧出现在招式起手前/收尾后或循环末帧，符合预期）；fireball-throw 探针：Spell charge create@父t=0.1、Fireball create@父t=0.967、Explosion create@父t=1.433，draw 时 chain 逐帧改写 opts.x → 子件确可独立调度。\n人工复核：71 条 depth=source（12 moves + 基线 54 条 overall 逐条 + 5 条既有对照；清单与理由见 scan/overrides-pixelfx.json 与 scan/notes-pixelfx-scan.md），其余 173 条为批量扫描（结构字段与阶段信号由脚本机械提取，evidence 标注\"批量扫描\"，人工条目追加\"人工复核\"）。",
+      "remaining": "244 条中 71 条已逐条读源码（12 moves、基线 54 条 overall、5 条既有对照），其余 173 条仍为批量扫描：阶段判据是机械的（4 类信号 + 阈值 ≥3），个别\"并发构件 vs 时序阶段\"的边界见仁见智，已在 overrides 与 notes §6 逐条写明理由。 未对每个特效逐帧人工评估视觉质量与美术构成；运行验证只覆盖 4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）。 act 的舞蹈时序/命中参数（docs/01 的 actTiming）未展开分析，只记录 act 是否存在。"
     },
     {
       "id": "jeff-fx-forge",
@@ -119,21 +286,24 @@
       "status": "available",
       "disposition": "asset-library",
       "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
-      "enumerated": 31,
+      "catalog": {
+        "status": "available",
+        "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+        "total": 31,
+        "valid": 31,
+        "duplicates": 0,
+        "matchedUnique": 31,
+        "notItemized": 0
+      },
       "studyEnumerated": 31,
       "inventory": 31,
+      "researchOnly": 0,
       "classified": 31,
       "unverified": 0,
       "depth": {
         "source": 31,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
-        "effects": 31,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "入口与依赖：src/index.js 导出 list()/get()/makeJob()/renderAll()/normalized() 等；makeJob()（src/index.js:75-78）→ core/renderer.js:86-149 生成 Job，job.frame(f) 返回 {pixels: Uint8ClampedArray RGBA, w×h×4, opaque, edge, bbox}（renderer.js:68-82），零 DOM、纯 JS、无第三方依赖（package.json:6-8 type=module；README.md:152-162）。**舞台依赖**：src/index.js:13 静态 import './stage/demo.js'，demo.js:13-15 再 import image.js/straw_target.js/hero_atlas.js（47KB 角色图集），因此只要 import src/index.js 就会把整个演示舞台（人物/稻草人）打进产物；舞台只服务 renderDemo()，仅 6 个特效有演示（shuriken/shuriken_lightning/feibiao/feibiao_volley/lightning_lunge/wind_blade_orb，stage/demo.js:58-65 SHOWS），其余 25 个调用 renderDemo 抛 'No demo staging for: <id>'（实测）。**最小入口（去舞台）**：直接用 src/core/renderer.js 的 makeJob(preset, MODULES) + src/modules/*.js + src/presets/*.js，不 import src/index.js/stage；实测 4 样本与 index.js 路径逐帧 SHA-256 完全一致，且这些文件均不 import stage（全仓仅 src/index.js:13 一处 stage import）。**素材/字体/许可（NOTICE.md）**：代码/预设/文档 MIT（NOTICE.md:5、LICENSE:1-21）；dragon_claw 像素图由维护者原画描出、MIT（NOTICE.md:7）；演示人物 hero_atlas.js 为代码绘制原创角色、CC0 1.0（NOTICE.md:13）；稻草人 straw_target.js 为代码绘制、MIT（NOTICE.md:14）；效果技法参考 pixelfx（MIT）与 Sprite Fusion pixel-art VFX（MIT），未复制文件（NOTICE.md:20-25）；Godot 1.x 分支的第三方演示素材不属于该 JS 库（NOTICE.md:29）。文字烟花用 core/pixel_font.js 代码内 5×7 像素字体（无外部字体文件）；展示页只用系统字体（site/style.css:10），不依赖 webfont；effect 本体不含图片/音频素材，唯一二进制图文素材是 docs/readme 预览动画与社区二维码（不影响独立播放）。**构成分类**：27 项为 layered（preset 显式多 layer，2–16 层，共用 makeJob 入口、无独立子件入口）；4 个重火力为 overall（单 layer preset，模块内部阶段硬编码在同一 render/Buffer，无独立可调度图层或发射器）；0 项 choreographed（preset 为纯数据、无跨 preset import/子件入口，不臆造子件）；0 项 unverified。**features 口径**：form 全部 sim（preset+modules 的 prepare/render）；drawPasses=preset layer 数（Job.frame 每层一次 module.render）；emitters=module 为 particles/burst/light 的 layer 实例数（模块内部程序化绘制的火星/烟不入此数）；additiveLight=true 表示使用 Buffer.glow 加色光通道（buffer.js:5-6）；actor=false（preset 无 actor 字段）；act=true 仅表示该 id 有舞台演示 renderDemo（stage/demo.js:58-65，共 6 项），preset 本体不含 act；options=[]（Jeff 无上游 meta.options）。**seed/主色板**：全部支持 globals.seed 与 palette_main/palette_accent/palette_smoke/theme 覆写（GLOBAL_DEFS src/core/globals.js:33-43；palette.js:7-27、79-92）；重火力显式 seed 14/18/35/137，其余默认 seed=1；4 样本 seed+7 均改变输出帧、palette_main 覆写为同长红色渐变后红主导像素大幅上升。**RGBA/导出**：job.frame().pixels 为 RGBA8888 Uint8ClampedArray；官方 tools/render.mjs 可导出精灵表 PNG + Aseprite JSON（含 fps/pivot，flying_dragon --seed 3 验证通过：2592×2240、72 帧、pivot 144/166.04）。**固定版本**：共享检出 work/reference/jeff-fx-forge（主工作区 <MAIN_WT>\\work\\reference\\jeff-fx-forge）HEAD = 固定 SHA，浅克隆、工作区干净。",
@@ -146,9 +316,18 @@
       "status": "available",
       "disposition": "editor",
       "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
-      "enumerated": 40,
-      "studyEnumerated": 82,
+      "catalog": {
+        "status": "available",
+        "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+        "total": 40,
+        "valid": 40,
+        "duplicates": 0,
+        "matchedUnique": 16,
+        "notItemized": 24
+      },
+      "studyEnumerated": 40,
       "inventory": 20,
+      "researchOnly": 4,
       "classified": 20,
       "unverified": 0,
       "depth": {
@@ -156,14 +335,8 @@
         "batch": 0,
         "sample": 20
       },
-      "catalog": {
-        "status": "available",
-        "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
-        "effects": 40,
-        "duplicates": 0
-      },
-      "unitemized": 20,
-      "notes": "节点式像素 VFX 编辑器（GameMaker 工程，MIT）。可定位的特效样例是 82 个 .pxcc 节点图集合（Generator/Effects/Explosion、Lightning、Warp/Water、Ripple、Filter/Glitch 等）；节点是编辑器内可复用的组件，节点图以 Group Input/Output 作为单一入口，不能脱离编辑器按时间/位置调度子件，所以不存在 choreographed 资产。目录本身不能导出独立特效；运行/导出需 GameMaker Studio。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=22dd72652220b8c335bbb56bf11351f2e503c5af。",
+      "unitemized": 24,
+      "notes": "节点式像素 VFX 编辑器（GameMaker 工程，MIT）。可定位的特效样例是 82 个 .pxcc 节点图集合（Generator/Effects/Explosion、Lightning、Warp/Water、Ripple、Filter/Glitch 等）；节点是编辑器内可复用的组件，节点图以 Group Input/Output 作为单一入口，不能脱离编辑器按时间/位置调度子件，所以不存在 choreographed 资产。目录本身不能导出独立特效；运行/导出需 GameMaker Studio。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=22dd72652220b8c335bbb56bf11351f2e503c5af。",
       "remaining": "未运行/未导出（缺 GameMaker Studio 2024.11）；4388 个 docs/examples 单节点示例未逐项读；82 个集合全部解析了节点数/类型，但其中 62 个非特效语义（图案/精灵/过渡）未登记为资产；无官方预览 GIF 的逐效果对应关系。"
     },
     {
@@ -173,9 +346,18 @@
       "status": "available",
       "disposition": "asset-library",
       "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
-      "enumerated": 138,
+      "catalog": {
+        "status": "available",
+        "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
+        "total": 138,
+        "valid": 138,
+        "duplicates": 0,
+        "matchedUnique": 138,
+        "notItemized": 0
+      },
       "studyEnumerated": 138,
       "inventory": 138,
+      "researchOnly": 0,
       "classified": 138,
       "unverified": 0,
       "depth": {
@@ -183,14 +365,8 @@
         "batch": 133,
         "sample": 0
       },
-      "catalog": {
-        "status": "available",
-        "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
-        "effects": 138,
-        "duplicates": 0
-      },
       "unitemized": 0,
-      "notes": "138 个纯函数式 PXFX.define 特效，单一 draw(p,t) 整体绘制入口：layers/modules 是 prompt 与 UI 的说明数据（engine/prompt.js 读取），引擎不按层拆分，因此 138 条均为 overall（无 choreographed/layered）。64 条是 00GameDevs 库的像素再创作（名称/描述/配色/时长来自其目录，原代码 MIT），74 条原创（README:17-100）。headless 渲染只需 Node（vm+软件光栅化），无第三方依赖。catalog 3bdc81c 检查点 status=available、commit=7636ee640563ecdb018e3afb6e8a92f260e4f4bc、effects=138，与本核查一致；资产 id 用裸 id（pixel-vfx-codex:<id>）。",
+      "notes": "138 个纯函数式 PXFX.define 特效，单一 draw(p,t) 整体绘制入口：layers/modules 是 prompt 与 UI 的说明数据（engine/prompt.js 读取），引擎不按层拆分，因此 138 条均为 overall（无 choreographed/layered）。64 条是 00GameDevs 库的像素再创作（名称/描述/配色/时长来自其目录，原代码 MIT），74 条原创（README:17-100）。headless 渲染只需 Node（vm+软件光栅化），无第三方依赖。最终交接检查点 2e40349 的检查记录（历史核对点 3bdc81c） status=available、commit=7636ee640563ecdb018e3afb6e8a92f260e4f4bc、effects=138，与本核查一致；资产 id 用裸 id（pixel-vfx-codex:<id>）。",
       "remaining": "133 条为批量深度（仅静态行号 + 批量运行），未逐行人工审查；每条的 emitters 数未统计（draw 内联发射器难以自动化，features.emitters=null）；三机位（3D/2.5D/2D）中只批量验证了 3D+2.5D 各 4 帧，2D 未批量跑。"
     },
     {
@@ -200,9 +376,18 @@
       "status": "available",
       "disposition": "asset-library",
       "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
-      "enumerated": 34,
+      "catalog": {
+        "status": "available",
+        "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+        "total": 34,
+        "valid": 34,
+        "duplicates": 0,
+        "matchedUnique": 34,
+        "notItemized": 0
+      },
       "studyEnumerated": 34,
       "inventory": 34,
+      "researchOnly": 0,
       "classified": 34,
       "unverified": 0,
       "depth": {
@@ -210,14 +395,8 @@
         "batch": 33,
         "sample": 0
       },
-      "catalog": {
-        "status": "available",
-        "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
-        "effects": 34,
-        "duplicates": 0
-      },
       "unitemized": 0,
-      "notes": "JSON 规格 → 合成/审查 → 精灵表的像素 VFX 资产库（MIT；Python numpy/Pillow/jsonschema）。规格含 phases + layers（shape/particles/field/trail/bolt/cycle/doom/smoke/stream/water 共 10 种 layer 引擎，见 fx/layers/），输出 base/add/emissive/indexed 分层 sheet。layers 是真实合成层、共享单一时序入口，故多 layer 规格记 layered；无独立子件模块。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a。",
+      "notes": "JSON 规格 → 合成/审查 → 精灵表的像素 VFX 资产库（MIT；Python numpy/Pillow/jsonschema）。规格含 phases + layers（shape/particles/field/trail/bolt/cycle/doom/smoke/stream/water 共 10 种 layer 引擎，见 fx/layers/），输出 base/add/emissive/indexed 分层 sheet。layers 是真实合成层、共享单一时序入口，故多 layer 规格记 layered；无独立子件模块。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a。",
       "remaining": "仅 explosion 实际 build；其余 33 条未逐条运行（batch 深度）。本机 Python 3.11.4 + numpy 2.3.1/Pillow 12.2.0/jsonschema 4.26.0（pyproject 锁 2.4.6/12.3.0/4.26.0，未建 venv，版本略偏）。"
     },
     {
@@ -227,9 +406,18 @@
       "status": "available",
       "disposition": "editor",
       "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
-      "enumerated": 8,
-      "studyEnumerated": 6,
+      "catalog": {
+        "status": "available",
+        "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+        "total": 8,
+        "valid": 8,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 5
+      },
+      "studyEnumerated": 8,
       "inventory": 6,
+      "researchOnly": 3,
       "classified": 0,
       "unverified": 6,
       "depth": {
@@ -237,14 +425,8 @@
         "batch": 0,
         "sample": 6
       },
-      "catalog": {
-        "status": "available",
-        "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
-        "effects": 8,
-        "duplicates": 0
-      },
-      "unitemized": 2,
-      "notes": "AI 生成像素 VFX 的 Claude Code 插件（MIT）：/beanfx skill 用 Rust kit 写效果 → 导出 sprite sheet + Aseprite JSON + preview.html。所有样例只有提示词/远程 GIF，没有随仓库提交的 draft 源码或成品；生成需 Rust cargo（本机未安装），因此 6 条均为 unverified/sample。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=b5b98c6255dcc04c361815e1b6b5070bd44500e5。",
+      "unitemized": 5,
+      "notes": "AI 生成像素 VFX 的 Claude Code 插件（MIT）：/beanfx skill 用 Rust kit 写效果 → 导出 sprite sheet + Aseprite JSON + preview.html。所有样例只有提示词/远程 GIF，没有随仓库提交的 draft 源码或成品；生成需 Rust cargo（本机未安装），因此 6 条均为 unverified/sample。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=b5b98c6255dcc04c361815e1b6b5070bd44500e5。",
       "remaining": "无法生成/验证任何样例（缺 cargo 与 drafts）；README 3 个 GIF 在 media 分支（远程 raw），未下载核对；eval 结果需运行 /beanfx 才能产生，不在仓库内。"
     },
     {
@@ -254,9 +436,18 @@
       "status": "available",
       "disposition": "editor",
       "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
-      "enumerated": 76,
-      "studyEnumerated": 65,
+      "catalog": {
+        "status": "available",
+        "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+        "total": 76,
+        "valid": 76,
+        "duplicates": 0,
+        "matchedUnique": 27,
+        "notItemized": 49
+      },
+      "studyEnumerated": 76,
       "inventory": 65,
+      "researchOnly": 8,
       "classified": 65,
       "unverified": 0,
       "depth": {
@@ -264,14 +455,8 @@
         "batch": 64,
         "sample": 0
       },
-      "catalog": {
-        "status": "available",
-        "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
-        "effects": 76,
-        "duplicates": 0
-      },
-      "unitemized": 11,
-      "notes": "MIT、zero-dependency Node ≥20 工具链：JSON recipe（pixelforge-fx 源）→ PNG/APNG/图集/GIF/Godot .tres。发布的 26 个 fx 预设源在 examples/（effects 内共 57 条）；showcase 另有 8 条场景内特效。源文件需先 compile 成 recipe 再 render（直接 render 会报 \"compile it first\"）。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=d0c6c810c60f096e781593a2367b703e79162a01。",
+      "unitemized": 49,
+      "notes": "MIT、zero-dependency Node ≥20 工具链：JSON recipe（pixelforge-fx 源）→ PNG/APNG/图集/GIF/Godot .tres。发布的 26 个 fx 预设源在 examples/（effects 内共 57 条）；showcase 另有 8 条场景内特效。源文件需先 compile 成 recipe 再 render（直接 render 会报 \"compile it first\"）。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=d0c6c810c60f096e781593a2367b703e79162a01。",
       "remaining": "只实际编译/渲染了 fireball；其余 64 条为 batch 深度（静态结构核对，未逐条 compile）。showcase 的 8 条是场景美术 recipe（tidewatch/diorama），不是预设文档列表的一部分。"
     },
     {
@@ -281,9 +466,18 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
-      "enumerated": 5,
+      "catalog": {
+        "status": "available",
+        "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+        "total": 5,
+        "valid": 5,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 2
+      },
       "studyEnumerated": 5,
       "inventory": 5,
+      "researchOnly": 2,
       "classified": 5,
       "unverified": 0,
       "depth": {
@@ -291,14 +485,8 @@
         "batch": 0,
         "sample": 5
       },
-      "catalog": {
-        "status": "available",
-        "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
-        "effects": 5,
-        "duplicates": 0
-      },
-      "unitemized": 0,
-      "notes": "Unity HDR 描边发光（MIT，2420★）：shader 只做 HDR outline，真实发光依赖 Bloom 后处理 + HDR 管线（README:7,14）。是 shader-lib 参考，不是代码特效库；5 条均 overall（单一 pass 入口）。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=20b61d978180372726963760cc8be9aa5d9aa16a。",
+      "unitemized": 2,
+      "notes": "Unity HDR 描边发光（MIT，2420★）：shader 只做 HDR outline，真实发光依赖 Bloom 后处理 + HDR 管线（README:7,14）。是 shader-lib 参考，不是代码特效库；5 条均 overall（单一 pass 入口）。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=20b61d978180372726963760cc8be9aa5d9aa16a。",
       "remaining": "未能运行 Unity 渲染（无 Unity/URP/HDR）；UIExample/TilemapExample 的 SpriteGlow 用法未逐行核对（场景内未找到序列化 glow 参数）；Bloom 配置（Profiles/PostProcessing.asset、URP_PostProcessing.asset）只定位未读。"
     },
     {
@@ -308,9 +496,18 @@
       "status": "reference-only",
       "disposition": "duplicate",
       "commit": "4db32ed4946c00b408ebb8d088d185f6f353be54",
-      "enumerated": 244,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "4db32ed4946c00b408ebb8d088d185f6f353be54",
+        "total": 244,
+        "valid": 0,
+        "duplicates": 244,
+        "matchedUnique": 0,
+        "notItemized": 0
+      },
       "studyEnumerated": 244,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
@@ -318,14 +515,8 @@
         "batch": 0,
         "sample": 0
       },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "4db32ed4946c00b408ebb8d088d185f6f353be54",
-        "effects": 244,
-        "duplicates": 244
-      },
       "unitemized": 0,
-      "notes": "AGPL-3.0 本地优先像素工作室（Next.js + desktop + MCP）：VFX Studio 内置 244 个 pixelfx 特效，但它们是运行时依赖上游 pixelfx 的收录/再分发，不是本仓库改造的本土资产，故 disposition=duplicate、不建重复资产。规范映射规则：pixelforge-ai:<pixelfx id> ⇒ canonicalEffectId=\"pixelfx:<官方 pixelfx id>\"（例如 pixelforge-ai:campfire → pixelfx:campfire；分类前缀如 moves/arrow-shot 原样保留）。依赖 pin 为 pixelfx a841596（0.3.0，完整 SHA a84159688af3ca37a4be05a0d422b94451b2e24e），与本研究 pixelfx 基线 5294518 的 id 集完全一致（244/244 overlap，独立 git show 核对）。AGPL：只参考思路/架构，不拷代码入库。catalog 3bdc81c 检查点 commit=4db32ed... 与本核查一致。",
+      "notes": "AGPL-3.0 本地优先像素工作室（Next.js + desktop + MCP）：VFX Studio 内置 244 个 pixelfx 特效，但它们是运行时依赖上游 pixelfx 的收录/再分发，不是本仓库改造的本土资产，故 disposition=duplicate、不建重复资产。规范映射规则：pixelforge-ai:<pixelfx id> ⇒ canonicalEffectId=\"pixelfx:<官方 pixelfx id>\"（例如 pixelforge-ai:campfire → pixelfx:campfire；分类前缀如 moves/arrow-shot 原样保留）。依赖 pin 为 pixelfx a841596（0.3.0，完整 SHA a84159688af3ca37a4be05a0d422b94451b2e24e），与本研究 pixelfx 基线 5294518 的 id 集完全一致（244/244 overlap，独立 git show 核对）。AGPL：只参考思路/架构，不拷代码入库。最终交接检查点 2e40349 的检查记录（历史核对点 3bdc81c） commit=4db32ed... 与本核查一致。",
       "remaining": "按任务要求没有为 244 条建立重复资产，也没有逐条比对 a841596 与 5294518 的文件内容 diff（只核对 id 集与 catalog 声明）；未运行 AGPL 应用；pixelforge 自有的 244 目录/预览 UI 未展开盘点。"
     },
     {
@@ -335,9 +526,18 @@
       "status": "reference-only",
       "disposition": "demo",
       "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
-      "enumerated": 11,
-      "studyEnumerated": 9,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+        "total": 11,
+        "valid": 11,
+        "duplicates": 0,
+        "matchedUnique": 10,
+        "notItemized": 1
+      },
+      "studyEnumerated": 11,
       "inventory": 9,
+      "researchOnly": 0,
       "classified": 9,
       "unverified": 0,
       "depth": {
@@ -345,14 +545,8 @@
         "batch": 0,
         "sample": 9
       },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
-        "effects": 11,
-        "duplicates": 0
-      },
-      "unitemized": 2,
-      "notes": "Godot 4 像素水 VFX demo（README 未声明项目级 LICENSE；素材由 ImageGen 生成、第三方组件各自许可）：480×320 最近邻放大，水面/瀑布/角色浸没/倒影/遮挡均为 canvas_item shader，158 项运行中参数。作者声称已在 Godot 4.7.2 Compatibility 渲染器实机验证（evidence/）。本会话无法本机运行 Godot，只做静态入口核实。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=d7f625017342c70516c807d7d2530e4ff7aa4b13。",
+      "unitemized": 1,
+      "notes": "Godot 4 像素水 VFX demo（README 未声明项目级 LICENSE；素材由 ImageGen 生成、第三方组件各自许可）：480×320 最近邻放大，水面/瀑布/角色浸没/倒影/遮挡均为 canvas_item shader，158 项运行中参数。作者声称已在 Godot 4.7.2 Compatibility 渲染器实机验证（evidence/）。本会话无法本机运行 Godot，只做静态入口核实。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=d7f625017342c70516c807d7d2530e4ff7aa4b13。",
       "remaining": "未运行（本机无 Godot 4.7.2），无本会话运行截图；158 项参数未逐项验证；occlusion/reflection 只读入口与设计文档，未逐行读 shader 全部实现；昼夜光照为跨 shader 全局状态，未单独验证。"
     },
     {
@@ -362,21 +556,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5",
-      "enumerated": 15,
+      "catalog": {
+        "status": "available",
+        "commit": "5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5",
+        "total": 15,
+        "valid": 15,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 12
+      },
       "studyEnumerated": 15,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5",
-        "effects": 15,
-        "duplicates": 0
       },
       "unitemized": 12,
       "notes": "2D WebGL 渲染引擎；自带官方示例源码（examples/ 为 workspace 包，103 个可识别示例，catalog 筛出 15 条 VFX 相关）。示例为 Vite 打包的 TS 模块并依赖 pixijs.com 远程素材，均需移植适配；引擎本身是卡通风 2D 底座候选。",
@@ -389,21 +586,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "0b1f27c2e65607534674d99ee4e46406e450e9e1",
-      "enumerated": 20,
+      "catalog": {
+        "status": "available",
+        "commit": "0b1f27c2e65607534674d99ee4e46406e450e9e1",
+        "total": 20,
+        "valid": 20,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 17
+      },
       "studyEnumerated": 20,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "0b1f27c2e65607534674d99ee4e46406e450e9e1",
-        "effects": 20,
-        "duplicates": 0
       },
       "unitemized": 17,
       "notes": "HTML5 游戏框架；checkout 无 examples/ 树，官方 2000+ 示例在 phaser.io/examples（独立仓库），可枚举的 VFX 面是 Phaser 4 滤镜/后处理系统与 v4 ParticleEmitter；均为引擎内 WebGL/Scene 代码，需适配。",
@@ -416,21 +616,24 @@
       "status": "available",
       "disposition": "asset-library",
       "commit": "814efd3b661df2e0594168430926331ff753a0e6",
-      "enumerated": 22,
+      "catalog": {
+        "status": "available",
+        "commit": "814efd3b661df2e0594168430926331ff753a0e6",
+        "total": 22,
+        "valid": 22,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 18
+      },
       "studyEnumerated": 22,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "814efd3b661df2e0594168430926331ff753a0e6",
-        "effects": 22,
-        "duplicates": 0
       },
       "unitemized": 18,
       "notes": "高度可配置的 Web 粒子库（monorepo）。官方特效注册表就是 presets/ 的 22 个 preset 包，配置在 src/options.ts；preset 需与 tsParticles engine 一起打包，preview 为 particles.js.org 官方 recipe 页。适合参考「配置化粒子 preset」的产品形态。",
@@ -443,21 +646,24 @@
       "status": "available",
       "disposition": "demo",
       "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
-      "enumerated": 10,
+      "catalog": {
+        "status": "available",
+        "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
+        "total": 10,
+        "valid": 10,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 7
+      },
       "studyEnumerated": 10,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
-        "effects": 10,
-        "duplicates": 0
       },
       "unitemized": 7,
       "notes": "单文件高性能 Canvas 粒子库（ISC）。官方 demo 页 index.html 用 modes 对象定义 10 种效果，可视为轻量 preset 注册表；默认 confetti()/create() 模式为 native 可直接播放。实物运行：headless Chrome 用 src/confetti.js 渲染 3 次 burst，截图 800x600（实际 1258x702，DPR 缩放），采样非黑像素 1795/98280=1.83%，PNG 32,058 B。",
@@ -470,21 +676,24 @@
       "status": "available",
       "disposition": "demo",
       "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
-      "enumerated": 36,
+      "catalog": {
+        "status": "available",
+        "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+        "total": 36,
+        "valid": 36,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 32
+      },
       "studyEnumerated": 36,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
-        "effects": 36,
-        "duplicates": 0
       },
       "unitemized": 32,
       "notes": "轻量 JS 粒子动画库。官方示例注册表由 script/makeexamplepage.js 扫描 example/ 生成；示例页硬编码 //localhost:3001/build/proton.web.js 并依赖本地位图素材，需要建服务并改路径才能跑（adapt）。",
@@ -497,21 +706,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "3cc0ce8908394768f2e9aa07a3afdffcf71d2326",
-      "enumerated": 1,
+      "catalog": {
+        "status": "available",
+        "commit": "3cc0ce8908394768f2e9aa07a3afdffcf71d2326",
+        "total": 1,
+        "valid": 1,
+        "duplicates": 0,
+        "matchedUnique": 1,
+        "notItemized": 0
+      },
       "studyEnumerated": 1,
       "inventory": 1,
+      "researchOnly": 0,
       "classified": 1,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 1,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "3cc0ce8908394768f2e9aa07a3afdffcf71d2326",
-        "effects": 1,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "约 2KB 的低层 WebGL 粒子 API，无 preset/示例注册表。唯一自带 VFX 产物是 demo/（粒子位置随机迁移 + 模型旋转），dist/ 未提交需 npm start 构建。适合参考轻量 GPU 粒子 API 设计。",
@@ -524,21 +736,24 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
-      "enumerated": 37,
+      "catalog": {
+        "status": "available",
+        "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
+        "total": 37,
+        "valid": 37,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 33
+      },
       "studyEnumerated": 37,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
-        "effects": 37,
-        "duplicates": 0
       },
       "unitemized": 33,
       "notes": "PixiJS v8 滤镜集合（发光/模糊/置换/故障等 37 个），每个滤镜有官方交互 demo（?enabled=<Class>）。属 shader 后处理素材库，适合卡通风的 glow/bloom/outline/CRT 参考；需 PixiJS 运行时。",
@@ -551,21 +766,24 @@
       "status": "available",
       "disposition": "demo",
       "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
-      "enumerated": 27,
+      "catalog": {
+        "status": "available",
+        "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
+        "total": 27,
+        "valid": 27,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 23
+      },
       "studyEnumerated": 27,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
-        "effects": 27,
-        "duplicates": 0
       },
       "unitemized": 23,
       "notes": "PixiJS 粒子系统（@pixi/particle-emitter）。docs/examples 有 27 个可运行效果页（explosion/flame/cartoonSmoke/snow/sparks/fountain/spaceshipDestruction 等），emitter 配置内联在页面中，是「粒子参数 + 纹理 + 行为」构成范本；页面需先构建 dist/particle-emitter.js 并自备 pixi.js。",
@@ -578,21 +796,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-      "enumerated": 46,
+      "catalog": {
+        "status": "available",
+        "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+        "total": 46,
+        "valid": 46,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 42
+      },
       "studyEnumerated": 46,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-        "effects": 46,
-        "duplicates": 0
       },
       "unitemized": 42,
       "notes": "Web 3D 事实标准（MIT）。VFX 面主要来自 examples/ 官方示例（粒子 points_*、后处理 26 条、volume/shader/lensflare、WebGPU TSL VFX）；均为引擎绑定示例，需要移植；写实线技术底座候选。",
@@ -605,21 +826,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "edbb1cbe3a7035aa888b9b827abc714c1d3a0a08",
-      "enumerated": 15,
-      "studyEnumerated": 0,
+      "catalog": {
+        "status": "available",
+        "commit": "edbb1cbe3a7035aa888b9b827abc714c1d3a0a08",
+        "total": 15,
+        "valid": 15,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 15
+      },
+      "studyEnumerated": 15,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "edbb1cbe3a7035aa888b9b827abc714c1d3a0a08",
-        "effects": 15,
-        "duplicates": 0
       },
       "unitemized": 15,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。完整 3D 引擎（Apache-2.0）。本 checkou 不含官方示例页（Babylon Playground/示例在另行仓库），可核查的是粒子系统能力面（IParticleSystem/particleSystem/gpuParticleSystem/solidParticleSystem、10 种 emitter shape、Node 粒子块）与后处理/大气 shader；按引擎处置。catalog 检查点为 blocked，本研究独立核查。",
@@ -632,21 +856,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "3077c94ae933630739f514d009efd64c1743c885",
-      "enumerated": 24,
-      "studyEnumerated": 0,
+      "catalog": {
+        "status": "available",
+        "commit": "3077c94ae933630739f514d009efd64c1743c885",
+        "total": 24,
+        "valid": 24,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 24
+      },
+      "studyEnumerated": 24,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "3077c94ae933630739f514d009efd64c1743c885",
-        "effects": 24,
-        "duplicates": 0
       },
       "unitemized": 24,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。WebGL2/WebGPU 引擎（MIT）。examples/ 自带 1294 个示例源码，其中 particles 类 7 个目录（impact-effects/snow/spark/mesh/anim-index/random-sprites + compute/particles）与 scripts/posteffects 14 个后处理；示例需 engine 构建 + 本地服务器。catalog 检查点为 blocked，本研究独立核查。",
@@ -659,21 +886,24 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
-      "enumerated": 34,
+      "catalog": {
+        "status": "available",
+        "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
+        "total": 34,
+        "valid": 34,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 30
+      },
       "studyEnumerated": 34,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
-        "effects": 34,
-        "duplicates": 0
       },
       "unitemized": 30,
       "notes": "three.js 后处理库（Zlib）。33 个后处理 Effect（Bloom/DOF/GodRays/SSAO/Glitch/ShockWave/ToneMapping 等）+ 30 个 blend function，README/manual 有逐效果 demo。写实线的 Bloom/色调映射关键参考，也是「后处理图元组合」样本。",
@@ -686,21 +916,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "581f8071182a8127d37a0cd1d3b035d7e5fef074",
-      "enumerated": 8,
+      "catalog": {
+        "status": "available",
+        "commit": "581f8071182a8127d37a0cd1d3b035d7e5fef074",
+        "total": 8,
+        "valid": 8,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 5
+      },
       "studyEnumerated": 8,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "581f8071182a8127d37a0cd1d3b035d7e5fef074",
-        "effects": 8,
-        "duplicates": 0
       },
       "unitemized": 5,
       "notes": "函数式 WebGL 封装（MIT）。example/ 是 .js 浏览器 demo（非 html），需 browserify/bundler；官方 gallery 有逐示例页。适合参考「极简 WebGL draw call 组织」；VFX 相关 8 条。",
@@ -713,21 +946,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
-      "enumerated": 8,
+      "catalog": {
+        "status": "available",
+        "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
+        "total": 8,
+        "valid": 8,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 5
+      },
       "studyEnumerated": 8,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
-        "effects": 8,
-        "duplicates": 0
       },
       "unitemized": 5,
       "notes": "极简 WebGL 库（Unlicense）。checkout 无 LICENSE 文件，README 内嵌 Unlicense 全文 + package.json 声明；examples 有粒子/GPGPU/后处理/flowmap 等 8 条相关示例，官方示例站可逐页播放，需本地 server。",
@@ -740,21 +976,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
-      "enumerated": 19,
+      "catalog": {
+        "status": "available",
+        "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
+        "total": 19,
+        "valid": 19,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 15
+      },
       "studyEnumerated": 19,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
-        "effects": 19,
-        "duplicates": 0
       },
       "unitemized": 15,
       "notes": "three.js 粒子系统引擎（MIT）。sandbox/experiments 有 34 个可运行实验（魔法漩涡/烟柱/流星/烟花/符文/剑气等），部分已是完整 game-fx 形态，结构上分 parent/child emitter 层级（meteor-strike、fireworks）；sandbox 为 dev-only vite 运行，无逐效果官方 URL。",
@@ -767,21 +1006,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
-      "enumerated": 17,
+      "catalog": {
+        "status": "available",
+        "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
+        "total": 17,
+        "valid": 17,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 13
+      },
       "studyEnumerated": 17,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
-        "effects": 17,
-        "duplicates": 0
       },
       "unitemized": 13,
       "notes": "three.js VFX/粒子引擎（MIT）。官方 demo 站 demo.quarks.art 可按 #ClassName 深链播放 14 个 demo（爆炸/枪口闪光/拖尾/湍流/子发射器等），另有 Unity 导出的 JSON prefab 可直接被 QuarksLoader 加载；是「粒子 VFX 引擎 + 效果 prefab」形态。",
@@ -794,21 +1036,24 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
-      "enumerated": 37,
+      "catalog": {
+        "status": "available",
+        "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
+        "total": 37,
+        "valid": 37,
+        "duplicates": 0,
+        "matchedUnique": 4,
+        "notItemized": 33
+      },
       "studyEnumerated": 37,
       "inventory": 4,
+      "researchOnly": 0,
       "classified": 4,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 4,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
-        "effects": 37,
-        "duplicates": 0
       },
       "unitemized": 33,
       "notes": "给 DOM 元素加 WebGL shader 特效的库（MIT）。37 个 Effect 类（glitch/bloom/holo/particle/particle-explode/matrix/fluid/pixel-sort 等）各有官方 demo 页，效果实现为独立 TS + GLSL；偏「网页动效」，对特效资产来说可参考其 shader 组织与 preset 机制。",
@@ -821,21 +1066,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-      "enumerated": 14,
-      "studyEnumerated": 13,
+      "catalog": {
+        "status": "available",
+        "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
+        "total": 14,
+        "valid": 14,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 11
+      },
+      "studyEnumerated": 14,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 1,
         "sample": 2
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-        "effects": 14,
-        "duplicates": 0
       },
       "unitemized": 11,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。GLSL 粒子引擎（MIT，legacy WebGL1 + three.js r84）。examples 自带 13 个可运行页：explosion（5 emitter：shockwave/debris/fireball/mist/flash，两组 group）、clouds、multipleEmitters（120 emitter）等；本地已带 three.js r84 与纹理资源，是本批 3D 里最接近可本地跑出帧的粒子 demo 集。**已实跑**：headless Chrome + SwiftShader WebGL 逐页截图 explosion 31.26% 非黑像素、clouds 100%（全屏云背景）、multipleEmitters 2.93%，均出帧。catalog 检查点为 blocked，本研究独立核查。",
@@ -848,21 +1096,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "cd5046893faba2dc7869243873bf01f02a6f0df9",
-      "enumerated": 8,
-      "studyEnumerated": 0,
+      "catalog": {
+        "status": "available",
+        "commit": "cd5046893faba2dc7869243873bf01f02a6f0df9",
+        "total": 8,
+        "valid": 8,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 8
+      },
+      "studyEnumerated": 8,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "cd5046893faba2dc7869243873bf01f02a6f0df9",
-        "effects": 8,
-        "duplicates": 0
       },
       "unitemized": 8,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。跨平台渲染框架（Apache-2.0）。Examples_3 有 39_ParticleSystem（GPU 粒子/光照/阴影 compute 管线）等 native 示例，仅 Windows/macOS/Linux 编译运行（Visual Studio/Xcode/CMake），无法作为 Web 资产复用；仅参考渲染管线与 GPU 粒子组织。catalog 检查点为 blocked，本研究独立核查。",
@@ -875,21 +1126,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb",
-      "enumerated": 8,
-      "studyEnumerated": 0,
+      "catalog": {
+        "status": "available",
+        "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb",
+        "total": 8,
+        "valid": 8,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 8
+      },
+      "studyEnumerated": 8,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb",
-        "effects": 8,
-        "duplicates": 0
       },
       "unitemized": 8,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。AE → JSON → 运行时（MIT）。自带动画样本为 UI/图标/角色动画（ripple/lights/monster/starfish 等），不是粒子/特效资产；适合参考「矢量动画资产 + 运行时」形态。catalog 检查点为 blocked，本研究独立核查。",
@@ -902,21 +1156,24 @@
       "status": "reference-only",
       "disposition": "engine",
       "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
-      "enumerated": 0,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
+        "total": 0,
+        "valid": 0,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 0
+      },
       "studyEnumerated": 0,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
-        "effects": 0,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。2D 骨骼动画运行时（多语言）。examples/ 有 32 个示例工程（角色/坐骑/UI 动画），资产为 .json/.atlas/.skel；许可证是 Spine Runtimes License Agreement（非开源），**只参考思路/流程，不复制资产或代码**。catalog 检查点为 blocked，本研究独立核查。",
@@ -929,21 +1186,24 @@
       "status": "reference-only",
       "disposition": "engine",
       "commit": "5551515e5839ab7081a90dde539862c6e6ed591c",
-      "enumerated": 0,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "5551515e5839ab7081a90dde539862c6e6ed591c",
+        "total": 0,
+        "valid": 0,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 0
+      },
       "studyEnumerated": 0,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "5551515e5839ab7081a90dde539862c6e6ed591c",
-        "effects": 0,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。Rive 的 Flutter 运行时（MIT；catalog id 为 rive，repo 是 rive-flutter）。自带 53 个 .riv 交互动画资产，均为角色/UI 动画而非粒子 VFX；只参考「矢量交互动画运行时 + 资产工作流」。catalog 检查点为 blocked，本研究独立核查。",
@@ -956,21 +1216,24 @@
       "status": "reference-only",
       "disposition": "engine",
       "commit": "e41fe0c960165c353ae24eaadc63f25fddfccfa6",
-      "enumerated": 0,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "e41fe0c960165c353ae24eaadc63f25fddfccfa6",
+        "total": 0,
+        "valid": 0,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 0
+      },
       "studyEnumerated": 0,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "e41fe0c960165c353ae24eaadc63f25fddfccfa6",
-        "effects": 0,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。Rive 的 React/Web 运行时（MIT）。21 个 .riv 示例动画（角色/数据绑定/文本），非粒子 VFX；Web 侧可作 UI 动效参考。catalog 检查点为 blocked，本研究独立核查。",
@@ -983,21 +1246,24 @@
       "status": "available",
       "disposition": "editor",
       "commit": "b5700082b49bc5f919610880dafddc90211a9a4e",
-      "enumerated": 90,
-      "studyEnumerated": 97,
+      "catalog": {
+        "status": "available",
+        "commit": "b5700082b49bc5f919610880dafddc90211a9a4e",
+        "total": 90,
+        "valid": 90,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 90
+      },
+      "studyEnumerated": 90,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "b5700082b49bc5f919610880dafddc90211a9a4e",
-        "effects": 90,
-        "duplicates": 0
       },
       "unitemized": 90,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。粒子特效编辑器 + 多引擎运行时（MIT，LICENSE/LICENSE_TOOL/RUNTIME_* 均为 MIT）。样例为编辑器工程（.efkproj）与二进制特效（.efkefc/.efk），需 Windows GUI 编辑器或 Effekseer 运行时才能播放；Examples/ 是 DX11/12/GL/Vulkan/Metal C++ 加载示例。catalog 检查点为 blocked，本研究独立核查。",
@@ -1010,21 +1276,24 @@
       "status": "available",
       "disposition": "editor",
       "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
-      "enumerated": 20,
+      "catalog": {
+        "status": "available",
+        "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+        "total": 20,
+        "valid": 20,
+        "duplicates": 0,
+        "matchedUnique": 5,
+        "notItemized": 15
+      },
       "studyEnumerated": 20,
       "inventory": 5,
+      "researchOnly": 0,
       "classified": 5,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 5,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
-        "effects": 20,
-        "duplicates": 0
       },
       "unitemized": 15,
       "notes": "PixiJS particle-emitter 的交互式编辑器（MIT）。自带 20 个 emitter preset JSON（legacy pre-v5 格式，需 upgradeConfig），编辑器支持 #<id> 深链打开；是「编辑器 + preset 库」形态，适合参考粒子参数面板与 preset 导出。",
@@ -1037,21 +1306,24 @@
       "status": "reference-only",
       "disposition": "editor",
       "commit": "a80eb7d043d93792ed0d5fe44a3b1e72124b9943",
-      "enumerated": 0,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "a80eb7d043d93792ed0d5fe44a3b1e72124b9943",
+        "total": 0,
+        "valid": 0,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 0
+      },
       "studyEnumerated": 0,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "a80eb7d043d93792ed0d5fe44a3b1e72124b9943",
-        "effects": 0,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "Phaser 3 粒子编辑器（MIT，React+MobX+Phaser 3.15）。仓库只有编辑器 UI、1 个默认 emitter 模板与 76 帧粒子贴图集，不含任何成品特效/preset；可参考 Phaser 3 emitter JSON 形状与粒子贴图命名。",
@@ -1064,21 +1336,24 @@
       "status": "reference-only",
       "disposition": "tutorial",
       "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
-      "enumerated": 134,
-      "studyEnumerated": 155,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+        "total": 134,
+        "valid": 134,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 131
+      },
+      "studyEnumerated": 134,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 3,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
-        "effects": 134,
-        "duplicates": 0
       },
       "unitemized": 131,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。着色器入门教程（非开源许可：LICENSE 明确 All rights reserved，禁止 host/display/distribute）。自带 155 个 GLSL fragment 示例（噪声/图形/图案/分形/云/熔岩灯等），是 shader 图元最好的教学参照；**只参考思路，不复制/不再分发**。catalog 检查点为 blocked，本研究独立核查。",
@@ -1091,21 +1366,24 @@
       "status": "available",
       "disposition": "tutorial",
       "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
-      "enumerated": 21,
-      "studyEnumerated": 35,
+      "catalog": {
+        "status": "available",
+        "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
+        "total": 21,
+        "valid": 21,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 18
+      },
+      "studyEnumerated": 21,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 3,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
-        "effects": 21,
-        "duplicates": 0
       },
       "unitemized": 18,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。3D 游戏 shader 教学（C++/OpenGL demo）。35 个后处理 fragment shader（bloom/SSAO/DOF/outline/motion-blur/color-grading 等）配 33 篇教程文档；README 说明许可只覆盖 .cxx/.vert/.frag 源码，其余内容未授权，整体按 reference-only。catalog 检查点为 blocked，本研究独立核查。",
@@ -1118,21 +1396,24 @@
       "status": "reference-only",
       "disposition": "collection",
       "commit": "9643124b4a883e20dfb1b79df69505418728dbeb",
-      "enumerated": 0,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "9643124b4a883e20dfb1b79df69505418728dbeb",
+        "total": 0,
+        "valid": 0,
+        "duplicates": 0,
+        "matchedUnique": 0,
+        "notItemized": 0
+      },
       "studyEnumerated": 0,
       "inventory": 0,
+      "researchOnly": 0,
       "classified": 0,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "9643124b4a883e20dfb1b79df69505418728dbeb",
-        "effects": 0,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。创意编程索引型合集（无 LICENSE，仅链接清单）。仓库只有 readme.md、website/index.html 与图片，无可运行示例或特效资产；仅作资源索引参考，不复制内容。catalog 检查点为 blocked，本研究独立核查。",
@@ -1145,21 +1426,24 @@
       "status": "available",
       "disposition": "demo",
       "commit": "4f1b8656985d89c92f31d20e93ca1b1446c4640e",
-      "enumerated": 4,
+      "catalog": {
+        "status": "available",
+        "commit": "4f1b8656985d89c92f31d20e93ca1b1446c4640e",
+        "total": 4,
+        "valid": 4,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 1
+      },
       "studyEnumerated": 4,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "4f1b8656985d89c92f31d20e93ca1b1446c4640e",
-        "effects": 4,
-        "duplicates": 0
       },
       "unitemized": 1,
       "notes": "Unity 骨骼特效（MIT）：把 skinned mesh 顶点位置/速度/法线/切线烘焙进 RenderTexture，用 fragment kernel 在 GPU 推进粒子/拖尾/故障三角形。Unity 2017.1 内置管线 + .unitypackage，仓库内无法直接跑；需在 Unity 里转换 Skinner Model。概念（从骨骼顶点发射 GPU 粒子）对角色 VFX 很有参考价值。",
@@ -1172,21 +1456,24 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "2e0dff770d98ff1c4df9290d865ef27395d2061c",
-      "enumerated": 8,
+      "catalog": {
+        "status": "available",
+        "commit": "2e0dff770d98ff1c4df9290d865ef27395d2061c",
+        "total": 8,
+        "valid": 8,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 5
+      },
       "studyEnumerated": 8,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 3,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "2e0dff770d98ff1c4df9290d865ef27395d2061c",
-        "effects": 8,
-        "duplicates": 0
       },
       "unitemized": 5,
       "notes": "Unity HDRP 后处理特效集（Unlicense，README+package.json 声明，无 LICENSE 文件）。8 个全屏后处理：Streak 拉伸 bloom、Recolor 假色/描边/抖动、Glitch 5 种视频故障、Slice 行切片、Sharpen 等；Unity 2019.4 + HDRP 7.4.1，需在 HDRP 设置里注册 custom post process order。是卡通/故障风后处理的直接参考。",
@@ -1199,21 +1486,24 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "e102950361c260aba8967d55f14212b5a70f4cce",
-      "enumerated": 2,
+      "catalog": {
+        "status": "available",
+        "commit": "e102950361c260aba8967d55f14212b5a70f4cce",
+        "total": 2,
+        "valid": 2,
+        "duplicates": 0,
+        "matchedUnique": 2,
+        "notItemized": 0
+      },
       "studyEnumerated": 2,
       "inventory": 2,
+      "researchOnly": 0,
       "classified": 2,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 2,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "e102950361c260aba8967d55f14212b5a70f4cce",
-        "effects": 2,
-        "duplicates": 0
       },
       "unitemized": 0,
       "notes": "Unity 故障风相机图像特效（MIT，README 含 MIT 文本；无 LICENSE 文件）。AnalogGlitch 组合扫描线抖动/垂直跳/水平抖/颜色漂移；DigitalGlitch 用 64x32 noise 纹理 + 两帧 trash frame 做块损坏。简单 UV 数学，移植 WebGL 全屏 quad 成本低。",
@@ -1226,21 +1516,24 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "550100d4a74de1ba90eb1b8e90f25f9dbeec28d2",
-      "enumerated": 5,
+      "catalog": {
+        "status": "available",
+        "commit": "550100d4a74de1ba90eb1b8e90f25f9dbeec28d2",
+        "total": 5,
+        "valid": 5,
+        "duplicates": 0,
+        "matchedUnique": 2,
+        "notItemized": 3
+      },
       "studyEnumerated": 5,
       "inventory": 2,
+      "researchOnly": 0,
       "classified": 2,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 2,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "550100d4a74de1ba90eb1b8e90f25f9dbeec28d2",
-        "effects": 5,
-        "duplicates": 0
       },
       "unitemized": 3,
       "notes": "Unity 噪声着色器库（MIT，来自 Ashima/stegu webgl-noise）。5 个 noise 生成函数（1D gradient、classic Perlin 2D/3D、simplex 2D/3D，含周期变体与解析梯度），可直接移植 GLSL/JS，是 smoke/fire/water UV 扭曲的基础图元。",
@@ -1253,21 +1546,24 @@
       "status": "available",
       "disposition": "engine",
       "commit": "b38ec4dbc0c614fd6fba08c44ddef80783855c02",
-      "enumerated": 5,
+      "catalog": {
+        "status": "available",
+        "commit": "b38ec4dbc0c614fd6fba08c44ddef80783855c02",
+        "total": 5,
+        "valid": 5,
+        "duplicates": 0,
+        "matchedUnique": 2,
+        "notItemized": 3
+      },
       "studyEnumerated": 5,
       "inventory": 2,
+      "researchOnly": 0,
       "classified": 2,
       "unverified": 0,
       "depth": {
         "source": 0,
         "batch": 2,
         "sample": 0
-      },
-      "catalog": {
-        "status": "available",
-        "commit": "b38ec4dbc0c614fd6fba08c44ddef80783855c02",
-        "effects": 5,
-        "duplicates": 0
       },
       "unitemized": 3,
       "notes": "Unity 创意编程库（MIT）。此 2018.3 版本是纯 C# 库（Math/Motion/Extension/Wiring 节点图），无 GPU 粒子/skinning 代码；可移植的是 2 个程序化运动驱动（FBM Brownian / 常速旋转），其余 3 个是框架示例，非独立特效。",
@@ -1280,21 +1576,24 @@
       "status": "reference-only",
       "disposition": "tutorial",
       "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
-      "enumerated": 13,
-      "studyEnumerated": 67,
+      "catalog": {
+        "status": "reference-only",
+        "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+        "total": 13,
+        "valid": 13,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 10
+      },
+      "studyEnumerated": 13,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
         "source": 3,
         "batch": 0,
         "sample": 0
-      },
-      "catalog": {
-        "status": "reference-only",
-        "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
-        "effects": 13,
-        "duplicates": 0
       },
       "unitemized": 10,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。中文 Unity shader 教程合集（无 LICENSE → 只参考思路）。16 卷、67 个 .shader（Volume 08 径向模糊、09 屏幕水幕、10 油画、11 像素化、15 高斯模糊等屏幕后处理最接近 VFX）；文章 + 源码配套，需 Unity 打开。catalog 检查点为 blocked，本研究独立核查。",
@@ -1307,9 +1606,18 @@
       "status": "available",
       "disposition": "shader-lib",
       "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
-      "enumerated": 201,
+      "catalog": {
+        "status": "available",
+        "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+        "total": 201,
+        "valid": 201,
+        "duplicates": 0,
+        "matchedUnique": 3,
+        "notItemized": 198
+      },
       "studyEnumerated": 201,
       "inventory": 3,
+      "researchOnly": 0,
       "classified": 3,
       "unverified": 0,
       "depth": {
@@ -1317,147 +1625,341 @@
         "batch": 0,
         "sample": 0
       },
-      "catalog": {
-        "status": "available",
-        "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
-        "effects": 201,
-        "duplicates": 0
-      },
       "unitemized": 198,
       "notes": "catalog 检查点（3bdc81c）为 blocked；本研究独立核查并给出完整 commit。面向 agent 的 WebGPU shader 集合（MIT）。201 个 defineShader 组件（Glow/Aurora/BokehBlur/Glitch/Plasma/Water/Voronoi 等）+ 15 个 agent 组合示例；TS/GPU 管线形态，与 pixelfx 的纯 JS draw 不同，可参考「可组合 shader kit + 参数 schema」做法。catalog 检查点为 blocked，本研究独立核查。",
       "remaining": "201 个 shader 未逐个分类；未运行（pnpm workspace + WebGPU 环境，本机未安装依赖）；只做目录/文件级核查 + 3 个源码抽样。"
     }
   ],
-  "catalogHandoff": {
-    "checkedIn": true,
-    "snapshot": "work/composition/data/catalog-handoff.json",
-    "branch": "codex/fx-reference-intake",
-    "commit": "69f551c",
-    "published": "2026-12-02",
-    "extractedFrom": "git show origin/codex/fx-reference-intake:catalog/references.json @ 69f551c",
-    "note": "参考清单交接检查点的派生子集：只保留本研究交叉核对用到的项目/提交/特效 id/sourcePath/推荐用途。完整文件由盘点会话维护。",
-    "projects": 47,
-    "referenceProjects": 46,
-    "availableProjects": 38,
-    "blockedProjects": 0,
-    "effectsEnumerated": 1740,
-    "duplicateEntries": 244,
-    "inventoryMatched": 517,
-    "effectIdUnmatched": [
-      "beanfx:evals/hit-spark",
-      "beanfx:evals/ice-sword-slash",
-      "beanfx:evals/torch-loop",
-      "beanfx:examples/five-element-sword-array",
-      "beanfx:examples/moon-cleaving-blade",
-      "beanfx:examples/rain-calling",
-      "pixel-composer:Collections/3D/Coin toss",
-      "pixel-composer:Collections/3D/Extrude",
-      "pixel-composer:Collections/Disappear/Color Remove",
-      "pixel-composer:Collections/Disappear/Dissolve",
-      "pixel-composer:Collections/Disappear/Explode",
-      "pixel-composer:Collections/Disappear/Mosaic",
-      "pixel-composer:Collections/Disappear/TV off",
-      "pixel-composer:Collections/Disappear/Vanish",
-      "pixel-composer:Collections/Filter/Glitch",
-      "pixel-composer:Collections/Filter/LED Glow",
-      "pixel-composer:Collections/Filter/Rim light",
-      "pixel-composer:Collections/Filter/Wave",
-      "pixel-composer:Collections/Generator/Effects/Explosion",
-      "pixel-composer:Collections/Generator/Effects/Lightning",
-      "pixel-composer:Collections/Generator/Starfield",
-      "pixel-composer:Collections/Transform/Hit subtle",
-      "pixel-composer:Collections/Warp/Hmmmm",
-      "pixel-composer:Collections/Warp/Kaleidoscope",
-      "pixel-composer:Collections/Warp/Ripple",
-      "pixel-composer:Collections/Warp/Water",
-      "pixelbolt:examples/coin-sparkle",
-      "pixelbolt:examples/effects/dust",
-      "pixelbolt:examples/effects/embers",
-      "pixelbolt:examples/effects/leaves",
-      "pixelbolt:examples/effects/shatter",
-      "pixelbolt:examples/effects/sparks",
-      "pixelbolt:examples/electric-arc",
-      "pixelbolt:examples/fire-explosion",
-      "pixelbolt:examples/fire-spells/area",
-      "pixelbolt:examples/fire-spells/buff",
-      "pixelbolt:examples/fire-spells/impact",
-      "pixelbolt:examples/fire-spells/projectile",
-      "pixelbolt:examples/fireball",
-      "pixelbolt:examples/fluid-blast",
-      "pixelbolt:examples/forest-waterfall",
-      "pixelbolt:examples/frost-nova",
-      "pixelbolt:examples/healing-circle",
-      "pixelbolt:examples/hero-magic/aura",
-      "pixelbolt:examples/hero-magic/teleport",
-      "pixelbolt:examples/holy-spells/area",
-      "pixelbolt:examples/holy-spells/buff",
-      "pixelbolt:examples/holy-spells/impact",
-      "pixelbolt:examples/holy-spells/projectile",
-      "pixelbolt:examples/ice-crystal",
-      "pixelbolt:examples/ice-spells/area",
-      "pixelbolt:examples/ice-spells/buff",
-      "pixelbolt:examples/ice-spells/impact",
-      "pixelbolt:examples/ice-spells/projectile",
-      "pixelbolt:examples/lightning-spells/area",
-      "pixelbolt:examples/lightning-spells/buff",
-      "pixelbolt:examples/lightning-spells/impact",
-      "pixelbolt:examples/lightning-spells/projectile",
-      "pixelbolt:examples/lightning-strike",
-      "pixelbolt:examples/meteor",
-      "pixelbolt:examples/poison-spells/area",
-      "pixelbolt:examples/poison-spells/buff",
-      "pixelbolt:examples/poison-spells/impact",
-      "pixelbolt:examples/poison-spells/projectile",
-      "pixelbolt:examples/shadow-spells/area",
-      "pixelbolt:examples/shadow-spells/buff",
-      "pixelbolt:examples/shadow-spells/impact",
-      "pixelbolt:examples/shadow-spells/projectile",
-      "pixelbolt:examples/shield",
-      "pixelbolt:examples/slash-hit",
-      "pixelbolt:examples/stone-portal",
-      "pixelbolt:examples/swing-trail",
-      "pixelbolt:examples/teleport-in",
-      "pixelbolt:examples/vortex",
-      "pixelbolt:examples/water-spells/area",
-      "pixelbolt:examples/water-spells/buff",
-      "pixelbolt:examples/water-spells/impact",
-      "pixelbolt:examples/water-spells/projectile",
-      "pixelbolt:examples/water/curl",
-      "pixelbolt:examples/water/dome",
-      "pixelbolt:examples/water/geyser",
-      "pixelbolt:examples/water/ring",
-      "pixelbolt:examples/water/whip",
-      "pixelbolt:showcase/diorama/art/shards",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/dust",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/hit",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/leaves",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/poof",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/shards",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/sparkle",
-      "pixelbolt:showcase/tidewatch/art/effects/fx/splash",
-      "sprite-glow:animations/GlowAnimationTest",
-      "sprite-glow:materials/SpriteOutline",
-      "sprite-glow:scenes/Demo",
-      "sprite-glow:scenes/TestAnimation",
-      "sprite-glow:shaders/SpriteOutline",
-      "spritefx:witch_summon/dark_smoke",
-      "spritefx:witch_summon/demon_circle",
-      "spritefx:witch_summon/demon_skull",
-      "spritefx:witch_summon/pink_pop",
-      "spritefx:witch_summon/staff_charge",
-      "shaders:glow",
-      "shaders:aurora",
-      "shaders:bokeh-blur"
-    ],
-    "unitemizedAcrossProjects": 860
-  },
   "unverifiedAssets": [
-    "beanfx:evals/hit-spark",
-    "beanfx:evals/ice-sword-slash",
-    "beanfx:evals/torch-loop",
+    "beanfx:eval-hit-spark",
+    "beanfx:eval-ice-sword-slash",
+    "beanfx:eval-torch-loop",
     "beanfx:examples/five-element-sword-array",
     "beanfx:examples/moon-cleaving-blade",
     "beanfx:examples/rain-calling"
   ],
-  "unverifiedProjects": []
+  "catalogGaps": [
+    {
+      "id": "pixelfx",
+      "valid": 244,
+      "matchedUnique": 244,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "jeff-fx-forge",
+      "valid": 31,
+      "matchedUnique": 31,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "pixel-composer",
+      "valid": 40,
+      "matchedUnique": 16,
+      "notItemized": 24,
+      "duplicates": 0
+    },
+    {
+      "id": "pixel-vfx-codex",
+      "valid": 138,
+      "matchedUnique": 138,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "spritefx",
+      "valid": 34,
+      "matchedUnique": 34,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "beanfx",
+      "valid": 8,
+      "matchedUnique": 3,
+      "notItemized": 5,
+      "duplicates": 0
+    },
+    {
+      "id": "pixelbolt",
+      "valid": 76,
+      "matchedUnique": 27,
+      "notItemized": 49,
+      "duplicates": 0
+    },
+    {
+      "id": "sprite-glow",
+      "valid": 5,
+      "matchedUnique": 3,
+      "notItemized": 2,
+      "duplicates": 0
+    },
+    {
+      "id": "pixelforge-ai",
+      "valid": 0,
+      "matchedUnique": 0,
+      "notItemized": 0,
+      "duplicates": 244
+    },
+    {
+      "id": "pixel-water-demo",
+      "valid": 11,
+      "matchedUnique": 10,
+      "notItemized": 1,
+      "duplicates": 0
+    },
+    {
+      "id": "pixi",
+      "valid": 15,
+      "matchedUnique": 3,
+      "notItemized": 12,
+      "duplicates": 0
+    },
+    {
+      "id": "phaser",
+      "valid": 20,
+      "matchedUnique": 3,
+      "notItemized": 17,
+      "duplicates": 0
+    },
+    {
+      "id": "tsparticles",
+      "valid": 22,
+      "matchedUnique": 4,
+      "notItemized": 18,
+      "duplicates": 0
+    },
+    {
+      "id": "canvas-confetti",
+      "valid": 10,
+      "matchedUnique": 3,
+      "notItemized": 7,
+      "duplicates": 0
+    },
+    {
+      "id": "proton",
+      "valid": 36,
+      "matchedUnique": 4,
+      "notItemized": 32,
+      "duplicates": 0
+    },
+    {
+      "id": "phenomenon",
+      "valid": 1,
+      "matchedUnique": 1,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "pixi-filters",
+      "valid": 37,
+      "matchedUnique": 4,
+      "notItemized": 33,
+      "duplicates": 0
+    },
+    {
+      "id": "pixi-particles",
+      "valid": 27,
+      "matchedUnique": 4,
+      "notItemized": 23,
+      "duplicates": 0
+    },
+    {
+      "id": "three",
+      "valid": 46,
+      "matchedUnique": 4,
+      "notItemized": 42,
+      "duplicates": 0
+    },
+    {
+      "id": "babylon",
+      "valid": 15,
+      "matchedUnique": 0,
+      "notItemized": 15,
+      "duplicates": 0
+    },
+    {
+      "id": "playcanvas",
+      "valid": 24,
+      "matchedUnique": 0,
+      "notItemized": 24,
+      "duplicates": 0
+    },
+    {
+      "id": "postprocessing",
+      "valid": 34,
+      "matchedUnique": 4,
+      "notItemized": 30,
+      "duplicates": 0
+    },
+    {
+      "id": "regl",
+      "valid": 8,
+      "matchedUnique": 3,
+      "notItemized": 5,
+      "duplicates": 0
+    },
+    {
+      "id": "ogl",
+      "valid": 8,
+      "matchedUnique": 3,
+      "notItemized": 5,
+      "duplicates": 0
+    },
+    {
+      "id": "three-nebula",
+      "valid": 19,
+      "matchedUnique": 4,
+      "notItemized": 15,
+      "duplicates": 0
+    },
+    {
+      "id": "three-quarks",
+      "valid": 17,
+      "matchedUnique": 4,
+      "notItemized": 13,
+      "duplicates": 0
+    },
+    {
+      "id": "vfx-js",
+      "valid": 37,
+      "matchedUnique": 4,
+      "notItemized": 33,
+      "duplicates": 0
+    },
+    {
+      "id": "shader-particle-engine",
+      "valid": 14,
+      "matchedUnique": 3,
+      "notItemized": 11,
+      "duplicates": 0
+    },
+    {
+      "id": "the-forge",
+      "valid": 8,
+      "matchedUnique": 0,
+      "notItemized": 8,
+      "duplicates": 0
+    },
+    {
+      "id": "lottie",
+      "valid": 8,
+      "matchedUnique": 0,
+      "notItemized": 8,
+      "duplicates": 0
+    },
+    {
+      "id": "spine",
+      "valid": 0,
+      "matchedUnique": 0,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "rive",
+      "valid": 0,
+      "matchedUnique": 0,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "rive-react",
+      "valid": 0,
+      "matchedUnique": 0,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "effekseer",
+      "valid": 90,
+      "matchedUnique": 0,
+      "notItemized": 90,
+      "duplicates": 0
+    },
+    {
+      "id": "particle-editor",
+      "valid": 20,
+      "matchedUnique": 5,
+      "notItemized": 15,
+      "duplicates": 0
+    },
+    {
+      "id": "phaser-particle-editor",
+      "valid": 0,
+      "matchedUnique": 0,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "thebookofshaders",
+      "valid": 134,
+      "matchedUnique": 3,
+      "notItemized": 131,
+      "duplicates": 0
+    },
+    {
+      "id": "3d-shaders",
+      "valid": 21,
+      "matchedUnique": 3,
+      "notItemized": 18,
+      "duplicates": 0
+    },
+    {
+      "id": "awesome-creative",
+      "valid": 0,
+      "matchedUnique": 0,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "keijiro-skinner",
+      "valid": 4,
+      "matchedUnique": 3,
+      "notItemized": 1,
+      "duplicates": 0
+    },
+    {
+      "id": "keijiro-kino",
+      "valid": 8,
+      "matchedUnique": 3,
+      "notItemized": 5,
+      "duplicates": 0
+    },
+    {
+      "id": "keijiro-kino-glitch",
+      "valid": 2,
+      "matchedUnique": 2,
+      "notItemized": 0,
+      "duplicates": 0
+    },
+    {
+      "id": "keijiro-noise",
+      "valid": 5,
+      "matchedUnique": 2,
+      "notItemized": 3,
+      "duplicates": 0
+    },
+    {
+      "id": "keijiro-klak",
+      "valid": 5,
+      "matchedUnique": 2,
+      "notItemized": 3,
+      "duplicates": 0
+    },
+    {
+      "id": "awesome-unity-shader",
+      "valid": 13,
+      "matchedUnique": 3,
+      "notItemized": 10,
+      "duplicates": 0
+    },
+    {
+      "id": "shaders",
+      "valid": 201,
+      "matchedUnique": 3,
+      "notItemized": 198,
+      "duplicates": 0
+    }
+  ]
 }

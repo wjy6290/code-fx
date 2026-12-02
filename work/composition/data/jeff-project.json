@@ -10,7 +10,8 @@
   "enumeration": {
     "total": 31,
     "source": "src/index.js:45 EFFECTS = [...wuxia, ...heavy, ...fireworks]；list() src/index.js:49；分类 src/index.js:39-43",
-    "notes": "实际枚举 31 = 武侠与忍术 11 + 重火力 4 + 烟花 16，与 docs/07-vfx-reference-projects.md:14、README.md:87/115-117、CHANGELOG.md:19-20、prompts/03-reference-intake.md:16 的基线一致；src/presets/ 下只有 wuxia.js/heavy.js/fireworks.js 三个 preset 文件，list()/--list 输出与目录均无额外或遗漏 preset。"
+    "notes": "实际枚举 31 = 武侠与忍术 11 + 重火力 4 + 烟花 16，与 docs/07-vfx-reference-projects.md:14、README.md:87/115-117、CHANGELOG.md:19-20、prompts/03-reference-intake.md:16 的基线一致；src/presets/ 下只有 wuxia.js/heavy.js/fireworks.js 三个 preset 文件，list()/--list 输出与目录均无额外或遗漏 preset。",
+    "studyTotal": 31
   },
   "checked": {
     "scope": "全量 31 项：逐条从源码解析 preset/layer 结构并核对行号（源码证据）；全部 31 项 Node 端 makeJob 出帧非空（31 项合计 1880 帧，零浏览器）；4 个指定样本 flying_dragon/taiji_formation/grenade_frost/firework_willow 早/中/晚帧 + 首末非空帧 PNG/统计；seed 与 palette_main 覆写；零舞台最小入口与 src/index.js 逐帧哈希一致；在固定 commit 上运行上游 tools/check.mjs 全量基准（31 特效 + 6 舞台演示全部 ok）",

@@ -18,10 +18,16 @@
 // Classification rules (see CONTRACT §1):
 //   choreographed — the module composes other effect modules via chain()/createFx: those sub-effects have their
 //                   own module entry (own meta + draw|create) and can be instantiated/scheduled on their own.
-//   layered       — one effect entry only, but the source has an independent back/front draw layer (a module-level
-//                   drawBack export or a drawBack method on the object create() returns), or >= 2 independent
-//                   emitter instances (new Particles / Bits / Lights / Blazes) that share that one entry.
-//   overall       — one entry, no drawBack layer and fewer than 2 emitter instances: a single draw routine.
+//   layered       — one effect entry only, but (a) the source has an independent back/front draw layer (a
+//                   module-level drawBack export or a drawBack method on the object create() returns), or (b) >= 2
+//                   independent emitter instances (new Particles / Bits / Lights / Blazes) that share that one
+//                   entry, or (c) >= 3 distinguishable internal stages inside the same draw entry (different
+//                   time-window guarded drawing blocks in the top level of draw, a t-parameter stage/shape
+//                   function, a local drawing helper invoked repeatedly with different life/window args, or a
+//                   frame-index ladder). All paths share one entry/state and cannot be instantiated/scheduled
+//                   on their own.
+//   overall       — one entry, no drawBack layer, fewer than 2 emitter instances and fewer than 3 detectable
+//                   internal stages: a single draw routine.
 //   unverified    — no source entry / no runnable evidence (none expected for a complete checkout).
 //
 // Runtime checks (default): every effect is imported, createFx'd, drawn across its timeline (light-buffer use is
@@ -481,8 +487,236 @@ async function runtimePass(effects, mods, nsToId) {
   return { rt, captured, core };
 }
 
+// ---------------------------------------------------------------- internal-stage detection
+// A "stage" is a separately time-gated drawing phase inside the single draw entry (not a per-particle lifetime
+// window, not one visual's easing curve). Four mechanical signals, all read off the (comment-stripped) source:
+//   1. topLevelGuards — `if (t/derived > …)` statements at brace depth 0 of the draw body that guard drawing
+//      calls (e.g. scanner "if (t > SCAN0) … outline", crt-off "if (dotPhase) … dot").
+//   2. phaseFunction  — a module-level function whose first parameter is time and which returns from >= 3
+//      branches (e.g. crt-off shape(t) squeeze/line/dot/on ladder).
+//   3. helperWindows  — the same local drawing helper called >= 3 times from the draw body with `t` as the first
+//      argument and a different life/window argument each time (e.g. muzzle-smg shots(t, D, life, fn)).
+//   4. frameLadder    — a frame index `const f = Math.floor(t / FRAME)` compared against >= 3 stage thresholds
+//      (e.g. impact-frame white/inverted/pull-out frames).
+// stages = max over those signals; it is reported as 1 when nothing separates out (whole effect / only layers).
+const STAGE_DRAW_CALL = /(?:\.\s*(?:px|line|rect|rects|dot|glow|blend|text|poly|polyline|circle|ring|shade|mask|outline|light|glowLine|glowRing|sprite|measure|arc|ellipse|disc|each|add|blendPx)\s*\()|(?:^|[^\w$.])(?:rect|glint|cloud|flash|flashShape|casing|drawCasing|sparkle|spark|stroke|crackle|zigzag|puff|ringAt|mote|square|bracket|beam|laser|flameTongue|smokePuff|firePuff|blade|soft|drawSlash|drawArc|scorch|drawTentacle|drawArms|drawBell|icon|shut)\s*\(/m;
+const STAGE_TIMEISH = /^(t|tt|time|now)$/;
+const stageWordRe = (n) => new RegExp(`(^|[^\\w$])${n}([^\\w$]|$)`);
+
+function detectStages(e) {
+  const code = e.code; // comments already blanked by parseEffect
+  const lineno = lineIndex(code);
+  const empty = { count: 0, evidence: [], lineRange: null };
+  // locate the body of the one drawing entry: pure -> export draw; sim -> the draw method of create()'s object
+  let bodyOpen = -1, bodyClose = -1;
+  const dm = code.search(/^export function draw\b/m);
+  if (dm >= 0) {
+    bodyOpen = code.indexOf("{", dm);
+    bodyClose = matchBracket(code, bodyOpen);
+  } else {
+    const cm = code.search(/^export (?:function|const) create\b/m);
+    if (cm < 0) return empty;
+    const cb = code.indexOf("{", cm);
+    const ce = matchBracket(code, cb);
+    const cbody = code.slice(cb, ce);
+    const d = cbody.search(/(?:^|[{,\s])draw\s*\(/);
+    if (d < 0) return empty;
+    const o2 = cbody.indexOf("{", d);
+    bodyOpen = cb + o2;
+    bodyClose = cb + matchBracket(cbody, o2);
+  }
+  if (bodyOpen < 0 || bodyClose < 0) return empty;
+  const body = code.slice(bodyOpen + 1, bodyClose - 1);
+  const bodyLine = lineno(bodyOpen + 1);
+
+  // names at the top of the draw body that derive from t (multi-declarator aware, transitive closure)
+  const derived = new Set(["t", "tt", "time"]);
+  const decls = [];
+  for (const m of body.matchAll(/(?:^|[;{}\n])\s*(?:const|let|var)\s+([^;]*);/g)) {
+    for (const dcl of splitTopLevel(m[1])) {
+      const mm = dcl.match(/^([A-Za-z_$][\w$]*|\{[^}]*\}|\[[^\]]*\])\s*=\s*([\s\S]*)$/);
+      if (!mm) continue;
+      const names = mm[1].startsWith("{")
+        ? mm[1].slice(1, -1).split(",").map((s) => s.split(":").pop().trim()).filter((s) => /^[A-Za-z_$][\w$]*$/.test(s))
+        : mm[1].startsWith("[") ? [] : [mm[1]];
+      decls.push({ names, rhs: mm[2] });
+    }
+  }
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const d of decls) {
+      if (!d.names.length || d.names.every((n) => derived.has(n))) continue;
+      if ([...derived].some((n) => stageWordRe(n).test(d.rhs))) for (const n of d.names) if (!derived.has(n)) { derived.add(n); grew = true; }
+    }
+  }
+
+  const hasDraw = (text) => STAGE_DRAW_CALL.test(text);
+  const guardEv = [], phaseEv = [], helperEv = [], frameEv = [], constEv = [];
+  const lineNums = [];
+
+  // 1) top-level time-guarded drawing blocks
+  const guards = [];
+  const scanGuard = (i) => {
+    const p = body.indexOf("(", i);
+    if (p < 0) return null;
+    const pe = matchBracket(body, p);
+    if (pe < 0) return null;
+    const cond = body.slice(p + 1, pe - 1);
+    let j = pe;
+    while (j < body.length && /\s/.test(body[j])) j++;
+    let end = -1;
+    if (body[j] === "{") end = matchBracket(body, j);
+    else {
+      // single-statement body: run to the closing ';' or to the '}' of a loop/block body
+      let depth = 0, seenBlock = false;
+      for (let k = j; k < body.length; k++) {
+        const c = body[k];
+        if (c === '"') { let q = k + 1; while (q < body.length && body[q] !== '"') q += body[q] === "\\" ? 2 : 1; k = q; continue; }
+        if (c === "'") { let q = k + 1; while (q < body.length && body[q] !== "'") q += body[q] === "\\" ? 2 : 1; k = q; continue; }
+        if (c === "`") { let q = k + 1; while (q < body.length && body[q] !== "`") q += body[q] === "\\" ? 2 : 1; k = q; continue; }
+        if ("{[(".includes(c)) { depth++; if (c === "{") seenBlock = true; }
+        else if ("}])".includes(c)) { depth--; if (depth === 0 && c === "}" && seenBlock) { end = k + 1; break; } }
+        else if (c === ";" && depth === 0) { end = k + 1; break; }
+      }
+      if (end < 0) end = body.length;
+    }
+    if (end < 0) return null;
+    const block = body.slice(j, end);
+    if (!/\bt\b/.test(cond) && ![...derived].some((d) => stageWordRe(d).test(cond))) return null;
+    if (!hasDraw(block)) return null;
+    return { cond: cond.replace(/\s+/g, " ").trim(), end, start: i };
+  };
+  let depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === '"') { let j = i + 1; while (j < body.length && body[j] !== '"') j += body[j] === "\\" ? 2 : 1; i = j; continue; }
+    if (c === "'") { let j = i + 1; while (j < body.length && body[j] !== "'") j += body[j] === "\\" ? 2 : 1; i = j; continue; }
+    if (c === "`") { let j = i + 1; while (j < body.length && body[j] !== "`") j += body[j] === "\\" ? 2 : 1; i = j; continue; }
+    if (c === "{") { depth++; continue; }
+    if (c === "}") { depth--; continue; }
+    if (depth !== 0) continue;
+    if (c === "i" && body[i + 1] === "f" && (i === 0 || /[;{}\s]/.test(body[i - 1])) && /[\s(]/.test(body[i + 2] ?? "")) {
+      const g = scanGuard(i);
+      if (g) {
+        guards.push({ line: bodyLine + body.slice(0, i).split("\n").length - 1, cond: g.cond });
+        i = g.end - 1;
+      }
+    }
+  }
+  for (const g of guards) { lineNums.push(g.line); guardEv.push(`L${g.line} if(${g.cond.length > 52 ? g.cond.slice(0, 52) + "…" : g.cond}) 时间窗绘制块`); }
+
+  // 2) t-parameter phase function with >= 3 return branches
+  const phaseFns = [];
+  for (const fm of code.matchAll(/^(?:export\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{/gm)) {
+    const fname = fm[1], params = splitTopLevel(fm[2]);
+    const firstP = (params[0] ?? "").replace(/=.*/, "").trim();
+    if (!STAGE_TIMEISH.test(firstP)) continue;
+    const o2 = code.indexOf("{", fm.index);
+    const e2 = matchBracket(code, o2);
+    if (e2 < 0) continue;
+    const fbody = code.slice(o2 + 1, e2 - 1);
+    if (!new RegExp(`(^|[^\\w$])${fname}\\s*\\([^)]*\\bt\\b`).test(body)) continue;
+    const branches = [...fbody.matchAll(/\breturn\b/g)].length;
+    const endLine = lineno(e2 - 1);
+    if (branches >= 3) {
+      phaseFns.push({ name: fname, line: lineno(fm.index), endLine, branches, text: fbody });
+      lineNums.push(lineno(fm.index), endLine);
+      phaseEv.push(`L${lineno(fm.index)}-${endLine} ${fname}(t) 阶段函数 ${branches} 个返回分支`);
+    }
+  }
+
+  // module-level numeric constants used by the draw body or by a qualified phase function
+  // (time windows such as LOCK/SCAN0 in scanner L33, SQ0… in crt-off L17)
+  const namedConsts = [];
+  const windowText = body + "\n" + phaseFns.map((f) => f.text).join("\n");
+  for (const m of code.matchAll(/^const\s+([^;\n]+);/gm)) {
+    for (const dcl of splitTopLevel(m[1])) {
+      const mm = dcl.match(/^([A-Za-z_$][\w$]*)\s*=\s*([\s\S]+)$/);
+      if (!mm) continue;
+      const name = mm[1], val = mm[2].trim();
+      if (!/^[\d.eE+\-*\s/()]+$|^meta\.duration$|^1\s*\/\s*\d+$/.test(val)) continue;
+      if (!stageWordRe(name).test(windowText)) continue;
+      namedConsts.push({ name, line: lineno(m.index) });
+    }
+  }
+
+  // 3) same local drawing helper called with t and different life/window args
+  const helperWindows = [];
+  const localFns = new Set([...code.matchAll(/^(?:export\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/gm)].map((m) => m[1]));
+  const callGroups = new Map();
+  for (const m of body.matchAll(/(^|[^\w$.])([A-Za-z_$][\w$]*)\s*\(/g)) {
+    const name = m[2];
+    if (!localFns.has(name)) continue;
+    const start = m.index + m[0].length - 1;
+    const pe2 = matchBracket(body, start);
+    if (pe2 < 0) continue;
+    const args = splitTopLevel(body.slice(start + 1, pe2 - 1));
+    if (!args.length || !/\bt\b/.test(args[0])) continue;
+    const line = bodyLine + body.slice(0, m.index).split("\n").length - 1;
+    const sig = args.slice(1).map((a) => a.replace(/\s+/g, " ").trim()).join(" | ");
+    if (!callGroups.has(name)) callGroups.set(name, []);
+    callGroups.get(name).push({ line, sig });
+  }
+  for (const [name, calls] of callGroups) {
+    const sigs = [...new Set(calls.map((c) => c.sig))];
+    if (calls.length >= 3 && sigs.length >= 2) {
+      const lines = calls.map((c) => c.line);
+      helperWindows.push({ name, lines, sigs: sigs.length });
+      lineNums.push(...lines);
+      helperEv.push(`L${lines.join(",")} ${name}(t, …) 以 ${sigs.length} 组不同 life/window 参数重复调用`);
+    }
+  }
+
+  // 4) frame ladder: frame index from t compared against >= 3 thresholds
+  const frameStages = [];
+  for (const m of body.matchAll(/(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*Math\.floor\s*\(\s*\(?\s*(?:t|tt)\b/g)) {
+    const name = m[1];
+    const nums = new Set(), endNums = new Set();
+    for (const cmp of body.matchAll(new RegExp(`(^|[^\\w$])${name}\\s*(>=|<=|>|<|===|!==)\\s*(\\d+)|(\\d+)\\s*(>=|<=|>|<|===|!==)\\s*${name}([^\\w$]|$)`, "g"))) {
+      const op = cmp[2] ?? cmp[5];
+      const n = Number(cmp[3] ?? cmp[4]);
+      if (op === ">=" || op === ">") endNums.add(n); else nums.add(n);
+    }
+    const thresholds = [...nums].filter((n) => !endNums.has(n)).sort((a, b) => a - b);
+    if (thresholds.length >= 3) {
+      const line = bodyLine + body.slice(0, m.index).split("\n").length - 1;
+      frameStages.push({ name, line, thresholds });
+      lineNums.push(line);
+      frameEv.push(`L${line} ${name}=Math.floor(t…) 帧阶梯，阈值 ${thresholds.join("/")}`);
+    }
+  }
+
+  const counts = {
+    guards: guards.length,
+    phaseFn: phaseFns.reduce((n, f) => Math.max(n, f.branches), 0),
+    helper: helperWindows.reduce((n, h) => Math.max(n, h.sigs), 0),
+    frame: frameStages.reduce((n, f) => Math.max(n, f.thresholds.length), 0),
+  };
+  // a phase dispatcher already enumerates the whole timeline: prefer it over the guards it is built from
+  const count = counts.phaseFn || Math.max(counts.guards, counts.helper, counts.frame);
+  if (count < 3) return { count: 0, evidence: [], lineRange: null, counts };
+  // evidence lists the primary signal; the other signals are summarised so count and evidence stay consistent
+  const primary = counts.phaseFn ? phaseEv : counts.helper >= 3 ? helperEv : counts.frame >= 3 ? frameEv : guardEv;
+  const evidence = [...primary];
+  const extras = [];
+  if (primary !== guardEv && guards.length) extras.push(`顶层另有 ${guards.length} 个时间窗绘制守卫（L${guards.map((g) => g.line).join(",")}）`);
+  if (primary !== phaseEv && phaseFns.length) extras.push(`阶段函数 ${phaseFns.map((f) => `${f.name}@L${f.line}`).join("、")}`);
+  if (primary !== helperEv && helperWindows.length) extras.push(`窗口化 helper ${helperWindows.map((h) => `${h.name}@L${h.lines.join(",")}`).join("、")}`);
+  if (primary !== frameEv && frameStages.length) extras.push(`帧阶梯 ${frameStages.map((f) => `${f.name}@L${f.line}`).join("、")}`);
+  if (extras.length) evidence.push(extras.join("；"));
+  if (namedConsts.length >= 2) {
+    lineNums.push(...namedConsts.map((c) => c.line));
+    const constLines = [...new Set(namedConsts.map((c) => c.line))];
+    constEv.push(`L${constLines.join(",")} 时间常量 ${namedConsts.map((c) => c.name).join("/")}`);
+    evidence.push(constEv[0]);
+  }
+  const from = Math.min(...lineNums), to = Math.max(...lineNums);
+  return { count, evidence, lineRange: from === to ? `${from}` : `${from}-${to}`, counts };
+}
+
 // ---------------------------------------------------------------- classification & record building
-function classify(e, rt, subEffects) {
+function classify(e, rt, subEffects, stages) {
   if (e.chain || subEffects.length > 0) {
     const multi = subEffects.length > 1;
     return {
@@ -497,6 +731,8 @@ function classify(e, rt, subEffects) {
   const emitters = e.emitterCount;
   const emitterText = e.emitterTypes.length ? `${emitters} 个独立发射器（${e.emitterTypes.join("+")}）` : "";
   const formText = e.form === "pure" ? "纯函数 draw(p,t,o)" : "模拟型 create(o)";
+  const stageCount = stages?.count ?? 0;
+  const stageText = stageCount >= 3 ? `可辨识 ${stageCount} 个内部阶段（${stages.evidence.join("；")}）` : "";
   if (e.drawBack && emitters >= 2) {
     return {
       category: "layered",
@@ -523,6 +759,14 @@ function classify(e, rt, subEffects) {
       reason: `单一 ${formText} 入口，内部有 ${emitterText}，各自独立更新/绘制；共用同一入口与状态，无子件模块入口`,
     };
   }
+  if (stageCount >= 3) {
+    return {
+      category: "layered",
+      arrangement: "none",
+      subEffectCount: 0,
+      reason: `单一 ${formText} 入口，但入口内部${stageText}，各阶段由不同时间窗守卫/阶段函数/窗口化绘制 helper 驱动；共用同一入口与状态，子件不能单独实例化/调度`,
+    };
+  }
   return {
     category: "overall",
     arrangement: "none",
@@ -531,7 +775,7 @@ function classify(e, rt, subEffects) {
   };
 }
 
-function featuresFor(e, rt, subEffects, lightById) {
+function featuresFor(e, rt, subEffects, lightById, stageInfo, ov) {
   const drawBack = !!rt?.drawBack;
   const form = e.form === "pure" ? "pure" : "sim";
   let drawPasses;
@@ -548,7 +792,16 @@ function featuresFor(e, rt, subEffects, lightById) {
   //   "chain"         — moves: chain() forwards each sub-effect's drawBack to the same draw(frame, layer) call
   //   null            — no back layer
   const drawBackStyle = drawBack ? (e.chain ? "chain" : e.drawBackKind === "export" ? "export" : "create-return") : null;
-  return {
+  // stages/stageEvidence (extension, outside CONTRACT §3): auto-detected internal stage groups (>=3 -> layered);
+  // reported as 1 when no stage separates out (whole effect, or only drawBack/emitter layers). Overrides may
+  // pin the value with `stages`/`stageEvidence` (including reverting a false positive to stages=1).
+  const autoCount = stageInfo?.count ?? 0;
+  const pinnedStages = Number.isInteger(ov?.stages) ? ov.stages : undefined;
+  const stages = pinnedStages ?? (autoCount >= 3 ? autoCount : 1);
+  const stageEvidence = Array.isArray(ov?.stageEvidence) && ov.stageEvidence.length
+    ? ov.stageEvidence
+    : pinnedStages == null && autoCount >= 3 ? stageInfo.evidence : undefined;
+  const out = {
     form,
     act: e.act,
     drawBack,
@@ -559,10 +812,13 @@ function featuresFor(e, rt, subEffects, lightById) {
     actor: e.meta.actor != null ? Number(e.meta.actor) : false,
     loop: !!e.meta.loop,
     options: e.meta.options,
+    stages,
   };
+  if (stageEvidence) out.stageEvidence = stageEvidence;
+  return out;
 }
 
-function evidenceFor(e, asset, overrides, runtimeEvidence, probeEvidence) {
+function evidenceFor(e, asset, overrides, runtimeEvidence, probeEvidence, stageInfo) {
   const path = e.rel;
   const ev = [];
   const manual = overrides?.effects?.[asset.id];
@@ -597,6 +853,13 @@ function evidenceFor(e, asset, overrides, runtimeEvidence, probeEvidence) {
       lines: first === last ? `${first}` : `${first}-${last}`,
       note: `批量扫描：${e.emitterCount} 个独立发射器构造点（${e.emitterTypes.join("+")}）`,
     });
+  } else if ((asset.features?.stages ?? 0) >= 3 && stageInfo?.count >= 3) {
+    ev.push({
+      kind: "static",
+      path,
+      lines: stageInfo.lineRange,
+      note: `批量扫描：可辨识 ${stageInfo.count} 个内部阶段（${stageInfo.evidence.join("；")}）`,
+    });
   } else {
     const line = e.lines.create ?? e.lines.draw ?? e.lines.update ?? 1;
     ev.push({
@@ -604,6 +867,24 @@ function evidenceFor(e, asset, overrides, runtimeEvidence, probeEvidence) {
       path,
       lines: `${line}`,
       note: `批量扫描：${e.form === "sim" ? "create(o) 单一实例入口" : "draw(p,t,o) 单一绘制入口"}${e.emitterCount === 1 ? ` + 1 个发射器` : ""}`,
+    });
+  }
+  // layered entries whose layering also comes from internal stages keep the stage signal as extra evidence
+  if ((asset.features?.stages ?? 0) >= 3 && stageInfo?.count >= 3 && !ev.some((x) => x.note.startsWith("批量扫描：可辨识"))) {
+    ev.push({
+      kind: "static",
+      path,
+      lines: stageInfo.lineRange,
+      note: `批量扫描：可辨识 ${stageInfo.count} 个内部阶段（${stageInfo.evidence.join("；")}）`,
+    });
+  }
+  if (Array.isArray(manual?.stageEvidence) && manual.stageEvidence.length) {
+    const lines = manual.reviewLines ?? (e.lines.create ?? e.lines.draw ?? e.meta.line);
+    ev.push({
+      kind: "static",
+      path: manual.reviewPath ?? path,
+      lines,
+      note: `人工复核：可辨识阶段 ${asset.features?.stages ?? manual.stageEvidence.length}：${manual.stageEvidence.join("；")}`,
     });
   }
   if (manual) {
@@ -685,10 +966,17 @@ function validate(assets, project, idSet) {
       if (a.subEffects.length !== 0) fail(`${a.id}: non-choreographed subEffects must be []`);
     }
     const f = a.features ?? {};
-    for (const k of ["form", "act", "drawBack", "drawBackStyle", "drawPasses", "emitters", "additiveLight", "actor", "loop", "options"]) if (!(k in f)) fail(`${a.id}: features missing ${k}`);
+    for (const k of ["form", "act", "drawBack", "drawBackStyle", "drawPasses", "emitters", "additiveLight", "actor", "loop", "options", "stages"]) if (!(k in f)) fail(`${a.id}: features missing ${k}`);
     if (!["pure", "sim", "other"].includes(f.form)) fail(`${a.id}: bad features.form ${f.form}`);
     if (![null, "export", "create-return", "chain"].includes(f.drawBackStyle)) fail(`${a.id}: bad features.drawBackStyle ${f.drawBackStyle}`);
     if ((f.drawBackStyle != null) !== f.drawBack) fail(`${a.id}: drawBack/drawBackStyle disagree`);
+    if (!Number.isInteger(f.stages) || f.stages < 1) fail(`${a.id}: features.stages must be an integer >= 1 (got ${JSON.stringify(f.stages)})`);
+    if ("stageEvidence" in f) {
+      if (!Array.isArray(f.stageEvidence) || !f.stageEvidence.length) fail(`${a.id}: features.stageEvidence must be a non-empty array`);
+      else for (const s of f.stageEvidence) if (typeof s !== "string" || !s.trim()) fail(`${a.id}: features.stageEvidence entries must be non-empty strings`);
+    }
+    if (f.stages >= 3 && a.category === "overall") fail(`${a.id}: stages>=3 but category=overall (needs an override/reason)`);
+    if (f.stages >= 3 && !f.stageEvidence) fail(`${a.id}: stages>=3 but no stageEvidence`);
     if (f.drawBackStyle === "export" && a.category === "choreographed") fail(`${a.id}: move cannot have export drawBackStyle`);
     if (typeof f.drawPasses !== "number" || f.drawPasses < 1) fail(`${a.id}: bad drawPasses`);
     if (typeof f.emitters !== "number" || f.emitters < 0) fail(`${a.id}: bad emitters`);
@@ -891,8 +1179,15 @@ async function main() {
   const lightById = new Map(RUNTIME ? [...rt.entries()].map(([id, info]) => [id, info.light]) : []);
 
   const overrides = exists(OVERRIDES_FILE) ? JSON.parse(readFileSync(OVERRIDES_FILE, "utf8")) : { effects: {} };
-  for (const key of Object.keys(overrides.effects ?? {})) {
+  for (const [key, ov] of Object.entries(overrides.effects ?? {})) {
     if (!enumeration.ids.includes(key.replace(`${PROJECT_ID}:`, ""))) fail(`overrides: unknown effect ${key}`);
+    if ("category" in ov && !CATEGORIES.has(ov.category)) fail(`overrides: ${key}: bad category ${ov.category}`);
+    if ("depth" in ov && !DEPTHS.has(ov.depth)) fail(`overrides: ${key}: bad depth ${ov.depth}`);
+    if ("stages" in ov && (!Number.isInteger(ov.stages) || ov.stages < 1)) fail(`overrides: ${key}: bad stages ${JSON.stringify(ov.stages)}`);
+    if ("stageEvidence" in ov) {
+      if (!Array.isArray(ov.stageEvidence) || !ov.stageEvidence.length) fail(`overrides: ${key}: stageEvidence must be a non-empty array`);
+      else for (const s of ov.stageEvidence) if (typeof s !== "string" || !s.trim()) fail(`overrides: ${key}: stageEvidence entries must be non-empty strings`);
+    }
   }
 
   // runtime evidence gathered before building records
@@ -909,13 +1204,14 @@ async function main() {
 
   const assets = effects.map((e) => {
     const subEffects = subById.get(e.id) ?? [];
-    const cls = classify(e, rt.get(e.id), subEffects);
+    const stageInfo = detectStages(e);
+    const cls = classify(e, rt.get(e.id), subEffects, stageInfo);
     const ov = overrides.effects?.[`${PROJECT_ID}:${e.id}`];
     const category = ov?.category && CATEGORIES.has(ov.category) ? ov.category : cls.category;
     const depth = ov?.depth && DEPTHS.has(ov.depth) ? ov.depth : RUNTIME ? "batch" : "sample";
     const manual = !!ov;
     const rtInfo = rt.get(e.id);
-    const features = featuresFor(e, rtInfo, subEffects, lightById);
+    const features = featuresFor(e, rtInfo, subEffects, lightById, stageInfo, ov);
 
     // runtime evidence: the 4 rendered samples + the fireball probe + 244-effect per-asset instantiation check
     const runtimeEvidence = [];
@@ -946,15 +1242,19 @@ async function main() {
       if (e._spreadCues) notes.push("pistol-shots 的 cue 由 SHOTS.flatMap 在运行时展开为 9 条；tracer 的 x 函数闭包变量 t 为该发时间");
     } else if (category === "layered") {
       notes.push("内部成层但只有一个入口：不能单独实例化/调度内部层；drawBack 只是同一 createFx.draw(frame, layer) 的另一层（见 src/core/fx.js L76-83）");
+      if (features.stages >= 3 && !features.drawBack) {
+        notes.push(`内部拆层（阶段）：${features.stages} 个可辨识阶段（${(features.stageEvidence ?? []).join("；")}）共用同一 create/draw 入口与状态，阶段间有时序依赖，不能单独 createFx/调度`);
+      }
       if (e.id === "ice/frost-nova") notes.push(`内部拆层对照：L${e.lines.drawBackInline} drawBack(p) 与 L${e.lines.drawMethod} draw(p) 是同一 create 入口的两层，没有子件模块入口，不能单独播 snowflake/crystals/particles；drawBack 只是同一入口的另一层`);
     } else if (category === "overall") {
       notes.push("无子件/分层入口：整体作为一个特效实例调度，内部只有程序化绘制（或单个粒子系统）");
+      if (ov?.category === "overall" && stageInfo.count >= 3) notes.push(`阶段判据检测到 ${stageInfo.count} 个候选时间窗（${stageInfo.evidence.join("；")}），但人工复核判定为并发构件/循环相位，不构成内部阶段 → 维持 overall`);
     }
     if (ov?.review) notes.push(`人工复核记录：${ov.review}`);
     if (e.effectImports.length) notes.push(`import 其它特效模块：${e.effectImports.join("、")}`);
     if (e.id === "ice/frost-nova" && !notes.some((n) => n.includes("src/core/fx.js"))) notes.push("draw/drawBack 边界见 src/core/fx.js L76-83（createFx.draw 先 drawBack 后 draw）");
 
-    const evidence = evidenceFor(e, { id: `${PROJECT_ID}:${e.id}`, category, subEffectCount: subEffects.length, arrangement: cls.arrangement, subEffects }, overrides, runtimeEvidence, probeEv);
+    const evidence = evidenceFor(e, { id: `${PROJECT_ID}:${e.id}`, category, subEffectCount: subEffects.length, arrangement: cls.arrangement, subEffects, features }, overrides, runtimeEvidence, probeEv, stageInfo);
     if (e.id === "ice/frost-nova") {
       evidence.push({ kind: "static", path: "src/core/fx.js", lines: "76-83", note: "人工复核：createFx.draw 先调 impl.drawBack（layer=back）再调 impl.draw（layer=front）；frost-nova 只实现这一个入口，二者不是可独立调度的子件" });
     }
@@ -1004,7 +1304,11 @@ async function main() {
     distinctSubEffects: new Set(assets.flatMap((a) => a.subEffects.map((s) => s.id))).size,
     layeredByDrawBack: effects.filter((e) => !e.chain && e.drawBack).length,
     layeredByEmittersOnly: effects.filter((e) => !e.chain && !e.drawBack && e.emitterCount >= 2).length,
-    overall: effects.filter((e) => !e.chain && !e.drawBack && e.emitterCount < 2).length,
+    layeredByStages: assets.filter((a) => a.category === "layered" && !a.features.drawBack && a.features.emitters < 2).length,
+    stages: countBy(assets, (a) => a.features.stages),
+    stagesAtLeast3: assets.filter((a) => a.features.stages >= 3).length,
+    overall: assets.filter((a) => a.category === "overall").length,
+    overallByRule: effects.filter((e) => !e.chain && !e.drawBack && e.emitterCount < 2).length,
     crossEffectImportsOutsideMoves: effects.filter((e) => !e.chain && e.effectImports.length > 0).length,
     manualDepth: assets.filter((a) => a.depth === "source").length,
   };
@@ -1032,7 +1336,7 @@ async function main() {
     },
     checked: {
       scope: RUNTIME
-        ? "全量静态扫描 244（meta/形态/act/drawBack/发射器/特效 import）+ 逐条动态导入与 createFx 出帧探针 + 12 个 moves 的 chain cue 逐条解析 + 23 条人工逐条阅读 + 4 个样本运行时出帧（PNG 联系表）+ fireball-throw 子件 create/draw 调度探针"
+        ? "全量静态扫描 244（meta/形态/act/drawBack/发射器/阶段特征/特效 import）+ 逐条动态导入与 createFx 出帧探针 + 12 个 moves 的 chain cue 逐条解析 + 71 条人工逐条阅读（12 moves + 基线 54 条 overall 逐条复核 + 5 条既有对照）+ 4 个样本运行时出帧（PNG 联系表）+ fireball-throw 子件 create/draw 调度探针"
         : "全量静态扫描 244（--no-runtime：未做动态导入/出帧/cue 解析）",
       samplePaths: [
         "src/fx/moves/fireball-throw.js",
@@ -1048,15 +1352,16 @@ async function main() {
       ],
     },
     notes: [
-      `构成分类：choreographed ${stats.category.choreographed ?? 0}（multi ${stats.arrangement.multi ?? 0} / single ${stats.arrangement.single ?? 0}）、layered ${stats.category.layered ?? 0}（drawBack 层 ${stats.layeredByDrawBack} + 仅多发射器 ${stats.layeredByEmittersOnly}）、overall ${stats.category.overall ?? 0}、unverified 0；共 ${stats.subEffects} 个 cue，涉及 ${stats.distinctSubEffects} 个不同子件模块。`,
-      `与 docs/01 基线复核：244 特效 ✓；12 moves 全部调用 chain() ✓；8 multi / 4 single ✓；act ${stats.act} ✓；loop ${stats.loops} ✓；pure/sim ${stats.form.pure}/${stats.form.sim} ✓。drawBack 有两个口径：docs/01 的 66 只是"顶层 export function drawBack"（纯函数型）；实测该口径 ${stats.drawBackExport} 个，另有 ${stats.drawBackInline} 个模拟型把 drawBack 写成 create() 返回对象的方法（docs/01 漏计），模块自带后层合计 ${stats.drawBackModule} 个；再加 ${stats.drawBackForwardedByChain} 个 moves 由 chain() 把子件 drawBack 转发到同一 draw(frame, layer) → 运行时可 drawBack ${stats.drawBack} 个（features.drawBackStyle 区分 export ${stats.drawBackStyle.export ?? 0} / create-return ${stats.drawBackStyle["create-return"] ?? 0} / chain ${stats.drawBackStyle.chain ?? 0}）。`,
-      `lead 侧独立复核与本扫描一致：244 总数；12 moves（8 multi / 4 single）；export const act 73；loop:true 108；export function draw 112 / export function create 120 + moves 12 = 模拟型 132；drawBack 66 + create-return 83 = 149；emitter 分布 ${JSON.stringify(stats.emitters)}（Particles/Bits/Lights/Blazes 构造点）。`,
-      `moves 之外没有任何特效 import 其它特效模块（${stats.crossEffectImportsOutsideMoves} 个），即 Pixelfx 的"可独立调度子件"只存在于 12 个 moves；其余 232 条都是单入口。layered 的多发射器判据把内部多个 Particle/Bits/Lights/Blazes 实例算作层（CONTRACT §3 features.emitters 口径），其中仅因多发射器（无 drawBack）判 layered 的有 ${stats.layeredByEmittersOnly} 条。`,
+      `构成分类：choreographed ${stats.category.choreographed ?? 0}（multi ${stats.arrangement.multi ?? 0} / single ${stats.arrangement.single ?? 0}）、layered ${stats.category.layered ?? 0}（drawBack 层 ${stats.layeredByDrawBack} + 仅多发射器 ${stats.layeredByEmittersOnly} + 新增阶段判据 ${stats.layeredByStages}）、overall ${stats.category.overall ?? 0}、unverified 0；共 ${stats.subEffects} 个 cue，涉及 ${stats.distinctSubEffects} 个不同子件模块。features.stages 分布 ${JSON.stringify(stats.stages)}（1 = 未确认额外内部阶段，含未检出与人工判定候选不成立；3–6 = 规则/人工确认的阶段组，均落在 layered）。`,
+      `与 docs/01 基线复核：244 特效 ✓；12 moves 全部调用 chain() ✓；8 multi / 4 single ✓；act ${stats.act} ✓；loop ${stats.loops} ✓；pure/sim ${stats.form.pure}/${stats.form.sim} ✓。drawBack 三口径未变：顶层 export ${stats.drawBackExport}（docs/01 口径 66）+ 模拟型 create-return ${stats.drawBackInline}（docs/01 漏计）= 模块自带后层 ${stats.drawBackModule}（149），再加 12 个 moves 由 chain() 转发 → 运行时可 drawBack ${stats.drawBack}（161）；emitters 分布 ${JSON.stringify(stats.emitters)}（Particles/Bits/Lights/Blazes 构造点）未变。相对上一版 Pixelfx 数据只有分类分布变化：overall 54→${stats.category.overall ?? 0}、layered 178→${stats.category.layered ?? 0}，全部由新增的「同一入口内可辨识阶段」判据产生（下条），其余结构字段逐项不变。`,
+      `新增阶段判据（CONTRACT 之外的 features 扩展，旧字段全部保留）：在单入口 draw/create 主体内检测 4 类机械信号并取最大值——(1) draw 主体顶层、以 t 或其派生变量为条件、守卫绘图调用的 if 时间窗绘制块；(2) 以 t 为第一参数、≥3 个 return 分支的模块级阶段函数（如 crt-off shape(t) 的 6 段）；(3) 以 t 为第一参数、≥3 次不同 life/window 参数重复调用的本地绘制 helper（如 muzzle-smg 的 shots() 6 组窗口）；(4) t 派生帧号 Math.floor(t/FRAME) 的 ≥3 阈值帧阶梯（如 impact-frame 8 帧 3 段）。阶段数 ≥3 且无独立模块子件入口 → layered；它们共用同一入口/状态，阶段间有时序依赖，不能单独 createFx 或按时间/位置调度（CONTRACT §1）。该判据不改变 drawBack/发射器/act/loop 等既有字段口径；每条的信号与真实行号写入 evidence 的「批量扫描：可辨识 N 个内部阶段」与 features.stageEvidence。`,
+      `基线 54 条 overall 已逐条重读源码复核（复核表见 scan/notes-pixelfx-scan.md §5，机器记录见 overrides-pixelfx.json 的 category/review）：3 条点名项改判 layered——scifi/scanner 5 阶段（锁定括号/锁定闪光/轮廓冷却/扫描线/读数 panel）、transitions/crt-off 6 阶段（shape 分段/暖机辉光/压扁画面/亮线亮点/点余辉/开点弹光）、projectiles/muzzle-smg 6 阶段（pop/烟/弹壳/闪焰/火星/光 各自的 shots() 窗口）；另按同一判据改判 impacts/impact-frame（白闪 2 帧→反色 2 帧→拉出 4 帧的 3 段帧阶梯）与 projectiles/muzzle-shotgun（延迟抛壳/3 帧闪焰/弹丸流 3 个时间窗）为 layered；projectiles/muzzle-pistol 的 create 内含 Particles+Smoke 两套独立粒子系统与闪焰/弹壳/光斑构件（Smoke 未计入 emitter 口径故规则漏判），人工改判 layered。其余 48 条维持 overall；其中 pickups/collect-burst、explosions/cartoon-pow、lightning/spark-arc、scifi/glitch、critters/bird 被规则标出候选，但人工复核判定为并发构件/循环相位/拍翅姿态插值，已用 override 回退 overall 并写明理由。最终 54 条中 6 条改判 layered、48 条维持 overall。`,
+      `moves 之外没有任何特效 import 其它特效模块（${stats.crossEffectImportsOutsideMoves} 个），即 Pixelfx 的"可独立调度子件"只存在于 12 个 moves；其余 232 条都是单入口（layered 的内部层/阶段均不能单独实例化）。layered 的三条来由：drawBack 层 ${stats.layeredByDrawBack} 条、仅多发射器 ${stats.layeredByEmittersOnly} 条、新增阶段判据 ${stats.layeredByStages} 条。`,
       `运行时验证：4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）全部出帧，非空帧 ${samples.map((s) => `${s.id} ${s.nonEmpty}/${s.frames}`).join("、")}（空帧出现在招式起手前/收尾后或循环末帧，符合预期）；fireball-throw 探针：${probe ? probe.subEffects.map((s) => `${s.name} create@父t=${s.createParentT}`).join("、") : "n/a"}，draw 时 chain 逐帧改写 opts.x → 子件确可独立调度。`,
-      `人工复核：${stats.manualDepth} 条 depth=source（清单与理由见 scan/overrides-pixelfx.json 与 scan/notes-pixelfx-scan.md），其余 ${assets.length - stats.manualDepth} 条为批量扫描（结构字段由脚本机械提取，evidence 标注"批量扫描"）；本次没有条目需要覆盖脚本的分类结果。`,
+      `人工复核：${stats.manualDepth} 条 depth=source（12 moves + 基线 54 条 overall 逐条 + 5 条既有对照；清单与理由见 scan/overrides-pixelfx.json 与 scan/notes-pixelfx-scan.md），其余 ${assets.length - stats.manualDepth} 条为批量扫描（结构字段与阶段信号由脚本机械提取，evidence 标注"批量扫描"，人工条目追加"人工复核"）。`,
     ].join("\n"),
     remaining: [
-      "244 条的结构字段为脚本批量提取 + 抽样人工复核（23 条 depth=source），未逐条人工精读全部 244 个源文件的绘制细节；分类依赖机械判据（drawBack 定义 / new Particles|Bits|Lights|Blazes 实例数 ≥2）。",
+      `244 条中 ${stats.manualDepth} 条已逐条读源码（12 moves、基线 54 条 overall、5 条既有对照），其余 ${assets.length - stats.manualDepth} 条仍为批量扫描：阶段判据是机械的（4 类信号 + 阈值 ≥3），个别"并发构件 vs 时序阶段"的边界见仁见智，已在 overrides 与 notes §6 逐条写明理由。`,
       "未对每个特效逐帧人工评估视觉质量与美术构成；运行验证只覆盖 4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）。",
       "act 的舞蹈时序/命中参数（docs/01 的 actTiming）未展开分析，只记录 act 是否存在。",
     ].join(" "),
@@ -1099,9 +1404,9 @@ async function main() {
   console.log(`  ids      ${enumeration.ids.length} (index.js map) / ${enumeration.dirIds.length} (dir scan)`);
   console.log(`  category ${JSON.stringify(stats.category)}`);
   console.log(`  depth    ${JSON.stringify(stats.depth)}`);
-  console.log(`  features act=${stats.act} drawBack=${stats.drawBack} (export ${stats.drawBackExport} + create-return ${stats.drawBackInline} = module ${stats.drawBackModule}; chain-forwarded ${stats.drawBackForwardedByChain}) light=${stats.additiveLight} loop=${stats.loops} emitters=${JSON.stringify(stats.emitters)}`);
+  console.log(`  features act=${stats.act} drawBack=${stats.drawBack} (export ${stats.drawBackExport} + create-return ${stats.drawBackInline} = module ${stats.drawBackModule}; chain-forwarded ${stats.drawBackForwardedByChain}) light=${stats.additiveLight} loop=${stats.loops} emitters=${JSON.stringify(stats.emitters)} stages=${JSON.stringify(stats.stages)}`);
   console.log(`  moves    ${stats.category.choreographed ?? 0} (multi ${stats.arrangement.multi ?? 0} / single ${stats.arrangement.single ?? 0}), cues ${stats.subEffects}, distinct sub-effects ${stats.distinctSubEffects}`);
-  console.log(`  layered  ${stats.category.layered ?? 0} = drawBack ${stats.layeredByDrawBack} + emitters-only ${stats.layeredByEmittersOnly}; overall ${stats.overall}`);
+  console.log(`  layered  ${stats.category.layered ?? 0} = drawBack ${stats.layeredByDrawBack} + emitters-only ${stats.layeredByEmittersOnly} + stages ${stats.layeredByStages}; overall ${stats.overall} (rule-only overall ${stats.overallByRule} before stage criterion)`);
   if (RUNTIME) {
     console.log("  runtime samples:");
     for (const s of samples) console.log(`    ${s.id}: ${s.frames} frames / ${s.nonEmpty} non-empty, ${s.size[0]}x${s.size[1]} @${s.fps}fps, ${s.elapsedMs}ms → ${s.png}`);

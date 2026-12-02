@@ -19,7 +19,7 @@
 | 值 | 中文 | 判据（必须能指到源码） |
 |---|---|---|
 | `overall` | 整体 | 对外只有一个特效/预设；所查源码没有可独立调度/可实例化的阶段、层或子件。通用粒子、绘图、shader 图元属于基础能力，不算子件。 |
-| `layered` | 内部拆层 | 源码里有可辨识的阶段、绘制层（如 back/front）或各自的发射器，但**共用同一个特效入口/状态**，子件没有独立入口，不能单独实例化并按时间/位置调度。Pixelfx `ice/frost-nova` 是对照（`export function draw` + `export function drawBack`，同一 `draw` 入口按层调用）。 |
+| `layered` | 内部拆层 | 源码里有可辨识的阶段、绘制层（如 back/front）或各自的发射器，但**共用同一个特效入口/状态**，子件没有独立入口，不能单独实例化并按时间/位置调度。Pixelfx `ice/frost-nova` 是对照（`export function draw` + `export function drawBack`，同一 `draw` 入口按层调用）；同一 `draw/create` 入口内 ≥3 个由不同时间窗/阶段函数/窗口化 helper 驱动的独立阶段也归此类（`features.stages`/`stageEvidence`）。 |
 | `choreographed` | 独立子件编排 | 至少一个子件有**独立模块入口**（独立文件导出自己的 `meta`/`draw|create`），可被 `createFx` 单独实例化并按时间/位置调度。`arrangement` 再区分 `single`（只挂接一个独立子件）与 `multi`（多个子件编排）。 |
 | `unverified` | 待核实 | 缺源码/入口/运行证据。`reason` 写清已查到什么、还缺什么。 |
 
@@ -85,6 +85,8 @@
     "drawBack": false,                        // 是否有独立的后层绘制（角色后面的层）
     "drawPasses": 2,                          // draw/drawBack/update 等实际调用边界的 pass 数
     "emitters": 2,                            // 源码里独立发射器/粒子系统实例数（Particles/Bits/Lights/Blazes/new P 系列）
+    "stages": 3,                              // 同一入口内可辨识的独立阶段/时间窗数（可选，默认 null）
+    "stageEvidence": ["L33 时间常量", "L84-92 锁定阶段"], // 阶段证据（行号/说明，可选）
     "additiveLight": true,                    // 是否用 light 缓冲（加色混合）
     "actor": 2,                               // meta.actor（无则 false）
     "loop": false,                            // meta.loop
@@ -92,7 +94,18 @@
   },
   "notes": "补充：子件能否替换/改锚点、限制条件等",
   "previewUrl": null,                         // 官方预览链接（可选）
-  "canonicalEffectId": null                   // 若该条目是另一条目的再创作/重复（如 pixelforge-ai 收录 pixelfx），指向规范 ID；否则 null
+  "canonicalEffectId": null,                  // 若该条目是另一条目的再创作/重复（如 pixelforge-ai 收录 pixelfx），指向规范 ID；否则 null
+  "catalogMapping": {                         // 目录对齐（见 §4.1）；直接使用目录 ID 的条目可省略
+    "status": "adopted",                      // adopted（采用目录 ID）| mapped（保留研究粒度 + catalogEffectIds）| research-extra（目录未覆盖，保留本地 ID）
+    "catalogEffectIds": ["disappear-dissolve"], // 对应交接目录中的项目内唯一 ID（0..n；一个本地条目可覆盖多个目录条目）
+    "relation": "one-to-one",                 // one-to-one | many-to-one | one-to-many | cross-file | none
+    "catalogCommit": "2e403492cad79701eda908e253c237e26f9fbb94",            // 交接目录完整 SHA
+    "localAssetId": "pixel-composer:Collections/Disappear/Dissolve", // 研究原始 ID（adopted 后 id 已改为目录 ID）
+    "localEffectId": "Collections/Disappear/Dissolve",
+    "adoptedEffectId": "disappear-dissolve",  // 仅 adopted
+    "catalogNames": ["Dissolve"],
+    "basis": "同项目同 sourcePath 且目录单条；采用目录 ID"
+  }
 }
 ```
 
@@ -122,7 +135,8 @@
   "licenseEvidence": "LICENSE:1-24",
   "disposition": "asset-library",    // asset-library | engine | editor | tutorial | collection | duplicate | shader-lib | demo
   "enumeration": {
-    "total": 244,                    // 可枚举的特效/预设/样例总数；没有可枚举项写 0
+    "total": 244,                    // 交接目录口径（available/reference-only 项目取目录 effects 数）；与 §4.1 对齐
+    "studyTotal": 244,               // 本研究独立枚举数（与 total 不同时保留，供追溯口径差异）
     "source": "src/fx/index.js effects 映射", // 枚举口径
     "notes": "244 = 上游 checkout；与 docs/07 的 244 一致"
   },
@@ -139,6 +153,21 @@
 - 46 个去重项目必须**每个都有一条 project 记录**；没有可枚举特效的项目 `enumeration.total = 0`，但 `checked.scope` 要写清检查了哪些入口/目录/样例。
 - 被合并的重复项目（pixel-composer 在 docs 出现两次只保留一条；pixelforge-ai 收录 pixelfx）用 `disposition: "duplicate"` + `notes` 写规范项目/条目。
 - 无法访问/无法复现时 `status: "blocked"`，`remaining` 写具体阻塞、已查范围、可重跑命令。
+- 项目 `status`/`enumeration.total` 以交接目录最终检查点为准（`scan/align-project-records.mjs` 可重放）；本研究独立枚举数保留在 `enumeration.studyTotal` 与 `notes`。
+
+### 4.1 目录对齐与余量口径（catalog handoff）
+
+- **固定快照**：`data/catalog-handoff.json` 是从 03 上游盘点会话**最新已发布且确认**的 `catalog/references.json` 派生的小快照（项目 id/status/commit + 每项目 effects 的 id/sourcePath/recommendedUse + `handoff {branch,commit,published,projects,effects}`）。生成方式（显式 Git 对象/路径，禁止按当前目录搜索忽略文件）：
+  ```bash
+  node work/composition/scan/export-catalog-snapshot.mjs --commit <03 完整 SHA> --out work/tmp/composition/catalog-verified.json
+  node work/composition/scan/extract-catalog-handoff.mjs --catalog work/tmp/composition/catalog-verified.json --commit <03 完整 SHA>
+  ```
+  `export-catalog-snapshot.mjs` 从主仓库 Git 对象读取并打印字节数/JSON 计数/SHA-256；各校验脚本（`build-data.mjs`、`scan-refs-pixel.mjs`、`scan-refs-other.mjs`）只读这一份已跟踪快照。
+- **映射数据**：`data/catalog-mapping.json` 记录全部"本地 ID ≠ 目录 ID"的条目及决定（`adopt-catalog-id` / `keep-local-id` / `research-extra` / 证据不足时 `unverified`）、关系（one-to-one / many-to-one / one-to-many / cross-file / none）与依据；由 `scan/build-catalog-mapping.mjs` 生成、`scan/enrich-catalog-mapping.mjs` 补证据（`--check` 幂等校验）、`scan/apply-catalog-mapping.mjs` 应用到片段。规则：同项目同 sourcePath 且目录单条 → 采用目录 ID；多条研究条目共享一条目录条目 → 多对一，保留研究 ID + `catalogEffectIds`；一个源文件在目录里拆多条或跨文件载体 → 逐条人工确证后记 one-to-many/cross-file；目录未覆盖 → 研究额外条目（保留本地 ID 并说明依据）。**禁止仅按路径批量替换**。
+- **映射证据**：每条非 research-extra 映射必须有 `evidence[]`，每项含 `{path, commit(完整 SHA), lines, jsonPath?, identifier, note}`：`identifier` 是真实入口/preset/注册键/发射器配置/JSON 对象键/明确的文件内片段，路径只用于找候选；单行 JSON/节点图同时写 `jsonPath`。行级 `verification {status, method, checked, missing}`；证据不足的标 `decision:"unverified"` 并从 matched 统计移除（当前 102 条全部 verified、0 unverified）。
+- **unitemized（目录未逐项）口径**：按"已验证的目录唯一 ID 集合"计算——
+  `unitemized(project) = |catalogValidKeys(project)| − |matchedUniqueKeys(project)|`；
+  `catalogValidKeys` = 目录 effects 中 `recommendedUse !== "duplicate"` 的 id（项目内唯一）；`matchedUniqueKeys` = 本地资产直接使用或经 `catalogMapping` 证实命中的目录 id 集合，**同一目录键只计一次**（共享文件多对一不得重复扣减），研究额外条目不计入也不扣减。重复再分发（PixelForge AI 的 244 条 duplicate）作为 `duplicatesDeducted` 单独说明，不跨项目扣减。汇总必须能分别追溯：未分类（`unverified`）、未匹配/映射待核实、研究额外（`research-extra`）、目录未逐项（`catalogNotItemized`）。
 
 ## 5. 证据深度（depth）
 
@@ -165,4 +194,6 @@
 1. 用脚本重新生成/校验自己的 JSON：JSON 可解析、无重复 id、必填字段齐全、`commit` 是 40 位 SHA、`category`/`depth`/`style` 在枚举内、`evidence.path` 在 checkout 中存在（pixelfx/jeff 必查）、`lines` 合法。
 2. 统计条数并与基线核对：Pixelfx 244；Jeff 31（武侠与忍术 11、重火力 4、烟花 16）；pixel-vfx-codex 138（若实际有差异，写明差异来源）。
 3. 跑至少 1 个运行时样本，命令与输出摘要写进 `scan/notes-<你的名字>.md`（供报告引用）。
+4. 目录对齐（若本次条目涉及 03 目录）：`node work/composition/scan/export-catalog-snapshot.mjs --commit <03 SHA>` → `extract-catalog-handoff.mjs --catalog ... --commit ...` → `build-catalog-mapping.mjs --catalog ...` → `enrich-catalog-mapping.mjs --check` → `apply-catalog-mapping.mjs --check` → `align-project-records.mjs --check`，再跑 `node work/composition/scan/build-data.mjs --check`；映射/项目记录都必须是幂等可重放的。
+5. 自检输出必须能证明：adopted 条目 id 唯一且等于目录 ID；many-to-one 条目的 `catalogEffectIds` 指向同一目录键且该键只计一次；research-extra 不计入 matchedUnique；每条映射有固定 SHA 的 `evidence[].commit/path/lines/identifier`；`matchedUnique + catalogNotItemized === catalogValid`。
 4. 汇报写在完成消息里：文件路径、条数统计（按分类/深度）、实际命令与结果、未核实项及原因、你引用的 commit。

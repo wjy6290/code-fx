@@ -34,20 +34,20 @@ const PROJECTS_FILE = path.join(DATA_DIR, 'reference-projects-pixel.json');
 const SHARED_REF = process.env.CODEFX_SHARED_REFERENCE || path.resolve(WT, '..', '..', 'code-fx', 'work', 'reference');
 const LOCAL_REF = path.join(WT, 'work', 'reference');
 const TMP = path.join(WT, 'work', 'tmp', 'refs-pixel');
-const CATALOG_FILE = path.join(WT, 'work', 'tmp', 'composition', 'catalog-checkpoint.json');
-const CATALOG_CHECKPOINT = '3bdc81c';
+const CATALOG_FILE = path.join(WT, 'work', 'composition', 'data', 'catalog-handoff.json');
+let CATALOG_CHECKPOINT = 'unknown';
 
 /* ------------------------------------------------------------------ */
 /* 固定的核查结果（2026-12-02，本会话实际 checkout 的完整 SHA）            */
 /* ------------------------------------------------------------------ */
 const COMMITS = {
   'pixel-composer': '22dd72652220b8c335bbb56bf11351f2e503c5af',
-  'pixel-vfx-codex': '7636ee640563ecdb018e3afb6e8a92f260e4f4bc', // = catalog 3bdc81c
+  'pixel-vfx-codex': '7636ee640563ecdb018e3afb6e8a92f260e4f4bc', // = catalog 2e40349
   spritefx: 'e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a',
   beanfx: 'b5b98c6255dcc04c361815e1b6b5070bd44500e5',
   pixelbolt: 'd0c6c810c60f096e781593a2367b703e79162a01',
   'sprite-glow': '20b61d978180372726963760cc8be9aa5d9aa16a',
-  'pixelforge-ai': '4db32ed4946c00b408ebb8d088d185f6f353be54', // = catalog 3bdc81c
+  'pixelforge-ai': '4db32ed4946c00b408ebb8d088d185f6f353be54', // = catalog 2e40349
   'pixel-water-demo': 'd7f625017342c70516c807d7d2530e4ff7aa4b13',
 };
 
@@ -175,13 +175,14 @@ function makeProject(id, over) {
 }
 
 /* ------------------------------------------------------------------ */
-/* catalog 检查点（3bdc81c，可选：缺失时回退到本地核查）                    */
+/* catalog 交接快照（最终交接 2e40349；缺失时回退到本地核查）                    */
 /* ------------------------------------------------------------------ */
 function loadCatalogCheckpoint() {
   if (!exists(CATALOG_FILE)) return null;
   try {
     const j = readJson(CATALOG_FILE);
     const arr = Array.isArray(j) ? j : (j.projects || []);
+    if (j && j.handoff && j.handoff.commit) CATALOG_CHECKPOINT = j.handoff.commit;
     const byId = new Map(arr.map(x => [x.id, x]));
     const codex = byId.get('pixel-vfx-codex');
     const forge = byId.get('pixelforge-ai');
@@ -310,7 +311,7 @@ function enumPixelVfxCodex(root, cat) {
         loop: null,
         options: def ? Object.keys(def.params || {}) : [],
       }),
-      notes: `pack=${pack}; originKind=${originKind}; durationSec=${m.duration ?? (def ? def.loop : null)}; catalog=${alignment.ok === true ? '3bdc81c 138/138 对齐' : '本地 data/meta.json 基线'}；layers=${(def?.layers || []).length} 条为 prompt 元数据；modules=${(def?.modules || []).length} 个通用 kit 能力。`,
+      notes: `pack=${pack}; originKind=${originKind}; durationSec=${m.duration ?? (def ? def.loop : null)}; catalog=${alignment.ok === true ? `${CATALOG_CHECKPOINT} 138/138 对齐` : '本地 data/meta.json 基线'}；layers=${(def?.layers || []).length} 条为 prompt 元数据；modules=${(def?.modules || []).length} 个通用 kit 能力。`,
       previewUrl: catalogEffect?.previewUrl || `https://888wing.github.io/pixel-vfx-codex/#${id}`,
     }));
   }
@@ -777,7 +778,7 @@ function buildProjects(results) {
         samplePaths: ['README.md', 'datasrc/Collections/Generator/Effects/Explosion.pxcc', 'datasrc/Collections/Warp/Water.pxcc', 'datasrc/Collections/Filter/Glitch.pxcc', 'datasrc/Welcome files'],
         commands: ['node work/composition/scan/scan-refs-pixel.mjs --project pixel-composer --stats', 'git -C work/reference/pixel-composer rev-parse HEAD'],
       },
-      notes: '节点式像素 VFX 编辑器（GameMaker 工程，MIT）。可定位的特效样例是 82 个 .pxcc 节点图集合（Generator/Effects/Explosion、Lightning、Warp/Water、Ripple、Filter/Glitch 等）；节点是编辑器内可复用的组件，节点图以 Group Input/Output 作为单一入口，不能脱离编辑器按时间/位置调度子件，所以不存在 choreographed 资产。目录本身不能导出独立特效；运行/导出需 GameMaker Studio。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=22dd72652220b8c335bbb56bf11351f2e503c5af。',
+      notes: '节点式像素 VFX 编辑器（GameMaker 工程，MIT）。可定位的特效样例是 82 个 .pxcc 节点图集合（Generator/Effects/Explosion、Lightning、Warp/Water、Ripple、Filter/Glitch 等）；节点是编辑器内可复用的组件，节点图以 Group Input/Output 作为单一入口，不能脱离编辑器按时间/位置调度子件，所以不存在 choreographed 资产。目录本身不能导出独立特效；运行/导出需 GameMaker Studio。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=22dd72652220b8c335bbb56bf11351f2e503c5af。',
       remaining: '未运行/未导出（缺 GameMaker Studio 2024.11）；4388 个 docs/examples 单节点示例未逐项读；82 个集合全部解析了节点数/类型，但其中 62 个非特效语义（图案/精灵/过渡）未登记为资产；无官方预览 GIF 的逐效果对应关系。',
     }));
   }
@@ -807,7 +808,7 @@ function buildProjects(results) {
           'node work/tmp/refs-pixel/run-codex-batch.mjs <pixel-vfx-codex> 4 work/tmp/refs-pixel/codex-batch-runtime.json',
         ],
       },
-      notes: '138 个纯函数式 PXFX.define 特效，单一 draw(p,t) 整体绘制入口：layers/modules 是 prompt 与 UI 的说明数据（engine/prompt.js 读取），引擎不按层拆分，因此 138 条均为 overall（无 choreographed/layered）。64 条是 00GameDevs 库的像素再创作（名称/描述/配色/时长来自其目录，原代码 MIT），74 条原创（README:17-100）。headless 渲染只需 Node（vm+软件光栅化），无第三方依赖。catalog 3bdc81c 检查点 status=available、commit=7636ee640563ecdb018e3afb6e8a92f260e4f4bc、effects=138，与本核查一致；资产 id 用裸 id（pixel-vfx-codex:<id>）。',
+      notes: '138 个纯函数式 PXFX.define 特效，单一 draw(p,t) 整体绘制入口：layers/modules 是 prompt 与 UI 的说明数据（engine/prompt.js 读取），引擎不按层拆分，因此 138 条均为 overall（无 choreographed/layered）。64 条是 00GameDevs 库的像素再创作（名称/描述/配色/时长来自其目录，原代码 MIT），74 条原创（README:17-100）。headless 渲染只需 Node（vm+软件光栅化），无第三方依赖。最终交接检查点 2e40349 status=available、commit=7636ee640563ecdb018e3afb6e8a92f260e4f4bc、effects=138，与本核查一致（历史核对点 3bdc81c）；资产 id 用裸 id（pixel-vfx-codex:<id>）。',
       remaining: '133 条为批量深度（仅静态行号 + 批量运行），未逐行人工审查；每条的 emitters 数未统计（draw 内联发射器难以自动化，features.emitters=null）；三机位（3D/2.5D/2D）中只批量验证了 3D+2.5D 各 4 帧，2D 未批量跑。',
     }));
   }
@@ -834,7 +835,7 @@ function buildProjects(results) {
         samplePaths: ['README.md', 'references/spec.md', 'examples/explosion.json', 'examples/witch_summon/demon_circle.json', 'fx/compose.py', 'fx/audit.py'],
         commands: ['node work/composition/scan/scan-refs-pixel.mjs --project spritefx --stats', 'python -m fx build examples/explosion.json --out work/tmp/refs-pixel/spritefx-out'],
       },
-      notes: 'JSON 规格 → 合成/审查 → 精灵表的像素 VFX 资产库（MIT；Python numpy/Pillow/jsonschema）。规格含 phases + layers（shape/particles/field/trail/bolt/cycle/doom/smoke/stream/water 共 10 种 layer 引擎，见 fx/layers/），输出 base/add/emissive/indexed 分层 sheet。layers 是真实合成层、共享单一时序入口，故多 layer 规格记 layered；无独立子件模块。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a。',
+      notes: 'JSON 规格 → 合成/审查 → 精灵表的像素 VFX 资产库（MIT；Python numpy/Pillow/jsonschema）。规格含 phases + layers（shape/particles/field/trail/bolt/cycle/doom/smoke/stream/water 共 10 种 layer 引擎，见 fx/layers/），输出 base/add/emissive/indexed 分层 sheet。layers 是真实合成层、共享单一时序入口，故多 layer 规格记 layered；无独立子件模块。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a。',
       remaining: '仅 explosion 实际 build；其余 33 条未逐条运行（batch 深度）。本机 Python 3.11.4 + numpy 2.3.1/Pillow 12.2.0/jsonschema 4.26.0（pyproject 锁 2.4.6/12.3.0/4.26.0，未建 venv，版本略偏）。',
     }));
   }
@@ -859,7 +860,7 @@ function buildProjects(results) {
         samplePaths: ['README.md', 'plugins/beanfx/skills/beanfx/SKILL.md', 'plugins/beanfx/skills/beanfx/kit/API.md', 'plugins/beanfx/evals/hit-spark/prompt.md', 'plugins/beanfx/evals/torch-loop/prompt.md'],
         commands: ['node work/composition/scan/scan-refs-pixel.mjs --project beanfx --stats', 'command -v cargo || echo "cargo not installed"'],
       },
-      notes: 'AI 生成像素 VFX 的 Claude Code 插件（MIT）：/beanfx skill 用 Rust kit 写效果 → 导出 sprite sheet + Aseprite JSON + preview.html。所有样例只有提示词/远程 GIF，没有随仓库提交的 draft 源码或成品；生成需 Rust cargo（本机未安装），因此 6 条均为 unverified/sample。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=b5b98c6255dcc04c361815e1b6b5070bd44500e5。',
+      notes: 'AI 生成像素 VFX 的 Claude Code 插件（MIT）：/beanfx skill 用 Rust kit 写效果 → 导出 sprite sheet + Aseprite JSON + preview.html。所有样例只有提示词/远程 GIF，没有随仓库提交的 draft 源码或成品；生成需 Rust cargo（本机未安装），因此 6 条均为 unverified/sample。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=b5b98c6255dcc04c361815e1b6b5070bd44500e5。',
       remaining: '无法生成/验证任何样例（缺 cargo 与 drafts）；README 3 个 GIF 在 media 分支（远程 raw），未下载核对；eval 结果需运行 /beanfx 才能产生，不在仓库内。',
     }));
   }
@@ -891,7 +892,7 @@ function buildProjects(results) {
           'node bin/pixelbolt.js render work/tmp/refs-pixel/pixelbolt-out/fireball/fireball.recipe.json --out work/tmp/refs-pixel/pixelbolt-out/fireball/render --gif',
         ],
       },
-      notes: 'MIT、zero-dependency Node ≥20 工具链：JSON recipe（pixelforge-fx 源）→ PNG/APNG/图集/GIF/Godot .tres。发布的 26 个 fx 预设源在 examples/（effects 内共 57 条）；showcase 另有 8 条场景内特效。源文件需先 compile 成 recipe 再 render（直接 render 会报 "compile it first"）。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=d0c6c810c60f096e781593a2367b703e79162a01。',
+      notes: 'MIT、zero-dependency Node ≥20 工具链：JSON recipe（pixelforge-fx 源）→ PNG/APNG/图集/GIF/Godot .tres。发布的 26 个 fx 预设源在 examples/（effects 内共 57 条）；showcase 另有 8 条场景内特效。源文件需先 compile 成 recipe 再 render（直接 render 会报 "compile it first"）。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=d0c6c810c60f096e781593a2367b703e79162a01。',
       remaining: '只实际编译/渲染了 fireball；其余 64 条为 batch 深度（静态结构核对，未逐条 compile）。showcase 的 8 条是场景美术 recipe（tidewatch/diorama），不是预设文档列表的一部分。',
     }));
   }
@@ -916,7 +917,7 @@ function buildProjects(results) {
         samplePaths: ['README.md', 'Assets/SpriteGlow/Resources/SpriteGlow/Shaders/SpriteOutline.shader', 'Assets/SpriteGlow/Runtime/SpriteGlowEffect.cs', 'Assets/Materials/SpriteOutline.mat', 'Assets/Scenes/Demo.unity', 'Assets/Scenes/TestAnimation.unity', 'Assets/Animations/GlowAnimationTest.anim'],
         commands: ['node work/composition/scan/scan-refs-pixel.mjs --project sprite-glow --stats', 'git -C work/reference/sprite-glow rev-parse HEAD'],
       },
-      notes: 'Unity HDR 描边发光（MIT，2420★）：shader 只做 HDR outline，真实发光依赖 Bloom 后处理 + HDR 管线（README:7,14）。是 shader-lib 参考，不是代码特效库；5 条均 overall（单一 pass 入口）。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=20b61d978180372726963760cc8be9aa5d9aa16a。',
+      notes: 'Unity HDR 描边发光（MIT，2420★）：shader 只做 HDR outline，真实发光依赖 Bloom 后处理 + HDR 管线（README:7,14）。是 shader-lib 参考，不是代码特效库；5 条均 overall（单一 pass 入口）。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=20b61d978180372726963760cc8be9aa5d9aa16a。',
       remaining: '未能运行 Unity 渲染（无 Unity/URP/HDR）；UIExample/TilemapExample 的 SpriteGlow 用法未逐行核对（场景内未找到序列化 glow 参数）；Bloom 配置（Profiles/PostProcessing.asset、URP_PostProcessing.asset）只定位未读。',
     }));
   }
@@ -944,7 +945,7 @@ function buildProjects(results) {
           'node work/tmp/refs-pixel/probe-catalog.mjs work/tmp/composition/catalog-checkpoint.json references/pixelfx',
         ],
       },
-      notes: 'AGPL-3.0 本地优先像素工作室（Next.js + desktop + MCP）：VFX Studio 内置 244 个 pixelfx 特效，但它们是运行时依赖上游 pixelfx 的收录/再分发，不是本仓库改造的本土资产，故 disposition=duplicate、不建重复资产。规范映射规则：pixelforge-ai:<pixelfx id> ⇒ canonicalEffectId="pixelfx:<官方 pixelfx id>"（例如 pixelforge-ai:campfire → pixelfx:campfire；分类前缀如 moves/arrow-shot 原样保留）。依赖 pin 为 pixelfx a841596（0.3.0，完整 SHA a84159688af3ca37a4be05a0d422b94451b2e24e），与本研究 pixelfx 基线 5294518 的 id 集完全一致（244/244 overlap，独立 git show 核对）。AGPL：只参考思路/架构，不拷代码入库。catalog 3bdc81c 检查点 commit=4db32ed... 与本核查一致。',
+      notes: 'AGPL-3.0 本地优先像素工作室（Next.js + desktop + MCP）：VFX Studio 内置 244 个 pixelfx 特效，但它们是运行时依赖上游 pixelfx 的收录/再分发，不是本仓库改造的本土资产，故 disposition=duplicate、不建重复资产。规范映射规则：pixelforge-ai:<pixelfx id> ⇒ canonicalEffectId="pixelfx:<官方 pixelfx id>"（例如 pixelforge-ai:campfire → pixelfx:campfire；分类前缀如 moves/arrow-shot 原样保留）。依赖 pin 为 pixelfx a841596（0.3.0，完整 SHA a84159688af3ca37a4be05a0d422b94451b2e24e），与本研究 pixelfx 基线 5294518 的 id 集完全一致（244/244 overlap，独立 git show 核对）。AGPL：只参考思路/架构，不拷代码入库。最终交接检查点 2e40349 status=reference-only、commit=4db32ed4946c00b408ebb8d088d185f6f353be54、244 条 recommendedUse=duplicate，与本核查一致（历史核对点 3bdc81c）。',
       remaining: '按任务要求没有为 244 条建立重复资产，也没有逐条比对 a841596 与 5294518 的文件内容 diff（只核对 id 集与 catalog 声明）；未运行 AGPL 应用；pixelforge 自有的 244 目录/预览 UI 未展开盘点。',
     }));
   }
@@ -969,7 +970,7 @@ function buildProjects(results) {
         samplePaths: ['demo/project.godot', 'demo/main.tscn', 'demo/scripts/main.gd', 'demo/shaders/water.gdshader', 'demo/shaders/character.gdshader', 'demo/shaders/waterfall.gdshader', 'demo/shaders/reflection.gdshader', 'demo/shaders/occlusion.gdshader', 'demo/assets/water-parameters.json', 'docs/water-vfx-design.md'],
         commands: ['node work/composition/scan/scan-refs-pixel.mjs --project pixel-water-demo --stats', 'git -C work/reference/pixel-water-demo rev-parse HEAD'],
       },
-      notes: 'Godot 4 像素水 VFX demo（README 未声明项目级 LICENSE；素材由 ImageGen 生成、第三方组件各自许可）：480×320 最近邻放大，水面/瀑布/角色浸没/倒影/遮挡均为 canvas_item shader，158 项运行中参数。作者声称已在 Godot 4.7.2 Compatibility 渲染器实机验证（evidence/）。本会话无法本机运行 Godot，只做静态入口核实。catalog 3bdc81c 检查点为 blocked（commit null、effects 0），本研究独立核查；checkout commit=d7f625017342c70516c807d7d2530e4ff7aa4b13。',
+      notes: 'Godot 4 像素水 VFX demo（README 未声明项目级 LICENSE；素材由 ImageGen 生成、第三方组件各自许可）：480×320 最近邻放大，水面/瀑布/角色浸没/倒影/遮挡均为 canvas_item shader，158 项运行中参数。作者声称已在 Godot 4.7.2 Compatibility 渲染器实机验证（evidence/）。本会话无法本机运行 Godot，只做静态入口核实。独立核查时目录检查点（3bdc81c）为 blocked（commit null、effects 0）；最终交接检查点 2e40349 已收录，commit/ID 与本核查一致；checkout commit=d7f625017342c70516c807d7d2530e4ff7aa4b13。',
       remaining: '未运行（本机无 Godot 4.7.2），无本会话运行截图；158 项参数未逐项验证；occlusion/reflection 只读入口与设计文档，未逐行读 shader 全部实现；昼夜光照为跨 shader 全局状态，未单独验证。',
     }));
   }

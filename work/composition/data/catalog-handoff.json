@@ -2,9 +2,11 @@
   "schemaVersion": 1,
   "handoff": {
     "branch": "codex/fx-reference-intake",
-    "commit": "69f551c",
+    "commit": "2e403492cad79701eda908e253c237e26f9fbb94",
     "published": "2026-12-02",
-    "extractedFrom": "git show origin/codex/fx-reference-intake:catalog/references.json @ 69f551c",
+    "extractedFrom": "./work/tmp/composition/catalog-verified.json",
+    "projects": 47,
+    "effects": 1743,
     "note": "参考清单交接检查点的派生子集：只保留本研究交叉核对用到的项目/提交/特效 id/sourcePath/推荐用途。完整文件由盘点会话维护。"
   },
   "summary": {
@@ -38,11 +40,26 @@
       "pixelfx:moves/fireball-throw": true
     },
     "checkouts": {
+      "root": "work/reference",
       "references": 46,
-      "usable": 45,
-      "blocked": 1,
-      "fullShallow": 43,
-      "sparseFallback": 2
+      "usable": 46,
+      "blocked": 0,
+      "fullShallow": 42,
+      "sparseFallback": 3,
+      "fullHistory": 1,
+      "external": {
+        "total": 45,
+        "usable": 45,
+        "fullShallow": 42,
+        "sparseFallback": 3
+      },
+      "upstream": {
+        "root": "references/pixelfx",
+        "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+        "mode": "full-history",
+        "shallow": false,
+        "verified": true
+      }
     }
   },
   "projects": [
