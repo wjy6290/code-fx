@@ -14,6 +14,11 @@
 style/canvas2d/
 ├─ renderer.js               零依赖 Canvas2D 小渲染器（498 行）：DPR/平滑/混合/图元/粒子/palette/统计
 ├─ effects/ember-slash.js    第一条样板特效：剑光斩击「Ember Slash」（405 行，1.45s，60fps 可播放、可 seek）
+├─ effects/lightning-strike.js  第二条样板：雷击「Lightning Strike」（3s，一次性，检查点已交付）
+├─ effects/fireball-throw.js    第三条样板：火球投掷「Fireball Throw」（3.8s，一次性）
+├─ catalog.js                画廊适配入口：命名数组 entries，create({canvas,seed,palette}) → {render(t),dispose()}
+├─ preview.html              三个特效的独立预览 + 页面自检 + 紧循环 bench（单页、无构建）
+├─ verify.mjs                可重复浏览器验证入口（Node + CDP，零依赖；关键帧 PNG / 报告 / perf）
 ├─ demo.html                 演示 + 自检 + 像素并排对照页（561 行，单页、无构建）
 ├─ serve.mjs                 静态服务器（36 行，零依赖，服务仓库根目录）
 ├─ pixel-core/               像素线内核对 demo 的只读副本（MIT，见该目录 README）
@@ -51,6 +56,27 @@ node style/canvas2d/serve.mjs          # 默认 8124；也可以用别的端口�
 
 并排对比的时间不是简单按归一化进度对齐，而是按**关键时刻对齐**：卡通命中 0.46s ↔ 千剑归宗巨剑落地 1.14s
 （见 `ember-slash.js` 的 `meta.marks` 与 `thousand-swords.js`），两边才能在同一「动作时刻」比较。
+
+### 两个新特效的独立预览 / 验证（2026-12-02 新增，分支 `codex/fx-cartoon-effects`）
+
+```bash
+node style/canvas2d/serve.mjs          # 默认 8124（服务仓库根目录）
+# 独立预览：特效可切换、播放/暂停/重播/拖时间轴定位、换 seed、换配色、显示锚点
+#   http://127.0.0.1:8124/style/canvas2d/preview.html
+#   http://127.0.0.1:8124/style/canvas2d/preview.html?fx=canvas2d%3Alightning-strike&t=0.78&play=0&anchors=1
+#   http://127.0.0.1:8124/style/canvas2d/preview.html?fx=canvas2d%3Afireball-throw&t=1.43&play=0&anchors=1
+node style/canvas2d/verify.mjs --only lightning --cdp-port 9333   # 可重复浏览器验证（雷击）
+node style/canvas2d/verify.mjs --only fireball --cdp-port 9333    # 可重复浏览器验证（火球）
+node style/canvas2d/verify.mjs --cdp-port 9333                    # 两项 + Ember Slash 回归全量
+```
+
+`preview.html` URL 参数：`fx`（特效 id）、`t`（冻结秒数）、`seed`、`palette`（`volt`/`ember`/`frost`/`toxic`）、
+`play=0`、`bg=0`、`anchors=1`、`loop=1`、`w`/`h`（改宿主画布尺寸，测缩放）。
+
+`verify.mjs` 的工作方式：Node 侧先 import `catalog.js` 校验注册字段；再起静态服务器 + headless Chrome（可复用已开
+CDP 端口），在 `preview.html` 里跑页面自检（确定性/seek/重播/换 seed/换色/空帧/缩放/反复创建释放/JS 错误），
+独立复算关键帧指标，保存关键帧 PNG + `report.json` + 960×540 紧循环 bench（shadowBlur 开/关）与逐阶段耗时，
+最后回访 `demo.html` 确认 Ember Slash 未被破坏。证据全部在 gitignore 的 `work/tmp/canvas2d-fx-verify/`。
 
 ## 截图（均为页面实拍，无后期合成）
 
@@ -164,6 +190,143 @@ export function create(o = {}) {
 | 换 seed 输出不同 | 帧哈希不同 |
 
 截图里可见 `● 无 JS 错误 · 自检 4/4 PASS`；有 JS 异常会红字列出并计入顶部状态。
+
+## 新增样板：雷击 / 火球投掷（`style/canvas2d/**`，2026-12-02）
+
+### 上游出处与本轮范围
+
+| 项 | 内容 |
+|---|---|
+| 上游仓库 | [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx)（MIT） |
+| 实际读取提交 | `5294518ce7c72e48b6100a744596e0acf57f2826`（2026-11-12） |
+| 参考源码 | 雷击：`src/fx/lightning/lightning-strike.js` + `src/fx/lightning/_lib.js`；火球：`src/fx/moves/fireball-throw.js` + `src/fx/fire/fireball.js` + `src/fx/arcane/spell-charge.js` + `src/fx/explosions/small-explosion.js` |
+| 本机来源 | 主仓库 gitignored 的 `work/pixelfx-sandbox/src/fx/`（`references/pixelfx` 的副本）；独立 worktree 里用 `node tools/setup.mjs` 可再生 |
+| 复刻范围 | 只复刻「纯视觉特效」：阶段划分、空间锚点、节奏、配色语言。上游 `act` 层的角色动作/受击/击退/皮肤状态由宿主负责；上游的像素缓冲/逐点 stamp/1px 抖动全部丢弃，改用本目录 `renderer.js` 的路径、渐变、轮廓、加色、粒子重画。 |
+
+- 两项目标都是**一次性特效**（`loop: false`），透明背景，背景由宿主绘制；特效本身不画背景。
+- 沿用 `ember-slash.js` 的契约（`meta` + `create(o) → { duration, draw(r,t) }`），并新增画廊适配入口 `catalog.js`（见下）。
+- 与像素线共享的上层约定：`seed` / `palette`（hex ramp）/ `duration` / `marks` / `<style>/<category>/<name>` id。
+
+### 画廊适配入口（`catalog.js`）
+
+```js
+import { entries } from "./catalog.js";
+const inst = entries[0].create({ canvas, seed: 20261203, palette: "volt" });
+inst.render(0.78);   // 宿主传入的 canvas 上渲染该时点；每次先清上一帧
+inst.dispose();      // 释放该实例（幂等）；不销毁宿主 canvas
+```
+
+- `entries` 两条：`canvas2d:lightning-strike`（category `lightning`，reference `pixelfx:lightning/lightning-strike`）、
+  `canvas2d:fireball-throw`（category `moves`，reference `pixelfx:moves/fireball-throw`）；字段
+  `{id,name,category,duration,loop,size,origin,tags,referenceEffectId,create}`，另带可选 `marks`/`anchors`/`defaultSeed`/`palettes` 元数据。
+- `create({ canvas, seed, palette })`：浏览器对象与渲染资源在创建时才初始化；`palette` 支持预设名（`volt|ember|frost|toxic`）、
+  主色 hex 数组、或 `{main,accent}`；不传用各特效默认 seed/配色。宿主 canvas 尺寸由调用方决定（适配器等比适配；新建 300×150
+  默认画布会按设计尺寸 960×540 初始化），适配器不改宿主 CSS 布局。
+- `render(t)` 是 `t` 的纯函数：同 seed/时间一致，任意 seek/倒序跳转一致，`t<0 || t>=duration` 输出透明空帧；
+  `dispose()` 幂等，释放后 `render` 不再绘制。该模块 Node 侧可直接 import（顶层不碰 DOM），供画廊构建做静态注册。
+
+### 雷击 `canvas2d:lightning-strike`（3.0s）
+
+| 时间 | 阶段 | 内容 / 锚点 |
+|---|---|---|
+| 0–0.22s | 法印预兆 | 地面目标法印从顶部两侧扫出点亮；虚线环慢转、十字刻度、内环、符心脉冲、地面光池 |
+| 0–0.76s | 充能 | `charge=(t/0.76)^1.5`；法印升起细碎静电弧（随充能增密） |
+| 0.46–0.76s | 顶部先导 | 主干分 9 段从顶部下探；最新段更亮带小分叉；0.62s 起法印向上爬出流光迎接；背景轻微压暗 |
+| **0.76s** | **主闪击** | 预生成锯齿主干 + 2 层分叉：暗描边剪影 → 加色光晕 → 饱和色带 → 白热芯 → 沿线光晕点；落点白闪 + 卡通星爆 + 放射线 + 压扁冲击环 + 火花/余烬/碎屑/灰尘 + 7 个烟团 + 短促全屏闪 |
+| **1.04s / 1.26s** | **两次复闪** | k=0.8/0.55，漂移变体形状，复闪前 0.06s 通道电光下窜；冲击星/环/放射线按比例缩小、无全屏闪；每次重跑地纹电弧 |
+| 0.76–1.11s | 地纹 | 6 主枝 + 子枝的 Lichtenberg 地纹沿压扁地面椭圆生长（front=130·easeOutCubic），尖端发白、冷却变焦紫 |
+| 1.51–2.26s | 通道崩解 | 主干从顶部向下逐段消失（每段时刻由 seed 决定），崩解处飘光点；焦痕白热中心冷却 |
+| 2.30–2.98s | 淡出 | 整体淡出，3.0s 完全空帧 |
+
+- 空间锚点（设计画布像素）：**落点 = 地面法印中心 = 地纹/电弧扩散中心 = `origin` = (480,430)**；先导入点 `boltTop` = (480,30)；
+  地纹水平半径 `crackReach` = 130。`preview.html?anchors=1` 可叠加十字准星核对。
+- 与上游一致：总长 3s、0.48s 先导、0.76/1.04/1.26 三次闪击（30fps 亮度闪烁表）、1.51s 崩解起点、2.3s fade 起点。
+- 与上游差异：上游 30fps 像素点绘 + `act` 角色下劈/受击；本实现 60fps 连续 Canvas2D、无角色、透明层。**不使用 `ctx.shadowBlur`**
+  （实测 headless Chrome 对 shadowBlur 的光栅化跨 canvas 实例存在亚像素噪声，会破坏「同 seed/t 一致 / 任意 seek 一致」硬契约；
+  光晕全部走 `r.glow` 缓存贴图 + 多层加色描边，桌面 `draw` 均值仍 ≤0.8ms）。
+
+### 火球投掷 `canvas2d:fireball-throw`（3.8s）
+
+> 上游 `moves/fireball-throw` 是 chain：0.08s 开始蓄力（`spell-charge`）→ 0.95s `THROW` 发射 → `fireball` 飞 0.46s →
+> 1.41s `HIT`（`small-explosion`，视觉爆炸 5.4s）→ 角色 act 在 HIT+5.4s 结束。本轮交付纯视觉，压缩去掉角色恢复尾段。
+
+| 时间 | 阶段 | 内容 / 锚点 |
+|---|---|---|
+| 0–0.08s | 预兆 | 手部微光（上游 charge cue 从 0.08s 开始） |
+| 0.08–0.95s | 蓄力 | 手部锚点 (252,330)：火星螺旋吸入、收缩环、光球膨胀、电弧、蓄满前压缩/回拉（anticipation） |
+| **0.95s** | **发射** | 手部爆发环/火星，火球从手部锚点出发 |
+| 0.95–1.41s | 飞行 | 0.46s 沿可读抛物线飞向目标；火球主体（暗描边 + 分层色带 + 白热芯 + 旋转火舌）、火焰尾迹、余烬 |
+| **1.41s** | **命中** | 爆发中心 = 目标命中锚点 (720,352)：白闪 + 卡通冲击星 + 冲击环 + 放射线 + 火球爆燃 + 震动 |
+| 1.41–3.25s | 余波 | 火焰冷却成烟、烟团上飘扩散、火星/余烬下落闪烁、残焰衰减、地面余温 |
+| 3.25–3.78s | 淡出 | 整体淡出，3.8s 完全空帧 |
+
+- 空间锚点：**手部发射锚点 `hand` = `origin` = (252,330)**；**目标命中锚点 `target` = (720,352) = 飞行末端 = 爆发中心**（连贯）；
+  另记 `casterFoot` = (252,430) 供宿主摆放。
+- 时间映射（与上游参考的差异，依据：去掉 `act` 的角色动作/受击/恢复，只保留视觉）：
+  - 0–1.41s：与上游 **1:1 一致**（0.08 蓄力 / 0.95 发射 / 1.41 命中，共同节点与像素线相同）。
+  - 参考 1.41–6.81s（5.4s，含 `small-explosion` 视觉尾 + `act` 的 FLINCH/恢复 key：HIT+0.7/1.4/2.1/5.4）→ 本实现 1.41–3.8s（2.39s，约 ×0.443 压缩）。
+  - 保留的视觉节拍：1.41–1.7 白闪/冲击环、1.41–2.4 火球爆燃转烟、1.4–2.6 火星/余烬、2.4–3.5 烟散；丢弃角色受击/击退/站位恢复。
+  - 因此与像素线做「同一技能」并排时，0.95/1.41 可直接对轴；1.41 之后本实现按自身 `duration` 收尾（循环/单次结束由宿主调度）。
+
+### 新特效的验证入口与检查项
+
+```bash
+node style/canvas2d/verify.mjs --cdp-port 9333    # 全量（两项 + Ember 回归）
+```
+
+检查项（页面自检 + 独立复算，固定的 seed/时间点/阈值）：
+
+| 检查 | 口径 |
+|---|---|
+| 关键帧起手/预兆、主闪/命中、收尾 | 固定 seed 渲染关键帧，非空且质心/落点锚点 ± 像素阈值内 |
+| 同 seed / 同时间一致 | 两次独立 canvas 实例渲染，差异像素 ≤0.05% 且最大通道差 ≤16/255（浏览器 GPU AA 噪声容差） |
+| 任意跳转 / 倒序 seek | 顺序渲染一组关键帧后再倒序渲染，逐对按同一容差比较 |
+| 重播 | 重建实例渲染同一时刻，与首帧容差一致 |
+| 换 seed | 在含随机元素的阶段（雷击 0.95s、火球 1.75s）哈希不同且都非空 |
+| 换配色 | 主帧换 `frost` 后哈希不同且非空（两项都支持自定义 palette） |
+| 超时长空帧 | `t=duration`、`duration+0.5`、`-0.5` 不透明像素 = 0 |
+| 窗口缩放 | 480×270 / 1440×810 可渲染；回 960×540 与快照容差一致 |
+| 实例反复创建释放 | 20 轮 create/render/dispose（dispose 调两次），释放后画布为空、dispose 后 render 不画不抛 |
+| 控制台错误 | 页面 `error`/`unhandledrejection` + CDP Runtime/Log 错误 = 0 |
+| 现有 Ember Slash 回归 | 回访 `demo.html`，页面自检 4/4 PASS、无 JS 错误 |
+
+#### 第一检查点实测（雷击，2026-12-02，Chrome 158.0.8127.89 headless / Windows / dpr=1）
+
+命令：`node style/canvas2d/verify.mjs --only lightning --cdp-port 9333` → **PASS**（页面自检 40/40，失败 0）。
+关键帧证据（960×540，背景合成为可读版；再生于 `work/tmp/canvas2d-fx-verify/lightning-strike/`）：
+
+| 帧 | 时间 | 内容 | 不透明像素 |
+|---|---|---|---|
+| `00-omen-t0.4.png` | 0.40s | 地面法印充能（质心 479,428 ≈ 落点 480,430） | 28,164 |
+| `01-leader-t0.66.png` | 0.66s | 顶部先导下探 + 法印上行流光 | 453,578 |
+| `02-main-t0.78.png` | 0.78s | 主闪击：主闪 + 卡通星爆 + 冲击环（首帧全屏闪） | 518,400 |
+| `03-reflash-t1.06.png` | 1.06s | 第一次复闪（明显弱于主闪） | 92,031 |
+| `04-decay-t1.9.png` | 1.90s | 通道冷却崩解 + 地纹/焦痕（质心 470,398） | 23,303 |
+| `05-end-t3.png` | 3.00s | 到达时长：透明空帧 | 0 |
+
+性能（同一命令的 960×540 紧循环 bench ×150，dpr=1，不含背景；Chrome 158 headless / Windows）：
+
+| 状态 | avg（多次运行） | p90 | max |
+|---|---|---|---|
+| 默认（本特效不使用 `ctx.shadowBlur`，shadow 开/关等价） | **0.45–0.76 ms** | 0.9–2.1 ms | 2.6–6.8 ms |
+| `renderer.create({shadow:false})` | 0.44–0.72 ms | 0.9–2.1 ms | 2.6–6.8 ms |
+
+逐阶段固定时点紧循环（×100，shadow 默认开）：
+
+| 阶段 | t | avg | p90 / max |
+|---|---|---|---|
+| 法印预兆 | 0.40s | 0.159 ms | 0.2 / 0.5 ms |
+| 先导下落 | 0.66s | 0.253 ms | 0.3 / 2.0 ms |
+| 主闪击 | 0.78s | 0.616 ms | 0.8 / 3.3 ms |
+| **复闪（最重）** | 1.06s | **1.123 ms** | 1.3 / 3.5 ms |
+| 衰减 | 1.90s | 0.339 ms | 0.4 / 1.3 ms |
+
+- 结论：均值约为 60fps 预算（16.7ms）的 **3–7%**；最重阶段是 **1.06s 复闪帧**（地纹 + 电弧 + 复闪火花 + 冲击星/环叠层最多），
+  avg 1.12ms；主闪首帧因为短促全屏闪与卡通星爆也偏高（0.62ms）。bench 的 p90/max 尖峰主要来自 headless 环境的计时抖动
+  （GC/合成器），不是逐帧常态。处理方式：粒子总量 ≤400、光晕全部走缓存贴图（`r.glow`）+ 多层加色描边、不使用 `shadowBlur`；
+  若宿主对单帧尖峰敏感，可关掉全屏闪/首击粒子（后续可做低配 profile）。
+- 测试浏览器/口径：Chrome 158.0.8127.89 headless（CDP 驱动）、Windows、画布 960×540、dpr=1、每帧 clear 后紧循环；
+  跨机器请比 avg，不要比 headless 的 rAF fps。
 
 ## 已知局限
 
