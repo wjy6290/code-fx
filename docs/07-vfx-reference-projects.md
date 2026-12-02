@@ -422,6 +422,18 @@ node tools/setup.mjs                 # 需要时先准备 pixelfx 沙箱
 node tools/apply-patches.mjs --check
 ```
 
+### 11.1 本轮验收实测（2026-12-02）
+
+| 检查 | 命令 | 结果 |
+|---|---|---|
+| 清单数量 | `node tools/fetch-references.mjs --list` | 46 references（含上游 pixelfx） |
+| 固定 SHA 核对（已有检出） | `--pinned` 对 45 个可用检出逐一执行 | 45/45 pinned，HEAD 与 remote 均与目录一致 |
+| 另一设备重现（只拉所需 3 项） | `node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out work/tmp/device-repro` | 3/3，HEAD = `5294518…` / `692db65…` / `7636ee6…` |
+| `--out` Windows 绝对+空格+中文路径 | `--only canvas-confetti --pinned --out "%TEMP%\code-fx ref test\绝对 路径 final"` | 克隆成功，HEAD = `20eebad…` |
+| 沙箱与补丁 | `node tools/setup.mjs`；`node tools/apply-patches.mjs --check` | 沙箱就绪；补丁 2/2 already in place（exit 0） |
+| 目录结构 / 唯一键 / 必填 / 枚举 / sourcePath / 统计 | `work/tmp/validate-catalog.mjs`（开发期脚本，已忽略） | OK；唯一 warning 是 pixel-water-demo 本地检出网络阻塞（官方 SHA + raw 证据已核） |
+| §11 的 4 条 `node -e` 校验命令 | 逐条复制运行 | 1) 47/1743，两条连接键存在；2) `OK`；3) `OK`；4) `jeff {wuxia:11,heavy:4,fireworks:16}`、`codex packs {game:64,ultimate:28,mass:10,scale:12,twist:12,armory:12}` |
+
 ## 12. 许可提醒
 
 - **MIT / Apache-2.0 / ISC / Zlib / CC0**：可安全参考、复用、二次开发（保留版权声明）。
