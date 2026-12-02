@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>code-fx · WebGL2 写实特效线 · 独立预览</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #05060b;
+    --panel: #0b0e17;
+    --panel-2: #0e1220;
+    --line: #1d2333;
+    --line-2: #283149;
+    --text: #c9cfe2;
+    --dim: #65708c;
+    --dim-2: #8f9ab8;
+    --bright: #eef2ff;
+    --accent: #6ea8ff;
+    --accent-2: #9fc2ff;
+    --ok: #74e2a0;
+    --warn: #ffcf8a;
+    --bad: #ff7a7a;
+    --mono: Consolas, "Cascadia Mono", "SFMono-Regular", "Courier New", "Microsoft YaHei UI", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { height: 100%; }
+  body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px 12px;
+  }
+  code, pre, .mono { font-family: var(--mono); }
+  button, input, select {
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--text);
+    background: #0d111d;
+    border: 1px solid var(--line-2);
+    border-radius: 6px;
+  }
+  button {
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
+  }
+  button:hover:not(:disabled) { background: #161d2d; border-color: #3a476a; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { color: #dbe7ff; background: #101a30; border-color: #365a9c; }
+  input, select { padding: 3px 6px; }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 1px solid var(--accent); outline-offset: 1px;
+  }
+  input[type="range"] { padding: 0; accent-color: #ff9a3c; background: transparent; border: 0; height: 18px; }
+  select { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* ---------- header ---------- */
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: .02em; color: var(--bright); }
+  h1 span { font-weight: 400; color: var(--accent-2); }
+  #sub { margin: 2px 0 0; font-size: 10.5px; color: var(--dim); }
+  #sub code { color: var(--dim-2); }
+  .topRight { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  #flags { font-size: 10px; color: var(--dim); white-space: nowrap; }
+  .pill {
+    font-size: 10.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--dim-2);
+    white-space: nowrap;
+  }
+  .pill[data-state="ready"], .pill[data-state="frozen"] { color: var(--ok); border-color: #1e5b3c; background: #07160e; }
+  .pill[data-state="playing"] { color: var(--accent-2); border-color: #27406e; background: #0a1224; }
+  .pill[data-state="paused"] { color: var(--warn); border-color: #5c4517; background: #171006; }
+  .pill[data-state="error"] { color: var(--bad); border-color: #5c1f25; background: #180a0c; }
+
+  /* ---------- layout ---------- */
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 960px) 344px;
+    gap: 12px;
+    justify-content: center;
+    align-content: start;
+    flex: 1;
+    min-height: 0;
+  }
+  .stage { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 5px 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { color: var(--dim-2); }
+  .tab.on { color: #e3ecff; background: #101a30; border-color: #3d64aa; }
+  .field { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--dim); }
+  #seed { width: 78px; }
+  #palette { max-width: 132px; }
+  .grow { flex: 1 1 12px; }
+  .hint { font-size: 10px; color: #566079; text-align: right; }
+
+  /* ---------- canvas ---------- */
+  .canvasWrap {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    background: #020308;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #000 inset;
+  }
+  #fx { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #020308; }
+  .badge {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    max-width: 72%;
+    font-size: 10px;
+    color: #a9bce4;
+    background: #05070dcc;
+    border: 1px solid #243052;
+    border-radius: 5px;
+    padding: 2px 7px;
+    pointer-events: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lostBanner {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #ffd08a;
+    background: #22170acc;
+    border: 1px solid #6b4b1a;
+    border-radius: 5px;
+    padding: 3px 10px;
+  }
+  .overlayError {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 22px;
+    text-align: center;
+    background: #05060bdd;
+  }
+  .overlayError .oeCode { font-size: 16px; font-weight: 700; color: var(--bad); letter-spacing: .03em; }
+  .overlayError .oeMsg { max-width: 620px; font-size: 11.5px; line-height: 1.6; color: #e3b9b9; }
+  .overlayError .oeHint { font-size: 10px; color: var(--dim); }
+
+  /* ---------- timeline ---------- */
+  .timeline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  #play { min-width: 58px; }
+  #replay { min-width: 46px; }
+  #loop { min-width: 46px; }
+  #scrub { flex: 1 1 120px; min-width: 90px; }
+  .time { min-width: 176px; text-align: right; font-size: 11px; color: var(--accent-2); white-space: nowrap; }
+
+  /* ---------- side cards ---------- */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 11px 9px;
+  }
+  .card h2 {
+    margin: 0 0 5px;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--dim-2);
+  }
+  .card h2 small { font-weight: 400; letter-spacing: 0; text-transform: none; color: #566079; }
+  .rows { display: flex; flex-direction: column; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 1px 0; font-size: 10.5px; }
+  .row > span { color: var(--dim); white-space: nowrap; flex: 0 0 auto; }
+  .row > b { min-width: 0; font-weight: 600; color: var(--accent-2); text-align: right; }
+  .row > b.ellipsis { max-width: 208px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 10px; color: #a7c4f2; }
+  .note { margin-top: 5px; font-size: 10px; line-height: 1.5; color: #566079; }
+  .note.bad { color: #ff9a9a; }
+  .note.ok { color: #7fc79b; }
+  .btnRow { display: flex; gap: 7px; flex-wrap: wrap; }
+  .errBox {
+    border: 1px solid #5c1f25;
+    border-radius: 6px;
+    background: #140a0d;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .errHead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .errCode { font-size: 12px; font-weight: 700; color: var(--bad); letter-spacing: .02em; }
+  .errSource { font-size: 9.5px; color: #8a5b5b; }
+  .errMsg { margin-top: 3px; font-size: 10.5px; line-height: 1.5; color: #e7c9c9; }
+  .errDetail {
+    margin: 5px 0 0;
+    max-height: 72px;
+    overflow: auto;
+    font-size: 9.5px;
+    line-height: 1.45;
+    color: #b98f8f;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .log {
+    max-height: 64px;
+    overflow: auto;
+    font-size: 9.5px;
+    line-height: 1.5;
+    color: #71809f;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  #errCount { color: var(--bad); }
+
+  .foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; font-size: 9.5px; color: #4c556d; }
+  .foot code { color: #66738f; }
+
+  @media (max-width: 1120px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+    .side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  @media (max-width: 720px) {
+    .side { grid-template-columns: minmax(0, 1fr); }
+    .time { min-width: 0; }
+  }
+</style>
+</head>
+<body data-fx-state="loading">
+  <header class="top">
+    <div class="titles">
+      <h1>code-fx · WebGL2 写实特效线 <span>· 独立预览</span></h1>
+      <p id="sub">单 canvas · 懒创建 / dispose 切换 · 纯函数 seek · 性能 HUD · <code>?frozen=1&amp;t=…</code> 供截图脚本稳定驱动</p>
+    </div>
+    <div class="topRight">
+      <span id="flags" class="mono">…</span>
+      <span id="status" class="pill mono" data-state="loading">LOADING…</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="toolbar">
+        <div id="effectTabs" class="tabs" role="tablist" aria-label="特效"></div>
+        <label class="field">seed <input id="seed" class="mono" type="number" step="1" value="5" inputmode="numeric" aria-label="seed"></label>
+        <button id="seedRand" type="button" title="随机 seed">换 seed</button>
+        <label class="field">palette
+          <select id="palette" class="mono" aria-label="调色板"><option value="">默认</option></select>
+        </label>
+        <span class="grow"></span>
+        <span class="hint">空格 播放/暂停 · R 重播 · ←/→ ±0.05s（Shift ±0.25s）</span>
+      </div>
+
+      <div class="canvasWrap" id="canvasWrap">
+        <canvas id="fx" width="960" height="540" aria-label="WebGL2 预览画布"></canvas>
+        <div class="badge mono" id="canvasBadge">canvas 960×540</div>
+        <div class="lostBanner mono" id="lostBanner" hidden>上下文已丢失 · render() 返回 false，等待恢复…</div>
+        <div class="overlayError" id="canvasError" hidden>
+          <div class="oeCode mono" id="canvasErrorCode">error</div>
+          <div class="oeMsg" id="canvasErrorMessage">…</div>
+          <div class="oeHint">详细 code / message / detail 见右侧「错误 / 事件」卡片</div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <button id="play" type="button" class="on" title="空格：播放/暂停">暂停</button>
+        <button id="replay" type="button" title="R：从 0 重播">重播</button>
+        <button id="loop" type="button" class="on" title="循环播放">循环</button>
+        <input id="scrub" type="range" min="0" max="3" step="0.001" value="0" aria-label="时间定位">
+        <span id="time" class="mono time">t = 0.000 / 3.000 s</span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>运行状态 <small>inst.status()</small></h2>
+        <div class="rows">
+          <div class="row"><span>effect</span><b id="st-effect">—</b></div>
+          <div class="row"><span>seed / palette</span><b id="st-seed">—</b></div>
+          <div class="row"><span>时间 t / duration</span><b id="st-time">—</b></div>
+          <div class="row"><span>WebGL2 / HDR / timer</span><b id="st-caps">—</b></div>
+          <div class="row"><span>GPU renderer</span><b id="st-renderer" class="ellipsis">—</b></div>
+          <div class="row"><span>glVersion</span><b id="st-glversion" class="ellipsis">—</b></div>
+          <div class="row"><span>画布像素 / CSS</span><b id="st-canvas">—</b></div>
+          <div class="row"><span>context lost / recovered</span><b id="st-context">—</b></div>
+          <div class="row"><span>引擎帧数 / 上帧提交</span><b id="st-frames">—</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>性能 <small>perf()</small></h2>
+        <div class="rows">
+          <div class="row"><span>CPU 提交 median / p95</span><b id="perf-cpu">—</b></div>
+          <div class="row"><span>rAF 间隔 median / p95</span><b id="perf-raf">—</b></div>
+          <div class="row"><span>GPU timer median / p95</span><b id="perf-gpu">—</b></div>
+          <div class="row"><span>GPU 有效 / 总 · disjoint</span><b id="perf-gpu-samples">—</b></div>
+        </div>
+        <div class="note" id="perf-note">…</div>
+        <div class="note bad" id="perf-gpu-reason" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>上下文调试 <small>WEBGL_lose_context</small></h2>
+        <div class="btnRow">
+          <button id="loseCtx" type="button">丢失上下文</button>
+          <button id="restoreCtx" type="button">恢复上下文</button>
+        </div>
+        <div class="note" id="ctx-note">…</div>
+      </section>
+
+      <section class="card">
+        <h2>错误 / 事件 <small><span id="errCount">0</span> error</small></h2>
+        <div id="fx-error" class="errBox" hidden>
+          <div class="errHead">
+            <span class="errCode mono" id="fx-error-code">—</span>
+            <span class="errSource mono" id="fx-error-source"></span>
+          </div>
+          <div class="errMsg" id="fx-error-message">—</div>
+          <pre class="errDetail mono" id="fx-error-detail"></pre>
+        </div>
+        <div class="log mono" id="eventLog">（无）</div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>serve: <code>node style/webgl2/serve.mjs</code> → <code>http://127.0.0.1:8125/style/webgl2/preview.html</code></span>
+    <span>URL 参数：<code>effect</code> / <code>t</code> / <code>seed</code> / <code>palette</code> / <code>frozen=1</code> / <code>nogl=1</code> / <code>ldr=1</code> / <code>notimer=1</code></span>
+  </footer>
+
+  <script type="module" src="./preview/preview.js"></script>
+</body>
+</html>
