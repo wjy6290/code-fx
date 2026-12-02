@@ -139,7 +139,7 @@ export function start(runtime) {
       media.appendChild(el("div", "media-name", e.name));
       media.appendChild(el("div", "media-badge", e.preview === "link" ? "官方链接 ↗" : "仅索引"));
       thumb.appendChild(media);
-      if (e.previewUrl) media.addEventListener("click", (ev) => { ev.stopPropagation(); openExternal(e.previewUrl); });
+      if (e.preview === "link" && e.previewUrl) media.addEventListener("click", (ev) => { ev.stopPropagation(); openExternal(e.previewUrl); });
     }
     card.prog = el("div", "prog");
     thumb.appendChild(card.prog);
@@ -492,7 +492,7 @@ export function start(runtime) {
     const project = data.projects.find((p) => p.id === e.projectId);
     if (project && project.repo) links.appendChild(linkButton("项目仓库", project.repo));
     if (e.sourceUrl) links.appendChild(linkButton("固定版本源码", e.sourceUrl));
-    if (e.previewUrl) links.appendChild(linkButton("官方预览", e.previewUrl));
+    if (e.preview === "link" && e.previewUrl) links.appendChild(linkButton("官方预览", e.previewUrl));
     if (project && project.licenseUrl) links.appendChild(linkButton("许可证", project.licenseUrl));
     else if (project && project.repo) links.appendChild(linkButton("许可证", project.repo));
     // seed / replay / compare
@@ -533,9 +533,11 @@ export function start(runtime) {
         ? "该条目没有接入实时/离线播放，按目录提供官方预览入口（由用户主动打开）。"
         : "该条目只有固定版本的源码/资料索引，没有可直接分发的预览。"));
       if (e.adaptation && e.adaptation.recommendedUse === "offline-preview") {
-        placeholder.appendChild(el("div", "ph-text", "目录建议以离线预览帧分发；本轮尚未为该来源烘焙帧，故提供官方链接/源码索引。"));
+        placeholder.appendChild(el("div", "ph-text", e.preview === "link"
+          ? "目录建议以离线预览帧分发；本轮尚未为该来源烘焙帧，暂提供官方预览链接。"
+          : "目录建议以离线预览帧分发；本轮尚未为该来源烘焙帧，也没有可用的官方预览链接，因此仅提供固定版本源码索引。"));
       }
-      if (e.previewUrl) {
+      if (e.preview === "link" && e.previewUrl) {
         const b = el("button", "primary", "打开官方预览 ↗");
         b.addEventListener("click", () => openExternal(e.previewUrl));
         placeholder.appendChild(b);
@@ -839,9 +841,12 @@ export function start(runtime) {
     return a;
   }
   function openExternal(url) {
-    // External links are only ever opened by an explicit user action.
-    if (!url) return;
-    window.open(url, "_blank", "noopener,noreferrer");
+    // External links are only ever opened by an explicit user action, and only for real HTTP(S) addresses.
+    if (typeof url !== "string" || !url.trim()) return;
+    let parsed;
+    try { parsed = new URL(url); } catch { return; }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return;
+    window.open(parsed.href, "_blank", "noopener,noreferrer");
   }
 
   // --------------------------------------------------------------- filter UI

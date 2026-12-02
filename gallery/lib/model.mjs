@@ -7,6 +7,34 @@ export const PREVIEW_MODES = ["live", "offline", "link", "index"];
 export const PREVIEW_CN = { live: "实时播放", offline: "离线预览", link: "官方链接", index: "仅索引" };
 export const PROJECT_STATUS = ["available", "reference-only", "blocked"];
 
+// A `link` preview must point at a real, user-openable HTTP(S) address. Empty strings, category pages
+// without a value, local paths, ftp:/javascript: and malformed strings are not links; they fall back to index.
+export function validHttpUrl(value) {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+// Single source of truth for the final preview mode. Precedence:
+//   1. an already wired player stays live;
+//   2. baked offline frames stay offline (even when an official URL exists);
+//   3. catalogue-only "index-only"/duplicate records stay index (source index / canonical duplicate);
+//   4. everything else is a link only with a valid HTTP(S) previewUrl, otherwise index.
+// `recommendedUse` is kept in adaptation data as the catalogue's future-integration suggestion; it does not
+// overwrite the final mode when the usable resource is missing.
+export function decidePreviewMode({ hasLivePlayer = false, hasOfflineFrames = false, recommendedUse = "adapt", previewUrl = null, duplicate = false } = {}) {
+  if (hasLivePlayer) return "live";
+  if (hasOfflineFrames) return "offline";
+  if (duplicate || recommendedUse === "duplicate" || recommendedUse === "index-only") return "index";
+  return validHttpUrl(previewUrl) ? "link" : "index";
+}
+
 // Gallery categories: the 21 pixelfx categories keep their names; external sources map into these or add
 // one of the extra buckets below through an explicit category in the catalog/adapter.
 export const CATEGORY_CN = {

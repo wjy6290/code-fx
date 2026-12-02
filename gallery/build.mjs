@@ -25,7 +25,7 @@ import * as esbuild from "esbuild";
 
 import {
   CATEGORY_CN, PREVIEW_CN, PROJECT_LABELS, STYLE_CN, STYLES, BASE_CATEGORIES,
-  buildVariantGroups, computeCounts, decorateEffect, manifestEffect, normalizeEffect, validateGallery, uid,
+  buildVariantGroups, computeCounts, decidePreviewMode, decorateEffect, manifestEffect, normalizeEffect, validateGallery, validHttpUrl, uid,
 } from "./lib/model.mjs";
 import { readCatalog } from "./lib/catalog.mjs";
 
@@ -382,9 +382,7 @@ jeffSource.entries.forEach((entry, index) => {
 // 3d. Pixel VFX Codex: offline previews for baked entries, official link / source index for the rest
 const offlineAssets = {};
 for (const entry of codexSource.entries) {
-  let preview = "index";
-  if (entry.offline) preview = "offline";
-  else if (entry.previewUrl) preview = "link";
+  const preview = decidePreviewMode({ hasOfflineFrames: !!entry.offline, recommendedUse: "adapt", previewUrl: entry.previewUrl });
   const e = normalizeEffect({
     projectId: "pixel-vfx-codex",
     sourceId: entry.sourceId,
@@ -424,11 +422,10 @@ for (const proj of catalog.projects) {
     if (effects.some((e) => e.uid === key)) continue;
     const category = BASE_CATEGORIES.includes(eff.category) ? eff.category : "other";
     const use = eff.recommendedUse || "adapt";
-    let preview;
-    if (use === "index-only") preview = "index";
-    else if (use === "duplicate") preview = "index"; // duplicates stay locatable by name/source, canonical is linked
-    else if (use === "offline-preview") preview = "link"; // catalogue recommends offline frames; not baked for this source yet
-    else preview = eff.previewUrl ? "link" : "index";
+    // The catalogue's recommendedUse is kept in adaptation; the outward mode follows the resources we can
+    // actually offer here. offline-preview without baked frames and without a usable URL is an index entry,
+    // not a fake "official link". Duplicates/index-only keep their index fallback.
+    const preview = decidePreviewMode({ recommendedUse: use, previewUrl: eff.previewUrl, duplicate: use === "duplicate" });
     if (use === "native") NATIVE_UNMATCHED.push(key);
     const name = eff.nameZh || eff.name || eff.id;
     effects.push(
@@ -470,6 +467,21 @@ for (const proj of catalog.projects) {
   }
 }
 if (NATIVE_UNMATCHED.length) warn(`catalog 标记 native 但本轮未接入实时播放的条目 ${NATIVE_UNMATCHED.length} 个（转为官方链接/索引）`);
+
+// Final preview-mode invariant shared by cards, detail, filters and manifest statistics: a link needs a valid
+// HTTP(S) URL. Any legacy/adapter path that still produces an invalid link is demoted to index here, and
+// invalid URLs on index entries are dropped so the UI cannot render a fake "open official preview" control.
+{
+  const demoted = [];
+  for (const e of effects) {
+    if (e.preview === "link" && !validHttpUrl(e.previewUrl)) {
+      demoted.push(e.uid);
+      e.preview = "index";
+    }
+    if (e.preview !== "link" && e.previewUrl && !validHttpUrl(e.previewUrl)) e.previewUrl = null;
+  }
+  if (demoted.length) warn(`preview link → index（缺少合法 HTTP(S) previewUrl）: ${demoted.length} 条`);
+}
 
 // 3f. decorate (tags, labels, categories)
 for (const e of effects) {
