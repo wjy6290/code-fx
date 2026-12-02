@@ -54,7 +54,7 @@ node work/gallery-test.mjs
 | 项 | 值 |
 |---|---|
 | 条目总数 | 1,751 |
-| 播放方式 | 实时 286 · 离线预览 8 · 官方链接 947 · 仅索引 510 |
+| 播放方式 | 实时 286 · 离线预览 8 · 官方链接 940 · 仅索引 517 |
 | 项目入口 | 47 个项目，可查看固定版本、许可、状态和条目数 |
 | 自研实时特效 | 7 个像素、2 个卡通、2 个写实 |
 | 参考目录覆盖 | `catalog/references.json` 中的 1,743 条均有画廊入口 |
@@ -64,6 +64,10 @@ node work/gallery-test.mjs
 清单兼容：旧 247 条对外字段与 `68ba18f` 清单逐项一致——模拟型 `form: "simulated"`、纯函数型 `"pure"`，
 `tags` 只含上游原始内容标签且顺序不变，`size/origin/duration/fps/loop/act/actor/source/lines` 不变；
 新增的内部筛选标签（`cat:`/`style:`/`project:`/`loop:`/`form:`/`feat:` 等）不再泄漏进 manifest。
+
+预览模式由同一份最终数据驱动卡片、详情、筛选和 manifest：`link` 一定带合法 HTTP(S) `previewUrl`；
+`offline-preview` 建议但无烘焙帧、也无可用 URL 的条目标为 `index`（当前 7 条：BeanFX 3 条、SpriteGlow 4 条），
+卡片和详情只显示固定版本源码索引，不再出现「官方链接/打开官方预览」控件。
 
 **历史夹具检查点**采用 `gallery/fixtures/` 中的目录和风格契约样例，共 420 条，用于正式目录和两条风格线集成前的开发验证。发布版按本节正式输入构建。特效构成与重组的研究另见 [研究报告](../docs/10-effect-composition.md)。
 
@@ -95,8 +99,11 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
 2. 读取两个风格注册表 `style/canvas2d/catalog.js` 和 `style/webgl2/catalog.js`，每条 `{id,name,category,duration,loop,size,origin,tags,referenceEffectId,create}`；
 3. 通过 `gallery/sources/*.mjs` 适配器加载 Jeff FX（生成浏览器入口，剥离 `src/stage` 演示素材）与
    Pixel VFX Codex（Node 无 DOM 读取 138 条定义和 8 条已烘焙的离线预览）；
-4. 读取参考目录 `catalog/references.json`，把**每条已发现特效**变成可搜索条目：能实时/离线播放的标注播放方式，
-   其余按目录数据落到「官方链接」或「仅索引」；目录里有 `canonicalEffectId` 的重复条目保留全部来源并标记；
+4. 读取参考目录 `catalog/references.json`，把**每条已发现特效**变成可搜索条目：已接播放器/离线帧的保持
+   `live`/`offline`；其余按**实际可用资源**决定 `link`/`index`——只有条目本身带合法 HTTP(S) `previewUrl`
+   才标为「官方链接」，缺失或格式无效时标为「仅索引」并保留固定版本源码入口；目录的 `recommendedUse`
+   （如 `offline-preview`）仍记录在 `adaptation` 里作为未来接入建议，不覆盖最终模式。目录里有
+   `canonicalEffectId` 的重复条目保留全部来源并标记；
 5. 校验 ID / 连接键唯一、`referenceEffectId` 指向有效条目、实时条目字段完整、目录条目 100% 覆盖；
 6. 生成 `gallery/.gen/entry.js` 入口，与前端 `gallery/app/main.js` 一起用 esbuild 打包成 IIFE，再与数据、许可正文、离线预览帧一起内联进
    `gallery/template.html` → `gallery/index.html`；
@@ -166,4 +173,6 @@ node work/gallery-test.mjs
 测试从当前仓库推导路径、自动启动 headless Chrome（可用 `CHROME_PATH` 覆盖）、以 `file://` 离线运行；
 覆盖清单一致性、目录覆盖、ID 唯一、旧像素特效保留与逐帧变化、来源/风格筛选与搜索、详情/换色/seed/暂停/重播、
 Jeff 31 项与代表条目真实帧、Codex 离线预览、同技能并排的共用时间轴与各自收尾、WebGL2 上下文上限与释放、
-WebGL2 不可用降级、无 JS 异常与无网络请求；截图与 `results.json` 写入 `work/tmp/gallery-test/`。
+WebGL2 不可用降级、无 JS 异常与无网络请求；并包含预览模式回归：缺 URL/无效 URL/合法 URL、已有离线帧与
+已接播放器的优先级、`link` 必须有合法 HTTP(S) URL、7 条降级条目的卡片/详情无伪外链控件、真实目录链接指向
+其官方地址；截图与 `results.json` 写入 `work/tmp/gallery-test/`。
