@@ -1,6 +1,6 @@
 # Notices
 
-本仓库（code-fx）的原创代码（`fx/`、`gallery/`、`tools/`、`docs/`）以 MIT 许可发布，见 `LICENSE`。
+本仓库（code-fx）的原创代码（`fx/`、`gallery/`、`tools/`、`docs/`、`style/` 自研部分）以 MIT 许可发布，见 `LICENSE`。
 
 ## 上游与第三方
 
@@ -17,7 +17,9 @@
   [Hollow Crown](https://github.com/rehan-remade/hollow-crown)（MIT, Copyright (c) 2026 rehan-remade）。
   上述署名随上游 `NOTICE.md` 一并生效（本地 `references/pixelfx/NOTICE.md`）。
 - `gallery/index.html` 内联了上游 core 与全部特效的编译产物，仅用于本地浏览/研究；再分发时请遵守上述 MIT 条款。
-- 上游 `gallery/fonts/PatchPixel-Regular.woff2` 是 Patch 自有字体，**不在 MIT 范围内**；本项目的画廊未使用该字体。
+  构建产物在「许可与署名」区完整内嵌 pixelfx `LICENSE`/`NOTICE.md` 正文。
+- 上游 `gallery/fonts/PatchPixel-Regular.woff2` 是 Patch 自有字体，**不在 MIT 范围内**；本项目的画廊未使用该字体，
+  多来源画廊同样只使用系统字体。
 
 ## 本仓库对上游的补丁
 
@@ -30,8 +32,9 @@
 
 - `fx/impacts/splinter-burst.js` —— 原创设计，模拟型 one-shot。
 - `fx/weather/cinder-drift.js` —— 原创设计，纯函数型无缝循环。
+- `fx/moves/thousand-swords.js` —— 原创设计，终极技。
 
-两者仅使用 pixelfx 的公开运行时 API（`src/core`），未复制任何具体游戏的美术资源（纯代码生成，无图片素材）。
+以上仅使用 pixelfx 的公开运行时 API（`src/core`），未复制任何具体游戏的美术资源（纯代码生成，无图片素材）。
 
 ## HTML 运行时（`runtime/`，2026-12）
 
@@ -49,3 +52,45 @@
 - `style/canvas2d/pixel-core/*.js` —— 上游 pixelfx `src/core/` 的只读副本（MIT，同上；来源与版本说明见
   `style/canvas2d/pixel-core/README.md`），**仅供「像素 vs 卡通」同屏对照 demo**；`painter.js` 同样含本仓库补丁。
 - `style/canvas2d/renderer.js`、`effects/ember-slash.js`、`demo.html`、`serve.mjs` —— 本仓库原创，MIT。
+
+## 多来源画廊（`gallery/`，2026-12）
+
+单文件画廊把多个来源的特效/预览打包进 `gallery/index.html`。构建时按来源保留**完整版权与许可文字**，并在
+页面底部「许可与署名」区逐段展示；`gallery/manifest.json` 记录每个来源的仓库、固定 commit 与许可。
+
+### Jeff FX（`jeff-fx-forge`）
+
+- [jeffstudio-dev/Jeff-FX-forge](https://github.com/jeffstudio-dev/Jeff-FX-forge) —— **MIT License,
+  Copyright (c) 2026 Jeff Studio**；固定版本 `692db658bed853ffb4258f47852253ffcd51c8a9`。
+- 画廊内联其 `src/` 中的 preset/module/core 代码（MIT），仅使用独立入口 `makeJob()` 生成原生 RGBA 帧；
+  **不打包** `src/stage/` 的演示人物（hero atlas）与草人靶等舞台素材，演示角色/环境/字体/网页资源均未随画廊分发。
+- 上游 `NOTICE.md` 的相关署名随画廊一并保留：演示人物 hero atlas 为程序绘制的原创角色，按 CC0 1.0 发布；
+  草人靶由代码绘制、MIT；其弹簧摆动/闪白/着色与飞行草料参考了 pixelfx `src/core/act.js`（MIT）与 Hollow Crown
+  （MIT, Copyright (c) 2026 rehan-remade）；部分招式/粒子/烟花配方参考了 pixelfx 与 Sprite Fusion（均 MIT）。
+- 完整 `LICENSE` 与 `NOTICE.md` 正文内嵌在 `gallery/index.html` 的许可区。
+
+### Pixel VFX Codex（`pixel-vfx-codex`）
+
+- [888wing/pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) —— **MIT License,
+  Copyright (c) 2026 Pixel VFX Codex contributors**；固定版本
+  `7636ee640563ecdb018e3afb6e8a92f260e4f4bc`。
+- 画廊为代表性条目打包**预渲染帧**（`gallery/previews/pixel-vfx-codex/*.png`，由该版本源码的软件渲染器在 Node 中
+  生成），不内联其引擎/特效源码；其余条目只提供官方预览链接或固定源码索引。
+- 上游 `LICENSE` 的第三方声明随画廊保留：`fx/` 中 64 个效果是
+  [00GameDevs](https://00gamedevs.com/) VFX 库的像素重制，原始导出特效代码为 **MIT License,
+  Copyright (c) 2026 00GameDevs (@00vchannel)**（00GameDevs 网站 UI、品牌与宣传图不在许可范围，未使用）；
+  渲染规则改编自 [pixel-plays](https://github.com/amirmushichge/pixel-plays)（MIT）。
+- 完整 `LICENSE`（含第三方声明段）与出处说明内嵌在 `gallery/index.html` 的许可区。
+
+### 参考目录夹具
+
+参考目录会话（`codex/fx-reference-intake`）合入前，构建使用
+`gallery/fixtures/references.fixture.json` 契约夹具，其中的项目元数据来自
+`docs/07-vfx-reference-projects.md` 的实测清单；夹具状态会在 `manifest.inputs.catalog.kind` 标为 `fixture`。
+真实 `catalog/references.json` 合入后构建自动改用真实目录，夹具不再参与产物。
+
+### 合同夹具（风格线）
+
+风格会话（`codex/fx-cartoon-effects` / `codex/fx-realistic-effects`）合入前，画廊使用
+`gallery/fixtures/style/*.catalog.mjs` 作为 Canvas2D/WebGL2 注册表契约夹具，渲染代码为本仓库原创（MIT）；
+真实 `style/*/catalog.js` 合入后构建自动优先真实注册表，夹具自动让位（manifest 标注 `fixture: true`）。

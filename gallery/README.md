@@ -1,55 +1,178 @@
-# gallery —— 单文件像素特效画廊
+# gallery —— 多来源、三风格的单文件特效画廊
 
-构建产物是 `index.html`：**一个自包含 HTML（约 1.2 MB）**，内联了 pixelfx core 与全部特效的源码，双击即可打开，
-不需要服务器、不需要联网。滚动到哪张卡片才创建帧缓冲并播放，离开视口释放；整体 30fps 上限。
+构建产物 `index.html` 是**一个自包含 HTML**：双击即可离线打开（`file://`），不需要服务器、不需要联网。
+它把以下来源合并成一个可搜索/筛选/播放的入口，并对同一技能的像素、卡通、写实版本建立关联：
 
-## 重新构建
+| 来源 | 项目 ID | 固定版本 | 接入方式 |
+|---|---|---|---|
+| 本仓库自研像素特效（`fx/`） | `code-fx` | 本仓库 | 实时播放（pixelfx 内核） |
+| pixelfx 上游特效（`references/pixelfx`，由 `tools/setup.mjs` 拉取） | `pixelfx` | 实际检出 SHA（写入 manifest） | 实时播放（pixelfx 内核） |
+| Canvas2D 卡通风格线（`style/canvas2d/catalog.js`） | `code-fx` | 风格会话分支 | 实时播放（条目 `create({canvas,seed,palette})`） |
+| WebGL2 写实风格线（`style/webgl2/catalog.js`） | `code-fx` | 风格会话分支 | 实时播放（共享 WebGL2 渲染池，最多 4 个上下文） |
+| [Jeff FX](https://github.com/jeffstudio-dev/Jeff-FX-forge)（31 个 preset） | `jeff-fx-forge` | `692db658bed853ffb4258f47852253ffcd51c8a9` | 实时播放（上游 `makeJob()` 原生帧，不依赖演示舞台） |
+| [Pixel VFX Codex](https://github.com/888wing/pixel-vfx-codex)（138 条 PXFX 定义） | `pixel-vfx-codex` | `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` | 代表条目打包**离线预览帧**；其余提供官方预览链接/源码索引 |
+| 参考目录中的其他项目 | 各自项目 ID | 见 `catalog/references.json` | 官方链接或仅索引（项目级入口始终存在） |
 
-```bash
-cd gallery
-npm install            # 只装 esbuild（devDependency）
-node build.mjs         # -> index.html + manifest.json
-node build.mjs --no-minify   # 调试用：不压缩，报错栈可读
-```
-
-构建流程：
-
-1. 扫描 `work/pixelfx-sandbox/src/fx/**`（= 上游 244 个 + `fx/` 覆盖进来的自研特效）；
-2. 逐个 `import()` 读 `meta`，派生通用标签（分类 / 模拟型·纯函数 / 循环 / act / 角色 / 来源）；
-3. 生成一个入口文件，把 core 和每个特效模块 `import` 进来并挂到 `window.__PIXELFX__`；
-4. esbuild 打成 IIFE（minify）→ 与 `app.js`、`template.html` 一起内联成单文件；
-5. 同时写 `manifest.json`（全部特效的元数据，给脚本/差异对比用，页面本身不依赖它）。
-
-## 新增一个特效
+## 全新检出：准备与构建
 
 ```bash
-# 1) 写特效：fx/<分类>/<名字>.js（遵守 pixelfx 的 meta 契约，见 references/pixelfx/docs/AUTHORING.md）
-# 2) 覆盖进沙箱（也可手动复制）
+# 0) 需要 Node ≥ 18（本仓库在 Node 25 上验证）
+git clone https://github.com/wjy6290/code-fx.git code-fx
+cd code-fx
+
+# 1) pixelfx 上游 + 沙箱 + fx/ 覆盖 + patches
 node tools/setup.mjs
-# 3) 重建画廊
-cd gallery && node build.mjs
+node tools/apply-patches.mjs --check
+
+# 2) 画廊构建依赖（只有 esbuild 一个）
+cd gallery && npm install && cd ..
+
+# 3) 固定版本的外部来源（Jeff FX / Pixel VFX Codex）
+#    参考目录会话交付的取源工具（合入后可用 --pinned 从目录读取 SHA）：
+node tools/fetch-references.mjs --list
+node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out work/reference
+node tools/fetch-references.mjs --only pixel-vfx-codex --pinned --out work/reference
+
+#    如果当前分支的取源工具还没有 --pinned，用等价的显式命令：
+git clone https://github.com/jeffstudio-dev/Jeff-FX-forge.git work/reference/jeff-fx-forge
+git -C work/reference/jeff-fx-forge checkout 692db658bed853ffb4258f47852253ffcd51c8a9
+git clone https://github.com/888wing/pixel-vfx-codex.git work/reference/pixel-vfx-codex
+git -C work/reference/pixel-vfx-codex checkout 7636ee640563ecdb018e3afb6e8a92f260e4f4bc
+
+# 4) 参考目录：优先使用参考会话交付的 catalog/references.json；
+#    没有时构建自动使用已提交的契约夹具 gallery/fixtures/references.fixture.json。
+node gallery/build.mjs                 # -> gallery/index.html + gallery/manifest.json
+# 共享其它会话的参考检出目录时可指定：
+node gallery/build.mjs --reference-dir "D:/shared/code-fx/work/reference"
+
+# 5) 可复现浏览器验收（自动启动本机 headless Chrome，file:// 离线运行）
+node work/gallery-test.mjs
 ```
 
-它会自动出现在列表里；**标签不用手工维护**：
+构建前会核对：
 
-- 通用标签由构建脚本从 `meta` 派生（分类、`create`/`draw`、`loop`、`act`、`actor`、来源）；
-- 内容标签直接取 `meta.tags` —— 所以给新特效写好 `meta.tags`，搜索/筛选立刻可用。
+- `work/pixelfx-sandbox` 是否存在（缺失时提示 `node tools/setup.mjs`）；
+- `style/canvas2d/catalog.js`、`style/webgl2/catalog.js` 是否存在（缺失时用 `gallery/fixtures/style/*.catalog.mjs`
+  契约夹具，并在 `manifest.inputs.styles` 标注 `fixture: true`）；
+- `work/reference/jeff-fx-forge`、`work/reference/pixel-vfx-codex` 的实际 `git HEAD` 是否等于锁定 SHA；
+  不符或缺失时构建失败，并打印该项目的准备/修复命令；
+- `catalog/references.json` 的结构与字段（id/name/style/sourcePath、style 枚举、连接键唯一性）。
+
+**新设备可以只准备自己负责的子集**：只重建画廊时需要 pixelfx 沙箱 + 两个外部固定版本检出；只验证数据时
+可把别人的 `work/reference` 通过 `--reference-dir` 指过来（`work/reference/` 不入库）。
+
+## 当前构建（任务分支检查点）
+
+`gallery/index.html` / `gallery/manifest.json` 在本分支按**默认输入**生成（参考目录与风格会话尚未合入主线，
+所以目录用契约夹具、风格线用契约夹具；两个外部来源用固定版本检出）：
+
+| 项 | 值 |
+|---|---|
+| 条目总数 | 420（像素 416 / 卡通 2 / 写实 2） |
+| 播放方式 | 实时 282（pixelfx 244 + 自研 3 + 风格夹具 4 + Jeff 31）· 离线预览 8 · 官方链接 130 · 仅索引 0 |
+| 项目入口 | 47 个来源项目（来源项目索引里可看固定版本、许可、状态、条目数） |
+| 旧画廊基线 | 247 条（上游 244 + 自研 3）全部保留；上游本轮增量为 0 |
+| 同技能关联 | 2 组（`pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw`，各含像素/卡通/写实三版） |
+| 输入版本 | pixelfx `5294518c…`（随 `tools/setup.mjs`）、Jeff FX `692db658…`、Pixel VFX Codex `7636ee64…`、目录夹具 `gallery/fixtures/references.fixture.json` |
+| 体积 | `index.html` ≈ 2.7 MB（内联渲染代码 + 8 条离线预览帧 0.37 MB + 全部许可正文） |
+
+**用已推送的参考目录检查点（`origin/codex/fx-reference-intake` @ `3bdc81c374ab66adf90c856add7867e20fc0b522`）
+做过验证构建**：1045 条（实时 282 / 离线 8 / 官方链接 466 / 仅索引 289，47 个项目），
+`node work/gallery-test.mjs` 20/20 通过；本轮提交的产物仍用默认夹具，等参考目录/风格分支合入后
+Codex 用下面的命令重建即可自动切到真实目录：
+
+```bash
+git show <reference-branch>:catalog/references.json > /tmp/references.json
+node gallery/build.mjs --catalog /tmp/references.json
+```
+
+## 验证
+
+```bash
+node work/gallery-test.mjs                  # 画廊总验收：清单不变量 + file:// 浏览器交互（自动启动本机 Chrome）
+node gallery/test/jeff.test.mjs             # Jeff FX 31 preset：元数据、原生帧、seed/换色、stage 剔除、浏览器帧差
+node gallery/test/codex.test.mjs            # Codex 138 条：定义加载、离线资产逐字节可重复、代表帧哈希
+node gallery/test/style.test.mjs            # 风格播放层 + WebGL2 池（可用 --no-browser 跳过浏览器部分）
+node gallery/tools/bake-codex-previews.mjs --check   # 离线预览资产与固定版本一致
+```
+
+前三个来源测试默认从 `work/reference/<project>` 读取固定版本检出（也可 `--checkout` 指定），
+需要先按上一节准备 Jeff FX / Pixel VFX Codex 子集；浏览器部分需要本机 Chrome（或 `CHROME_PATH`）。
+总验收 `node work/gallery-test.mjs` 的截图与 JSON 证据写到 `work/tmp/gallery-test/`。
+
+## 构建流程
+
+1. 扫描 `work/pixelfx-sandbox/src/fx/**`（上游 + `fx/` 覆盖的自研特效），保留原有 `分类/名称` ID；
+2. 读取两个风格注册表（真实 `catalog.js` 或夹具），每条 `{id,name,category,duration,loop,size,origin,tags,referenceEffectId,create}`；
+3. 通过 `gallery/sources/*.mjs` 适配器加载 Jeff FX（生成浏览器入口，剥离 `src/stage` 演示素材）与
+   Pixel VFX Codex（Node 无 DOM 读取 138 条定义、烘焙代表条目离线预览帧）；
+4. 读取参考目录（真实或夹具），把**每条已发现特效**变成可搜索条目：能实时/离线播放的标注播放方式，
+   其余按目录数据落到「官方链接」或「仅索引」；目录里有 `canonicalEffectId` 的重复条目保留全部来源并标记；
+5. 校验 ID / 连接键唯一、`referenceEffectId` 指向有效条目、实时条目字段完整、目录条目 100% 覆盖；
+6. 生成 `gallery/.gen/entry.js` 入口，esbuild 打包成 IIFE，与数据、许可正文、离线预览帧一起内联进
+   `gallery/template.html` → `gallery/index.html`；
+7. 同时写 `gallery/manifest.json`（保留旧字段语义，扩展来源/风格/预览方式/变体/输入版本/统计）。
+
+```bash
+node gallery/build.mjs --no-minify    # 调试：不压缩，报错栈可读
+```
 
 ## 交互
 
 | 操作 | 效果 |
 |---|---|
-| 搜索框（按 `/` 聚焦） | 匹配 id / 名称 / 描述 / 标签 |
-| 标签 chip | 同组 OR、跨组 AND，实时缩小范围 |
-| 点击卡片 | 打开详情：大图播放、完整 meta、全部标签、重播、改 seed |
-| `Esc` | 关闭详情 / 失焦搜索框 |
-| 顶部下拉 | 全局换色（6 套 palette）、显示倍率 1x–4x |
-| 复选框 | 替身角色（`meta.actor` 的特效）、自动重播 |
-| 暂停 | 停掉所有卡片的推进（已渲染的最后一帧保留） |
+| 搜索框（`/` 聚焦） | 匹配名称、英文名、ID、标签、来源项目、别名、固定源码路径 |
+| 筛选 chip | 风格 / 来源 / 来源项目 / 分类 / 预览方式 / 形态 / 循环 / 特性 / 内容标签；同组 OR、跨组 AND |
+| 点击卡片 | 详情：大图播放、完整来源与许可、seed/换色（按条目能力）、同技能风格切换；离线/链接/索引条目显示对应操作 |
+| 「并排对照」 | 同技能像素/卡通/写实三版共用**同一绝对时间轴**（如 0.76s 首击、1.41s 命中），各自按自身时长/循环收尾 |
+| 顶部下拉 | 全局换色（6 套 palette，仅对声明支持的条目生效）、显示倍率 1x–4x |
+| 复选框 | 替身角色（pixelfx 的 `meta.actor`）、自动重播 |
+| 暂停 | 停掉所有卡片/详情/对照的时间推进（最后一帧保留） |
+| Esc | 关闭详情/对照、失焦搜索框 |
+
+可见区域才创建播放器：离开视口即释放。写实条目走共享 WebGL2 池（最多 4 个上下文、按优先级排队），
+滚动很多写实卡片不会耗尽上下文；WebGL2 不可用时写实条目显示信息与出处，其他来源继续播放。
+
+## 新增来源 / 更新版本
+
+- 上游 pixelfx 更新：`node tools/setup.mjs` → 重新构建；`manifest.inputs.pixelfx` 会记录本次实际检出数量、
+  SHA 与相对未改前基线（247 条）的上游增量。
+- 风格线：风格会话交付 `style/canvas2d/catalog.js`、`style/webgl2/catalog.js` 后直接构建，夹具自动让位；
+  `referenceEffectId` 指向 `pixelfx:<分类>/<名称>` 即可自动加入同技能对照。
+- 外部来源：在 `gallery/sources/` 增加适配器（构建期元数据 + 浏览器入口），并在参考目录里给出
+  `<projectId>:<sourceEffectId>` 连接键；离线预览帧放 `gallery/previews/<projectId>/`。
+- 参考目录更新：把参考会话的 `catalog/references.json` 合入后重新构建，`manifest.inputs.catalog` 会记录
+  文件 sha256 与实际使用的项目/条目数。
+
+## 离线预览帧（Pixel VFX Codex）
+
+`gallery/previews/pixel-vfx-codex/` 是为代表性条目预渲染的横向帧条 PNG + `index.json`（帧数/fps/时长/
+逐帧哈希），由 `node gallery/tools/bake-codex-previews.mjs` 从固定版本源码在 Node 中生成（无需浏览器），
+许可正文与固定 SHA 随构建写入 HTML 的「许可与署名」。重新生成：
+
+```bash
+node gallery/tools/bake-codex-previews.mjs --reference-dir work/reference
+node gallery/test/codex.test.mjs
+```
 
 ## 已知限制
 
-- 一次性特效播完会**保留最后一帧** 0.7s 再自动重播；关闭「自动重播」后停在最后一帧（点击卡片可重播）。
-- 循环特效按 `meta.fps` 的时间尺度播放；画廊统一 30fps 渲染，极快的效果（60fps）会略微降低帧率但时长正确。
-- 全局换色只覆盖 `palette` 选项；个别特效内部还有自己的 ramp（如天气的 grass、烟的 SMOKE_RAMP），不会跟着换。
-- 浏览器需支持 ES2020（现代 Chrome/Edge/Firefox/Safari 均可）。
+- 一次性特效播完会保留最后一帧约 0.7s 再自动重播（关闭自动重播后停住，点击卡片可重播）。
+- 画廊统一以 30fps 推进；极快的效果按自身 fps/时长正确计时，但采样帧率受此上限影响。
+- 全局换色只对声明支持 palette 的条目生效；固定配色条目在详情里标注「换色 不支持」。
+- Jeff FX 为原生帧播放：`job.frame(f)` 按需逐帧渲染，缩略图只在帧号变化时重绘。
+- Pixel VFX Codex 的其余条目没有打包代码或帧，只提供官方预览链接/固定源码索引（许可与出处随卡片展示）。
+- 参考目录夹具（`gallery/fixtures/references.fixture.json`）只用于参考会话合入前；真实目录合入后以
+  `manifest.inputs.catalog.kind === "delivered"` 为准。
+- 外部链接不会自动加载，只有用户点击才会打开。
+
+## 验收
+
+```bash
+node work/gallery-test.mjs
+```
+
+测试从当前仓库推导路径、自动启动 headless Chrome（可用 `CHROME_PATH` 覆盖）、以 `file://` 离线运行；
+覆盖清单一致性、目录覆盖、ID 唯一、旧像素特效保留与逐帧变化、来源/风格筛选与搜索、详情/换色/seed/暂停/重播、
+Jeff 31 项与代表条目真实帧、Codex 离线预览、同技能并排的共用时间轴与各自收尾、WebGL2 上下文上限与释放、
+WebGL2 不可用降级、无 JS 异常与无网络请求；截图与 `results.json` 写入 `work/tmp/gallery-test/`。
