@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T16:45:08.222Z",
+ "generated": "2026-12-02T19:53:34.655Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -13,10 +13,10 @@
   "act": 73,
   "categories": 28,
   "live": 286,
-  "offline": 234,
+  "offline": 263,
   "reuse": 244,
-  "link": 772,
-  "index": 215,
+  "link": 770,
+  "index": 188,
   "projects": 47,
   "variantGroups": 2,
   "styles": {
@@ -98,9 +98,9 @@
    "beanfx": {
     "total": 8,
     "live": 0,
-    "offline": 3,
+    "offline": 5,
     "reuse": 0,
-    "link": 2,
+    "link": 0,
     "index": 3,
     "styles": {
      "pixel": 8
@@ -131,10 +131,10 @@
    "pixelbolt": {
     "total": 76,
     "live": 0,
-    "offline": 49,
+    "offline": 76,
     "reuse": 0,
     "link": 0,
-    "index": 27,
+    "index": 0,
     "styles": {
      "pixel": 76
     }
@@ -588,7 +588,7 @@
   {
    "id": "offline",
    "label": "离线预览",
-   "count": 234
+   "count": 263
   },
   {
    "id": "reuse",
@@ -598,12 +598,12 @@
   {
    "id": "link",
    "label": "官方链接",
-   "count": 772
+   "count": 770
   },
   {
    "id": "index",
    "label": "仅索引",
-   "count": 215
+   "count": 188
   }
  ],
  "inputs": {
@@ -645,11 +645,11 @@
     "repo": "https://github.com/baenv/beanfx",
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) 2026 bien\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
-    "attribution": "预览帧由本仓库的 gallery/tools/bake-gif-previews.py 从固定版本检出 https://github.com/baenv/beanfx @ b5b98c6255dc 的仓库自带的 docs/media/*.gif README 演示 GIF（成品录制演示）离线采样、最近邻缩放后横向拼成 PNG 帧条（12 fps，输出到 gallery/media/beanfx/）；未复制任何源 GIF/JSON 到本仓库，只发布烘焙产物。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
+    "attribution": "预览帧由本仓库的两个工具从固定版本检出 https://github.com/baenv/beanfx @ b5b98c6255dc 离线烘焙：3 条 README 展示的 docs/media/*.gif 由 gallery/tools/bake-gif-previews.py 按 12 fps 采样；meteor_rite 与 sigil_thunder_strike 两条交互式 canvas 2D demo 由 gallery/tools/bake-beanfx-native.mjs 用仓库自带的 docs/beanfx.js 运行时（fromJson/createFx，dt=1/12 s 步进）在 headless Chrome 里逐帧渲染（canvas 透明背景）。两者都只把烘焙产物（横向 PNG 帧条，深色底 #1a1220）发布到 gallery/media/beanfx/；未复制任何源 GIF/JSON/PNG sheet 或运行时源码到本仓库。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
     "generator": "gallery/tools/bake-gif-previews.py",
-    "assets": 3,
-    "frames": 104,
-    "bytes": 777381
+    "assets": 5,
+    "frames": 192,
+    "bytes": 1671927
    },
    {
     "projectId": "canvas-confetti",
@@ -658,7 +658,7 @@
     "repo": "https://github.com/catdad/canvas-confetti",
     "license": "ISC",
     "licenseText": "ISC License\n\nCopyright (c) 2020, Kiril Vatev\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n",
-    "attribution": "Canvas Confetti © 2020 Kiril Vatev (https://github.com/catdad/canvas-confetti), ISC License。 帧条由 gallery/tools/bake-canvas-confetti.mjs 在 headless Chrome 中运行固定版本 src/confetti.js 与 index.html 页脚 modes 演示代码离线烘焙（本地 file://，无网络/CDN/iframe/Worker）；上游源码不复制进本仓库，仅提交预渲染帧。paths 模式使用的 pumpkin / pine-tree / heart 三个 SVG 形状来自上游 index.html 演示中 标注的 thenounproject 图标（pumpkin-5253388 / pine-tree-1471679 / heart-1545381），形状数据在烘焙时从固定版本 index.html 读取，未单独复制。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。",
+    "attribution": "Canvas Confetti © 2020 Kiril Vatev (https://github.com/catdad/canvas-confetti), ISC License。 帧条由 gallery/tools/bake-canvas-confetti.mjs 在 headless Chrome 中运行固定版本 src/confetti.js 与 index.html 页脚 modes 演示代码离线烘焙（本地 file://，无网络/CDN/iframe/Worker）；上游源码不复制进本仓库，仅提交预渲染帧。paths 模式使用的三个 SVG 形状来自 The Noun Project（CC BY 3.0）：pumpkin by Saepul Nahwan (https://thenounproject.com/icon/pumpkin-5253388/)、pine tree by Melisa Kurnia (https://thenounproject.com/icon/pine-tree-1471679/)、Heart by kenzie_kun (https://thenounproject.com/icon/heart-1545381/)；形状数据在烘焙时从固定版本 index.html 读取，未单独复制原始文件。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。",
     "generator": "gallery/tools/bake-canvas-confetti.mjs",
     "assets": 10,
     "frames": 343,
@@ -673,9 +673,9 @@
     "licenseText": "MIT License\n\nCopyright (c) 2026 Pixel VFX Codex contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n-------------------------------------------------------------------------------\nThird-party notices\n-------------------------------------------------------------------------------\n\n1. 00GameDevs effects (https://00gamedevs.com/)\n   The 64 effects in fx/ are pixel-art reinterpretations of the 00GameDevs VFX\n   library; effect names, descriptions, colours and timings in data/ come from\n   its catalogue. The original exported effect code is licensed:\n\n   The MIT License\n   Copyright (c) 2026 00GameDevs (@00vchannel)\n   (full text identical to the MIT text above)\n\n   The 00GameDevs website UI, branding, avatars and promotional images are not\n   covered by that license and are not used here.\n\n2. pixel-plays (https://github.com/amirmushichge/pixel-plays)\n   engine/pxfx.js adapts techniques from pixel-plays engine.js: the 4x4 Bayer\n   matrix, the hue-shifted ramp rule, the hash/value-noise functions, sphere\n   shading, cast shadows and depth-buffer edges.\n\n   MIT License\n   Copyright (c) 2026 Amir Mushich\n   (full text identical to the MIT text above)\n\n   pixel-plays music is not MIT and is not used here.\n",
     "attribution": "Pixel VFX Codex（https://github.com/888wing/pixel-vfx-codex @ 7636ee640563ecdb018e3afb6e8a92f260e4f4bc），MIT，© Pixel VFX Codex contributors。画廊内的动画帧由上游 PXFX 2D 软件渲染器在构建期离线烘焙（160×100、夜景底色、10/8 fps 横向帧条），不随本仓库分发上游源码。其中 64 条特效的设计源自 00GameDevs VFX 库（MIT，© 00GameDevs @00vchannel），名称/描述/配色/时长取自其目录；渲染规则源自 pixel-plays（MIT，© Amir Mushich）。00GameDevs 的网站 UI、品牌、头像与宣传图不在 MIT 范围，未在此使用；pixel-plays 的音乐不在 MIT 范围，未使用。完整许可与第三方声明见 project.licenseText。",
     "generator": "gallery/tools/bake-codex-media.mjs",
-    "assets": 138,
-    "frames": 5181,
-    "bytes": 4503932
+    "assets": 130,
+    "frames": 4883,
+    "bytes": 4180510
    },
    {
     "projectId": "pixelbolt",
@@ -684,11 +684,11 @@
     "repo": "https://github.com/skulitom/Pixelbolt",
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) 2026 PixelForge contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
-    "attribution": "预览帧由本仓库的 gallery/tools/bake-gif-previews.py 从固定版本检出 https://github.com/skulitom/Pixelbolt @ d0c6c810c60f 的仓库自带的 showcase/**/*.gif README 演示 GIF（上游官方 demo 资产）离线采样、最近邻缩放后横向拼成 PNG 帧条（12 fps，输出到 gallery/media/pixelbolt/）；未复制任何源 GIF/JSON 到本仓库，只发布烘焙产物。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
+    "attribution": "预览帧由本仓库的两个工具从固定版本检出 https://github.com/skulitom/Pixelbolt @ d0c6c810c60f 离线烘焙：49 条 showcase/**/*.gif README 演示 GIF 由 gallery/tools/bake-gif-previews.py 按 12 fps 采样；27 条只有 examples/*.fx.json recipe 的条目由 gallery/tools/bake-pixelbolt-native.mjs 调用检出**自带**的 Node CLI（bin/pixelbolt.js，零依赖、离线，不联网、不启动浏览器编辑器）compile + render 出原生帧后再最近邻缩放。两者都只把烘焙产物（横向 PNG 帧条，深色底 #1a1220）发布到 gallery/media/pixelbolt/；未复制任何源 GIF/JSON/编译器源码到本仓库。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
     "generator": "gallery/tools/bake-gif-previews.py",
-    "assets": 49,
-    "frames": 1582,
-    "bytes": 428332
+    "assets": 76,
+    "frames": 2008,
+    "bytes": 563234
    },
    {
     "projectId": "spritefx",
@@ -717,6 +717,7 @@
     "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
     "entries": 138,
     "offline": 138,
+    "embedded": 8,
     "warnings": [
      "Pixel VFX Codex 没有浏览器实时播放器：8 条代表条目提供「离线预览」预渲染帧，其余 130 条提供目录索引与官方演示深链。",
      "map-fold / endless-blade 的时序长于 5 s，按 9 fps 采样以满足单条 ≤60 帧上限（其余按 2D 原生 12 fps）。"
@@ -739,10 +740,10 @@
  "coverage": {
   "total": 1743,
   "live": 278,
-  "offline": 234,
+  "offline": 263,
   "reuse": 244,
-  "link": 772,
-  "index": 215,
+  "link": 770,
+  "index": 188,
   "missing": []
  },
  "sources": [
@@ -1059,9 +1060,9 @@
    "counts": {
     "total": 8,
     "live": 0,
-    "offline": 3,
+    "offline": 5,
     "reuse": 0,
-    "link": 2,
+    "link": 0,
     "index": 3,
     "effects": 8
    },
@@ -1630,10 +1631,10 @@
    "counts": {
     "total": 76,
     "live": 0,
-    "offline": 49,
+    "offline": 76,
     "reuse": 0,
     "link": 0,
-    "index": 27,
+    "index": 0,
     "effects": 76
    },
    "effects": 76
@@ -2484,8 +2485,8 @@
  "animationCoverage": {
   "total": 1751,
   "baseline": {
-   "source": "ba0e5db:gallery/manifest.json",
-   "commit": "ba0e5db",
+   "source": "4f497a7:gallery/manifest.json",
+   "commit": "4f497a7",
    "counts": {
     "total": 1751,
     "ours": 11,
@@ -2496,8 +2497,8 @@
     "categories": 28,
     "live": 286,
     "offline": 8,
-    "link": 947,
-    "index": 510,
+    "link": 940,
+    "index": 517,
     "projects": 47,
     "variantGroups": 2,
     "styles": {
@@ -2574,8 +2575,8 @@
       "total": 8,
       "live": 0,
       "offline": 0,
-      "link": 5,
-      "index": 3,
+      "link": 2,
+      "index": 6,
       "styles": {
        "pixel": 8
       }
@@ -2614,8 +2615,8 @@
       "total": 5,
       "live": 0,
       "offline": 0,
-      "link": 4,
-      "index": 1,
+      "link": 0,
+      "index": 5,
       "styles": {
        "pixel": 5
       }
@@ -2994,18 +2995,18 @@
   },
   "finalCounts": {
    "live": 286,
-   "offline": 234,
+   "offline": 263,
    "reuse": 244,
-   "link": 772,
-   "index": 215
+   "link": 770,
+   "index": 188
   },
   "dispositions": {
    "retained-live": 286,
    "retained-offline": 8,
-   "new-offline": 226,
-   "source-index": 215,
-   "official-link": 772,
-   "reuse-canonical": 244
+   "new-offline": 255,
+   "source-index": 188,
+   "reuse-canonical": 244,
+   "official-link": 770
   },
   "bySource": {
    "pixelfx": {
@@ -3078,13 +3079,12 @@
    "beanfx": {
     "total": 8,
     "live": 0,
-    "offline": 3,
+    "offline": 5,
     "reuse": 0,
-    "link": 2,
+    "link": 0,
     "index": 3,
     "dispositions": {
-     "official-link": 2,
-     "new-offline": 3,
+     "new-offline": 5,
      "source-index": 3
     }
    },
@@ -3113,13 +3113,12 @@
    "pixelbolt": {
     "total": 76,
     "live": 0,
-    "offline": 49,
+    "offline": 76,
     "reuse": 0,
     "link": 0,
-    "index": 27,
+    "index": 0,
     "dispositions": {
-     "new-offline": 49,
-     "source-index": 27
+     "new-offline": 76
     }
    },
    "sprite-glow": {
@@ -3484,59 +3483,24 @@
    }
   },
   "media": {
-   "assets": 234,
-   "frames": 8047,
-   "bytes": 8132604
+   "assets": 255,
+   "frames": 8263,
+   "bytes": 8838630,
+   "embeddedAssets": 8,
+   "embeddedBytes": 392283
   },
   "reasonCodes": {
-   "catalog:pixel-composer:adapt": 40,
-   "interactive-demo-runtime-only": 1,
-   "missing-referenced-cast-sheet": 1,
-   "catalog:beanfx:index-only": 3,
-   "catalog:pixel-water-demo:official-preview": 11,
-   "no-published-animation-asset": 27,
-   "catalog:sprite-glow:adapt": 1,
-   "catalog:sprite-glow:offline-preview": 4,
-   "catalog:pixi:adapt": 15,
-   "catalog:phaser:adapt": 20,
-   "catalog:tsparticles:adapt": 22,
-   "catalog:proton:adapt": 36,
-   "catalog:phenomenon:adapt": 1,
-   "catalog:pixi-filters:adapt": 37,
-   "catalog:pixi-particles:adapt": 27,
-   "catalog:three:adapt": 46,
-   "catalog:babylon:adapt": 15,
-   "catalog:playcanvas:adapt": 24,
-   "catalog:postprocessing:adapt": 34,
-   "catalog:regl:adapt": 8,
-   "catalog:ogl:adapt": 8,
-   "catalog:three-nebula:adapt": 19,
-   "catalog:three-quarks:adapt": 17,
-   "catalog:vfx-js:adapt": 37,
-   "catalog:shader-particle-engine:adapt": 14,
-   "catalog:effekseer:offline-preview": 61,
-   "catalog:effekseer:adapt": 29,
-   "catalog:particle-editor:adapt": 20,
-   "catalog:lottie:index-only": 8,
-   "catalog:thebookofshaders:official-preview": 134,
-   "catalog:3d-shaders:adapt": 21,
-   "catalog:keijiro-skinner:adapt": 3,
-   "catalog:keijiro-skinner:index-only": 1,
-   "catalog:keijiro-kino:adapt": 7,
-   "catalog:keijiro-kino:index-only": 1,
-   "catalog:keijiro-kino-glitch:adapt": 2,
-   "catalog:keijiro-noise:adapt": 5,
-   "catalog:keijiro-klak:adapt": 2,
-   "catalog:keijiro-klak:index-only": 3,
-   "catalog:awesome-unity-shader:index-only": 13,
-   "catalog:the-forge:adapt": 8,
-   "catalog:shaders:adapt": 201
+   "blocked-by-binary-runtime": 130,
+   "static-documentation": 24,
+   "blocked-by-missing-license": 158,
+   "blocked-by-engine-runtime": 636,
+   "framework-feature": 10
   }
  },
  "coverageFile": "gallery/coverage/animation-coverage.json",
  "baselineCoverage": {
-  "source": "ba0e5db:gallery/manifest.json",
-  "commit": "ba0e5db",
+  "source": "4f497a7:gallery/manifest.json",
+  "commit": "4f497a7",
   "counts": {
    "total": 1751,
    "ours": 11,
@@ -3547,8 +3511,8 @@
    "categories": 28,
    "live": 286,
    "offline": 8,
-   "link": 947,
-   "index": 510,
+   "link": 940,
+   "index": 517,
    "projects": 47,
    "variantGroups": 2,
    "styles": {
@@ -3625,8 +3589,8 @@
      "total": 8,
      "live": 0,
      "offline": 0,
-     "link": 5,
-     "index": 3,
+     "link": 2,
+     "index": 6,
      "styles": {
       "pixel": 8
      }
@@ -3665,8 +3629,8 @@
      "total": 5,
      "live": 0,
      "offline": 0,
-     "link": 4,
-     "index": 1,
+     "link": 0,
+     "index": 5,
      "styles": {
       "pixel": 5
      }
@@ -4078,11 +4042,11 @@
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
-   "chars": 1341
+   "chars": 1548
   },
   {
    "title": "canvas-confetti —— ISC（动画媒体来源）",
-   "chars": 1220
+   "chars": 1356
   },
   {
    "title": "pixel-vfx-codex —— MIT（动画媒体来源）",
@@ -4090,7 +4054,7 @@
   },
   {
    "title": "pixelbolt —— MIT（动画媒体来源）",
-   "chars": 1376
+   "chars": 1547
   },
   {
    "title": "spritefx —— MIT（动画媒体来源）",
@@ -18158,12 +18122,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/fireball.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 29,
-    "fps": 10,
-    "duration": 2.9,
+    "frames": 35,
+    "fps": 12,
+    "duration": 2.855714285714286,
     "loop": false
    },
    "act": false,
@@ -18176,8 +18140,8 @@
     80,
     50
    ],
-   "duration": 2.9,
-   "fps": 10,
+   "duration": 2.855714285714286,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -18216,6 +18180,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/plasma-bolt.png",
     "width": 160,
     "height": 100,
@@ -18275,6 +18240,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/ice-shard.png",
     "width": 160,
     "height": 100,
@@ -18334,6 +18300,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/arcane-missile.png",
     "width": 160,
     "height": 100,
@@ -18393,12 +18360,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/continuous-beam.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 36,
-    "fps": 10,
-    "duration": 3.6,
+    "frames": 43,
+    "fps": 12,
+    "duration": 3.5021428571428572,
     "loop": false
    },
    "act": false,
@@ -18411,8 +18378,8 @@
     80,
     50
    ],
-   "duration": 3.6,
-   "fps": 10,
+   "duration": 3.5021428571428572,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -18452,6 +18419,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/pulse-beam.png",
     "width": 160,
     "height": 100,
@@ -18511,6 +18479,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/charged-beam.png",
     "width": 160,
     "height": 100,
@@ -18570,6 +18539,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/arc-ray.png",
     "width": 160,
     "height": 100,
@@ -18630,6 +18600,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/healing-field.png",
     "width": 160,
     "height": 100,
@@ -18690,6 +18661,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/burning-ground.png",
     "width": 160,
     "height": 100,
@@ -18750,6 +18722,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/frost-field.png",
     "width": 160,
     "height": 100,
@@ -18810,6 +18783,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/magic-barrier.png",
     "width": 160,
     "height": 100,
@@ -18871,12 +18845,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/fire-explosion.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 27,
-    "fps": 10,
-    "duration": 2.7,
+    "frames": 33,
+    "fps": 12,
+    "duration": 2.676,
     "loop": false
    },
    "act": false,
@@ -18889,8 +18863,8 @@
     80,
     50
    ],
-   "duration": 2.7,
-   "fps": 10,
+   "duration": 2.676,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -18933,6 +18907,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/energy-burst.png",
     "width": 160,
     "height": 100,
@@ -18993,6 +18968,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/shockwave.png",
     "width": 160,
     "height": 100,
@@ -19055,6 +19031,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/ice-shatter.png",
     "width": 160,
     "height": 100,
@@ -19116,6 +19093,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/wind-vortex.png",
     "width": 160,
     "height": 100,
@@ -19178,6 +19156,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/dust-devil.png",
     "width": 160,
     "height": 100,
@@ -19239,6 +19218,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/fire-vortex.png",
     "width": 160,
     "height": 100,
@@ -19301,6 +19281,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/energy-vortex.png",
     "width": 160,
     "height": 100,
@@ -19359,6 +19340,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/smoke-column.png",
     "width": 160,
     "height": 100,
@@ -19417,6 +19399,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/ground-fog.png",
     "width": 160,
     "height": 100,
@@ -19476,6 +19459,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/steam-jet.png",
     "width": 160,
     "height": 100,
@@ -19535,6 +19519,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/smoke-puff.png",
     "width": 160,
     "height": 100,
@@ -19595,6 +19580,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/flame-surge.png",
     "width": 160,
     "height": 100,
@@ -19655,6 +19641,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/frost-wheel.png",
     "width": 160,
     "height": 100,
@@ -19714,6 +19701,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/arcane-matrix.png",
     "width": 160,
     "height": 100,
@@ -19774,6 +19762,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/thunder-strike.png",
     "width": 160,
     "height": 100,
@@ -19834,6 +19823,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/radiant-beam.png",
     "width": 160,
     "height": 100,
@@ -19894,6 +19884,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/binding-curse.png",
     "width": 160,
     "height": 100,
@@ -19954,6 +19945,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/thorn-crown.png",
     "width": 160,
     "height": 100,
@@ -20013,6 +20005,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/shadow-glaive.png",
     "width": 160,
     "height": 100,
@@ -20073,6 +20066,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/tidal-surge.png",
     "width": 160,
     "height": 100,
@@ -20133,6 +20127,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/quicksand-seal.png",
     "width": 160,
     "height": 100,
@@ -20192,6 +20187,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/astral-convergence.png",
     "width": 160,
     "height": 100,
@@ -20252,6 +20248,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spiral-gale.png",
     "width": 160,
     "height": 100,
@@ -20312,6 +20309,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/venom-pool.png",
     "width": 160,
     "height": 100,
@@ -20373,6 +20371,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/magma-fissure.png",
     "width": 160,
     "height": 100,
@@ -20435,6 +20434,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/prism-guard.png",
     "width": 160,
     "height": 100,
@@ -20497,6 +20497,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/prism-parry.png",
     "width": 160,
     "height": 100,
@@ -20557,6 +20558,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/astral-gate.png",
     "width": 160,
     "height": 100,
@@ -20618,6 +20620,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/soul-siphon.png",
     "width": 160,
     "height": 100,
@@ -20683,6 +20686,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/revival-bloom.png",
     "width": 160,
     "height": 100,
@@ -20745,6 +20749,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/frost-lance-rain.png",
     "width": 160,
     "height": 100,
@@ -20806,6 +20811,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/venom-stream.png",
     "width": 160,
     "height": 100,
@@ -20878,6 +20884,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/painterly-grass.png",
     "width": 160,
     "height": 100,
@@ -20946,6 +20953,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/dimensional-rend.png",
     "width": 160,
     "height": 100,
@@ -21014,6 +21022,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/black-hole.png",
     "width": 160,
     "height": 100,
@@ -21083,6 +21092,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/azure-sweep.png",
     "width": 160,
     "height": 100,
@@ -21150,6 +21160,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/weapon-smear.png",
     "width": 160,
     "height": 100,
@@ -21222,6 +21233,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spatial-sweep.png",
     "width": 160,
     "height": 100,
@@ -21295,6 +21307,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spatial-smear.png",
     "width": 160,
     "height": 100,
@@ -21379,6 +21392,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/darkchain-detonation.png",
     "width": 160,
     "height": 100,
@@ -21457,6 +21471,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/electric-magic-arrow-strike.png",
     "width": 160,
     "height": 100,
@@ -21533,6 +21548,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/golden-chain-rain.png",
     "width": 160,
     "height": 100,
@@ -21604,6 +21620,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/billowing-airburst.png",
     "width": 160,
     "height": 100,
@@ -21676,6 +21693,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spell-indicator-circle.png",
     "width": 160,
     "height": 100,
@@ -21750,6 +21768,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spell-indicator-sector.png",
     "width": 160,
     "height": 100,
@@ -21837,6 +21856,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/sacred-relic-descent.png",
     "width": 160,
     "height": 100,
@@ -21905,6 +21925,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/impact-frame.png",
     "width": 160,
     "height": 100,
@@ -21965,6 +21986,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/verdant-restoration.png",
     "width": 160,
     "height": 100,
@@ -22025,6 +22047,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/aegis-weave.png",
     "width": 160,
     "height": 100,
@@ -22085,6 +22108,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/sustained-arc.png",
     "width": 160,
     "height": 100,
@@ -22156,6 +22180,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/starblade-cataclysm.png",
     "width": 160,
     "height": 100,
@@ -22218,6 +22243,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/petal-blade-storm.png",
     "width": 160,
     "height": 100,
@@ -22278,6 +22304,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/cinder-edge.png",
     "width": 160,
     "height": 100,
@@ -22338,6 +22365,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/frost-wing-surge.png",
     "width": 160,
     "height": 100,
@@ -22399,12 +22427,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/white-silence.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 35,
-    "fps": 8,
-    "duration": 4.375,
+    "frames": 52,
+    "fps": 12,
+    "duration": 4.250285714285715,
     "loop": false
    },
    "act": false,
@@ -22417,8 +22445,8 @@
     80,
     50
    ],
-   "duration": 4.375,
-   "fps": 8,
+   "duration": 4.250285714285715,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -22461,6 +22489,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/ink-tide-binding.png",
     "width": 160,
     "height": 100,
@@ -22520,6 +22549,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/crescent-fang.png",
     "width": 160,
     "height": 100,
@@ -22581,6 +22611,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/violet-fusion.png",
     "width": 160,
     "height": 100,
@@ -22641,6 +22672,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/endless-starfield.png",
     "width": 160,
     "height": 100,
@@ -22701,6 +22733,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/shrine-of-cuts.png",
     "width": 160,
     "height": 100,
@@ -22760,6 +22793,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/shadow-marsh.png",
     "width": 160,
     "height": 100,
@@ -22820,6 +22854,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/caldera-domain.png",
     "width": 160,
     "height": 100,
@@ -22882,6 +22917,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/crimson-spark-fist.png",
     "width": 160,
     "height": 100,
@@ -22943,6 +22979,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/abyss-flame-dragon.png",
     "width": 160,
     "height": 100,
@@ -23002,6 +23039,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/finger-bolt.png",
     "width": 160,
     "height": 100,
@@ -23063,6 +23101,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spiral-palm-wave.png",
     "width": 160,
     "height": 100,
@@ -23123,6 +23162,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/golden-aura-armor.png",
     "width": 160,
     "height": 100,
@@ -23183,6 +23223,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/thorn-bloom.png",
     "width": 160,
     "height": 100,
@@ -23243,6 +23284,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/bat-bomb-barrage.png",
     "width": 160,
     "height": 100,
@@ -23302,6 +23344,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/gale-shuriken.png",
     "width": 160,
     "height": 100,
@@ -23361,6 +23404,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/spirit-colossus.png",
     "width": 160,
     "height": 100,
@@ -23422,6 +23466,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/gravity-core.png",
     "width": 160,
     "height": 100,
@@ -23482,6 +23527,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/repulse-sphere.png",
     "width": 160,
     "height": 100,
@@ -23541,6 +23587,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/crimson-dragon-dash.png",
     "width": 160,
     "height": 100,
@@ -23601,6 +23648,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/black-flame-curse.png",
     "width": 160,
     "height": 100,
@@ -23661,6 +23709,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/eclipse-slash.png",
     "width": 160,
     "height": 100,
@@ -23721,6 +23770,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/crystal-requiem.png",
     "width": 160,
     "height": 100,
@@ -23781,6 +23831,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/echo-dragon.png",
     "width": 160,
     "height": 100,
@@ -23842,6 +23893,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/void-frost-burial.png",
     "width": 160,
     "height": 100,
@@ -23903,12 +23955,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/skyfall.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 39,
-    "fps": 8,
-    "duration": 4.875,
+    "frames": 59,
+    "fps": 12,
+    "duration": 4.854285714285714,
     "loop": false
    },
    "act": false,
@@ -23921,8 +23973,8 @@
     80,
     50
    ],
-   "duration": 4.875,
-   "fps": 8,
+   "duration": 4.854285714285714,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -23963,6 +24015,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/judgment-lances.png",
     "width": 160,
     "height": 100,
@@ -24023,6 +24076,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/sword-rain.png",
     "width": 160,
     "height": 100,
@@ -24084,6 +24138,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/glacier-march.png",
     "width": 160,
     "height": 100,
@@ -24144,6 +24199,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/firestorm-tide.png",
     "width": 160,
     "height": 100,
@@ -24206,6 +24262,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/earth-dragon.png",
     "width": 160,
     "height": 100,
@@ -24266,6 +24323,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/chain-storm.png",
     "width": 160,
     "height": 100,
@@ -24328,6 +24386,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/gravity-maelstrom.png",
     "width": 160,
     "height": 100,
@@ -24390,6 +24449,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/titan-step.png",
     "width": 160,
     "height": 100,
@@ -24450,6 +24510,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/phantom-cavalry.png",
     "width": 160,
     "height": 100,
@@ -24512,6 +24573,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/piercing-lance.png",
     "width": 160,
     "height": 100,
@@ -24573,12 +24635,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/blade-nova.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 37,
-    "fps": 8,
-    "duration": 4.625,
+    "frames": 55,
+    "fps": 12,
+    "duration": 4.512857142857143,
     "loop": false
    },
    "act": false,
@@ -24591,8 +24653,8 @@
     80,
     50
    ],
-   "duration": 4.625,
-   "fps": 8,
+   "duration": 4.512857142857143,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -24634,6 +24696,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/seeker-volley.png",
     "width": 160,
     "height": 100,
@@ -24695,6 +24758,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/plague-fog.png",
     "width": 160,
     "height": 100,
@@ -24758,6 +24822,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/sunlens-scorch.png",
     "width": 160,
     "height": 100,
@@ -24819,6 +24884,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/thunder-bounce.png",
     "width": 160,
     "height": 100,
@@ -24880,6 +24946,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/petrify-eye.png",
     "width": 160,
     "height": 100,
@@ -24942,6 +25009,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/sigil-barrage.png",
     "width": 160,
     "height": 100,
@@ -25003,6 +25071,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/blood-contagion.png",
     "width": 160,
     "height": 100,
@@ -25065,6 +25134,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/second-sun.png",
     "width": 160,
     "height": 100,
@@ -25126,6 +25196,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/starfall-storm.png",
     "width": 160,
     "height": 100,
@@ -25187,6 +25258,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/world-tsunami.png",
     "width": 160,
     "height": 100,
@@ -25250,6 +25322,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/million-host.png",
     "width": 160,
     "height": 100,
@@ -25314,6 +25387,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/overkill.png",
     "width": 160,
     "height": 100,
@@ -25376,6 +25450,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/downscale.png",
     "width": 160,
     "height": 100,
@@ -25439,6 +25514,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/return-to-sender.png",
     "width": 160,
     "height": 100,
@@ -25502,12 +25578,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/map-fold.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 45,
-    "fps": 8,
-    "duration": 5.625,
+    "frames": 51,
+    "fps": 9,
+    "duration": 5.606428571428571,
     "loop": false
    },
    "act": false,
@@ -25520,8 +25596,8 @@
     80,
     50
    ],
-   "duration": 5.625,
-   "fps": 8,
+   "duration": 5.606428571428571,
+   "fps": 9,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -25564,6 +25640,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/domino-pebble.png",
     "width": 160,
     "height": 100,
@@ -25626,6 +25703,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/shadow-mutiny.png",
     "width": 160,
     "height": 100,
@@ -25688,6 +25766,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/eraser.png",
     "width": 160,
     "height": 100,
@@ -25752,6 +25831,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/falling-score.png",
     "width": 160,
     "height": 100,
@@ -25815,6 +25895,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/palette-swap.png",
     "width": 160,
     "height": 100,
@@ -25880,6 +25961,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/sky-fall.png",
     "width": 160,
     "height": 100,
@@ -25943,6 +26025,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/jigsaw.png",
     "width": 160,
     "height": 100,
@@ -26008,6 +26091,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/twin-coil.png",
     "width": 160,
     "height": 100,
@@ -26072,6 +26156,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/drawn-lightning.png",
     "width": 160,
     "height": 100,
@@ -26136,6 +26221,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/frost-overgrowth.png",
     "width": 160,
     "height": 100,
@@ -26199,6 +26285,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/siphon.png",
     "width": 160,
     "height": 100,
@@ -26263,6 +26350,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/rune-projector.png",
     "width": 160,
     "height": 100,
@@ -26328,6 +26416,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/echo-blade.png",
     "width": 160,
     "height": 100,
@@ -26393,6 +26482,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/traced-halo.png",
     "width": 160,
     "height": 100,
@@ -26458,6 +26548,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/land-blade.png",
     "width": 160,
     "height": 100,
@@ -26523,6 +26614,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/thousand-into-one.png",
     "width": 160,
     "height": 100,
@@ -26588,6 +26680,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/anvil-field.png",
     "width": 160,
     "height": 100,
@@ -26652,6 +26745,7 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixel-vfx-codex/needle-thread.png",
     "width": 160,
     "height": 100,
@@ -26716,12 +26810,12 @@
     "project": "pixel-vfx-codex"
    },
    "media": {
-    "src": "media/pixel-vfx-codex/endless-blade.png",
+    "embedded": true,
     "width": 160,
     "height": 100,
-    "frames": 50,
-    "fps": 8,
-    "duration": 6.25,
+    "frames": 56,
+    "fps": 9,
+    "duration": 6.2057142857142855,
     "loop": false
    },
    "act": false,
@@ -26734,8 +26828,8 @@
     80,
     50
    ],
-   "duration": 6.25,
-   "fps": 8,
+   "duration": 6.2057142857142855,
+   "fps": 9,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -28375,6 +28469,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/black_hole.png",
     "width": 160,
     "height": 160,
@@ -28432,6 +28527,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/blizzard.png",
     "width": 160,
     "height": 160,
@@ -28489,6 +28585,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/campfire.png",
     "width": 160,
     "height": 160,
@@ -28545,6 +28642,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/confetti.png",
     "width": 160,
     "height": 160,
@@ -28602,6 +28700,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/demon_burst.png",
     "width": 160,
     "height": 160,
@@ -28660,6 +28759,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/explosion.png",
     "width": 160,
     "height": 160,
@@ -28717,6 +28817,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/fire_tornado.png",
     "width": 160,
     "height": 160,
@@ -28773,6 +28874,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/firework.png",
     "width": 160,
     "height": 160,
@@ -28828,6 +28930,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/fountain.png",
     "width": 128,
     "height": 92,
@@ -28885,6 +28988,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/frost_nova.png",
     "width": 160,
     "height": 160,
@@ -28942,6 +29046,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/ground_slam.png",
     "width": 160,
     "height": 160,
@@ -28999,6 +29104,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/heal_potion.png",
     "width": 160,
     "height": 160,
@@ -29055,6 +29161,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/hearts.png",
     "width": 160,
     "height": 160,
@@ -29112,6 +29219,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/hex_barrier_hit.png",
     "width": 160,
     "height": 160,
@@ -29168,6 +29276,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/hit_spark.png",
     "width": 160,
     "height": 160,
@@ -29225,6 +29334,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/laser_beam.png",
     "width": 160,
     "height": 160,
@@ -29281,6 +29391,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/lightning_strike.png",
     "width": 160,
     "height": 160,
@@ -29339,6 +29450,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/meteor_strike.png",
     "width": 160,
     "height": 160,
@@ -29396,6 +29508,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/petal_gust.png",
     "width": 160,
     "height": 160,
@@ -29452,6 +29565,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/portal.png",
     "width": 160,
     "height": 160,
@@ -29509,6 +29623,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/rocket_thruster.png",
     "width": 160,
     "height": 160,
@@ -29565,6 +29680,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/slash.png",
     "width": 160,
     "height": 160,
@@ -29621,6 +29737,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/slime_splat.png",
     "width": 160,
     "height": 160,
@@ -29677,6 +29794,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/smoke_burst.png",
     "width": 160,
     "height": 160,
@@ -29733,6 +29851,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/smoke_plume.png",
     "width": 160,
     "height": 160,
@@ -29789,6 +29908,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/smoke_puff.png",
     "width": 160,
     "height": 160,
@@ -29845,6 +29965,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/summon.png",
     "width": 160,
     "height": 160,
@@ -29902,6 +30023,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/water_splash.png",
     "width": 160,
     "height": 160,
@@ -29959,6 +30081,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/will_o_wisp.png",
     "width": 160,
     "height": 160,
@@ -30015,6 +30138,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/dark_smoke.png",
     "width": 128,
     "height": 130,
@@ -30071,6 +30195,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/demon_circle.png",
     "width": 86,
     "height": 42,
@@ -30127,6 +30252,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/demon_skull.png",
     "width": 160,
     "height": 174,
@@ -30183,6 +30309,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/pink_pop.png",
     "width": 124,
     "height": 128,
@@ -30239,6 +30366,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/spritefx/staff_charge.png",
     "width": 84,
     "height": 84,
@@ -30288,23 +30416,37 @@
     "hit-stop",
     "screen-shake"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://beanfx.vhbien000.workers.dev/",
    "sourcePath": "docs/demo/meteor_rite.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/beanfx/meteor_rite.png",
+    "width": 240,
+    "height": 150,
+    "frames": 48,
+    "fps": 12,
+    "duration": 4,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
-    320,
-    200
+    240,
+    150
    ],
-   "duration": 6,
-   "fps": 30,
+   "origin": [
+    120,
+    75
+   ],
+   "duration": 4,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -30334,14 +30476,24 @@
     "hit-stop",
     "screen-shake"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://beanfx.vhbien000.workers.dev/",
    "sourcePath": "docs/demo/sigil_thunder_strike.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/beanfx/sigil_thunder_strike.png",
+    "width": 160,
+    "height": 240,
+    "frames": 40,
+    "fps": 12,
+    "duration": 3.3333333333333335,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -30349,8 +30501,12 @@
     160,
     240
    ],
-   "duration": 3,
-   "fps": 30,
+   "origin": [
+    80,
+    120
+   ],
+   "duration": 3.3333333333333335,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -30388,6 +30544,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/beanfx/caster-staff-heavenly-tribulation.png",
     "width": 240,
     "height": 207,
@@ -30445,6 +30602,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/beanfx/caster-sword-ten-slash.png",
     "width": 240,
     "height": 207,
@@ -30503,6 +30661,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/beanfx/caster-sword-space-rift.png",
     "width": 240,
     "height": 120,
@@ -44045,6 +44204,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/aquarium.png",
     "width": 160,
     "height": 137,
@@ -44101,6 +44261,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/boiling-pot.png",
     "width": 160,
     "height": 192,
@@ -44156,6 +44317,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/campfire.png",
     "width": 128,
     "height": 192,
@@ -44212,6 +44374,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/campfire-stones.png",
     "width": 160,
     "height": 240,
@@ -44268,6 +44431,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/cannon-smoke.png",
     "width": 160,
     "height": 80,
@@ -44324,6 +44488,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/chimney-smoke.png",
     "width": 160,
     "height": 240,
@@ -44372,22 +44537,36 @@
     "coin",
     "sparkle"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/coin-sparkle.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/coin-sparkle.png",
+    "width": 128,
+    "height": 128,
+    "frames": 14,
+    "fps": 20.260492040520983,
+    "duration": 0.6910000000000001,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.6910000000000001,
+   "fps": 20.260492040520983,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -44424,6 +44603,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/crate-splash.png",
     "width": 160,
     "height": 120,
@@ -44480,6 +44660,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/dam-break.png",
     "width": 160,
     "height": 90,
@@ -44535,6 +44716,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/drip.png",
     "width": 128,
     "height": 256,
@@ -44591,6 +44773,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/dry-ice.png",
     "width": 160,
     "height": 114,
@@ -44647,6 +44830,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/dust-wave.png",
     "width": 160,
     "height": 80,
@@ -44694,22 +44878,36 @@
     "shader-free",
     "effects"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/effects.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/effects.png",
+    "width": 144,
+    "height": 120,
+    "frames": 9,
+    "fps": 18.181818181818183,
+    "duration": 0.49499999999999994,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
-    48,
-    40
+    144,
+    120
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    72,
+    60
+   ],
+   "duration": 0.49499999999999994,
+   "fps": 18.181818181818183,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -44738,13 +44936,23 @@
     "electric",
     "arc"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/electric-arc.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/electric-arc.png",
+    "width": 96,
+    "height": 72,
+    "frames": 24,
+    "fps": 20,
+    "duration": 1.2,
+    "loop": true
    },
    "act": false,
    "actor": false,
@@ -44752,8 +44960,12 @@
     96,
     72
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    36
+   ],
+   "duration": 1.2,
+   "fps": 20,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -44789,6 +45001,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/explosion.png",
     "width": 160,
     "height": 160,
@@ -44837,13 +45050,23 @@
     "fire",
     "explosion"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/fire-explosion.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/fire-explosion.png",
+    "width": 96,
+    "height": 96,
+    "frames": 19,
+    "fps": 16.799292661361626,
+    "duration": 1.131,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -44851,8 +45074,12 @@
     96,
     96
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    48
+   ],
+   "duration": 1.131,
+   "fps": 16.799292661361626,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -44881,22 +45108,36 @@
     "fire",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/fire-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/fire-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -44924,22 +45165,36 @@
     "shader-free",
     "fireball"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/fireball.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/fireball.png",
+    "width": 112,
+    "height": 112,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    112,
+    112
+   ],
+   "origin": [
     56,
     56
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -44976,6 +45231,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/fireball-explosion.png",
     "width": 160,
     "height": 160,
@@ -45024,13 +45280,23 @@
     "fluid",
     "blast"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/fluid-blast.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/fluid-blast.png",
+    "width": 96,
+    "height": 96,
+    "frames": 32,
+    "fps": 18.497109826589597,
+    "duration": 1.7299999999999998,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -45038,8 +45304,12 @@
     96,
     96
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    48
+   ],
+   "duration": 1.7299999999999998,
+   "fps": 18.497109826589597,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45068,13 +45338,23 @@
     "forest",
     "waterfall"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/forest-waterfall.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/forest-waterfall.png",
+    "width": 96,
+    "height": 112,
+    "frames": 24,
+    "fps": 14.285714285714286,
+    "duration": 1.68,
+    "loop": true
    },
    "act": false,
    "actor": false,
@@ -45082,8 +45362,12 @@
     96,
     112
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    56
+   ],
+   "duration": 1.68,
+   "fps": 14.285714285714286,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45112,13 +45396,23 @@
     "frost",
     "nova"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/frost-nova.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/frost-nova.png",
+    "width": 144,
+    "height": 96,
+    "frames": 24,
+    "fps": 17.24137931034483,
+    "duration": 1.392,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -45126,8 +45420,12 @@
     144,
     96
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    72,
+    48
+   ],
+   "duration": 1.392,
+   "fps": 17.24137931034483,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45164,6 +45462,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/frost-window.png",
     "width": 160,
     "height": 160,
@@ -45219,6 +45518,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/glug.png",
     "width": 160,
     "height": 224,
@@ -45267,13 +45567,23 @@
     "healing",
     "circle"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/healing-circle.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/healing-circle.png",
+    "width": 96,
+    "height": 72,
+    "frames": 21,
+    "fps": 14.285714285714286,
+    "duration": 1.47,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -45281,8 +45591,12 @@
     96,
     72
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    36
+   ],
+   "duration": 1.47,
+   "fps": 14.285714285714286,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45311,22 +45625,36 @@
     "magic",
     "hero"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/hero-magic.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/hero-magic.png",
+    "width": 160,
+    "height": 208,
+    "frames": 18,
+    "fps": 14.285714285714286,
+    "duration": 1.26,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
-    40,
-    52
+    160,
+    208
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    80,
+    104
+   ],
+   "duration": 1.26,
+   "fps": 14.285714285714286,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45355,22 +45683,36 @@
     "holy",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/holy-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/holy-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45406,6 +45748,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/honey.png",
     "width": 160,
     "height": 192,
@@ -45462,6 +45805,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/honey-dipper.png",
     "width": 160,
     "height": 240,
@@ -45518,6 +45862,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/honey-drop.png",
     "width": 160,
     "height": 192,
@@ -45574,6 +45919,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/hot-stone.png",
     "width": 160,
     "height": 160,
@@ -45629,6 +45975,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/hourglass.png",
     "width": 120,
     "height": 232,
@@ -45685,6 +46032,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/hut-fire.png",
     "width": 160,
     "height": 90,
@@ -45733,13 +46081,23 @@
     "ice",
     "crystal"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/ice-crystal.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/ice-crystal.png",
+    "width": 96,
+    "height": 80,
+    "frames": 32,
+    "fps": 11.11111111111111,
+    "duration": 2.88,
+    "loop": true
    },
    "act": false,
    "actor": false,
@@ -45747,8 +46105,12 @@
     96,
     80
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    40
+   ],
+   "duration": 2.88,
+   "fps": 11.11111111111111,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45785,6 +46147,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/ice-melt.png",
     "width": 160,
     "height": 133,
@@ -45833,22 +46196,36 @@
     "ice",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/ice-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/ice-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -45884,6 +46261,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/interference.png",
     "width": 160,
     "height": 100,
@@ -45940,6 +46318,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/jacobs-ladder.png",
     "width": 160,
     "height": 256,
@@ -45996,6 +46375,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/lava-falls.png",
     "width": 160,
     "height": 120,
@@ -46051,6 +46431,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/lightning.png",
     "width": 160,
     "height": 240,
@@ -46107,6 +46488,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/lightning-pond.png",
     "width": 160,
     "height": 180,
@@ -46155,22 +46537,36 @@
     "lightning",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/lightning-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/lightning-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -46199,13 +46595,23 @@
     "lightning",
     "strike"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/lightning-strike.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/lightning-strike.png",
+    "width": 96,
+    "height": 104,
+    "frames": 13,
+    "fps": 18.65136298421808,
+    "duration": 0.697,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -46213,8 +46619,12 @@
     96,
     104
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    52
+   ],
+   "duration": 0.697,
+   "fps": 18.65136298421808,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -46251,6 +46661,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/magic-swirl.png",
     "width": 160,
     "height": 160,
@@ -46298,22 +46709,36 @@
     "shader-free",
     "meteor"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/meteor.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/meteor.png",
+    "width": 128,
+    "height": 128,
+    "frames": 23,
+    "fps": 16.666666666666668,
+    "duration": 1.38,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 1.38,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -46350,6 +46775,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/plank-tip.png",
     "width": 160,
     "height": 100,
@@ -46406,6 +46832,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/plasma-globe.png",
     "width": 160,
     "height": 160,
@@ -46454,22 +46881,36 @@
     "poison",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/poison-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/poison-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -46506,6 +46947,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/pond-freeze.png",
     "width": 160,
     "height": 103,
@@ -46561,6 +47003,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/portal.png",
     "width": 152,
     "height": 224,
@@ -46616,6 +47059,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/potion.png",
     "width": 128,
     "height": 160,
@@ -46672,6 +47116,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/quarry-blast.png",
     "width": 160,
     "height": 100,
@@ -46729,6 +47174,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/rain-on-fire.png",
     "width": 160,
     "height": 103,
@@ -46785,6 +47231,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/roof-snow.png",
     "width": 160,
     "height": 126,
@@ -46841,6 +47288,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/sand-gate.png",
     "width": 160,
     "height": 100,
@@ -46897,6 +47345,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/sand-plough.png",
     "width": 160,
     "height": 89,
@@ -46953,6 +47402,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/sand-slide.png",
     "width": 160,
     "height": 98,
@@ -47001,22 +47451,36 @@
     "shadow",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/shadow-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/shadow-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47044,22 +47508,36 @@
     "shader-free",
     "shield"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/shield.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/shield.png",
+    "width": 144,
+    "height": 144,
+    "frames": 12,
+    "fps": 12.5,
+    "duration": 0.96,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
-    48,
-    48
+    144,
+    144
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    72,
+    72
+   ],
+   "duration": 0.96,
+   "fps": 12.5,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47088,22 +47566,36 @@
     "slash",
     "hit"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/slash-hit.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/slash-hit.png",
+    "width": 160,
+    "height": 128,
+    "frames": 9,
+    "fps": 18.51851851851852,
+    "duration": 0.486,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
+    160,
+    128
+   ],
+   "origin": [
     80,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.486,
+   "fps": 18.51851851851852,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47139,6 +47631,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/slime.png",
     "width": 128,
     "height": 128,
@@ -47195,6 +47688,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/slime-burst.png",
     "width": 160,
     "height": 114,
@@ -47251,6 +47745,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/smoke-puff.png",
     "width": 128,
     "height": 128,
@@ -47306,6 +47801,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/splash.png",
     "width": 160,
     "height": 133,
@@ -47362,6 +47858,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/steam-vent.png",
     "width": 128,
     "height": 192,
@@ -47418,6 +47915,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/stilt-hut.png",
     "width": 160,
     "height": 100,
@@ -47466,22 +47964,36 @@
     "portal",
     "stone"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/stone-portal.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/stone-portal.png",
+    "width": 144,
+    "height": 176,
+    "frames": 24,
+    "fps": 14.285714285714286,
+    "duration": 1.68,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    144,
+    176
+   ],
+   "origin": [
     72,
     88
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 1.68,
+   "fps": 14.285714285714286,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47510,22 +48022,36 @@
     "swing",
     "trail"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/swing-trail.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/swing-trail.png",
+    "width": 160,
+    "height": 160,
+    "frames": 7,
+    "fps": 10.447761194029852,
+    "duration": 0.6699999999999999,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
-    40,
-    40
+    160,
+    160
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    80,
+    80
+   ],
+   "duration": 0.6699999999999999,
+   "fps": 10.447761194029852,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47554,13 +48080,23 @@
     "teleport",
     "in"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/teleport-in.fx.json",
    "license": {
     "id": "MIT"
+   },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/teleport-in.png",
+    "width": 96,
+    "height": 128,
+    "frames": 23,
+    "fps": 16.666666666666668,
+    "duration": 1.38,
+    "loop": false
    },
    "act": false,
    "actor": false,
@@ -47568,8 +48104,12 @@
     96,
     128
    ],
-   "duration": 0,
-   "fps": 0,
+   "origin": [
+    48,
+    64
+   ],
+   "duration": 1.38,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47605,6 +48145,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/torch.png",
     "width": 128,
     "height": 256,
@@ -47652,22 +48193,36 @@
     "shader-free",
     "vortex"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/vortex.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/vortex.png",
+    "width": 128,
+    "height": 128,
+    "frames": 16,
+    "fps": 14.285714285714286,
+    "duration": 1.1199999999999999,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 1.1199999999999999,
+   "fps": 14.285714285714286,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47704,6 +48259,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/wall-torch.png",
     "width": 160,
     "height": 240,
@@ -47751,22 +48307,36 @@
     "shader-free",
     "water"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/water.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/water.png",
+    "width": 128,
+    "height": 136,
+    "frames": 18,
+    "fps": 12.048192771084338,
+    "duration": 1.494,
+    "loop": false
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    136
+   ],
+   "origin": [
     64,
     68
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 1.494,
+   "fps": 12.048192771084338,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47795,22 +48365,36 @@
     "water",
     "spells"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": true,
    "style": "pixel",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "examples/water-spells.fx.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/pixelbolt/water-spells.png",
+    "width": 128,
+    "height": 128,
+    "frames": 8,
+    "fps": 16.666666666666668,
+    "duration": 0.48,
+    "loop": true
+   },
    "act": false,
    "actor": false,
    "size": [
+    128,
+    128
+   ],
+   "origin": [
     64,
     64
    ],
-   "duration": 0,
-   "fps": 0,
+   "duration": 0.48,
+   "fps": 16.666666666666668,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -47847,6 +48431,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/water-wheel.png",
     "width": 160,
     "height": 126,
@@ -47902,6 +48487,7 @@
     "id": "MIT"
    },
    "media": {
+    "embedded": false,
     "src": "media/pixelbolt/waterfall.png",
     "width": 160,
     "height": 213,
@@ -50405,6 +50991,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/cannon.png",
     "width": 320,
     "height": 180,
@@ -50460,6 +51047,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/random.png",
     "width": 320,
     "height": 180,
@@ -50515,6 +51103,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/realistic.png",
     "width": 320,
     "height": 180,
@@ -50570,6 +51159,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/fireworks.png",
     "width": 320,
     "height": 180,
@@ -50626,6 +51216,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/stars.png",
     "width": 320,
     "height": 180,
@@ -50682,6 +51273,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/snow.png",
     "width": 320,
     "height": 180,
@@ -50738,6 +51330,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/continuous.png",
     "width": 320,
     "height": 180,
@@ -50794,6 +51387,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/paths.png",
     "width": 320,
     "height": 180,
@@ -50850,6 +51444,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/emoji.png",
     "width": 320,
     "height": 180,
@@ -50905,6 +51500,7 @@
     "id": "ISC"
    },
    "media": {
+    "embedded": false,
     "src": "media/canvas-confetti/custom-canvas.png",
     "width": 320,
     "height": 180,
@@ -83787,10 +84383,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5103328
+   "bytes": 5635820
   },
   "gallery/manifest.json": {
-   "bytes": 2171761
+   "bytes": 2184146
   }
  }
 }
