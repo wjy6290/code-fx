@@ -21,7 +21,7 @@
 // changes over). Overlapping targets are refused; the checkout stays where it was and the command
 // to reproduce the pinned version in an empty directory is printed.
 
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -218,10 +218,12 @@ function pinExisting(dir, sha, repoUrl) {
   const failSwitch = (reason, extra = "") => {
     const current = headSha(dir);
     const now = snapshotLocalState(dir);
-    const preserved = now.ok && current === head && equalSnapshots(state.snapshot, now);
+    const originalHeadVerified = current === head;
+    const preserved = state.snapshot.ok && now.ok && originalHeadVerified && equalSnapshots(state.snapshot, now);
     console.error(`[refs] refusing to switch ${dir} from ${head} to ${sha}: ${reason}`);
-    console.error(`[refs]   checkout is now at ${current ?? "unknown"}`);
+    console.error(`[refs]   checkout is now at ${current ?? "unknown"} (expected ${head}; original HEAD verified: ${originalHeadVerified ? "yes" : "no"})`);
     console.error(`[refs]   user changes verified preserved: ${preserved ? "yes" : "no"}`);
+    if (!now.ok) console.error(`[refs]   read blocker: ${now.reason}`);
     console.error(`[refs]   user paths: ${state.summary}`);
     console.error(`[refs]   recovery record created by this run: none (no stash/commit was made)`);
     if (extra) console.error(`[refs]   ${extra}`);
@@ -296,6 +298,31 @@ function pathConflicts(userPaths, targetPaths) {
   return out;
 }
 
+/**
+ * Hash one enumerated local path WITHOUT silently treating unreadable files as verified.
+ * - regular file: sha256 of its bytes (read errors such as EBUSY/EACCES/EPERM fail the snapshot)
+ * - symlink: hash of the link target itself via readlink (the target need not be readable)
+ * - expected deletion (present in git's --diff-filter=D set): missing is allowed (null)
+ * - any other missing file, directory or special file: snapshot failure with path + error code
+ */
+function hashLocalPath(dir, relPath) {
+  const abs = join(dir, relPath);
+  let st;
+  try {
+    st = lstatSync(abs);
+  } catch (e) {
+    if (e.code === "ENOENT") return { ok: true, missing: true };
+    return { ok: false, reason: `${relPath}: lstat failed (${e.code ?? e.message})` };
+  }
+  try {
+    if (st.isSymbolicLink()) return { ok: true, value: `symlink:${readlinkSync(abs)}` };
+    if (!st.isFile()) return { ok: false, reason: `${relPath}: not a regular file (${st.isDirectory() ? "directory" : "special file"})` };
+    return { ok: true, value: createHash("sha256").update(readFileSync(abs)).digest("hex") };
+  } catch (e) {
+    return { ok: false, reason: `${relPath}: read failed (${e.code ?? e.message})` };
+  }
+}
+
 /** git status entries + sha256 of every local changed/untracked/ignored file, for before/after comparison. */
 function snapshotLocalState(dir, info = localPathInfo(dir)) {
   if (!info.ok) return { ok: false, reason: info.reason };
@@ -305,27 +332,35 @@ function snapshotLocalState(dir, info = localPathInfo(dir)) {
   if (status.status !== 0 || staged.status !== 0 || unstaged.status !== 0) return { ok: false, reason: "git status/diff failed" };
   const files = {};
   for (const p of info.paths) {
-    try {
-      const abs = join(dir, p);
-      files[p] = existsSync(abs) ? createHash("sha256").update(readFileSync(abs)).digest("hex") : null;
-    } catch { files[p] = "unreadable"; }
+    const r = hashLocalPath(dir, p);
+    if (!r.ok) return { ok: false, reason: r.reason };
+    if (r.missing) {
+      if (!info.deleted.has(p)) return { ok: false, reason: `${p}: enumerated local path disappeared (ENOENT)` };
+      files[p] = null;
+    } else {
+      files[p] = r.value;
+    }
   }
   return { ok: true, status: status.stdout, staged: staged.stdout, unstaged: unstaged.stdout, files };
 }
-const equalSnapshots = (a, b) => !!a && !!b && a.ok === b.ok && a.status === b.status && a.staged === b.staged && a.unstaged === b.unstaged && JSON.stringify(a.files) === JSON.stringify(b.files);
+const equalSnapshots = (a, b) => !!(a && b && a.ok && b.ok && a.status === b.status && a.staged === b.staged && a.unstaged === b.unstaged && JSON.stringify(a.files) === JSON.stringify(b.files));
 
-/** Paths touched by the user (staged, unstaged, untracked incl. ignored). */
+/** Paths touched by the user (staged, unstaged, untracked incl. ignored) and expected deletions. */
 function localPathInfo(dir) {
   const split = (r) => (r.status === 0 ? r.stdout.split("\0").filter(Boolean) : null);
   const unstaged = split(gitIn(dir, ["diff", "--name-only", "-z"]));
   const staged = split(gitIn(dir, ["diff", "--cached", "--name-only", "-z"]));
   const untracked = split(gitIn(dir, ["ls-files", "--others", "--exclude-standard", "-z"]));
   const ignored = split(gitIn(dir, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"]));
-  if (!unstaged || !staged || !untracked || !ignored) return { ok: false, reason: "cannot list local paths" };
+  const deletedUnstaged = split(gitIn(dir, ["diff", "--diff-filter=D", "--name-only", "-z"]));
+  const deletedStaged = split(gitIn(dir, ["diff", "--cached", "--diff-filter=D", "--name-only", "-z"]));
+  if (!unstaged || !staged || !untracked || !ignored || !deletedUnstaged || !deletedStaged) return { ok: false, reason: "cannot list local paths" };
   const paths = [...new Set([...unstaged, ...staged, ...untracked, ...ignored])].sort();
+  const deleted = new Set([...deletedUnstaged, ...deletedStaged]);
   return {
     ok: true,
     paths,
+    deleted,
     summary: paths.length
       ? `${paths.length} path(s): staged=${staged.length}, unstaged=${unstaged.length}, untracked=${untracked.length}, ignored=${ignored.length}`
       : "none (clean)",
