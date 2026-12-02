@@ -138,6 +138,7 @@
 | `dependencies` | array | 已核实的依赖（含 pixelfx 依赖锁定 commit 等） |
 | `integration` | object\|null | 接入说明（入口/渲染器/成本） |
 | `stats` | object | 由 `effects` 重算的统计（见 §9 字段） |
+| `samples` | array | Jeff/Codex 代表样本记录（Jeff: `frame/opaque/rgbaSha`；Codex: `t/changedPixels/sha256`），验证器按记录重渲染比对 |
 | `notAdoptedReasons` | object | 按推荐用途说明未采用原因 |
 
 特效对象（必填 `id`、`name`、`style`、`sourcePath`）：
@@ -196,7 +197,7 @@
 | PixelForge 规范映射 | 244 | `canonicalEffectId` + `canonicalUrl` 逐条有效 |
 | 实际可播放（native + 离线预览） | 422 | 直接播放 290 + 预渲染播放 132 |
 | 连接键 | 2/2 | `pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw` |
-| 校验结果 | 373 checks | `node tools/verify-reference-catalog.mjs`：0 错误 / 0 警告 |
+| 校验结果 | 完整 401 checks / 三项目子集 114 checks | `node tools/verify-reference-catalog.mjs`：0 错误 / 0 警告（子集模式会列出跳过项） |
 
 > 链接与索引分开汇总：**仅官方链接 145 条**、**仅资料索引 29 条**；
 > **实际可播放 422 条**（原生 290 + 离线预渲染 132），
@@ -293,20 +294,20 @@
   `straw_target` MIT）。**去除舞台依赖的入口**：直接 `src/core/renderer.js` 的 `makeJob` + 13 个
   `src/modules/*.js` + 3 个 `src/presets/*.js`（已验证 31 preset 全量加载、无第三方依赖、Node/浏览器均可）；
   需要演示角色时才走 `src/index.js` 的 `renderDemo`。
-- 样本实测（由验证工具渲染；early=第 0 帧、mid=中点帧、late=最后一帧）：
+- 样本实测（由验证工具按目录记录的帧号渲染并逐帧比对；early/mid/late 是目录 `samples[].early/mid/late` 的 `frame`）：
 
 <!-- catalog:jeff:samples:start -->
-| 样本 | 尺寸 | 时长 | opaque early/mid/late | 二次渲染 | 与目录记录 |
-|---|---|---|---|---|---|
-| `flying_dragon` | 288×280 | 2.467s @ 30fps | 15 / 3242 / 0 | 一致 | 一致 |
-| `taiji_formation` | 384×224 | 2s @ 30fps | 0 / 8119 / 0 | 一致 | 一致 |
-| `grenade_frost` | 512×240 | 1.767s @ 30fps | 7 / 103 / 0 | 一致 | 一致 |
-| `firework_willow` | 176×240 | 4.4s @ 20fps | 13 / 1565 / 0 | 一致 | 一致 |
+| 样本 | 尺寸 | 时长 | 帧号 e/m/l | opaque e/m/l | 二次渲染 | 与目录记录（opaque+hash） |
+|---|---|---|---|---|---|---|
+| `flying_dragon` | 288×280 | 2.467s @ 30fps | 0 / 36 / 70 | 15 / 3242 / 30 | 一致 | 一致 |
+| `taiji_formation` | 384×224 | 2s @ 30fps | 1 / 30 / 57 | 10 / 8119 / 64 | 一致 | 一致 |
+| `grenade_frost` | 512×240 | 1.767s @ 30fps | 0 / 26 / 50 | 7 / 103 / 37 | 一致 | 一致 |
+| `firework_willow` | 176×240 | 4.4s @ 20fps | 0 / 44 / 71 | 13 / 1565 / 6 | 一致 | 一致 |
 
 > 由 `node tools/verify-reference-catalog.mjs` 实跑：**无 stage 入口**
-> `src/core/renderer.js` 的 `makeJob` + 13 个 `src/modules/*.js` + 3 个 `src/presets/*.js`（31 preset 全量加载），
-> early=第 0 帧、mid=中点帧、late=最后一帧，`opaque` 为 alpha≥128 像素数；4 个样本均有非空帧、二次渲染一致且
-> 尺寸/时长与目录记录一致（`taiji_formation` 第 0 帧为空是上游逐帧采样行为，非渲染失败）。
+> `src/core/renderer.js` 的 `makeJob` + 13 个 `src/modules/*.js` + 3 个 `src/presets/*.js`（31 preset 全量加载）。
+> 验证器读取目录中四个样本的 recorded `frame`、`opaque`、`rgbaSha`，渲染同帧并逐项比对；缺记录、帧号非法、
+> opaque 或 SHA 不符都会非零退出（见 §11 的改错哈希回归）。
 <!-- catalog:jeff:samples:end -->
 
 - seed / 主色板：`globals.seed` 与 `palette_main` 为官方参数；4 个样本里 3 个 seed 改变出帧、4 个换主色板均改变出帧
@@ -344,7 +345,8 @@
 | `petal-blade-storm` | ultimate | 4.51s | 6902 / 7181 / 7059 | 一致 |
 
 > 由 `node tools/verify-reference-catalog.mjs` 实跑：`engine/pxfx.js` + `engine/kit.js` 在 Node `vm` 中加载，
-> 138 个 `PXFX.define` 与 `data/meta.json` 一一对应；3D 机位 240×150，三帧 changed pixels 均 > 0、二次渲染 SHA 一致。
+> 138 个 `PXFX.define` 与 `data/meta.json` 一一对应；验证器读取目录样本的 recorded `t`、`changedPixels`、`sha256`，
+> 在 3D 机位 240×150 下渲染同一时刻并逐帧比对；缺记录或任何一帧像素数/哈希不符都会非零退出。
 <!-- catalog:codex:samples:end -->
 
 - 展示建议：64 条再创作 → `offline-preview`（MIT 代码可预渲染，署名 00GameDevs + pixel-plays，不碰其站点 UI/品牌）；
@@ -397,8 +399,8 @@
 - **Pixel-Composer**：Windows 大小写不敏感文件系统上 `docs/nodes/Iteration` vs `iteration` 等文档路径冲突
   （git 警告）；示例/预设文件齐全，不影响目录。
 - **未通过项**：无。最终验收费项（47 项目 / 1743 唯一连接键 / 244 规范映射 / 两条 Pixelfx 连接键 / sourcePath /
-  统计 / Jeff 与 Codex 三帧样本）以 `node tools/verify-reference-catalog.mjs` 输出为准（本轮 373 checks、
-  0 错误、0 警告）。
+  统计 / Jeff 与 Codex 各 4 个样本的三帧帧号·像素数·哈希）以 `node tools/verify-reference-catalog.mjs` 输出为准：
+  完整模式本轮 **401 checks、0 错误、0 警告**；三项目子集模式 **114 checks、0 错误**（跳过 43 个检出）。
 
 ## 11. 取源与验证命令（可复制运行）
 
@@ -420,36 +422,53 @@ node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out "D:\refs\cod
 node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out work/reference
 ```
 
-`--pinned` 的安全切换规则（不创建 stash / commit，不丢用户改动）：
+`--pinned` 的安全切换规则（不创建 stash / commit；普通切换与回滚都使用
+`git checkout --detach --no-overwrite-ignore`，Git 自身也拒绝覆盖 ignored 文件）：
 
-1. `HEAD` 已等于锁定 SHA：**原样保留**，只报告 `local changes kept untouched`。
-2. 需要切换：先确认目标 commit 可本地/浅拉取得，再计算目标改动的路径集合与用户改动集合
-   （已暂存 + 未暂存 + 未跟踪含 ignored 文件）。**有交集 → 拒绝切换**：检出留在原 commit、用户改动
-   原样保留，输出原/目标 SHA、改动统计、`recovery record created: none`，并给出在空目录复现锁定版本的命令。
-3. 无交集 → 直接 `git checkout --detach <sha>`（Git 会把暂存/未暂存边界与未跟踪文件原样带过去）；
-   切换前后逐项对比 `git status --porcelain=v1`、`git diff --cached --binary`、`git diff --binary` 与用户文件
-   SHA-256，任一不一致会尝试回滚并明确报告当前状态。
+1. `HEAD` 已等于锁定 SHA：**原样保留**（含 ignored 文件），只报告 `local changes kept untouched`。
+2. 需要切换：先确认目标 commit 可本地/浅拉取得，再计算目标改动路径与用户改动路径
+   （已暂存 + 未暂存 + 未跟踪 + **ignored** 文件），做**同路径、大小写不敏感同路径、文件/目录祖先路径**冲突检测。
+   **任一冲突 → 拒绝切换**：检出留在原 commit，逐字节核对用户改动仍保留；输出原/目标 SHA、`user changes verified preserved: yes`
+   和 `recovery record created by this run: none`，并给出在空目录复现锁定版本的命令。
+3. 无冲突 → `git checkout --detach --no-overwrite-ignore <sha>`；切换前后逐项对比
+   `git status --porcelain=v1`、`git diff --cached --binary`、`git diff --binary` 与所有用户文件（含 ignored）的 SHA-256。
+   若目标其实仍会覆盖内容、或无法确认用户原始状态/目标改动路径，则在切换前或切换后安全回滚，并报告当前 HEAD、
+   用户改动是否核对为保留、是否有恢复记录。
 4. 新检出：`git init + fetch --depth 1 <sha> + checkout --detach`，只含该 commit。
 
-校验（在仓库根目录复制运行，支持指定共享参考根路径；无需 npm 依赖、不联网、不写文件）：
+校验（在仓库根目录复制运行，支持指定共享参考根路径；无需 npm 依赖、不联网、不写源文件）：
 
 ```bash
-# 完整校验 + 代表样本（Jeff 无舞台入口 4 个三帧样本；Codex 138 registry + 4 个三帧样本）
+# 完整模式：要求全部 46 个参考检出（45 外部 + Pixelfx 上游）
 node tools/verify-reference-catalog.mjs \
   --root "G:/personal ai project/code-fx/work/reference" \
   --upstream-root "G:/personal ai project/code-fx/references/pixelfx"
 
-# 另一台设备只拉所需项目后（或只做目录结构校验时）：
-node tools/verify-reference-catalog.mjs --root work/reference --upstream-root references/pixelfx --no-samples
+# 另一台设备只拉三个项目时：子集模式仍校验全部 47 项目 / 1743 条目 / 244 映射的目录数据，
+# 仅对 --only 列出的项目要求本地检出（origin + HEAD + sourcePath）；其余 43 个检出列为 skipped。
+node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out work/reference
+node tools/verify-reference-catalog.mjs \
+  --root work/reference --upstream-root work/reference/pixelfx \
+  --only pixelfx jeff-fx-forge pixel-vfx-codex
 
-# 机器可读报告（写入已忽略位置）
-node tools/verify-reference-catalog.mjs --root work/reference --no-samples --json-out <已忽略目录>/verify.json
+# 关闭样本帧渲染 / 写机器可读报告（子集模式同样可用）
+node tools/verify-reference-catalog.mjs --root work/reference --upstream-root work/reference/pixelfx \
+  --only pixelfx jeff-fx-forge pixel-vfx-codex --no-samples --json-out <已忽略目录>/verify.json
 ```
 
-校验内容：47 个项目 / 1743 个唯一连接键、必填字段、`style`/`recommendedUse` 枚举、唯一性、检出 `origin`+`HEAD`、
-每个 `sourcePath` 实际存在、`sourceUrl` 与项目 `repo`/`commit`/`sourcePath` 一致、244 条 `canonicalEffectId` 与
-`canonicalUrl` 指向有效（Pixelfx 规范条目）、统计与 `summary` 重算一致、Jeff 11/4/16、Codex packs 64/28/10/12/12/12、
-Pixelforge 244 重复、Codex 许可对齐；代表样本会输出尺寸/时长/三帧像素数与确定性结果，并与目录记录对比。
+全量 vs 子集：完整模式缺任一检出/SHA 不符即报错；子集模式只对 `--only` 项目要求检出与 SHA，
+但**目录数据始终全量校验**，并输出 `checkouts: N required / M skipped` 与 skipped 列表。
+指定项目未检出、SHA 不符、样本记录缺失或任何一帧像素数/哈希不符都会非零退出。
+
+样本记录格式（目录内已有，无需联网）：Jeff `samples[].early/mid/late = {frame, opaque, rgbaSha}`；
+Codex `samples[].frames = [{t, changedPixels, sha256}]`。验证器按这些 recorded 帧号/采样时刻重渲染并逐帧比对。
+回归示例（改错一个哈希应当失败）：
+
+```bash
+node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('catalog/references.json','utf8'));c.projects.find(p=>p.id==='jeff-fx-forge').samples[0].mid.rgbaSha='deadbeefdeadbeef';fs.writeFileSync('<已忽略目录>/bad-catalog.json',JSON.stringify(c));"
+node tools/verify-reference-catalog.mjs --root work/reference --upstream-root work/reference/pixelfx \
+  --only jeff-fx-forge --catalog <已忽略目录>/bad-catalog.json    # 预期非零：jeff flying_dragon mid frame 36
+```
 
 已有工程验证（与本目录无关但交接时一起复验）：
 
@@ -462,13 +481,17 @@ node tools/apply-patches.mjs --check
 
 | 检查 | 命令 | 结果 |
 |---|---|---|
-| 清单数量 | `node tools/fetch-references.mjs --list` | 46 references（许可列已对齐 Codex=MIT、OGL=Unlicense） |
-| 主仓库共享检出核对 | 对 45 个外部项目逐一核对 `origin`/`HEAD`/`sourcePath` | 45/45 可用；42 full-shallow + 3 blobless-sparse；缺失 0；pixelfx 上游单独 `5294518…` |
+| 清单数量 | `node tools/fetch-references.mjs --list` | 46 references（Codex=MIT、OGL=Unlicense） |
+| 完整目录 + 样本校验 | `node tools/verify-reference-catalog.mjs --root <主仓库 work/reference> --upstream-root <主仓库 references/pixelfx>` | **401 checks、0 错误、0 警告**；47 项目 / 1743 条目 / 244 映射 / 2 连接键；Jeff+Codex 各 4 样本三帧帧号·像素数·哈希全部与目录记录一致 |
+| 三项目子集校验 | 临时目录只放 pixelfx/jeff/codex 固定检出：`node tools/verify-reference-catalog.mjs --root <临时根> --upstream-root <临时根>/pixelfx --only pixelfx jeff-fx-forge pixel-vfx-codex` | **114 checks、0 错误、0 警告**；`4 required / 43 skipped` 并列出 skipped 项目；两个项目样本仍逐帧比对通过 |
+| 子集缺检出 | 移走 `pixel-vfx-codex` 目录后跑上条命令 | 退出 1，报 `required checkout missing` 与该项目的 sourcePath 缺失 |
+| 子集错误 SHA | 临时 catalog 把 codex commit 改为错误 SHA 后跑子集 | 退出 1，报 `checkout HEAD ... != catalog commit ...` |
+| 代表帧改错哈希 | 临时 catalog 把 Jeff `flying_dragon.mid.rgbaSha` 改错后跑 `--only jeff-fx-forge` | 退出 1，报 `jeff flying_dragon mid frame 36 ... expected ... deadbeefdeadbeef`；其余样本帧仍通过 |
+| `--pinned` ignored 文件保护 | 3 个一次性 fixture：ignored 目录/文件/Windows 大小写 与目标文件/目录冲突；另先直接执行 `git checkout --detach --no-overwrite-ignore` | 3/3 退出非 0，HEAD 保持 base，`status`/`diff`/未跟踪/ignored 字节全部不变；直接 Git 命令同样拒绝；消息含冲突类型、`user changes verified preserved: yes`、`recovery record created: none` 与空目录复现命令；fixture 套件 **37/37 断言通过** |
+| `--pinned` 正常混合切换 | base/target 本地 fixture：`AM` 文件 + 独立未暂存 + 未跟踪 + 无冲突 ignored 文件 | 退出 0，切到目标 SHA；`status`、暂存/未暂存 diff 字节、未跟踪/ignored 字节、`git stash list` 前后一致，`AM` 仍为 `AM` |
+| `--pinned` 同路径冲突回归 | 本地修改目标也会改的 `a.md` | 退出非 0，HEAD/字节不变，消息含 conflict 与“无恢复记录” |
+| 主仓库共享检出核对 | 45 个外部项目逐一核对 `origin`/`HEAD`/`sourcePath` | 45/45 可用；42 full-shallow + 3 blobless-sparse；缺失 0；pixelfx 上游单独 `5294518…` |
 | 固定 SHA 核对（共享检出） | `--pinned` 对 45 个外部项目执行（`--out` 主仓库 `work/reference`） | 45/45 pinned，HEAD 与 remote 均与目录一致 |
-| 完整目录 + 样本校验 | `node tools/verify-reference-catalog.mjs --root <主仓库共享目录> --upstream-root <主仓库 references/pixelfx>` | **373 checks、0 错误、0 警告**；Jeff 4 样本 / Codex 4 样本尺寸·三帧·确定性·目录对照全部通过 |
-| `--pinned` 混合改动安全切换 | 临时 Jeff 检出：`AM` + 独立未暂存 + 未跟踪，切换目标 SHA | 20/20 断言通过；`status`、暂存/未暂存 diff 字节、未跟踪内容与文件字节切换前后一致；无 stash |
-| `--pinned` 冲突/未跟踪碰撞 | 修改目标也会改的文件 / 在目标新增路径放未跟踪文件 | 退出非 0，原 HEAD 与全部内容不变，消息含重叠路径与“无恢复记录”；20/20 中相关断言通过 |
-| 新检出固定 SHA 重现 | `--only canvas-confetti --pinned --out "%TEMP%\refs 中文 目录\code fx"`；`--only phenomenon --pinned --out <相对临时目录>` | 绝对（含空格/中文）与相对路径均成功，HEAD = `20eebad…` / `3cc0ce8…` |
 | 目录规模与连接键 | `verify-reference-catalog.mjs` | 47 项目 / 1743 唯一条目 / 244 规范映射 / 2 条 Pixelfx 连接键 |
 | 沙箱与补丁 | `node tools/setup.mjs`；`node tools/apply-patches.mjs --check` | 沙箱就绪；补丁 2/2 already in place（exit 0） |
 
@@ -492,7 +515,7 @@ node tools/apply-patches.mjs --check
 <!-- catalog:handoff:start -->
 - **分支 / 检查点**：`codex/fx-reference-intake`（已合入 `origin/main` 的最新基线）。
   精确 SHA 用 `git rev-parse HEAD` / `git rev-parse origin/codex/fx-reference-intake` 获取（本文件不能自引用所在提交）；
-  基线审计：`69f551c5310d4eb83fdc6ca59c1fe11352afb8d1`，本轮返修后 SHA 见交接消息。
+  上一轮审计基线：`2e403492cad79701eda908e253c237e26f9fbb94`；更早基线：`69f551c5310d4eb83fdc6ca59c1fe11352afb8d1`。
 - **产物**：`catalog/references.json`（47 项目 / 1743 条，SHA-256 `3dc12ab8e1ee368d7d1097b7b7d097d0f6e02bec30ef09e7a86a7d8bab9e6ef7`）、
   `tools/fetch-references.mjs`、`tools/verify-reference-catalog.mjs`、本文档。
 - **共享检出（本机绝对路径）**：外部 45 份 `G:\personal ai project\code-fx\work\reference\`；
@@ -506,9 +529,17 @@ node tools/apply-patches.mjs --check
 - **另一台设备只重现所需项目**（仓库内，先 `git fetch origin && git checkout codex/fx-reference-intake`）：
   ```bash
   node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out work/reference
-  node tools/verify-reference-catalog.mjs --root work/reference --upstream-root references/pixelfx --no-samples
+  node tools/verify-reference-catalog.mjs \
+    --root work/reference --upstream-root work/reference/pixelfx \
+    --only pixelfx jeff-fx-forge pixel-vfx-codex
   ```
-  只校验目录不需要任何参考检出：`node tools/verify-reference-catalog.mjs --no-samples` 会报告缺失项。
+  子集模式仍全量校验 47 项目 / 1743 条目 / 244 映射，只对 `--only` 项目要求本地检出；输出 `4 required / 43 skipped`
+  与 skipped 列表。指定项目缺检出或 SHA 不符会非零退出。主仓库共享目录（45 外部 + 上游单列）用完整模式：
+  ```bash
+  node tools/verify-reference-catalog.mjs \
+    --root "G:/personal ai project/code-fx/work/reference" \
+    --upstream-root "G:/personal ai project/code-fx/references/pixelfx"
+  ```
 - **进度**：47/47 项目已核查；外部 45/45 检出可用
   （42 完整浅拉 + 3 sparse），Pixelfx 上游单独 full-history 核对；无 blocked。
 - **需画廊确认**：① 离线预览的产量/分辨率与存放位置（不入库）；② Codex 三机位是否只取 2D/2.5D；
