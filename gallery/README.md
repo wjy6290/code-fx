@@ -76,10 +76,10 @@ node work/gallery-test.mjs
 | 输入版本 | pixelfx `5294518c…`（随 `tools/setup.mjs`）、Jeff FX `692db658…`、Pixel VFX Codex `7636ee64…`、目录夹具 `gallery/fixtures/references.fixture.json` |
 | 体积 | `index.html` ≈ 2.7 MB（内联渲染代码 + 8 条离线预览帧 0.37 MB + 全部许可正文） |
 
-**用已推送的参考目录检查点（`origin/codex/fx-reference-intake` @ `3bdc81c374ab66adf90c856add7867e20fc0b522`）
-做过验证构建**：1045 条（实时 282 / 离线 8 / 官方链接 466 / 仅索引 289，47 个项目），
-`node work/gallery-test.mjs` 20/20 通过；本轮提交的产物仍用默认夹具，等参考目录/风格分支合入后
-Codex 用下面的命令重建即可自动切到真实目录：
+**用已推送的参考目录（`origin/codex/fx-reference-intake` @ `74d7dbbe40053c4b21bb9d3cd3ca11a532d02e24`）
+做过验证构建**：1743 条目录条目（47 个项目，9 个仍为 blocked/reference-only 并带原因）→ 画廊 1747 条
+（实时 282 / 离线 8 / 官方链接 947 / 仅索引 510），`node work/gallery-test.mjs` 20/20 通过；
+本轮提交的产物仍用默认夹具，等参考目录/风格分支合入后 Codex 用下面的命令重建即可自动切到真实目录：
 
 ```bash
 git show <reference-branch>:catalog/references.json > /tmp/references.json
