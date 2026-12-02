@@ -79,7 +79,7 @@ export function start(runtime) {
   if (catValues.length) GROUPS.push({ id: "cat", label: "分类", values: catValues, count: true });
   const previewValues = data.previewModes.filter((m) => m.count > 0).map((m) => ["preview:" + m.id, m.label]);
   if (previewValues.length) GROUPS.push({ id: "preview", label: "预览方式", values: previewValues, count: true });
-  const formValues = [["form:sim", "模拟型"], ["form:pure", "纯函数型"], ["form:style", "风格线"], ["form:framejob", "帧作业"], ["form:offline", "离线帧"], ["form:catalog", "目录索引"], ["form:duplicate", "重复条目"]].filter(([v]) => tagCount(v));
+  const formValues = [["form:sim", "模拟型"], ["form:pure", "纯函数型"], ["form:style", "风格线"], ["form:framejob", "帧作业"], ["form:offline", "离线帧"], ["form:catalog", "目录索引"], ["form:duplicate", "重复条目"], ["form:reuse", "复用条目"]].filter(([v]) => tagCount(v));
   if (formValues.length) GROUPS.push({ id: "form", label: "形态", values: formValues });
   const loopValues = [["loop:loop", "循环"], ["loop:oneshot", "一次性"]].filter(([v]) => tagCount(v));
   if (loopValues.length) GROUPS.push({ id: "loop", label: "循环", values: loopValues });
@@ -127,7 +127,7 @@ export function start(runtime) {
     thumb.dataset.uid = e.uid;
     thumb.addEventListener("click", () => openDetail(e));
     card.thumb = thumb;
-    if (e.preview === "live" || e.preview === "offline") {
+    if (e.preview === "live" || e.preview === "offline" || e.preview === "reuse") {
       const canvas = el("canvas");
       card.canvas = canvas;
       thumb.appendChild(canvas);
@@ -269,9 +269,19 @@ export function start(runtime) {
     card.statusEl.classList.toggle("on", !!text);
   }
 
-  function createPlayerFor(e, canvas, { seed = 1, priority = 5 } = {}) {
+  function createPlayerFor(e, canvas, { seed = 1, priority = 5, onError } = {}) {
+    // Duplicate catalogue records reuse the canonical entry's player/media; the card keeps its own identity.
+    if (e.preview === "reuse") {
+      const canonical = byUid.get(e.reuseOf);
+      if (!canonical) throw new Error("复用目标不存在: " + e.reuseOf);
+      return createPlayerFor(canonical, canvas, { seed, priority, onError });
+    }
     const palette = (e.capabilities && e.capabilities.palette) ? paletteArg() : null;
-    if (e.preview === "offline") return createOfflinePlayer(runtime.offline[e.uid], e, { canvas });
+    if (e.preview === "offline") {
+      const asset = runtime.offline[e.uid];
+      if (!asset) throw new Error("离线媒体未发布: " + e.uid);
+      return createOfflinePlayer(asset, e, { canvas, onError });
+    }
     if (e.preview !== "live") return null;
     const live = e.live || {};
     if (live.kind === "pixelfx") return createPixelfxPlayer(runtime.pixelfx.core, runtime.pixelfx.effects[live.index], e, { canvas, seed, palette, showActor: state.showActor });
@@ -292,7 +302,11 @@ export function start(runtime) {
       return;
     }
     try {
-      card.player = createPlayerFor(e, card.canvas, { seed: card.seed ?? 1, priority: 5 });
+      card.player = createPlayerFor(e, card.canvas, {
+        seed: card.seed ?? 1,
+        priority: 5,
+        onError: (info) => setCardStatus(card, "预览媒体缺失：" + info.src + "（保留出处链接）"),
+      });
       card.clock = 0;
       card.ended = false;
       if (card.player && card.player.render) card.player.render(0);
@@ -459,6 +473,7 @@ export function start(runtime) {
     info.push("风格 " + (e.styleLabel || e.style) + " · 预览方式 " + (e.previewLabel || e.preview));
     if (e.duration) info.push((e.loop ? "循环 " : "一次性 ") + Number(e.duration).toFixed(2) + "s" + (e.fps ? " @" + (e.offline && e.offline.fps ? e.offline.fps : e.fps) + "fps" : ""));
     if (e.size && e.origin) info.push("画布 " + e.size[0] + "×" + e.size[1] + " · 原点 " + e.origin[0] + "," + e.origin[1]);
+    if (e.reuseOf) info.push("复用规范条目的动画：" + e.reuseOf + "（保留本条目名称/来源/许可）");
     if (e.capabilities) info.push("控制能力: seed " + (e.capabilities.seed ? "支持" : "不支持") + " · 换色 " + (e.capabilities.palette ? "支持" : "不支持"));
     if (e.sourcePath) info.push("固定出处 " + e.sourcePath);
     if (e.license) info.push("许可 " + (e.license.id || e.license));
@@ -493,9 +508,15 @@ export function start(runtime) {
     const project = data.projects.find((p) => p.id === e.projectId);
     if (project && project.repo) links.appendChild(linkButton("项目仓库", project.repo));
     if (e.sourceUrl) links.appendChild(linkButton("固定版本源码", e.sourceUrl));
-    // Supplemental official-preview link: independent of the card/placeholder mode. Live/offline/index
-    // entries may still point at a real HTTP(S) page; only invalid/empty URLs are hidden. The card thumbnail
-    // external jump and the placeholder primary button stay gated by the final `preview` mode.
+    if (e.reuseOf) {
+      const canonical = byUid.get(e.reuseOf);
+      if (canonical) {
+        const b = el("button", "chip small", "打开规范条目 →");
+        b.title = e.reuseOf;
+        b.addEventListener("click", () => openDetail(canonical));
+        links.appendChild(b);
+      }
+    }
     if (validHttpUrl(e.previewUrl)) links.appendChild(linkButton("官方预览", e.previewUrl));
     if (project && project.licenseUrl) links.appendChild(linkButton("许可证", project.licenseUrl));
     else if (project && project.repo) links.appendChild(linkButton("许可证", project.repo));
@@ -523,7 +544,7 @@ export function start(runtime) {
     // player area
     const canvas = $("#detailCanvas");
     const placeholder = $("#detailPlaceholder");
-    const playable = e.preview === "live" || e.preview === "offline";
+    const playable = e.preview === "live" || e.preview === "offline" || e.preview === "reuse";
     canvas.style.display = playable ? "" : "none";
     canvas.style.imageRendering = e.style === "pixel" ? "pixelated" : "auto";
     placeholder.style.display = playable ? "none" : "";
@@ -574,7 +595,11 @@ export function start(runtime) {
       d.lease = lease;
       d.player = makeWebglPlayer(lease, e, canvas);
     } else {
-      d.player = createPlayerFor(e, canvas, { seed: d.seed, priority });
+      d.player = createPlayerFor(e, canvas, {
+        seed: d.seed,
+        priority,
+        onError: (info) => { $("#detailStatus").textContent = "预览媒体缺失：" + info.src + "（保留出处/外链）"; },
+      });
     }
     d.time = 0;
     d.ended = false;
@@ -787,7 +812,7 @@ export function start(runtime) {
       head.appendChild(el("code", "id", p.id));
       head.appendChild(el("span", "badge " + (p.status === "available" ? "ok" : "warn"), p.status));
       head.appendChild(el("span", "dim", (p.license || "许可未知") + (p.commit ? " @ " + String(p.commit).slice(0, 8) : "")));
-      head.appendChild(el("span", "dim", p.counts.total + " 条目 · 实时 " + p.counts.live + " / 离线 " + p.counts.offline + " / 链接 " + p.counts.link + " / 索引 " + p.counts.index));
+      head.appendChild(el("span", "dim", p.counts.total + " 条目 · 实时 " + p.counts.live + " / 离线 " + p.counts.offline + (p.counts.reuse ? " / 复用 " + p.counts.reuse : "") + " / 链接 " + p.counts.link + " / 索引 " + p.counts.index));
       if (p.counts.total > 0) {
         const b = el("button", "chip small", "筛选此来源");
         b.addEventListener("click", () => {
@@ -884,7 +909,7 @@ export function start(runtime) {
       if (!ok) deactivate(card);
       if (ok) n++;
     }
-    $("#count").textContent = n + " / " + effects.length + " 个特效 · 实时 " + data.previewModes.find((m) => m.id === "live").count + " / 离线 " + data.previewModes.find((m) => m.id === "offline").count + " / 链接 " + data.previewModes.find((m) => m.id === "link").count + " / 索引 " + data.previewModes.find((m) => m.id === "index").count;
+    $("#count").textContent = n + " / " + effects.length + " 个特效 · 实时 " + data.previewModes.find((m) => m.id === "live").count + " / 离线 " + data.previewModes.find((m) => m.id === "offline").count + (data.previewModes.find((m) => m.id === "reuse") ? " / 复用 " + data.previewModes.find((m) => m.id === "reuse").count : "") + " / 链接 " + data.previewModes.find((m) => m.id === "link").count + " / 索引 " + data.previewModes.find((m) => m.id === "index").count;
     updateStat();
   }
 

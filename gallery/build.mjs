@@ -168,6 +168,64 @@ log(`jeff-fx-forge @ ${jeffSource.commit}: ${jeffSource.entries.length} presets`
 log(`pixel-vfx-codex @ ${codexSource.commit}: ${codexSource.entries.length} entries · offline ${codexSource.entries.filter((e) => e.offline).length}`);
 
 // ---------------------------------------------------------------------------
+// 0b. published animation media (relative files loaded lazily by the page)
+// ---------------------------------------------------------------------------
+// Every source that ships pre-rendered animation writes a gallery/sources/media-*.json index and
+// gallery/media/<project>/*.png frame strips. The single-file HTML references these files by relative URL
+// (works from file:// and from the GitHub Pages project sub-path) instead of embedding base64, so a large
+// animation library does not inflate index.html or resident memory.
+function readPngHeader(file) {
+  const buf = readFileSync(file);
+  if (buf.length < 24 || buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4e || buf[3] !== 0x47) return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), colorType: buf[25] };
+}
+const SOURCES_DIR = join(OUT, "sources");
+const mediaByUid = new Map();
+const mediaInputs = [];
+if (existsSync(SOURCES_DIR)) {
+  for (const file of readdirSync(SOURCES_DIR).filter((f) => /^media-[a-z0-9-]+\.json$/.test(f)).sort()) {
+    const abs = join(SOURCES_DIR, file);
+    let idx;
+    try {
+      idx = JSON.parse(readFileSync(abs, "utf8"));
+    } catch (err) {
+      die(`${relative(ROOT, abs)} 不是合法 JSON: ${err.message}`);
+    }
+    if (!idx.projectId || !idx.project || !Array.isArray(idx.assets)) die(`${relative(ROOT, abs)} 缺少 projectId/project/assets`);
+    const assets = [];
+    for (const a of idx.assets) {
+      if (!a.uid || !a.file || !a.width || !a.height || !a.frames || !a.fps) die(`${relative(ROOT, abs)} 的资产字段不完整: ${JSON.stringify(a).slice(0, 120)}`);
+      const absFile = resolve(ROOT, a.file);
+      if (!existsSync(absFile)) die(`动画媒体文件缺失: ${a.file}（运行 ${idx.generator || "对应烘焙脚本"} 重新生成，或删除该 media index）`);
+      const png = readPngHeader(absFile);
+      if (!png) die(`动画媒体不是 PNG: ${a.file}`);
+      if (png.width !== a.frames * a.width || png.height !== a.height) {
+        die(`动画媒体尺寸不符: ${a.file} 实际 ${png.width}×${png.height}，期望 ${a.frames * a.width}×${a.height}（frames×宽 × 高）`);
+      }
+      const src = relative(OUT, absFile).split("\\").join("/");
+      const entry = { ...a, src, projectId: idx.projectId, project: idx.project, index: file };
+      mediaByUid.set(a.uid, entry);
+      assets.push(entry);
+    }
+    mediaInputs.push({
+      projectId: idx.projectId,
+      index: relative(ROOT, abs).split("\\").join("/"),
+      commit: idx.project.commit || null,
+      repo: idx.project.repo || null,
+      license: idx.project.license || null,
+      licenseText: idx.project.licenseText || null,
+      attribution: idx.project.attribution || null,
+      generator: idx.generator || null,
+      assets: assets.length,
+      frames: assets.reduce((n, a) => n + a.frames, 0),
+      bytes: assets.reduce((n, a) => n + readFileSync(resolve(ROOT, a.file)).length, 0),
+    });
+    log(`animation media ${idx.projectId}: ${assets.length} assets · ${assets.reduce((n, a) => n + a.frames, 0)} frames · ${(mediaInputs.at(-1).bytes / 1024).toFixed(0)} KB`);
+  }
+}
+if (!mediaByUid.size) warn("没有加载到任何 media-*.json 动画媒体索引（仅外链/索引构建）");
+
+// ---------------------------------------------------------------------------
 // 1. pixelfx scan (legacy path, untouched IDs)
 // ---------------------------------------------------------------------------
 const cats = readdirSync(FX_DIR)
@@ -220,12 +278,13 @@ for (const proj of catalog.projects) {
     reason: proj.reason || null,
     reviewStatus: proj.reviewStatus || null,
     catalogStats: proj.stats || null,
+    catalogRaw: proj.raw || null,
     license: proj.license,
     licenseUrl: proj.licenseUrl,
     licenseEvidence: proj.licenseEvidence,
     notes: proj.notes,
     fixture: catalog.fixture,
-    counts: { total: 0, live: 0, offline: 0, link: 0, index: 0 },
+    counts: { total: 0, live: 0, offline: 0, reuse: 0, link: 0, index: 0 },
   });
 }
 for (const id of ["pixelfx", "code-fx", "jeff-fx-forge", "pixel-vfx-codex"]) {
@@ -239,7 +298,7 @@ for (const id of ["pixelfx", "code-fx", "jeff-fx-forge", "pixel-vfx-codex"]) {
     projectMap.set(id, {
       id, name: PROJECT_LABELS[id] || id, ...fallback,
       commit: id === "jeff-fx-forge" ? jeffSource.commit : id === "pixel-vfx-codex" ? codexSource.commit : null,
-      fixture: true, counts: { total: 0, live: 0, offline: 0, link: 0, index: 0 },
+      fixture: true, counts: { total: 0, live: 0, offline: 0, reuse: 0, link: 0, index: 0 },
     });
     warn(`catalog 中没有项目 ${id}，使用内置项目元数据补齐（fixture 状态）`);
   }
@@ -278,6 +337,17 @@ const licenseOf = (projectId) => {
 // 3. build effect records
 // ---------------------------------------------------------------------------
 const effects = [];
+
+// Resolve a duplicate/reuse chain to an entry that already has a player or baked frames.
+function findPlayable(uid, seen = new Set()) {
+  if (!uid || seen.has(uid)) return null;
+  seen.add(uid);
+  const e = effects.find((x) => x.uid === uid);
+  if (!e) return null;
+  if (e.preview === "live" || e.preview === "offline") return e;
+  if (e.preview === "reuse") return findPlayable(e.reuseOf, seen);
+  return null;
+}
 
 // 3a. pixelfx + our own effects (legacy IDs and tags preserved)
 pixelfxEffects.forEach((e, index) => {
@@ -379,10 +449,11 @@ jeffSource.entries.forEach((entry, index) => {
   effects.push(applyCatalog(e));
 });
 
-// 3d. Pixel VFX Codex: offline previews for baked entries, official link / source index for the rest
+// 3d. Pixel VFX Codex: every entry ships a baked offline animation strip when media is available.
 const offlineAssets = {};
 for (const entry of codexSource.entries) {
-  const preview = decidePreviewMode({ hasOfflineFrames: !!entry.offline, recommendedUse: "adapt", previewUrl: entry.previewUrl });
+  const media = mediaByUid.get(entry.id);
+  const preview = media ? "offline" : decidePreviewMode({ recommendedUse: "adapt", previewUrl: entry.previewUrl });
   const e = normalizeEffect({
     projectId: "pixel-vfx-codex",
     sourceId: entry.sourceId,
@@ -397,18 +468,20 @@ for (const entry of codexSource.entries) {
     tags: entry.tags || [],
     preview,
     form: preview === "offline" ? "offline" : "index",
-    loop: false,
-    duration: entry.duration,
-    fps: entry.fps,
-    size: entry.size,
-    origin: entry.origin,
+    loop: media ? !!media.loop : false,
+    duration: media ? media.duration : entry.duration,
+    fps: media ? media.fps : entry.fps,
+    size: media ? [media.width, media.height] : entry.size,
+    origin: media ? [Math.floor(media.width / 2), Math.floor(media.height / 2)] : entry.origin,
     capabilities: { seed: false, palette: false },
     previewUrl: entry.previewUrl || null,
     sourcePath: entry.sourcePath || null,
-    offline: entry.offline || null,
+    offline: media
+      ? { src: media.src, width: media.width, height: media.height, frames: media.frames, fps: media.fps, duration: media.duration, loop: !!media.loop, cameraMode: "2d", projectId: media.projectId }
+      : null,
     license: { id: "MIT", project: "pixel-vfx-codex" },
   });
-  if (entry.offline) offlineAssets[e.uid] = entry.offline;
+  if (media) offlineAssets[e.uid] = media;
   effects.push(applyCatalog(e));
 }
 
@@ -422,10 +495,17 @@ for (const proj of catalog.projects) {
     if (effects.some((e) => e.uid === key)) continue;
     const category = BASE_CATEGORIES.includes(eff.category) ? eff.category : "other";
     const use = eff.recommendedUse || "adapt";
+    const media = mediaByUid.get(key);
+    // Duplicate catalogue records may reuse an existing playable canonical entry (e.g. PixelForge → Pixelfx)
+    // instead of a media file; the duplicate keeps its own name/source/licence and only references the player.
+    const canonical = use === "duplicate" ? findPlayable(eff.canonicalEffectId) : null;
     // The catalogue's recommendedUse is kept in adaptation; the outward mode follows the resources we can
     // actually offer here. offline-preview without baked frames and without a usable URL is an index entry,
     // not a fake "official link". Duplicates/index-only keep their index fallback.
-    const preview = decidePreviewMode({ recommendedUse: use, previewUrl: eff.previewUrl, duplicate: use === "duplicate" });
+    let preview;
+    if (media) preview = "offline";
+    else if (canonical && canonical.preview === "live") preview = "reuse";
+    else preview = decidePreviewMode({ recommendedUse: use, previewUrl: eff.previewUrl, duplicate: use === "duplicate" });
     if (use === "native") NATIVE_UNMATCHED.push(key);
     const name = eff.nameZh || eff.name || eff.id;
     effects.push(
@@ -443,18 +523,22 @@ for (const proj of catalog.projects) {
         tags: [...(eff.tags || []), ...(eff.schools || []), eff.pack || null, eff.originKind || null].filter(Boolean),
         aliases: [eff.name, eff.nameZh, eff.nameEn, ...(eff.aliases || [])].filter(Boolean),
         preview,
-        form: eff.form || (use === "duplicate" ? "duplicate" : "catalog"),
+        form: preview === "offline" ? "offline" : preview === "reuse" ? "reuse" : eff.form || (use === "duplicate" ? "duplicate" : "catalog"),
         previewUrl: typeof eff.previewUrl === "string" ? eff.previewUrl : null,
         sourcePath: eff.sourcePath || null,
         license: eff.license || proj.license || null,
         referenceEffectId: eff.referenceEffectId || null,
-        duration: eff.durationSec ?? eff.duration ?? null,
-        fps: eff.fps ?? null,
-        size: eff.size ?? null,
-        origin: eff.origin ?? null,
-        loop: !!eff.loop,
-        capabilities: eff.capabilities || { seed: !!eff.seedOption, palette: !!eff.paletteSupport },
+        duration: media ? media.duration : canonical ? canonical.duration : eff.durationSec ?? eff.duration ?? null,
+        fps: media ? media.fps : canonical ? canonical.fps : eff.fps ?? null,
+        size: media ? [media.width, media.height] : canonical ? canonical.size : eff.size ?? null,
+        origin: media ? [Math.floor(media.width / 2), Math.floor(media.height / 2)] : canonical ? canonical.origin : eff.origin ?? null,
+        loop: media ? !!media.loop : canonical ? !!canonical.loop : !!eff.loop,
+        capabilities: media ? { seed: false, palette: false } : canonical ? canonical.capabilities : eff.capabilities || { seed: !!eff.seedOption, palette: !!eff.paletteSupport },
         duplicateOf: eff.canonicalEffectId || null,
+        reuseOf: preview === "reuse" ? canonical.uid : null,
+        offline: media
+          ? { src: media.src, width: media.width, height: media.height, frames: media.frames, fps: media.fps, duration: media.duration, loop: !!media.loop, cameraMode: "gif" }
+          : null,
         fixture: catalog.fixture,
         adaptation: {
           recommendedUse: use,
@@ -464,6 +548,7 @@ for (const proj of catalog.projects) {
         },
       })
     );
+    if (media) offlineAssets[key] = media;
   }
 }
 if (NATIVE_UNMATCHED.length) warn(`catalog 标记 native 但本轮未接入实时播放的条目 ${NATIVE_UNMATCHED.length} 个（转为官方链接/索引）`);
@@ -522,8 +607,111 @@ function sourceUrlFor(e) {
 }
 
 // ---------------------------------------------------------------------------
-// 4. validation, variants, projects
+// 3g. per-UID animation coverage ledger (one machine-readable conclusion per baseline UID)
 // ---------------------------------------------------------------------------
+const BASELINE_PATH = join(OUT, "coverage", "baseline-1751.json");
+const COVERAGE_PATH = join(OUT, "coverage", "animation-coverage.json");
+const REASONS_PATH = join(OUT, "coverage", "reasons.json");
+if (!existsSync(BASELINE_PATH)) die(`缺少锁定基线 ${relative(ROOT, BASELINE_PATH)}（从 ba0e5db manifest 生成，禁止改动条目身份）`);
+const baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf8"));
+if (!Array.isArray(baseline.effects) || baseline.effects.length !== 1751) die(`基线必须正好 1751 条，实际 ${baseline.effects && baseline.effects.length}`);
+let reasonOverrides = { projects: {}, entries: {} };
+if (existsSync(REASONS_PATH)) {
+  try { reasonOverrides = { projects: {}, entries: {}, ...JSON.parse(readFileSync(REASONS_PATH, "utf8")) }; }
+  catch (err) { die(`${relative(ROOT, REASONS_PATH)} 不是合法 JSON: ${err.message}`); }
+}
+const currentByUid = new Map(effects.map((e) => [e.uid, e]));
+const baselineByUid = new Map(baseline.effects.map((e) => [e.uid, e]));
+const missingBaseline = baseline.effects.filter((b) => !currentByUid.has(b.uid)).map((b) => b.uid);
+const extraEffects = effects.filter((e) => !baselineByUid.has(e.uid)).map((e) => e.uid);
+if (missingBaseline.length) die(`基线条目在构建中消失 ${missingBaseline.length} 条: ${missingBaseline.slice(0, 8).join(", ")}`);
+if (extraEffects.length) die(`构建出现基线之外的条目 ${extraEffects.length} 条: ${extraEffects.slice(0, 8).join(", ")}`);
+
+function dispositionOf(baseMode, finalMode) {
+  if (finalMode === "reuse") return "reuse-canonical";
+  if (finalMode === "live") return baseMode === "live" ? "retained-live" : "new-live";
+  if (finalMode === "offline") return baseMode === "offline" ? "retained-offline" : "new-offline";
+  if (finalMode === "link") return "official-link";
+  return "source-index";
+}
+
+function reasonFor(e) {
+  const override = reasonOverrides.entries && reasonOverrides.entries[e.uid];
+  const project = projectMap.get(e.projectId) || {};
+  const projectOverride = !override && reasonOverrides.projects ? reasonOverrides.projects[e.projectId] : null;
+  if (override || projectOverride) {
+    const r = override || projectOverride;
+    return { code: r.code, detail: r.detail, evidence: r.evidence || `catalog/references.json#projects[${e.projectId}]`, sourcePath: e.sourcePath || null, projectCommit: project.commit || null, previewUrl: e.previewUrl || null };
+  }
+  const raw = project.catalogRaw || {};
+  const notAdopted = raw.notAdoptedReasons || {};
+  const key = e.adaptation && e.adaptation.recommendedUse ? e.adaptation.recommendedUse : e.preview === "link" ? "official-preview" : "index-only";
+  let detail = notAdopted[key] || Object.values(notAdopted)[0] || raw.notes || "固定版本目录未提供可独立分发的本地动画资产（或需要的引擎/宿主无法在画廊内运行）；保留原官方/来源入口。";
+  detail = String(detail);
+  if (e.preview === "link") detail = `仅保留官方预览（${e.previewUrl}）。${detail}`;
+  return {
+    code: `catalog:${e.projectId}:${key}`,
+    detail,
+    evidence: `catalog/references.json#projects[${e.projectId}]` + (e.sourcePath ? ` / sourcePath=${e.sourcePath}` : ""),
+    sourcePath: e.sourcePath || null,
+    projectCommit: project.commit || null,
+    previewUrl: e.previewUrl || null,
+  };
+}
+
+const coverageSummary = {
+  total: 1751,
+  baseline: { source: baseline.source, commit: baseline.commit, counts: baseline.counts },
+  finalCounts: { live: 0, offline: 0, reuse: 0, link: 0, index: 0 },
+  dispositions: {},
+  bySource: {},
+  media: { assets: mediaInputs.reduce((n, m) => n + m.assets, 0), frames: mediaInputs.reduce((n, m) => n + m.frames, 0), bytes: mediaInputs.reduce((n, m) => n + m.bytes, 0) },
+  reasonCodes: {},
+};
+const coverageRecords = [];
+for (const cur of effects) {
+  const base = baselineByUid.get(cur.uid);
+  const disposition = dispositionOf(base.preview, cur.preview);
+  // Retained baseline playback must never regress during animation coverage work.
+  if (base.preview === "live" && cur.preview !== "live") die(`基线实时条目不可降级: ${cur.uid} → ${cur.preview}`);
+  if (base.preview === "offline" && cur.preview !== "offline") die(`基线离线条目不可降级: ${cur.uid} → ${cur.preview}`);
+  if (cur.preview === "link" && !validHttpUrl(cur.previewUrl)) die(`link 条目缺少合法 HTTP(S) URL: ${cur.uid}`);
+  if (cur.preview === "reuse" && !findPlayable(cur.reuseOf)) die(`复用条目目标不可播放: ${cur.uid} → ${cur.reuseOf}`);
+  const reason = cur.preview === "link" || cur.preview === "index" ? reasonFor(cur) : null;
+  if ((cur.preview === "link" || cur.preview === "index") && !reason) die(`外链/索引条目缺少处置原因: ${cur.uid}`);
+  let evidence;
+  if (cur.preview === "live") evidence = { kind: "live-player", runtime: cur.live ? cur.live.kind + (cur.live.source ? ":" + cur.live.source : "") : null, duration: cur.duration, loop: !!cur.loop };
+  else if (cur.preview === "offline") evidence = { kind: "offline-media", src: cur.offline && cur.offline.src, frames: cur.offline && cur.offline.frames, fps: cur.offline && cur.offline.fps, mediaProject: cur.offline && cur.offline.projectId };
+  else if (cur.preview === "reuse") evidence = { kind: "reuse-canonical", canonicalUid: cur.reuseOf };
+  else if (cur.preview === "link") evidence = { kind: "official-preview", url: cur.previewUrl };
+  else evidence = { kind: "source-index", sourcePath: cur.sourcePath };
+  coverageRecords.push({
+    uid: cur.uid,
+    projectId: cur.projectId,
+    name: cur.name,
+    sourceId: cur.sourceId,
+    baselineMode: base.preview,
+    finalMode: cur.preview,
+    disposition,
+    sourcePath: cur.sourcePath || null,
+    previewUrl: cur.previewUrl || null,
+    projectCommit: (projectMap.get(cur.projectId) || {}).commit || null,
+    license: (projectMap.get(cur.projectId) || {}).license || null,
+    media: cur.offline ? { src: cur.offline.src, width: cur.offline.width, height: cur.offline.height, frames: cur.offline.frames, fps: cur.offline.fps, duration: cur.offline.duration, loop: !!cur.offline.loop } : null,
+    reuseOf: cur.reuseOf || null,
+    evidence,
+    reason,
+  });
+  coverageSummary.finalCounts[cur.preview]++;
+  coverageSummary.dispositions[disposition] = (coverageSummary.dispositions[disposition] || 0) + 1;
+  const s = (coverageSummary.bySource[cur.projectId] ||= { total: 0, live: 0, offline: 0, reuse: 0, link: 0, index: 0, dispositions: {} });
+  s.total++; s[cur.preview]++;
+  s.dispositions[disposition] = (s.dispositions[disposition] || 0) + 1;
+  if (reason) coverageSummary.reasonCodes[reason.code] = (coverageSummary.reasonCodes[reason.code] || 0) + 1;
+}
+writeFileSync(COVERAGE_PATH, JSON.stringify({ summary: coverageSummary, records: coverageRecords }, null, 1) + "\n");
+log(`animation coverage: ${coverageRecords.length} UIDs · dispositions ${JSON.stringify(coverageSummary.dispositions)}`);
+log(`animation coverage file: ${relative(ROOT, COVERAGE_PATH)}`);
 const variantGroups = buildVariantGroups(effects, ANCHOR_HINTS);
 const projects = [...projectMap.values()].sort((a, b) => {
   const order = ["code-fx", "pixelfx", "jeff-fx-forge", "pixel-vfx-codex"];
@@ -546,7 +734,7 @@ if (errors.length) {
 }
 
 // catalogue coverage: every delivered catalog effect must be reachable (>= index mode) in the build
-const coverage = { total: catalogByUid.size, live: 0, offline: 0, link: 0, index: 0, missing: [] };
+const coverage = { total: catalogByUid.size, live: 0, offline: 0, reuse: 0, link: 0, index: 0, missing: [] };
 for (const key of catalogByUid.keys()) {
   const e = effects.find((x) => x.uid === key);
   if (!e) coverage.missing.push(key);
@@ -555,22 +743,22 @@ for (const key of catalogByUid.keys()) {
 if (coverage.missing.length) die("目录条目未进入画廊（构建缺陷）: " + coverage.missing.slice(0, 10).join(", "));
 
 // ---------------------------------------------------------------------------
-// 5. offline preview assets -> data URLs
+// 5. offline animation media -> relative file URLs (not embedded in the HTML)
 // ---------------------------------------------------------------------------
 const offlineData = {};
 for (const [key, asset] of Object.entries(offlineAssets)) {
-  const abs = resolve(ROOT, asset.atlasPath);
-  if (!existsSync(abs)) die(`离线预览资产缺失: ${asset.atlasPath}（运行 node gallery/tools/bake-codex-previews.mjs 重新生成）`);
-  const buf = readFileSync(abs);
+  if (!asset.src) die(`离线媒体缺少相对 URL: ${key}`);
   offlineData[key] = {
-    url: "data:image/png;base64," + buf.toString("base64"),
+    src: asset.src,
     width: asset.width,
     height: asset.height,
     frames: asset.frames,
     fps: asset.fps,
     duration: asset.duration,
     loop: !!asset.loop,
-    bytes: buf.length,
+    cameraMode: asset.cameraMode || null,
+    projectId: asset.projectId || null,
+    bytes: asset.bytes || null,
   };
 }
 
@@ -617,13 +805,16 @@ const data = {
       sourceUrl: e.sourceUrl || null,
       adaptation: e.adaptation || null,
       live: e.live || null,
+      reuseOf: e.reuseOf || null,
       offline: e.offline
         ? {
+            src: e.offline.src,
             width: e.offline.width, height: e.offline.height, frames: e.offline.frames,
             fps: e.offline.fps, duration: e.offline.duration, loop: !!e.offline.loop,
             cameraMode: e.offline.cameraMode || null,
           }
         : null,
+      mediaProject: e.offline && e.offline.projectId ? e.offline.projectId : null,
       catalog: e.catalog || null,
     };
     return out;
@@ -641,15 +832,17 @@ const data = {
   previewModes: [
     { id: "live", label: PREVIEW_CN.live, count: counts.live },
     { id: "offline", label: PREVIEW_CN.offline, count: counts.offline },
+    { id: "reuse", label: PREVIEW_CN.reuse, count: counts.reuse },
     { id: "link", label: PREVIEW_CN.link, count: counts.link },
     { id: "index", label: PREVIEW_CN.index, count: counts.index },
   ],
+  media: mediaInputs,
   notices: [],
   build: {
     catalog: { path: relative(ROOT, catalog.path).split("\\").join("/"), fixture: catalog.fixture, sha256: catalog.sha256, note: catalog.note },
     styles: styleInputs.map((s) => ({ id: s.key, path: relative(ROOT, s.file).split("\\").join("/"), fixture: s.fixtureUsed, entries: s.count })),
     jeff: { commit: jeffSource.commit, entries: jeffSource.entries.length },
-    codex: { commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => e.offline).length },
+    codex: { commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length },
   },
 };
 // licence notices: full texts from the source adapters (kept verbatim), plus the licences of the code that
@@ -677,6 +870,17 @@ addNotice(
 );
 for (const src of [jeffSource, codexSource]) {
   for (const n of src.notices || []) addNotice(n.title, n.text);
+}
+// Published animation media projects keep their full licence text and attribution in the HTML.
+for (const media of mediaInputs) {
+  if (media.licenseText) {
+    addNotice(
+      `${media.projectId} —— ${media.license || "licence"}（动画媒体来源）`,
+      [media.licenseText, media.attribution ? `\n\n${media.attribution}` : ""].join("").trim()
+    );
+  } else if (media.attribution) {
+    addNotice(`${media.projectId} —— 动画媒体署名`, media.attribution);
+  }
 }
 for (const project of projects) {
   if (project.license && !["MIT", "ISC", "Apache-2.0", "Zlib", "CC0-1.0"].includes(project.license)) {
@@ -765,9 +969,10 @@ const manifest = {
     },
     catalog: { path: data.build.catalog.path, kind: catalog.fixture ? "fixture" : "delivered", sha256: catalog.sha256, projects: catalog.projects.length, effects: catalogByUid.size, note: catalog.note || undefined },
     styles: data.build.styles,
+    media: mediaInputs,
     sources: {
       "jeff-fx-forge": { checkout: relative(ROOT, jeffSource.checkoutDir).split("\\").join("/"), commit: jeffSource.commit, entries: jeffSource.entries.length, live: jeffSource.entries.length, warnings: jeffSource.warnings || [] },
-      "pixel-vfx-codex": { checkout: relative(ROOT, codexSource.checkoutDir).split("\\").join("/"), commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => e.offline).length, warnings: codexSource.warnings || [] },
+      "pixel-vfx-codex": { checkout: relative(ROOT, codexSource.checkoutDir).split("\\").join("/"), commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length, warnings: codexSource.warnings || [] },
     },
   },
   baseline: {
@@ -786,6 +991,9 @@ const manifest = {
     effects: p.counts.total,
   })),
   variants: variantGroups,
+  animationCoverage: coverageSummary,
+  coverageFile: relative(ROOT, COVERAGE_PATH).split("\\").join("/"),
+  baselineCoverage: { source: baseline.source, commit: baseline.commit, counts: baseline.counts },
   notices: notices.map((n) => ({ title: n.title, chars: n.text.length })),
   effects: effects.map(manifestEffect),
   files: {},
@@ -823,8 +1031,8 @@ log(
 if (scannedUpstream !== LEGACY_BASELINE.upstream || scannedOurs !== LEGACY_BASELINE.ours) {
   log(`pixelfx scan: ${scannedUpstream} upstream (+${scannedUpstream - LEGACY_BASELINE.upstream} vs baseline) · ${scannedOurs} ours`);
 }
-log(`catalog coverage: ${coverage.total} entries · live ${coverage.live} / offline ${coverage.offline} / link ${coverage.link} / index ${coverage.index}`);
-log(`offline preview assets: ${Object.keys(offlineData).length} · ${mb(Object.values(offlineData).reduce((n, a) => n + a.bytes, 0))}`);
+log(`catalog coverage: ${coverage.total} entries · live ${coverage.live} / offline ${coverage.offline} / reuse ${coverage.reuse} / link ${coverage.link} / index ${coverage.index}`);
+log(`offline animation media: ${Object.keys(offlineData).length} entries · ${mb(Object.values(offlineData).reduce((n, a) => n + (a.bytes || 0), 0))} · ${mediaInputs.length} source indexes`);
 log(`bundle ${kb(bundle.length)} + template -> ${relative(ROOT, htmlFile)} ${mb(html.length)}`);
 if (catalog.fixture) log(`注意: 当前使用契约夹具 ${relative(ROOT, catalog.path)}；参考会话合入后重新构建以使用真实目录。`);
 log("open gallery/index.html directly (file://) — no server or network needed.");

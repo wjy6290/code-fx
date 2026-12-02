@@ -3,8 +3,8 @@
 
 export const STYLES = ["pixel", "cartoon", "realistic", "other", "unknown"];
 export const STYLE_CN = { pixel: "像素", cartoon: "卡通", realistic: "写实", other: "其他", unknown: "未知" };
-export const PREVIEW_MODES = ["live", "offline", "link", "index"];
-export const PREVIEW_CN = { live: "实时播放", offline: "离线预览", link: "官方链接", index: "仅索引" };
+export const PREVIEW_MODES = ["live", "offline", "reuse", "link", "index"];
+export const PREVIEW_CN = { live: "实时播放", offline: "离线预览", reuse: "复用规范动画", link: "官方链接", index: "仅索引" };
 export const PROJECT_STATUS = ["available", "reference-only", "blocked"];
 
 // A `link` preview must point at a real, user-openable HTTP(S) address. Empty strings, category pages
@@ -110,6 +110,8 @@ export function normalizeEffect(raw, defaults = {}) {
     duplicateOf: e.duplicateOf ? str(e.duplicateOf) : null,
     live: e.live || null,
     offline: e.offline || null,
+    // Duplicate catalogue records can reuse an existing playable canonical entry instead of carrying media.
+    reuseOf: e.reuseOf ? str(e.reuseOf) : null,
     adaptation: e.adaptation || null,
     fixture: !!e.fixture,
     source: str(e.source || ""),
@@ -194,8 +196,11 @@ export function validateGallery(effects, projects, variants) {
       if (!e.live || !e.live.kind) errors.push({ code: "live-ref", message: `实时条目缺少运行时引用: ${e.id}`, where: describe(e) });
     }
     if (e.preview === "offline") {
-      if (!e.offline || !e.offline.atlasPath) errors.push({ code: "offline-ref", message: `离线条目缺少预渲染帧: ${e.id}`, where: describe(e) });
+      if (!e.offline || !e.offline.src) errors.push({ code: "offline-ref", message: `离线条目缺少预渲染帧 src: ${e.id}`, where: describe(e) });
       if (!e.duration || e.duration <= 0) errors.push({ code: "offline-duration", message: `离线条目缺少 duration: ${e.id}`, where: describe(e) });
+    }
+    if (e.preview === "reuse") {
+      if (!e.reuseOf) errors.push({ code: "reuse-ref", message: `复用条目缺少 reuseOf: ${e.id}`, where: describe(e) });
     }
   }
   for (const e of effects) {
@@ -205,6 +210,16 @@ export function validateGallery(effects, projects, variants) {
         message: `referenceEffectId 指向不存在的连接键: ${e.referenceEffectId}（来自 ${e.id}）`,
         where: describe(e),
       });
+    }
+    if (e.preview === "reuse") {
+      const canonical = e.reuseOf ? seenUid.get(e.reuseOf) : null;
+      const canonicalEffect = e.reuseOf ? effects.find((x) => x.uid === e.reuseOf) : null;
+      if (!canonicalEffect) {
+        errors.push({ code: "bad-reuse", message: `reuseOf 指向不存在条目: ${e.reuseOf}（来自 ${e.id}）`, where: describe(e) });
+      } else if (canonicalEffect.preview !== "live" && canonicalEffect.preview !== "offline" && canonicalEffect.preview !== "reuse") {
+        errors.push({ code: "bad-reuse-mode", message: `reuseOf 目标不可播放: ${e.reuseOf}（${canonicalEffect.preview}）`, where: describe(e) });
+      }
+      void canonical;
     }
   }
   const projectIds = new Set();
@@ -230,7 +245,7 @@ function describe(e) {
 export function computeCounts(effects, projects, variants) {
   const bySource = {};
   for (const e of effects) {
-    const s = (bySource[e.projectId] ||= { total: 0, live: 0, offline: 0, link: 0, index: 0, styles: {} });
+    const s = (bySource[e.projectId] ||= { total: 0, live: 0, offline: 0, reuse: 0, link: 0, index: 0, styles: {} });
     s.total++;
     s[e.preview] = (s[e.preview] || 0) + 1;
     s.styles[e.style] = (s.styles[e.style] || 0) + 1;
@@ -248,6 +263,7 @@ export function computeCounts(effects, projects, variants) {
     categories: cats.size,
     live: effects.filter((e) => e.preview === "live").length,
     offline: effects.filter((e) => e.preview === "offline").length,
+    reuse: effects.filter((e) => e.preview === "reuse").length,
     link: effects.filter((e) => e.preview === "link").length,
     index: effects.filter((e) => e.preview === "index").length,
     projects: projects.length,
@@ -283,6 +299,10 @@ export function manifestEffect(e) {
     license: e.license || undefined,
     referenceEffectId: e.referenceEffectId || undefined,
     duplicateOf: e.duplicateOf || undefined,
+    reuseOf: e.reuseOf || undefined,
+    media: e.offline
+      ? { src: e.offline.src, width: e.offline.width, height: e.offline.height, frames: e.offline.frames, fps: e.offline.fps, duration: e.offline.duration, loop: !!e.offline.loop }
+      : undefined,
     act: e.tags.includes("feat:act"),
     actor: e.tags.includes("feat:actor"),
     size: e.size || undefined,
