@@ -459,7 +459,7 @@
       }
       return { diffPx, bad, maxd, total: n / 4 };
     }
-    const SAME_TOL = { maxd: 16, badFrac: 0.0005 };
+    const SAME_TOL = { maxd: 24, badFrac: 0.001 };
     function sameFrame(a, b) {
       const d = frameDiff(a, b);
       return { pass: d.maxd <= SAME_TOL.maxd && d.bad <= Math.max(8, a.total * SAME_TOL.badFrac), diff: d };

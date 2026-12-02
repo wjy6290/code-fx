@@ -13,6 +13,7 @@
 // 用法：
 //   node style/canvas2d/verify.mjs                 # 全量（两项特效 + Ember 回归）
 //   node style/canvas2d/verify.mjs --only lightning
+//   node style/canvas2d/verify.mjs --only lightning --out work/tmp/verify-lightning
 //   node style/canvas2d/verify.mjs --server-port 8131 --cdp-port 9334 --chrome "C:\\...\\chrome.exe" --keep-open
 //
 // 说明：截图 / 日志 / report.json 都在 gitignore 的 work/tmp/ 下，可随时再生。
@@ -23,16 +24,17 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, normalize, sep } from "node:path";
+import { extname, isAbsolute, normalize, sep } from "node:path";
 
 const HERE = dirname(fileURLToPath(import.meta.url)); // style/canvas2d
 const ROOT = join(HERE, "..", "..");
-const OUT = join(ROOT, "work", "tmp", "canvas2d-fx-verify");
 const args = process.argv.slice(2);
 const arg = (name, dflt) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] !== undefined ? args[i + 1] : dflt;
 };
+const outArg = arg("--out", "");
+const OUT = outArg ? (isAbsolute(outArg) ? outArg : join(ROOT, outArg)) : join(ROOT, "work", "tmp", "canvas2d-fx-verify");
 const flag = (name) => args.includes(name);
 const ONLY = arg("--only", "all"); // all | lightning | fireball
 const SERVER_PORT = Number(arg("--server-port", "0")) || 0; // 0 = 自动挑空闲端口
@@ -359,6 +361,32 @@ for (const id of wanted) {
 }
 await preview.eval("window.__PREVIEW__.setSize(960, 540)");
 
+// 3c) 播放 / 暂停 / 重播（走真实 rAF 调度，而不是只调 render(t)）
+say("[verify] 播放/暂停/重播检查 …");
+const playback = {};
+for (const id of wanted) {
+  const slug = id.split(":").pop();
+  await preview.eval(`(() => { const P = window.__PREVIEW__; P.setEffect(${JSON.stringify(id)}); P.setSize(960, 540); P.setTime(0); return P.play(); })()`);
+  await sleep(500);
+  const tPlay = await preview.eval("window.__PREVIEW__.getTime()");
+  await preview.eval("window.__PREVIEW__.pause()");
+  const tPause = await preview.eval("window.__PREVIEW__.getTime()");
+  await sleep(250);
+  const tAfterPause = await preview.eval("window.__PREVIEW__.getTime()");
+  const playingAfterPause = await preview.eval("window.__PREVIEW__.state().playing");
+  await preview.eval("window.__PREVIEW__.replay()");
+  await sleep(220);
+  const tReplay = await preview.eval("window.__PREVIEW__.getTime()");
+  const playingAfterReplay = await preview.eval("window.__PREVIEW__.state().playing");
+  await preview.eval("window.__PREVIEW__.pause()");
+  const ok = tPlay > 0.15 && Math.abs(tAfterPause - tPause) < 0.05 && !playingAfterPause && tReplay > 0.02 && tReplay < 1.2 && playingAfterReplay;
+  playback[slug] = { tPlay, tPause, tAfterPause, tReplay, playingAfterPause, playingAfterReplay, ok };
+  ok
+    ? pass("playback", `${slug} 播放推进（0→${tPlay.toFixed(2)}s）/ 暂停停住 / 重播归零并继续（${tReplay.toFixed(2)}s）`)
+    : fail("playback", `${slug} 播放控制异常：${JSON.stringify(playback[slug])}`);
+}
+results.playback = playback;
+
 // 3c) bench：960×540，shadowBlur 开/关
 say("[verify] 运行 960×540 紧循环 bench ×150（shadowBlur 开/关）…");
 const benchAll = await preview.eval("window.__PREVIEW__.benchAll()");
@@ -424,7 +452,7 @@ try {
 results.consoleErrors = consoleErrors;
 results.failures = failures;
 results.finishedAt = new Date().toISOString();
-results.screenshotsDir = "work/tmp/canvas2d-fx-verify";
+results.screenshotsDir = OUT.replace(ROOT + sep, "").replaceAll("\\", "/");
 writeFileSync(join(OUT, "report.json"), JSON.stringify(results, null, 2));
 if (consoleErrors.length) {
   console.error("[verify] 浏览器控制台错误：");
