@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T14:39:09.023Z",
+ "generated": "2026-12-02T15:19:58.511Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -14,8 +14,8 @@
   "categories": 28,
   "live": 286,
   "offline": 8,
-  "link": 947,
-  "index": 510,
+  "link": 940,
+  "index": 517,
   "projects": 47,
   "variantGroups": 2,
   "styles": {
@@ -92,8 +92,8 @@
     "total": 8,
     "live": 0,
     "offline": 0,
-    "link": 5,
-    "index": 3,
+    "link": 2,
+    "index": 6,
     "styles": {
      "pixel": 8
     }
@@ -132,8 +132,8 @@
     "total": 5,
     "live": 0,
     "offline": 0,
-    "link": 4,
-    "index": 1,
+    "link": 0,
+    "index": 5,
     "styles": {
      "pixel": 5
     }
@@ -550,12 +550,12 @@
   {
    "id": "link",
    "label": "官方链接",
-   "count": 947
+   "count": 940
   },
   {
    "id": "index",
    "label": "仅索引",
-   "count": 510
+   "count": 517
   }
  ],
  "inputs": {
@@ -591,14 +591,14 @@
   ],
   "sources": {
    "jeff-fx-forge": {
-    "checkout": "../../reference/jeff-fx-forge",
+    "checkout": "../code-fx/work/reference/jeff-fx-forge",
     "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
     "entries": 31,
     "live": 31,
     "warnings": []
    },
    "pixel-vfx-codex": {
-    "checkout": "../../reference/pixel-vfx-codex",
+    "checkout": "../code-fx/work/reference/pixel-vfx-codex",
     "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
     "entries": 138,
     "offline": 8,
@@ -611,7 +611,7 @@
  },
  "baseline": {
   "previous": {
-   "previousTotal": 420,
+   "previousTotal": 1751,
    "currentTotal": 1751
   },
   "legacy": {
@@ -619,14 +619,14 @@
    "ours": 3,
    "upstream": 244
   },
-  "changed": true
+  "changed": false
  },
  "coverage": {
   "total": 1743,
   "live": 278,
   "offline": 8,
-  "link": 947,
-  "index": 510,
+  "link": 940,
+  "index": 517,
   "missing": []
  },
  "sources": [
@@ -936,8 +936,8 @@
     "total": 8,
     "live": 0,
     "offline": 0,
-    "link": 5,
-    "index": 3,
+    "link": 2,
+    "index": 6,
     "effects": 8
    },
    "effects": 8
@@ -1981,8 +1981,8 @@
     "total": 5,
     "live": 0,
     "offline": 0,
-    "link": 4,
-    "index": 1,
+    "link": 0,
+    "index": 5,
     "effects": 5
    },
    "effects": 5
@@ -26817,7 +26817,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "docs/media/caster_staff_thien_kiep.gif",
    "license": {
     "id": "MIT"
@@ -26857,7 +26857,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "docs/media/caster_sword_thap_tram.gif",
    "license": {
     "id": "MIT"
@@ -26898,7 +26898,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "docs/media/caster_sword_suc_dia_thanh_thon.gif",
    "license": {
     "id": "MIT"
@@ -41546,7 +41546,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Scenes/Demo.unity",
    "license": {
     "id": "MIT"
@@ -41585,7 +41585,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Animations/GlowAnimationTest.anim",
    "license": {
     "id": "MIT"
@@ -41624,7 +41624,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Scenes/TilemapExample.unity",
    "license": {
     "id": "MIT"
@@ -41663,7 +41663,7 @@
    "form": "catalog",
    "loop": false,
    "style": "pixel",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Scenes/UIExample.unity",
    "license": {
     "id": "MIT"
@@ -77168,10 +77168,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5467474
+   "bytes": 5467838
   },
   "gallery/manifest.json": {
-   "bytes": 2055825
+   "bytes": 2055854
   }
  }
 }
