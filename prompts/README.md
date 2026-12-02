@@ -2,7 +2,20 @@
 
 把对应文件全文复制到独立的 DeepSeek Harness 会话。各会话在独立工作树开发，完成后推送表中的分支。Codex 核对交付证据、运行验收并统一集成到 `main`。集成完成后，两台设备通过 `origin/main` 同步。
 
-## 复验返修
+## 剩余返修
+
+以下四份提示词用于继续原任务分支。Canvas2D 已通过复验，集成使用 `48c0c39`。
+
+| # | 提示词 | 任务分支 |
+|---|---|---|
+| 14 | [上游取源安全与验证](14-rework-reference-safety.md) | `codex/fx-reference-intake` |
+| 15 | [画廊 Jeff 共享检出路径](15-rework-gallery-shared-path.md) | `codex/fx-gallery` |
+| 16 | [WebGL2 Program 释放](16-rework-webgl2-program-disposal.md) | `codex/fx-realistic-effects` |
+| 17 | [拆层研究证据与交付](17-rework-effect-composition-delivery.md) | `codex/fx-composition-research` |
+
+四条可并行着手。最终验收时，画廊和拆层研究使用盘点会话交接的同一版目录。
+
+## 上一轮返修
 
 把各文件的全文分别交给对应的 DeepSeek Harness 会话。五个会话继续首轮的任务分支，可以同时开工。像素原创已验收，后续集成使用 `9847718`。
 
