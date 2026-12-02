@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T08:32:09.190Z",
+ "generated": "2026-12-02T10:06:59.547Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -1106,11 +1106,11 @@
      "label": "首击"
     },
     {
-     "t": 1.18,
+     "t": 1.04,
      "label": "复闪 1"
     },
     {
-     "t": 1.62,
+     "t": 1.26,
      "label": "复闪 2"
     }
    ]
@@ -1195,12 +1195,7 @@
     "ray",
     "magic",
     "directional",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1249,14 +1244,9 @@
     "volley",
     "magic",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1301,10 +1291,7 @@
     "sphere",
     "magic",
     "floating",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1352,14 +1339,9 @@
     "appear",
     "movement",
     "magic",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1405,14 +1387,9 @@
     "vanish",
     "movement",
     "magic",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1460,12 +1437,9 @@
     "column",
     "summon",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1512,12 +1486,9 @@
     "nova",
     "magic",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1563,10 +1534,7 @@
     "teleport",
     "magic",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1614,10 +1582,7 @@
     "magic",
     "aura",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1665,12 +1630,7 @@
     "orb",
     "cast",
     "magic",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1719,12 +1679,9 @@
     "aoe",
     "magic",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1771,12 +1728,9 @@
     "stop",
     "shatter",
     "magic",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -1821,10 +1775,7 @@
     "night",
     "flying",
     "spooky",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1870,10 +1821,7 @@
     "bird",
     "flying",
     "animal",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1921,10 +1869,7 @@
     "flying",
     "magic",
     "glow",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -1972,10 +1917,7 @@
     "monster",
     "spooky",
     "float",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2023,10 +1965,7 @@
     "sea",
     "underwater",
     "swim",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2074,10 +2013,7 @@
     "fire",
     "flying",
     "monster",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2124,10 +2060,7 @@
     "animal",
     "hop",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2175,10 +2108,7 @@
     "undead",
     "spooky",
     "float",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2226,10 +2156,7 @@
     "underwater",
     "glow",
     "swim",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2276,10 +2203,7 @@
     "monster",
     "hop",
     "goo",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2325,10 +2249,7 @@
     "snake",
     "reptile",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2376,10 +2297,7 @@
     "flame",
     "magic",
     "flying",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -2427,12 +2345,9 @@
     "smoke",
     "debris",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2479,12 +2394,9 @@
     "mushroom",
     "big",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2530,12 +2442,9 @@
     "hit",
     "impact",
     "text",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2581,12 +2490,9 @@
     "dust",
     "debris",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2631,12 +2537,9 @@
     "sparkle",
     "sky",
     "burst",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2681,12 +2584,9 @@
     "celebration",
     "sparkle",
     "sky",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2732,12 +2632,9 @@
     "fire",
     "smoke",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2782,12 +2679,9 @@
     "magic",
     "collapse",
     "pop",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2833,12 +2727,9 @@
     "cloud",
     "big",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2884,12 +2775,9 @@
     "electric",
     "magic",
     "sci-fi",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2934,12 +2822,9 @@
     "smoke",
     "debris",
     "impact",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -2985,12 +2870,9 @@
     "vanish",
     "escape",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3036,10 +2918,7 @@
     "light",
     "sparks",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3087,10 +2966,7 @@
     "light",
     "smoke",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3138,10 +3014,7 @@
     "light",
     "calm",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3189,10 +3062,7 @@
     "stream",
     "cone",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3240,14 +3110,9 @@
     "aoe",
     "spell",
     "ground",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3292,10 +3157,7 @@
     "vortex",
     "spell",
     "aoe",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3342,10 +3204,7 @@
     "projectile",
     "magic",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3392,12 +3251,9 @@
     "eruption",
     "spell",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3442,10 +3298,7 @@
     "stream",
     "weapon",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3493,12 +3346,9 @@
     "explosion",
     "spell",
     "debris",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3544,10 +3394,7 @@
     "magic",
     "cold",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3595,10 +3442,7 @@
     "light",
     "wall",
     "dungeon",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3646,12 +3490,7 @@
     "light",
     "sparkle",
     "character",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3699,12 +3538,7 @@
     "barrier",
     "buff",
     "character",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3752,12 +3586,9 @@
     "poof",
     "angel",
     "bird",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3803,12 +3634,7 @@
     "buff",
     "glow",
     "character",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -3856,12 +3682,9 @@
     "ring",
     "plus",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3908,14 +3731,9 @@
     "petals",
     "hearts",
     "character",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -3962,12 +3780,9 @@
     "aoe",
     "sigil",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4014,14 +3829,9 @@
     "halo",
     "light",
     "character",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4067,12 +3877,9 @@
     "impact",
     "light",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4118,10 +3925,7 @@
     "rays",
     "light",
     "glow",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -4169,10 +3973,7 @@
     "tornado",
     "vortex",
     "wind",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -4219,14 +4020,9 @@
     "frozen",
     "status",
     "crowd-control",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4272,10 +4068,7 @@
     "cone",
     "wind",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -4322,14 +4115,9 @@
     "aoe",
     "frost",
     "magic",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4375,10 +4163,7 @@
     "pickup",
     "float",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -4426,10 +4211,7 @@
     "projectile",
     "directional",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -4477,12 +4259,9 @@
     "destroy",
     "impact",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4528,12 +4307,9 @@
     "wave",
     "directional",
     "magic",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4578,12 +4354,9 @@
     "fall",
     "trap",
     "shatter",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4628,12 +4401,9 @@
     "snowflake",
     "burst",
     "magic",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4681,12 +4451,9 @@
     "thump",
     "dust",
     "comic",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4733,12 +4500,9 @@
     "sparks",
     "debris",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4784,12 +4548,9 @@
     "critical",
     "combat",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4836,12 +4597,9 @@
     "quake",
     "rocks",
     "dust",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4888,14 +4646,9 @@
     "dust",
     "rocks",
     "actor",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4943,14 +4696,9 @@
     "blink",
     "actor",
     "comic",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -4995,12 +4743,9 @@
     "spark",
     "combat",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5047,12 +4792,9 @@
     "flash",
     "speed-lines",
     "screen",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5099,12 +4841,9 @@
     "sword",
     "metal",
     "sparks",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5151,12 +4890,9 @@
     "sparks",
     "ground",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5203,14 +4939,9 @@
     "energy",
     "ripple",
     "actor",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5258,12 +4989,9 @@
     "sawdust",
     "debris",
     "prop",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5309,10 +5037,7 @@
     "orb",
     "wisp",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -5360,14 +5085,9 @@
     "spell",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5413,14 +5133,9 @@
     "spell",
     "power-up",
     "actor",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5466,12 +5181,7 @@
     "shock",
     "stun",
     "actor",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -5520,12 +5230,9 @@
     "target",
     "impact",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5570,10 +5277,7 @@
     "plasma",
     "lamp",
     "prop",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -5621,10 +5325,7 @@
     "jacobs-ladder",
     "machine",
     "prop",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -5672,10 +5373,7 @@
     "cloud",
     "rain",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -5722,10 +5420,7 @@
     "tesla",
     "machine",
     "prop",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -5773,14 +5468,9 @@
     "aoe",
     "spell",
     "shockwave",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5826,12 +5516,9 @@
     "impact",
     "combat",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5878,14 +5565,9 @@
     "scratch",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5933,14 +5615,9 @@
     "fast",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -5987,14 +5664,9 @@
     "cross",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6043,14 +5715,9 @@
     "debris",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6099,14 +5766,9 @@
     "fire",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6154,14 +5816,9 @@
     "death",
     "slash",
     "combat",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6210,14 +5867,9 @@
     "ground",
     "dust",
     "combat",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6263,14 +5915,9 @@
     "sword",
     "aoe",
     "combat",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6315,14 +5962,9 @@
     "sword",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6370,14 +6012,9 @@
     "pierce",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6425,14 +6062,9 @@
     "comic",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6478,14 +6110,9 @@
     "lash",
     "combat",
     "directional",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6530,14 +6157,9 @@
     "arrow",
     "projectile",
     "ranged",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6582,14 +6204,9 @@
     "sword",
     "dash",
     "crit",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6633,14 +6250,9 @@
     "earth",
     "spell",
     "stomp",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6685,14 +6297,9 @@
     "spell",
     "projectile",
     "explosion",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6737,14 +6344,9 @@
     "jump",
     "landing",
     "shockwave",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6788,14 +6390,9 @@
     "holy",
     "spell",
     "strike",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6839,14 +6436,9 @@
     "ice",
     "spell",
     "projectile",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6890,14 +6482,9 @@
     "lightning",
     "spell",
     "strike",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6942,14 +6529,9 @@
     "spell",
     "meteor",
     "ultimate",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -6994,14 +6576,9 @@
     "pistol",
     "projectile",
     "ranged",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7046,14 +6623,9 @@
     "rocket",
     "projectile",
     "explosion",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7097,14 +6669,9 @@
     "melee",
     "sword",
     "combo",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7150,12 +6717,9 @@
     "rain",
     "impact",
     "sky",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7201,12 +6765,9 @@
     "splash",
     "liquid",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7252,12 +6813,9 @@
     "projectile",
     "impact",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7303,12 +6861,9 @@
     "spike",
     "ground",
     "attack",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7354,12 +6909,9 @@
     "plant",
     "buff",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7405,12 +6957,7 @@
     "buff",
     "aura",
     "actor",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -7460,10 +7007,7 @@
     "toxic",
     "area",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -7511,12 +7055,9 @@
     "rift",
     "aoe",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7563,14 +7104,9 @@
     "root",
     "status",
     "actor",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7616,12 +7152,9 @@
     "poison",
     "cloud",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7667,12 +7200,9 @@
     "spikes",
     "ground",
     "attack",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7718,10 +7248,7 @@
     "storm",
     "hazard",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -7771,10 +7298,7 @@
     "puddle",
     "hazard",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -7822,12 +7346,9 @@
     "whip",
     "melee",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7873,12 +7394,9 @@
     "loot",
     "reward",
     "gold",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -7922,10 +7440,7 @@
     "coin",
     "gold",
     "money",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -7972,12 +7487,9 @@
     "burst",
     "sparkle",
     "reward",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8022,10 +7534,7 @@
     "shard",
     "relic",
     "broken",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8072,10 +7581,7 @@
     "jewel",
     "treasure",
     "ruby",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8121,10 +7627,7 @@
     "heart",
     "health",
     "life",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8170,10 +7673,7 @@
     "key",
     "unlock",
     "item",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8221,10 +7721,7 @@
     "rarity",
     "drop",
     "item",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8271,10 +7768,7 @@
     "flask",
     "brew",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8321,10 +7815,7 @@
     "power-up",
     "invincible",
     "bonus",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8371,10 +7862,7 @@
     "orb",
     "experience",
     "energy",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8421,10 +7909,7 @@
     "bow",
     "medieval",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8471,10 +7956,7 @@
     "tracer",
     "gun",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8522,12 +8004,9 @@
     "smoke",
     "flash",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8573,10 +8052,7 @@
     "energy",
     "sci-fi",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8624,12 +8100,9 @@
     "fire",
     "smoke",
     "light",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8675,12 +8148,9 @@
     "homing",
     "smoke",
     "explosion",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8725,10 +8195,7 @@
     "energy",
     "sci-fi",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8776,12 +8243,9 @@
     "missile",
     "spell",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8829,12 +8293,9 @@
     "smoke",
     "casing",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8882,12 +8343,9 @@
     "smoke",
     "casing",
     "directional",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -8935,10 +8393,7 @@
     "smoke",
     "casing",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -8985,10 +8440,7 @@
     "energy",
     "sci-fi",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9036,10 +8488,7 @@
     "smoke",
     "fire",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9088,12 +8537,9 @@
     "electric",
     "grenade",
     "glitch",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -9141,10 +8587,7 @@
     "machine",
     "prop",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9193,12 +8636,7 @@
     "hex",
     "hit",
     "defense",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9246,12 +8684,7 @@
     "corrupt",
     "hologram",
     "status",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9300,10 +8733,7 @@
     "display",
     "glitch",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9352,10 +8782,7 @@
     "fire",
     "smoke",
     "flight",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9404,10 +8831,7 @@
     "hazard",
     "beam",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9456,12 +8880,7 @@
     "tech",
     "status",
     "ui",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9510,10 +8929,7 @@
     "beam",
     "spawn",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9562,10 +8978,7 @@
     "abduct",
     "debris",
     "ground",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9613,14 +9026,9 @@
     "beam",
     "spawn",
     "arrive",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -9666,14 +9074,9 @@
     "beam",
     "despawn",
     "leave",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -9720,10 +9123,7 @@
     "gravity",
     "dark",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9772,14 +9172,9 @@
     "status",
     "dark",
     "magic",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -9825,12 +9220,9 @@
     "dark",
     "magic",
     "impact",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -9877,10 +9269,7 @@
     "corona",
     "sky",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -9929,12 +9318,9 @@
     "ground",
     "dark",
     "magic",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -9981,12 +9367,9 @@
     "curse",
     "magic",
     "circle",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10033,14 +9416,9 @@
     "heal",
     "directional",
     "magic",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10087,10 +9465,7 @@
     "ghost",
     "spectral",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -10138,10 +9513,7 @@
     "ground",
     "dark",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -10189,12 +9561,9 @@
     "ground",
     "dark",
     "magic",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10241,10 +9610,7 @@
     "funnel",
     "directional",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -10292,10 +9658,7 @@
     "vortex",
     "dark",
     "magic",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -10345,12 +9708,9 @@
     "drop",
     "pickup",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10397,14 +9757,9 @@
     "pixels",
     "energy",
     "light",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10451,14 +9806,9 @@
     "ash",
     "dissolve",
     "embers",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10506,12 +9856,9 @@
     "shell",
     "light",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10557,12 +9904,9 @@
     "smoke",
     "poof",
     "cartoon",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10608,14 +9952,9 @@
     "teleport",
     "scanline",
     "light",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10661,14 +10000,9 @@
     "freeze",
     "shatter",
     "shards",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10715,14 +10049,9 @@
     "spirit",
     "rise",
     "light",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10769,12 +10098,9 @@
     "arcane",
     "smoke",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10822,12 +10148,9 @@
     "dust",
     "rubble",
     "ground",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -10873,12 +10196,7 @@
     "dot",
     "debuff",
     "wound",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -10925,12 +10243,7 @@
     "burn",
     "dot",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -10977,12 +10290,7 @@
     "love",
     "hearts",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11029,12 +10337,7 @@
     "confusion",
     "dizzy",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11082,12 +10385,7 @@
     "dark",
     "debuff",
     "shadow",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11136,12 +10434,7 @@
     "cold",
     "chill",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11189,12 +10482,7 @@
     "fast",
     "buff",
     "directional",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11242,14 +10530,9 @@
     "petrified",
     "debuff",
     "death",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -11295,12 +10578,7 @@
     "dot",
     "debuff",
     "sick",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11347,12 +10625,7 @@
     "berserk",
     "anger",
     "buff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11399,12 +10672,7 @@
     "zzz",
     "rest",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11451,12 +10719,7 @@
     "time",
     "clock",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11505,12 +10768,7 @@
     "stars",
     "birds",
     "debuff",
-    "loop",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -11558,12 +10816,9 @@
     "slats",
     "light",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -11610,12 +10865,9 @@
     "embers",
     "smoke",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -11662,10 +10914,7 @@
     "retro",
     "switch",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:pure"
+    "one-shot"
    ],
    "form": "pure",
    "loop": false,
@@ -11713,10 +10962,7 @@
     "lattice",
     "geometric",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:pure"
+    "one-shot"
    ],
    "form": "pure",
    "loop": false,
@@ -11765,10 +11011,7 @@
     "rgb",
     "bands",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:pure"
+    "one-shot"
    ],
    "form": "pure",
    "loop": false,
@@ -11816,12 +11059,9 @@
     "circle",
     "spotlight",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -11867,10 +11107,7 @@
     "pixel",
     "blocks",
     "glint",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:pure"
+    "one-shot"
    ],
    "form": "pure",
    "loop": false,
@@ -11919,12 +11156,9 @@
     "break",
     "shards",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -11971,12 +11205,9 @@
     "cut",
     "sparks",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12022,12 +11253,9 @@
     "star",
     "gold",
     "wipe",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12073,12 +11301,9 @@
     "medal",
     "reward",
     "text",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12124,12 +11349,9 @@
     "reward",
     "hud",
     "counter",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12174,12 +11396,9 @@
     "counter",
     "combat",
     "text",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12224,12 +11443,9 @@
     "confetti",
     "party",
     "reward",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12274,12 +11490,9 @@
     "start",
     "timer",
     "text",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12325,12 +11538,9 @@
     "number",
     "combat",
     "text",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12376,12 +11586,9 @@
     "combat",
     "text",
     "hit",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12426,14 +11633,9 @@
     "surprise",
     "emote",
     "character",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12478,12 +11680,9 @@
     "hud",
     "damage",
     "bar",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12528,12 +11727,9 @@
     "heart",
     "hud",
     "damage",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12578,14 +11774,9 @@
     "reward",
     "text",
     "light",
-    "one-shot",
-    "feat:act",
-    "feat:actor",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12630,12 +11821,9 @@
     "banner",
     "reward",
     "text",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12680,10 +11868,7 @@
     "underwater",
     "vent",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -12731,10 +11916,7 @@
     "puddle",
     "cave",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -12782,10 +11964,7 @@
     "basin",
     "prop",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -12833,12 +12012,9 @@
     "steam",
     "column",
     "nature",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -12884,10 +12060,7 @@
     "puddle",
     "close-up",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -12935,10 +12108,7 @@
     "surface",
     "pond",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -12985,12 +12155,9 @@
     "impact",
     "drop",
     "liquid",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -13036,10 +12203,7 @@
     "hose",
     "spray",
     "directional",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13087,10 +12251,7 @@
     "magic",
     "float",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13138,10 +12299,7 @@
     "foam",
     "mist",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13189,12 +12347,9 @@
     "surf",
     "foam",
     "spray",
-    "one-shot",
-    "pixelfx",
-    "loop:oneshot",
-    "form:sim"
+    "one-shot"
    ],
-   "form": "sim",
+   "form": "simulated",
    "loop": false,
    "style": "pixel",
    "preview": "live",
@@ -13240,10 +12395,7 @@
     "maelstrom",
     "swirl",
     "top-down",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13291,10 +12443,7 @@
     "sky",
     "night",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13343,10 +12492,7 @@
     "storm",
     "winter",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13395,10 +12541,7 @@
     "spring",
     "wind",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13449,10 +12592,7 @@
     "log",
     "ambient",
     "night",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13500,10 +12640,7 @@
     "night",
     "sky",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13552,10 +12689,7 @@
     "wind",
     "nature",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13604,10 +12738,7 @@
     "meadow",
     "nature",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13655,10 +12786,7 @@
     "haze",
     "night",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13706,10 +12834,7 @@
     "sunbeam",
     "dust",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13756,10 +12881,7 @@
     "storm",
     "water",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13808,10 +12930,7 @@
     "sky",
     "stars",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13858,10 +12977,7 @@
     "winter",
     "cold",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13909,10 +13025,7 @@
     "lightning",
     "thunder",
     "ambient",
-    "loop",
-    "pixelfx",
-    "loop:loop",
-    "form:pure"
+    "loop"
    ],
    "form": "pure",
    "loop": true,
@@ -13959,12 +13072,7 @@
     "ground",
     "impact",
     "one-shot",
-    "fixture",
-    "canvas2d",
-    "style-line",
-    "fixture:yes",
-    "loop:oneshot",
-    "form:style"
+    "fixture"
    ],
    "form": "style",
    "loop": false,
@@ -14011,12 +13119,7 @@
     "throw",
     "explosion",
     "one-shot",
-    "fixture",
-    "canvas2d",
-    "style-line",
-    "fixture:yes",
-    "loop:oneshot",
-    "form:style"
+    "fixture"
    ],
    "form": "style",
    "loop": false,
@@ -14064,11 +13167,7 @@
     "ground",
     "impact",
     "one-shot",
-    "fixture",
-    "style-line",
-    "fixture:yes",
-    "loop:oneshot",
-    "form:style"
+    "fixture"
    ],
    "form": "style",
    "loop": false,
@@ -14116,11 +13215,7 @@
     "throw",
     "explosion",
     "one-shot",
-    "fixture",
-    "style-line",
-    "fixture:yes",
-    "loop:oneshot",
-    "form:style"
+    "fixture"
    ],
    "form": "style",
    "loop": false,
@@ -14172,11 +13267,7 @@
     "冲击波",
     "dragon",
     "summon",
-    "shockwave",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "shockwave"
    ],
    "form": "framejob",
    "loop": false,
@@ -14227,11 +13318,7 @@
     "冲击波",
     "dragon",
     "summon",
-    "shockwave",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "shockwave"
    ],
    "form": "framejob",
    "loop": false,
@@ -14280,11 +13367,7 @@
     "龙",
     "擒拿",
     "dragon",
-    "grab",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "grab"
    ],
    "form": "framejob",
    "loop": false,
@@ -14333,11 +13416,7 @@
     "暗器",
     "命中",
     "thrown",
-    "hit",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "hit"
    ],
    "form": "framejob",
    "loop": false,
@@ -14386,11 +13465,7 @@
     "暗器",
     "命中",
     "thrown",
-    "hit",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "hit"
    ],
    "form": "framejob",
    "loop": false,
@@ -14439,11 +13514,7 @@
     "暗器",
     "雷电",
     "thrown",
-    "lightning",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "lightning"
    ],
    "form": "framejob",
    "loop": false,
@@ -14492,11 +13563,7 @@
     "暗器",
     "命中",
     "thrown",
-    "hit",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "hit"
    ],
    "form": "framejob",
    "loop": false,
@@ -14545,11 +13612,7 @@
     "暗器",
     "命中",
     "thrown",
-    "hit",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "hit"
    ],
    "form": "framejob",
    "loop": false,
@@ -14598,11 +13661,7 @@
     "雷电",
     "冲刺",
     "lightning",
-    "dash",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "dash"
    ],
    "form": "framejob",
    "loop": false,
@@ -14651,11 +13710,7 @@
     "风",
     "蓄力",
     "wind",
-    "charge",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "charge"
    ],
    "form": "framejob",
    "loop": false,
@@ -14704,11 +13759,7 @@
     "法阵",
     "地面",
     "formation",
-    "ground",
-    "jeff-fx",
-    "wuxia",
-    "loop:oneshot",
-    "form:framejob"
+    "ground"
    ],
    "form": "framejob",
    "loop": false,
@@ -14757,11 +13808,7 @@
     "枪械",
     "火焰",
     "gun",
-    "fire",
-    "jeff-fx",
-    "heavy",
-    "loop:oneshot",
-    "form:framejob"
+    "fire"
    ],
    "form": "framejob",
    "loop": false,
@@ -14810,11 +13857,7 @@
     "手雷",
     "火焰",
     "grenade",
-    "fire",
-    "jeff-fx",
-    "heavy",
-    "loop:oneshot",
-    "form:framejob"
+    "fire"
    ],
    "form": "framejob",
    "loop": false,
@@ -14863,11 +13906,7 @@
     "手雷",
     "冰霜",
     "grenade",
-    "ice",
-    "jeff-fx",
-    "heavy",
-    "loop:oneshot",
-    "form:framejob"
+    "ice"
    ],
    "form": "framejob",
    "loop": false,
@@ -14916,11 +13955,7 @@
     "手雷",
     "雷电",
     "grenade",
-    "lightning",
-    "jeff-fx",
-    "heavy",
-    "loop:oneshot",
-    "form:framejob"
+    "lightning"
    ],
    "form": "framejob",
    "loop": false,
@@ -14966,10 +14001,7 @@
     "fireworks",
     "烟花·球形绽放",
     "Sphere Burst",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15015,10 +14047,7 @@
     "fireworks",
     "烟花·垂柳绽放",
     "Willow",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15064,10 +14093,7 @@
     "fireworks",
     "烟花·棕榈绽放",
     "Palm",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15113,10 +14139,7 @@
     "fireworks",
     "烟花·圆环绽放",
     "Ring",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15162,10 +14185,7 @@
     "fireworks",
     "烟花·土星绽放",
     "Saturn",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15211,10 +14231,7 @@
     "fireworks",
     "烟花·十字分裂绽放",
     "Crossette",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15260,10 +14277,7 @@
     "fireworks",
     "烟花·千轮绽放",
     "Multi-break",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15309,10 +14323,7 @@
     "fireworks",
     "烟花·碎裂绽放",
     "Crackle",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15358,10 +14369,7 @@
     "fireworks",
     "烟花·频闪绽放",
     "Strobe",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15407,10 +14415,7 @@
     "fireworks",
     "烟花·心形绽放",
     "Heart",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15456,10 +14461,7 @@
     "fireworks",
     "烟花·星形绽放",
     "Star",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15505,10 +14507,7 @@
     "fireworks",
     "烟花·笑脸绽放",
     "Smiley",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15554,10 +14553,7 @@
     "fireworks",
     "烟花·文字绽放",
     "Text",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15603,10 +14599,7 @@
     "fireworks",
     "烟花·地面喷泉",
     "Ground Fountain",
-    "烟花",
-    "jeff-fx",
-    "loop:loop",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": true,
@@ -15652,10 +14645,7 @@
     "fireworks",
     "烟花·扇形齐射",
     "Fan Volley",
-    "烟花",
-    "jeff-fx",
-    "loop:oneshot",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": false,
@@ -15701,10 +14691,7 @@
     "fireworks",
     "烟花·瀑布垂落",
     "Waterfall",
-    "烟花",
-    "jeff-fx",
-    "loop:loop",
-    "form:framejob"
+    "烟花"
    ],
    "form": "framejob",
    "loop": true,
@@ -15755,10 +14742,7 @@
     "Fireball",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:projectile"
    ],
    "form": "offline",
    "loop": false,
@@ -15807,10 +14791,7 @@
     "bolt",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -15860,10 +14841,7 @@
     "shard",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -15913,10 +14891,7 @@
     "missile",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -15966,9 +14941,7 @@
     "beam",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:beam"
    ],
    "form": "offline",
    "loop": false,
@@ -16018,9 +14991,7 @@
     "beam",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -16070,9 +15041,7 @@
     "beam",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -16122,10 +15091,7 @@
     "ray",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -16176,10 +15142,7 @@
     "field",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -16230,10 +15193,7 @@
     "ground",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -16284,10 +15244,7 @@
     "field",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -16338,10 +15295,7 @@
     "barrier",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -16393,10 +15347,7 @@
     "explosion",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:burst"
    ],
    "form": "offline",
    "loop": false,
@@ -16449,9 +15400,7 @@
     "burst",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -16502,10 +15451,7 @@
     "Shockwave",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -16558,10 +15504,7 @@
     "shatter",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -16613,9 +15556,7 @@
     "vortex",
     "codex",
     "codex:library",
-    "codex-cat:vortex",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -16668,10 +15609,7 @@
     "devil",
     "codex",
     "codex:library",
-    "codex-cat:vortex",
-    "vortex",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -16723,9 +15661,7 @@
     "vortex",
     "codex",
     "codex:library",
-    "codex-cat:vortex",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -16778,9 +15714,7 @@
     "vortex",
     "codex",
     "codex:library",
-    "codex-cat:vortex",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -16829,10 +15763,7 @@
     "column",
     "codex",
     "codex:library",
-    "codex-cat:smoke",
-    "smoke",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:smoke"
    ],
    "form": "index",
    "loop": false,
@@ -16881,10 +15812,7 @@
     "fog",
     "codex",
     "codex:library",
-    "codex-cat:smoke",
-    "smoke",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:smoke"
    ],
    "form": "index",
    "loop": false,
@@ -16934,10 +15862,7 @@
     "jet",
     "codex",
     "codex:library",
-    "codex-cat:smoke",
-    "smoke",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:smoke"
    ],
    "form": "index",
    "loop": false,
@@ -16987,10 +15912,7 @@
     "puff",
     "codex",
     "codex:library",
-    "codex-cat:smoke",
-    "smoke",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:smoke"
    ],
    "form": "index",
    "loop": false,
@@ -17041,10 +15963,7 @@
     "surge",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -17095,10 +16014,7 @@
     "wheel",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -17148,10 +16064,7 @@
     "matrix",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -17202,10 +16115,7 @@
     "strike",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -17256,9 +16166,7 @@
     "beam",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -17309,10 +16217,7 @@
     "curse",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -17363,10 +16268,7 @@
     "crown",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -17416,10 +16318,7 @@
     "glaive",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -17470,10 +16369,7 @@
     "surge",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -17524,10 +16420,7 @@
     "seal",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -17577,10 +16470,7 @@
     "convergence",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -17631,10 +16521,7 @@
     "gale",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -17685,10 +16572,7 @@
     "pool",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -17740,10 +16624,7 @@
     "fissure",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -17796,10 +16677,7 @@
     "guard",
     "codex",
     "codex:library",
-    "codex-cat:shield",
-    "shield",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:shield"
    ],
    "form": "index",
    "loop": false,
@@ -17852,10 +16730,7 @@
     "parry",
     "codex",
     "codex:library",
-    "codex-cat:shield",
-    "shield",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:shield"
    ],
    "form": "index",
    "loop": false,
@@ -17906,10 +16781,7 @@
     "gate",
     "codex",
     "codex:library",
-    "codex-cat:portal",
-    "portal",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:portal"
    ],
    "form": "index",
    "loop": false,
@@ -17961,10 +16833,7 @@
     "siphon",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -18020,10 +16889,7 @@
     "bloom",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -18076,10 +16942,7 @@
     "rain",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -18131,10 +16994,7 @@
     "stream",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -18197,10 +17057,7 @@
     "Grass",
     "codex",
     "codex:library",
-    "codex-cat:environment",
-    "environment",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:environment"
    ],
    "form": "index",
    "loop": false,
@@ -18259,10 +17116,7 @@
     "Rend",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18321,10 +17175,7 @@
     "Hole",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18384,10 +17235,7 @@
     "Sweep",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18445,10 +17293,7 @@
     "Smear",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18511,10 +17356,7 @@
     "Sweep",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18578,10 +17420,7 @@
     "Smear",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18656,10 +17495,7 @@
     "Detonation",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18728,9 +17564,7 @@
     "Strike",
     "codex",
     "codex:library",
-    "codex-cat:projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -18797,10 +17631,7 @@
     "fragments",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18862,10 +17693,7 @@
     "Airburst",
     "codex",
     "codex:library",
-    "codex-cat:burst",
-    "burst",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -18928,10 +17756,7 @@
     "danger",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -18996,10 +17821,7 @@
     "angle",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -19077,10 +17899,7 @@
     "two-layer",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -19139,9 +17958,7 @@
     "hit",
     "codex",
     "codex:library",
-    "codex-cat:screen",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:screen"
    ],
    "form": "index",
    "loop": false,
@@ -19192,10 +18009,7 @@
     "圖層",
     "codex",
     "codex:library",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -19246,9 +18060,7 @@
     "圖層",
     "codex",
     "codex:library",
-    "codex-cat:shield",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:shield"
    ],
    "form": "index",
    "loop": false,
@@ -19299,10 +18111,7 @@
     "圖層",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -19364,10 +18173,7 @@
     "lava",
     "codex",
     "codex:library",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -19420,11 +18226,7 @@
     "swarm",
     "codex",
     "codex:ultimate",
-    "codex-cat:vortex",
-    "vortex",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -19475,10 +18277,7 @@
     "slash",
     "codex",
     "codex:ultimate",
-    "codex-cat:slash",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:slash"
    ],
    "form": "index",
    "loop": false,
@@ -19529,11 +18328,7 @@
     "spikes",
     "codex",
     "codex:ultimate",
-    "codex-cat:area",
-    "area",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -19585,10 +18380,7 @@
     "domain",
     "codex",
     "codex:ultimate",
-    "codex-cat:domain",
-    "ultimate",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:domain"
    ],
    "form": "offline",
    "loop": false,
@@ -19641,11 +18433,7 @@
     "threads",
     "codex",
     "codex:ultimate",
-    "codex-cat:domain",
-    "domain",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:domain"
    ],
    "form": "index",
    "loop": false,
@@ -19695,10 +18483,7 @@
     "slash",
     "codex",
     "codex:ultimate",
-    "codex-cat:slash",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:slash"
    ],
    "form": "index",
    "loop": false,
@@ -19750,11 +18535,7 @@
     "orb",
     "codex",
     "codex:ultimate",
-    "codex-cat:projectile",
-    "projectile",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -19805,10 +18586,7 @@
     "domain",
     "codex",
     "codex:ultimate",
-    "codex-cat:domain",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:domain"
    ],
    "form": "index",
    "loop": false,
@@ -19859,11 +18637,7 @@
     "slashes",
     "codex",
     "codex:ultimate",
-    "codex-cat:domain",
-    "domain",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:domain"
    ],
    "form": "index",
    "loop": false,
@@ -19913,10 +18687,7 @@
     "summon",
     "codex",
     "codex:ultimate",
-    "codex-cat:summon",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -19967,11 +18738,7 @@
     "lava",
     "codex",
     "codex:ultimate",
-    "codex-cat:domain",
-    "domain",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:domain"
    ],
    "form": "index",
    "loop": false,
@@ -20024,11 +18791,7 @@
     "impact",
     "codex",
     "codex:ultimate",
-    "codex-cat:strike",
-    "strike",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:strike"
    ],
    "form": "index",
    "loop": false,
@@ -20080,11 +18843,7 @@
     "flame",
     "codex",
     "codex:ultimate",
-    "codex-cat:summon",
-    "summon",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -20134,10 +18893,7 @@
     "beam",
     "codex",
     "codex:ultimate",
-    "codex-cat:beam",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -20189,11 +18945,7 @@
     "wave",
     "codex",
     "codex:ultimate",
-    "codex-cat:burst",
-    "burst",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -20244,10 +18996,7 @@
     "armour",
     "codex",
     "codex:ultimate",
-    "codex-cat:aura",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:aura"
    ],
    "form": "index",
    "loop": false,
@@ -20298,11 +19047,7 @@
     "thorns",
     "codex",
     "codex:ultimate",
-    "codex-cat:area",
-    "area",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -20353,11 +19098,7 @@
     "bombs",
     "codex",
     "codex:ultimate",
-    "codex-cat:projectile",
-    "projectile",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -20407,11 +19148,7 @@
     "shuriken",
     "codex",
     "codex:ultimate",
-    "codex-cat:projectile",
-    "projectile",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -20461,10 +19198,7 @@
     "summon",
     "codex",
     "codex:ultimate",
-    "codex-cat:summon",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -20516,11 +19250,7 @@
     "core",
     "codex",
     "codex:ultimate",
-    "codex-cat:vortex",
-    "vortex",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -20571,11 +19301,7 @@
     "sphere",
     "codex",
     "codex:ultimate",
-    "codex-cat:burst",
-    "burst",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -20625,11 +19351,7 @@
     "kick",
     "codex",
     "codex:ultimate",
-    "codex-cat:strike",
-    "strike",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:strike"
    ],
    "form": "index",
    "loop": false,
@@ -20680,11 +19402,7 @@
     "flame",
     "codex",
     "codex:ultimate",
-    "codex-cat:area",
-    "area",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -20735,11 +19453,7 @@
     "eclipse",
     "codex",
     "codex:ultimate",
-    "codex-cat:slash",
-    "slash",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:slash"
    ],
    "form": "index",
    "loop": false,
@@ -20790,11 +19504,7 @@
     "crystal",
     "codex",
     "codex:ultimate",
-    "codex-cat:vortex",
-    "vortex",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -20845,11 +19555,7 @@
     "dragon",
     "codex",
     "codex:ultimate",
-    "codex-cat:summon",
-    "summon",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -20901,11 +19607,7 @@
     "frost",
     "codex",
     "codex:ultimate",
-    "codex-cat:domain",
-    "domain",
-    "ultimate",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:domain"
    ],
    "form": "index",
    "loop": false,
@@ -20957,10 +19659,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:area"
    ],
    "form": "offline",
    "loop": false,
@@ -21011,10 +19710,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -21065,10 +19761,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -21120,10 +19813,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -21174,10 +19864,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -21230,10 +19917,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:summon",
-    "summon",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -21284,10 +19968,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:beam",
-    "beam",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -21340,9 +20021,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:vortex",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:vortex"
    ],
    "form": "index",
    "loop": false,
@@ -21395,10 +20074,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:summon",
-    "summon",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -21449,10 +20125,7 @@
     "mass",
     "codex",
     "codex:mass",
-    "codex-cat:summon",
-    "summon",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -21505,11 +20178,7 @@
     "tier10",
     "codex",
     "codex:scale",
-    "codex-cat:projectile",
-    "projectile",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -21561,11 +20230,7 @@
     "tier10",
     "codex",
     "codex:scale",
-    "codex-cat:slash",
-    "slash",
-    "scale",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:slash"
    ],
    "form": "offline",
    "loop": false,
@@ -21617,11 +20282,7 @@
     "tier10",
     "codex",
     "codex:scale",
-    "codex-cat:projectile",
-    "projectile",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -21673,11 +20334,7 @@
     "tier100",
     "codex",
     "codex:scale",
-    "codex-cat:area",
-    "area",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -21731,11 +20388,7 @@
     "tier100",
     "codex",
     "codex:scale",
-    "codex-cat:beam",
-    "beam",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:beam"
    ],
    "form": "index",
    "loop": false,
@@ -21787,11 +20440,7 @@
     "tier100",
     "codex",
     "codex:scale",
-    "codex-cat:projectile",
-    "projectile",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -21843,11 +20492,7 @@
     "tier1000",
     "codex",
     "codex:scale",
-    "codex-cat:area",
-    "area",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -21900,11 +20545,7 @@
     "tier1000",
     "codex",
     "codex:scale",
-    "codex-cat:area",
-    "area",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -21956,11 +20597,7 @@
     "tier1000",
     "codex",
     "codex:scale",
-    "codex-cat:area",
-    "area",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -22013,11 +20650,7 @@
     "tier10000",
     "codex",
     "codex:scale",
-    "codex-cat:burst",
-    "burst",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:burst"
    ],
    "form": "index",
    "loop": false,
@@ -22069,11 +20702,7 @@
     "tier10000",
     "codex",
     "codex:scale",
-    "codex-cat:projectile",
-    "projectile",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -22125,11 +20754,7 @@
     "tier10000",
     "codex",
     "codex:scale",
-    "codex-cat:area",
-    "area",
-    "scale",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -22183,10 +20808,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -22241,10 +20863,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:strike",
-    "strike",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:strike"
    ],
    "form": "index",
    "loop": false,
@@ -22297,10 +20916,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:screen",
-    "screen",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:screen"
    ],
    "form": "index",
    "loop": false,
@@ -22354,10 +20970,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -22411,10 +21024,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:environment",
-    "environment",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:environment"
    ],
    "form": "offline",
    "loop": false,
@@ -22467,10 +21077,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:projectile",
-    "projectile",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:projectile"
    ],
    "form": "index",
    "loop": false,
@@ -22523,10 +21130,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:summon",
-    "summon",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -22579,10 +21183,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:screen",
-    "screen",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:screen"
    ],
    "form": "index",
    "loop": false,
@@ -22637,10 +21238,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:strike",
-    "strike",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:strike"
    ],
    "form": "index",
    "loop": false,
@@ -22694,10 +21292,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:area",
-    "area",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:area"
    ],
    "form": "index",
    "loop": false,
@@ -22753,10 +21348,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:environment",
-    "environment",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:environment"
    ],
    "form": "index",
    "loop": false,
@@ -22810,10 +21402,7 @@
     "twist",
     "codex",
     "codex:twist",
-    "codex-cat:environment",
-    "environment",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:environment"
    ],
    "form": "index",
    "loop": false,
@@ -22869,10 +21458,7 @@
     "guide",
     "codex",
     "codex:armory",
-    "codex-cat:enchant",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:enchant"
    ],
    "form": "index",
    "loop": false,
@@ -22927,11 +21513,7 @@
     "morph",
     "codex",
     "codex:armory",
-    "codex-cat:enchant",
-    "enchant",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:enchant"
    ],
    "form": "index",
    "loop": false,
@@ -22986,11 +21568,7 @@
     "helix",
     "codex",
     "codex:armory",
-    "codex-cat:enchant",
-    "enchant",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:enchant"
    ],
    "form": "index",
    "loop": false,
@@ -23044,11 +21622,7 @@
     "converge",
     "codex",
     "codex:armory",
-    "codex-cat:enchant",
-    "enchant",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:enchant"
    ],
    "form": "index",
    "loop": false,
@@ -23103,11 +21677,7 @@
     "stencil",
     "codex",
     "codex:armory",
-    "codex-cat:enchant",
-    "enchant",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:enchant"
    ],
    "form": "index",
    "loop": false,
@@ -23163,11 +21733,7 @@
     "blades",
     "codex",
     "codex:armory",
-    "codex-cat:enchant",
-    "enchant",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:enchant"
    ],
    "form": "index",
    "loop": false,
@@ -23223,11 +21789,7 @@
     "orbit",
     "codex",
     "codex:armory",
-    "codex-cat:summon",
-    "summon",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -23283,11 +21845,7 @@
     "sword",
     "codex",
     "codex:armory",
-    "codex-cat:summon",
-    "summon",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -23343,11 +21901,7 @@
     "blades",
     "codex",
     "codex:armory",
-    "codex-cat:summon",
-    "summon",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -23403,11 +21957,7 @@
     "mould",
     "codex",
     "codex:armory",
-    "codex-cat:summon",
-    "summon",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -23462,11 +22012,7 @@
     "pull",
     "codex",
     "codex:armory",
-    "codex-cat:summon",
-    "summon",
-    "armory",
-    "loop:oneshot",
-    "form:index"
+    "codex-cat:summon"
    ],
    "form": "index",
    "loop": false,
@@ -23521,11 +22067,7 @@
     "sword",
     "codex",
     "codex:armory",
-    "codex-cat:summon",
-    "summon",
-    "armory",
-    "loop:oneshot",
-    "form:offline"
+    "codex-cat:summon"
    ],
    "form": "offline",
    "loop": false,
@@ -23561,7 +22103,7 @@
    "bytes": 2864547
   },
   "gallery/manifest.json": {
-   "bytes": 503100
+   "bytes": 479123
   }
  }
 }
