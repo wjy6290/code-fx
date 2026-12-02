@@ -4,11 +4,12 @@
 
 ## 画廊预览扩充
 
-将两份提示词先后发给原 **04 多来源画廊**会话。19 修复预览状态，Codex 复验并合入后，20 从最新 `origin/main` 扩充可站内播放的动画。
+这些提示词都发给原 **04 多来源画廊**会话。19 已修复预览误标，当前先发 21 恢复详情链接。Codex 复验并合入后，再发 20 扩充可站内播放的动画。
 
 | 顺序 | 提示词 | 新任务分支 |
 |---|---|---|
 | 19 | [修复外链误标](19-fix-gallery-preview-labels.md) | `codex/fx-gallery-preview-labels` |
+| 19 返修 | [恢复详情里的官方预览链接](21-rework-preview-detail-links.md) | `codex/fx-gallery-preview-labels` |
 | 20 | [补齐可展示的特效动画](20-add-gallery-animations.md) | `codex/fx-gallery-animation-coverage` |
 
 ## 03 最终返修
