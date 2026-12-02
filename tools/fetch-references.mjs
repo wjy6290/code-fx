@@ -14,12 +14,17 @@
 // --pinned reads the locked commit SHA per project from catalog/references.json and checks
 // that exact commit out (shallow SHA fetch), so every checkout is bit-for-bit reproducible.
 //
-// Local changes in an existing checkout are preserved: --pinned stashes them before switching
-// commits and re-applies the stash afterwards (the stash is kept if re-applying conflicts).
+// Local changes in an existing checkout are never thrown away: if HEAD already matches the pinned
+// SHA the checkout is left completely untouched; otherwise the tool first proves that the user's
+// staged / unstaged / untracked paths do not overlap the files that differ between the two commits,
+// then switches with a plain `git checkout --detach` (which carries the exact index and worktree
+// changes over). Overlapping targets are refused; the checkout stays where it was and the command
+// to reproduce the pinned version in an empty directory is printed.
 
 import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 
@@ -33,7 +38,7 @@ export const REFS = {
   pixelfx:            { repo: "patch-gg/pixelfx",                    category: "pixel", license: "MIT",        note: "上游：244 个代码特效 + 内核/工具链" },
   "jeff-fx-forge":    { repo: "jeffstudio-dev/Jeff-FX-forge",        category: "pixel", license: "MIT",        note: "武侠风 31 个纯 JS 像素战斗特效（最贴我们方向）" },
   "pixel-composer":   { repo: "Ttanasart-pt/Pixel-Composer",         category: "pixel", license: "MIT",        note: "节点式像素 VFX 编辑器" },
-  "pixel-vfx-codex":  { repo: "888wing/pixel-vfx-codex",             category: "pixel", license: "NOASSERTION", note: "138 个像素 VFX（含 28 终极技），只参考思路" },
+  "pixel-vfx-codex":  { repo: "888wing/pixel-vfx-codex",             category: "pixel", license: "MIT",        note: "138 个像素 VFX（64 再创作 + 74 原创）；LICENSE 正文 MIT（含 00GameDevs/pixel-plays 署名）；GitHub API SPDX 原始值 NOASSERTION 仅为检索线索" },
   spritefx:           { repo: "HoangLong256/spritefx",               category: "pixel", license: "MIT",        note: "JSON 规格 → 精灵表 + 规则审查" },
   beanfx:             { repo: "baenv/beanfx",                        category: "pixel", license: "MIT",        note: "AI 生成像素 VFX 的插件管线" },
   "pixelbolt":        { repo: "skulitom/Pixelbolt",                  category: "pixel", license: "MIT",        note: "JSON recipe → PNG/APNG/图集" },
@@ -57,7 +62,7 @@ export const REFS = {
   playcanvas:         { repo: "playcanvas/engine",                   category: "3d",    license: "MIT",        note: "WebGPU/WebGL2 引擎" },
   postprocessing:     { repo: "pmndrs/postprocessing",               category: "3d",    license: "Zlib",       note: "three.js 后处理（Bloom/色调映射）" },
   regl:               { repo: "regl-project/regl",                   category: "3d",    license: "MIT",        note: "函数式 WebGL" },
-  ogl:                { repo: "oframe/ogl",                          category: "3d",    license: "-",          note: "极简 WebGL 库" },
+  ogl:                { repo: "oframe/ogl",                          category: "3d",    license: "Unlicense", note: "极简 WebGL 库（README/package.json 声明 Unlicense；无 LICENSE 文件）" },
   "three-nebula":     { repo: "creativelifeform/three-nebula",       category: "3d",    license: "MIT",        note: "three.js 粒子系统" },
   "three-quarks":     { repo: "Alchemist0823/three.quarks",          category: "3d",    license: "MIT",        note: "three.js VFX/粒子引擎" },
   "vfx-js":           { repo: "fand/vfx-js",                         category: "3d",    license: "MIT",        note: "WebGL 特效封装" },
@@ -183,41 +188,106 @@ const isDirty = (dir) => {
   return r.status === 0 && r.stdout.trim().length > 0;
 };
 
-/** Check out an exact commit in an existing checkout, preserving local changes via stash. */
-function pinExisting(dir, sha) {
+/** Check out an exact commit in an existing checkout without losing local changes. */
+function pinExisting(dir, sha, repoUrl) {
   const head = headSha(dir);
   if (head === sha) {
-    console.log(`[refs] pinned ${dir} @ ${sha}${isDirty(dir) ? " (local changes kept)" : ""}`);
+    console.log(`[refs] pinned ${dir} @ ${sha}${isDirty(dir) ? " (local changes kept untouched)" : ""}`);
     return true;
   }
-  const dirty = isDirty(dir);
-  let stashed = false;
-  if (dirty) {
-    const s = gitIn(dir, ["stash", "push", "--include-untracked", "-m", `fetch-references: preserve local changes before pin ${sha}`]);
-    if (s.status !== 0) {
-      console.error(`[refs] cannot stash local changes in ${dir}; left untouched`);
-      return false;
-    }
-    stashed = true;
-    console.log(`[refs] local changes in ${dir} stashed before switching commit`);
+  const state = describeLocalState(dir);
+  const failSwitch = (reason, extra = "") => {
+    const current = headSha(dir);
+    console.error(`[refs] refusing to switch ${dir} from ${head} to ${sha}: ${reason}`);
+    console.error(`[refs]   checkout is now at ${current ?? "unknown"}; user changes preserved: ${state.summary}`);
+    console.error(`[refs]   recovery record created by this run: none (no stash/commit was made)`);
+    if (extra) console.error(`[refs]   ${extra}`);
+    console.error(`[refs]   reproduce the pinned version in an empty directory:`);
+    console.error(`[refs]     git clone ${repoUrl} <new-empty-dir> && git -C <new-empty-dir> fetch --depth 1 origin ${sha} && git -C <new-empty-dir> checkout --detach ${sha}`);
+    return false;
+  };
+
+  // Make sure the target object is available locally before touching the worktree.
+  const have = gitIn(dir, ["cat-file", "-e", `${sha}^{commit}`]);
+  if (have.status !== 0) {
+    let f = gitIn(dir, ["fetch", "--depth", "1", "origin", sha]);
+    if (f.status !== 0) f = gitIn(dir, ["fetch", "--depth", "1", "origin"]);
+    if (f.status !== 0) return failSwitch(`cannot fetch target commit (${(f.stderr || "").trim()})`);
   }
-  let ok = true;
-  let f = gitIn(dir, ["fetch", "--depth", "1", "origin", sha]);
-  if (f.status !== 0) f = gitIn(dir, ["fetch", "--depth", "1", "origin"]);
-  if (f.status !== 0) { console.error(`[refs] cannot fetch pinned commit ${sha} in ${dir}: ${(f.stderr || "").trim()}`); ok = false; }
-  const c = ok ? gitIn(dir, ["checkout", "--detach", "-q", sha]) : { status: 1, stderr: "skipped" };
-  if (c.status !== 0) { console.error(`[refs] cannot check out ${sha} in ${dir}: ${(c.stderr || "").trim()}`); ok = false; }
-  if (stashed) {
-    const a = gitIn(dir, ["stash", "apply"]);
-    if (a.status === 0) gitIn(dir, ["stash", "drop"]);
-    else {
-      console.error(`[refs] local changes kept in a stash but could not be re-applied: run "git -C ${dir} stash list" / "stash apply"`);
-      ok = false;
-    }
+
+  const diff = gitIn(dir, ["diff", "--name-only", "-z", head, sha]);
+  if (diff.status !== 0) return failSwitch("cannot diff the current commit against the target commit");
+  const targetChanged = splitZ(diff.stdout);
+  const userPaths = describeLocalState(dir).paths;
+  const overlap = userPaths.filter((p) => targetChanged.includes(p));
+  if (overlap.length) {
+    return failSwitch(
+      `local changes overlap ${overlap.length} path(s) changed by the target`,
+      `overlapping path(s): ${overlap.slice(0, 12).join(", ")}${overlap.length > 12 ? " …" : ""}`,
+    );
   }
-  if (ok) console.log(`[refs] pinned ${dir} @ ${headSha(dir)}`);
-  return ok;
+
+  const before = snapshotLocalState(dir);
+  const c = gitIn(dir, ["checkout", "--detach", "-q", sha]);
+  if (c.status !== 0) {
+    const now = headSha(dir);
+    const restored = now === head && equalSnapshots(before, snapshotLocalState(dir));
+    return failSwitch(
+      `git checkout failed (${(c.stderr || "").trim()})`,
+      restored ? "HEAD and all user changes are unchanged." : "WARNING: HEAD/user state changed; inspect with `git status` / `git diff`.",
+    );
+  }
+  const got = headSha(dir);
+  if (got !== sha) {
+    const rollback = gitIn(dir, ["checkout", "--detach", "-q", head]);
+    return failSwitch(`checkout ended at ${got}, expected ${sha}` + (rollback.status === 0 ? " (rolled back)" : " (rollback failed)"));
+  }
+  if (!equalSnapshots(before, snapshotLocalState(dir))) {
+    const rollback = gitIn(dir, ["checkout", "--detach", "-q", head]);
+    const restored = rollback.status === 0 && equalSnapshots(before, snapshotLocalState(dir));
+    return failSwitch(
+      "user state changed unexpectedly during checkout",
+      restored ? "rolled back to the original commit with changes restored." : "WARNING: run `git status` / `git diff` and inspect the recovery output above.",
+    );
+  }
+  console.log(`[refs] pinned ${dir} @ ${sha} (staged/unstaged/untracked changes preserved)`);
+  return true;
 }
+
+/** git status entries + sha256 of every local changed/untracked file, for before/after comparison. */
+function snapshotLocalState(dir) {
+  const status = gitIn(dir, ["status", "--porcelain=v1"]);
+  const staged = gitIn(dir, ["diff", "--cached", "--binary"]);
+  const unstaged = gitIn(dir, ["diff", "--binary"]);
+  const files = {};
+  for (const p of describeLocalState(dir).paths) {
+    try {
+      const abs = join(dir, p);
+      files[p] = existsSync(abs) ? createHash("sha256").update(readFileSync(abs)).digest("hex") : null;
+    } catch { files[p] = "unreadable"; }
+  }
+  return {
+    status: status.status === 0 ? status.stdout : null,
+    staged: staged.status === 0 ? staged.stdout : null,
+    unstaged: unstaged.status === 0 ? unstaged.stdout : null,
+    files,
+  };
+}
+const equalSnapshots = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Paths touched by the user (staged, unstaged, untracked incl. ignored) + a one-line summary. */
+function describeLocalState(dir) {
+  const splitZ = (r) => (r.status === 0 ? r.stdout.split("\0").filter(Boolean) : []);
+  const unstaged = splitZ(gitIn(dir, ["diff", "--name-only", "-z"]));
+  const staged = splitZ(gitIn(dir, ["diff", "--cached", "--name-only", "-z"]));
+  const untracked = splitZ(gitIn(dir, ["ls-files", "--others", "-z"]));
+  const paths = [...new Set([...unstaged, ...staged, ...untracked])].sort();
+  const summary = paths.length
+    ? `${paths.length} path(s): staged=${staged.length}, unstaged=${unstaged.length}, untracked=${untracked.length}`
+    : "none (clean)";
+  return { paths, summary };
+}
+const splitZ = (s) => (s ? s.split("\0").filter(Boolean) : []);
 
 /** Fresh shallow checkout that contains exactly one commit (the pinned SHA). */
 function clonePinned(dir, repoUrl, sha) {
@@ -265,7 +335,7 @@ for (const key of keys) {
       failed++;
       continue;
     }
-    if (wanted) { if (!pinExisting(dir, wanted)) failed++; else pinned++; continue; }
+    if (wanted) { if (!pinExisting(dir, wanted, repoUrl)) failed++; else pinned++; continue; }
     const head = headSha(dir);
     if (opt.update) {
       const r = gitIn(dir, ["pull", "--ff-only"], { stdio: "inherit" });
