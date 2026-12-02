@@ -5,9 +5,10 @@
   "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
   "license": "MIT",
   "licenseText": "MIT License\n\nCopyright (c) 2026 bien\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
-  "attribution": "预览帧由本仓库的 gallery/tools/bake-gif-previews.py 从固定版本检出 https://github.com/baenv/beanfx @ b5b98c6255dc 的仓库自带的 docs/media/*.gif README 演示 GIF（成品录制演示）离线采样、最近邻缩放后横向拼成 PNG 帧条（12 fps，输出到 gallery/media/beanfx/）；未复制任何源 GIF/JSON 到本仓库，只发布烘焙产物。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。"
+  "attribution": "预览帧由本仓库的两个工具从固定版本检出 https://github.com/baenv/beanfx @ b5b98c6255dc 离线烘焙：3 条 README 展示的 docs/media/*.gif 由 gallery/tools/bake-gif-previews.py 按 12 fps 采样；meteor_rite 与 sigil_thunder_strike 两条交互式 canvas 2D demo 由 gallery/tools/bake-beanfx-native.mjs 用仓库自带的 docs/beanfx.js 运行时（fromJson/createFx，dt=1/12 s 步进）在 headless Chrome 里逐帧渲染（canvas 透明背景）。两者都只把烘焙产物（横向 PNG 帧条，深色底 #1a1220）发布到 gallery/media/beanfx/；未复制任何源 GIF/JSON/PNG sheet 或运行时源码到本仓库。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。"
  },
  "generator": "gallery/tools/bake-gif-previews.py",
+ "nativeGenerator": "gallery/tools/bake-beanfx-native.mjs",
  "generation": {
   "fps": 12,
   "maxFrames": 48,
@@ -18,40 +19,288 @@
   "scaling": "最近邻缩放：宽大于 maxWidth 时等比缩到 maxWidth；否则按不超过 4x 的最大整数倍放大，保持宽高比与像素边缘清晰",
   "background": "#1a1220",
   "png": "整图 <=256 色时索引 PNG（color type 3），否则真彩色（color type 2）；deflate level 9；不写 tIME/tEXt 时间戳或文本块",
-  "frameHash": "sha256(每帧 RGBA 原始字节) 前 16 位"
+  "frameHash": "sha256(每帧 RGBA 原始字节) 前 16 位",
+  "native": {
+   "generator": "gallery/tools/bake-beanfx-native.mjs",
+   "runtime": "固定版本检出 docs/beanfx.js（ES module：fromJson/createFx；无第三方依赖）",
+   "commands": "headless Chrome --headless=new 加载本地临时 file:// 页面（docs/beanfx.js + docs/demo/<id>.json + _color.png/_light.png 全内联；不联网） -> canvas 透明背景按 dt=1/12 s 逐步 fx.update(dt) 直到 fx.done -> 每步 canvas.toDataURL('image/png') 采集一帧",
+   "method": "官方 canvas 2D 运行时逐帧渲染 -> 最近邻缩放 -> 深色底合成 -> 横向 PNG 帧条",
+   "sampling": "固定 dt=1/12 s；先按 dt 逐步模拟到 fx.done 采集整段，再按每资产上限均匀抽样（meteor_rite ≤48 帧、sigil_thunder_strike ≤40 帧），不截断长特效；duration = frames/12 s（压缩预览），sourceDurationMs / render.collectedFrames 记录实际模拟时长与采集帧数",
+   "scaling": "最近邻缩放：原生宽 >240 时等比缩到 240；否则按不超过 4x 的最大整数倍放大（仍 ≤240）；canvas 渲染时透明，帧条合成到深色底 #1a1220",
+   "background": "#1a1220",
+   "png": "整图 <=256 色时索引 PNG（color type 3，调色板按颜色排序生成），否则真彩色（color type 2）；deflate level 9；不写 tIME/tEXt 时间戳或文本块",
+   "frameHash": "sha256(每帧 RGBA 原始字节，alpha=255) 前 16 位"
+  }
  },
  "coverage": {
   "catalogEffects": 8,
-  "assets": 3,
+  "assets": 5,
   "unmatched": [],
   "excluded": [
    {
-    "id": "meteor_rite",
-    "reason": "recipe/prompt 类条目由主会话另行处置，本任务不覆盖"
-   },
-   {
-    "id": "sigil_thunder_strike",
-    "reason": "recipe/prompt 类条目由主会话另行处置，本任务不覆盖"
-   },
-   {
     "id": "eval-hit-spark",
-    "reason": "recipe/prompt 类条目由主会话另行处置，本任务不覆盖"
+    "reason": "index-only prompt brief：只有官方 eval 提示词/规格，无随固定版本发布的播放输入（sheet/runtime demo），由目录索引处置，不烘焙帧。"
    },
    {
     "id": "eval-ice-sword-slash",
-    "reason": "recipe/prompt 类条目由主会话另行处置，本任务不覆盖"
+    "reason": "index-only prompt brief：只有官方 eval 提示词/规格，无随固定版本发布的播放输入（sheet/runtime demo），由目录索引处置，不烘焙帧。"
    },
    {
     "id": "eval-torch-loop",
-    "reason": "recipe/prompt 类条目由主会话另行处置，本任务不覆盖"
+    "reason": "index-only prompt brief：只有官方 eval 提示词/规格，无随固定版本发布的播放输入（sheet/runtime demo），由目录索引处置，不烘焙帧。"
    }
   ],
   "renderedFromJson": [],
+  "nativeRendered": [
+   "meteor_rite",
+   "sigil_thunder_strike"
+  ],
   "notes": [
-   "只处理 README 展示的 3 条 docs/media/*.gif；其余 5 条 recipe/prompt 条目不在本任务范围。"
+   "assets 5 = README 3 条 GIF（docs/media/*.gif，12 fps 采样）+ 2 条交互式 canvas 2D demo（docs/demo/<id>.json + _color/_light sheet + docs/beanfx.js 运行时，12 fps 逐帧离线渲染）。",
+   "meteor_rite（6s / 320×200）→ 48 帧 12 fps（4s 压缩预览，sourceDurationMs 记录含 hit-stop 的模拟时长）；sigil_thunder_strike（3s / 160×240）→ 40 帧 12 fps（3.333s 压缩预览）；两者 catalog loop=false。",
+   "sigil_thunder_strike 的 parts.cast 引用 cast sheet 未随 docs/demo 提供（catalog notes），但官方播放输入（color/light sheet + docs/beanfx.js 运行时）足以出帧；本工具只烘焙主特效帧，不合成 cast 层。"
   ]
  },
  "assets": [
+  {
+   "uid": "beanfx:meteor_rite",
+   "sourceId": "meteor_rite",
+   "name": "Meteor Rite",
+   "sourcePath": "docs/demo/meteor_rite.json",
+   "sourceSha256": "35c76ed15e2f4495bcce5b8ad727fc400f3c0f15a516b32f696ca64cd3b93ee4",
+   "sourceKind": "canvas2d-render",
+   "sourceFiles": [
+    {
+     "path": "docs/demo/meteor_rite.json",
+     "sha256": "35c76ed15e2f4495bcce5b8ad727fc400f3c0f15a516b32f696ca64cd3b93ee4",
+     "bytes": 63586
+    },
+    {
+     "path": "docs/demo/meteor_rite_color.png",
+     "sha256": "d5d12fdf80f4a06d8d47be2aaee19e6f1dcee629667a1f77e6c4ca70ace07c70",
+     "bytes": 623185
+    },
+    {
+     "path": "docs/demo/meteor_rite_light.png",
+     "sha256": "4fabe7a80f79d7b329a6e4f42473790923eeb6dd5e9df19b1ee69711ce6efe00",
+     "bytes": 1238828
+    },
+    {
+     "path": "docs/beanfx.js",
+     "sha256": "0049d8619196381bc40992b2e185dbdb9269665e0a53a0ffd5d9c21ddbdb5130",
+     "bytes": 8768
+    }
+   ],
+   "sourceWidth": 320,
+   "sourceHeight": 200,
+   "sourceFrames": 75,
+   "sourceDurationMs": 6250,
+   "file": "gallery/media/beanfx/meteor_rite.png",
+   "width": 240,
+   "height": 150,
+   "frames": 48,
+   "fps": 12,
+   "duration": 4,
+   "loop": false,
+   "bytes": 355259,
+   "colorType": 2,
+   "frameHashes": [
+    "78f1b820154f7c2f",
+    "f9365f00853ddfc1",
+    "31d5c6bcf0a5b50b",
+    "8252aeb5966df95a",
+    "b3398608b3ee128a",
+    "0eea8cd30a20ec7b",
+    "1540ff0998772b24",
+    "2e1a79cb4ac7b6cb",
+    "8c83dc2e44b061cf",
+    "68ad8ab0dec856ca",
+    "1a8e6f24babb2fa8",
+    "e88ed44b7ac6f9f7",
+    "45c4030dec59619f",
+    "884699a0d8eeb25a",
+    "80bb6a03476c6c1f",
+    "5558cf766e1bc2cb",
+    "c309b8840e8528ac",
+    "925f402320142a43",
+    "d510dfeffebee8a0",
+    "a25477eaad7bf8d9",
+    "242c07ff245402b3",
+    "092b61c9716a23a3",
+    "7116363de7002fb7",
+    "57d6ddf9f6b07511",
+    "c3097a05048971c7",
+    "3f94d16b96ab7d01",
+    "7d0b626c11e7a4cc",
+    "63f2853548fc8577",
+    "72eb0cf95bba2d70",
+    "c88d166b024afc8d",
+    "8b0682824bf3545f",
+    "d729320497a84343",
+    "967319f0db26255c",
+    "20b0d6ce88e62a5d",
+    "f2738a44c7387906",
+    "f2738a44c7387906",
+    "1376865f1e813a27",
+    "9f87663a1183ffe7",
+    "05358c0f5f91d032",
+    "9cea22a96a59d141",
+    "b84b919f62c19c4f",
+    "92bdf8cfaddd8a6a",
+    "d5af5ba2d4aa00b1",
+    "e5e6e924cad72144",
+    "5b18cab8b906253d",
+    "6f58a93e2525186a",
+    "d11d83cf6aa55ec3",
+    "7e2d22b0e80c7b52"
+   ],
+   "render": {
+    "kind": "beanfx-canvas2d",
+    "runtime": "docs/beanfx.js",
+    "runtimeApi": "fromJson + createFx；fx.update(dt) 固定 dt=1/12 s，fx.draw(ctx) 画透明 canvas",
+    "browser": "--headless=new",
+    "method": "本地临时 file:// 页面（beanfx.js/JSON/sheet 全内联，不联网）在 headless Chrome 里逐帧 toDataURL 采集",
+    "command": "node gallery/tools/bake-beanfx-native.mjs --checkout <refs> --out <worktree>",
+    "canvas": [
+     320,
+     200
+    ],
+    "pivot": [
+     70,
+     176
+    ],
+    "lightGain": 1,
+    "sheetFrames": 180,
+    "sheetFps": 30,
+    "sheetDurationMs": 6000,
+    "collectedFrames": 75,
+    "simulatedDurationMs": 6250,
+    "hitFrames": [
+     129
+    ],
+    "maxFrames": 48,
+    "sampling": "dt=1/12 s 逐步 update 到 fx.done 共采集 75 帧，整段均匀抽取 48 帧（≤48 上限）；播放为 12 fps 压缩预览，duration=4.000 s",
+    "scaling": "最近邻缩到 240×150（原生 320×200，宽上限 240）",
+    "background": "#1a1220（canvas 渲染时透明；帧条按画廊统一深色底合成）"
+   }
+  },
+  {
+   "uid": "beanfx:sigil_thunder_strike",
+   "sourceId": "sigil_thunder_strike",
+   "name": "Sigil Thunder Strike",
+   "sourcePath": "docs/demo/sigil_thunder_strike.json",
+   "sourceSha256": "906d2a9c887dbc6e64e31d3f30c5853921d3799f4b9665e34180f90867fd35fc",
+   "sourceKind": "canvas2d-render",
+   "sourceFiles": [
+    {
+     "path": "docs/demo/sigil_thunder_strike.json",
+     "sha256": "906d2a9c887dbc6e64e31d3f30c5853921d3799f4b9665e34180f90867fd35fc",
+     "bytes": 34184
+    },
+    {
+     "path": "docs/demo/sigil_thunder_strike_color.png",
+     "sha256": "02890269d2226a91adb253d12c7866dff893713fc1ea81fa6b4c1d920f43db6c",
+     "bytes": 470400
+    },
+    {
+     "path": "docs/demo/sigil_thunder_strike_light.png",
+     "sha256": "4778072ad82fa960ba600d7dd130d373bf1501662e0953f3406f2fcab81d2e9a",
+     "bytes": 901680
+    },
+    {
+     "path": "docs/beanfx.js",
+     "sha256": "0049d8619196381bc40992b2e185dbdb9269665e0a53a0ffd5d9c21ddbdb5130",
+     "bytes": 8768
+    }
+   ],
+   "sourceWidth": 160,
+   "sourceHeight": 240,
+   "sourceFrames": 41,
+   "sourceDurationMs": 3417,
+   "file": "gallery/media/beanfx/sigil_thunder_strike.png",
+   "width": 160,
+   "height": 240,
+   "frames": 40,
+   "fps": 12,
+   "duration": 3.3333333333333335,
+   "loop": false,
+   "bytes": 539287,
+   "colorType": 2,
+   "frameHashes": [
+    "dd6d602eb287b64f",
+    "988e437a70c5828d",
+    "33eb29a79e5358b0",
+    "737565e69e741e02",
+    "7333671bc74bec44",
+    "98925a53e721b613",
+    "f7a17476d9a0e0e2",
+    "d712ca0aaa852d15",
+    "94ab3ab42275154a",
+    "63101c15d251d247",
+    "dcec75e12048968f",
+    "8106cf151f2b2779",
+    "d9e62c9d125aa3e0",
+    "60fe78d3d4eeb631",
+    "4cbadb4409ed2584",
+    "81d801e130dd31b8",
+    "0fb8f743d3b940e8",
+    "0452580a8533c47d",
+    "0452580a8533c47d",
+    "3ea3501f5bbbe382",
+    "10b1c0fe4b6a342e",
+    "6d8f064f7d637e5c",
+    "a05516a3bd39c983",
+    "1a84d15d655a16c0",
+    "1a84d15d655a16c0",
+    "3091a4b6e9efb991",
+    "f71826e7e9ba5119",
+    "0ecf7a4856fa13f9",
+    "0ecf7a4856fa13f9",
+    "0a847a38b9831c43",
+    "29dd2d94646428c8",
+    "685eb14556e4321b",
+    "685eb14556e4321b",
+    "7480d698b25eeddc",
+    "7e3573c2080a010c",
+    "a7c5df3524321c62",
+    "d7b633cc300d7095",
+    "b394d073d3bd12bd",
+    "0f1777848e5411fd",
+    "3461c4fe08c04571"
+   ],
+   "render": {
+    "kind": "beanfx-canvas2d",
+    "runtime": "docs/beanfx.js",
+    "runtimeApi": "fromJson + createFx；fx.update(dt) 固定 dt=1/12 s，fx.draw(ctx) 画透明 canvas",
+    "browser": "--headless=new",
+    "method": "本地临时 file:// 页面（beanfx.js/JSON/sheet 全内联，不联网）在 headless Chrome 里逐帧 toDataURL 采集",
+    "command": "node gallery/tools/bake-beanfx-native.mjs --checkout <refs> --out <worktree>",
+    "canvas": [
+     160,
+     240
+    ],
+    "pivot": [
+     80,
+     214
+    ],
+    "lightGain": 1,
+    "sheetFrames": 90,
+    "sheetFps": 30,
+    "sheetDurationMs": 3000,
+    "collectedFrames": 41,
+    "simulatedDurationMs": 3417,
+    "hitFrames": [
+     42,
+     51,
+     59,
+     67
+    ],
+    "maxFrames": 40,
+    "sampling": "dt=1/12 s 逐步 update 到 fx.done 共采集 41 帧，整段均匀抽取 40 帧（≤40 上限）；播放为 12 fps 压缩预览，duration=3.333 s",
+    "scaling": "原生 160×240 不缩放（宽 ≤240）",
+    "background": "#1a1220（canvas 渲染时透明；帧条按画廊统一深色底合成）"
+   }
+  },
   {
    "uid": "beanfx:caster-staff-heavenly-tribulation",
    "sourceId": "caster-staff-heavenly-tribulation",
