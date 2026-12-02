@@ -24,8 +24,8 @@ cd code-fx
 node tools/setup.mjs
 node tools/apply-patches.mjs --check
 
-# 2) 画廊构建依赖（只有 esbuild 一个）
-cd gallery && npm install && cd ..
+# 2) 画廊构建依赖（只有 esbuild 一个；lockfile 已提交，CI/新设备用 ci）
+npm --prefix gallery ci
 
 # 3) 固定版本的外部来源（Jeff FX / Pixel VFX Codex）
 #    参考目录会话交付的取源工具（合入后可用 --pinned 从目录读取 SHA）：
@@ -47,6 +47,12 @@ node gallery/build.mjs --reference-dir "D:/shared/code-fx/work/reference"
 
 # 5) 可复现浏览器验收（自动启动本机 headless Chrome，file:// 离线运行）
 node work/gallery-test.mjs
+#    来源级测试（共享检出用环境变量，不要求工作树里有默认副本）：
+#      bash:      JEFF_FX_CHECKOUT=work/reference/jeff-fx-forge CODEX_CHECKOUT=work/reference/pixel-vfx-codex \
+#                 node gallery/test/jeff.test.mjs && node gallery/test/codex.test.mjs
+#      PowerShell: $env:JEFF_FX_CHECKOUT="work/reference/jeff-fx-forge"; $env:CODEX_CHECKOUT="work/reference/pixel-vfx-codex"
+#                 node gallery/test/jeff.test.mjs; node gallery/test/codex.test.mjs
+node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pixel-vfx-codex
 ```
 
 构建前会核对：
@@ -76,31 +82,61 @@ node work/gallery-test.mjs
 | 输入版本 | pixelfx `5294518c…`（随 `tools/setup.mjs`）、Jeff FX `692db658…`、Pixel VFX Codex `7636ee64…`、目录夹具 `gallery/fixtures/references.fixture.json` |
 | 体积 | `index.html` ≈ 2.7 MB（内联渲染代码 + 8 条离线预览帧 0.37 MB + 全部许可正文） |
 
-**集成预验证（独立验证 worktree，未提交）**：同时纳入
-`origin/codex/fx-reference-intake` @ `69f551c5310d4eb83fdc6ca59c1fe11352afb8d1`（47 项目 1743 条）、
-`origin/codex/fx-cartoon-effects` @ `aba71fc8e72d0ef5a7d8ad69c586922b0b4cc6f9`（真实 Canvas2D 注册表 2 条）、
-`origin/codex/fx-realistic-effects` @ `99bf2c83a707bc1c86af1923c808bfc13ff3a60f`（真实 WebGL2 注册表 2 条）
-后重建：画廊 1747 条（实时 282 / 离线 8 / 官方链接 947 / 仅索引 510），`node work/gallery-test.mjs`
-20/20 通过（含真实卡通/写实条目的同技能并排与 WebGL2 共享池）。本轮提交的产物仍用默认夹具，
-等参考目录/风格分支合入后 Codex 用下面的命令重建即可自动切到真实目录与真实风格注册表：
+清单兼容：旧 247 条对外字段与 `68ba18f` 清单逐项一致——模拟型 `form: "simulated"`、纯函数型 `"pure"`，
+`tags` 只含上游原始内容标签且顺序不变，`size/origin/duration/fps/loop/act/actor/source/lines` 不变；
+新增的内部筛选标签（`cat:`/`style:`/`project:`/`loop:`/`form:`/`feat:` 等）不再泄漏进 manifest。
+
+**集成复验（独立验证 worktree，未提交产物）**：在临时 worktree 中汇合真实输入后重建：
+
+| 输入 | SHA |
+|---|---|
+| 像素特效 `codex/fx-pixel-effects`（4 个新增） | `98477188118cfa2c53d22e4eae0c3184feae28de` |
+| 参考目录 `codex/fx-reference-intake`（47 项目 1743 条） | `69f551c5310d4eb83fdc6ca59c1fe11352afb8d1` |
+| Canvas2D 卡通 `codex/fx-cartoon-effects`（真实注册表） | `73c9b39bf750e451a7a4ea9df1ac53e22dc13111` |
+| WebGL2 写实 `codex/fx-realistic-effects`（真实注册表） | `99bf2c83a707bc1c86af1923c808bfc13ff3a60f` |
+| 画廊修复分支 | `6e39c8f`（本次提交前） |
+
+结果：画廊 **1751 条**（实时 286 / 离线 8 / 官方链接 947 / 仅索引 510，47 项目；像素扫描 251 = 244 上游 + 7 自研，
+其中 4 个为新增；31 个 Jeff FX 实时、8 个 Codex 离线预览；目录覆盖 1743/1743）。`manifest.inputs.catalog.kind`
+为 `delivered`、两个风格注册表 `fixture: false`、`pixelfx.ours = 7`。`node work/gallery-test.mjs` **23/23**，
+`gallery/test/jeff.test.mjs` **17/17**、`codex.test.mjs` **17/17**、`style.test.mjs` **12 checks**，
+`bake-codex-previews.mjs --check --checkout <共享检出>` 通过；共享检出-only 环境（工作树内无
+`work/reference` 副本）下用 `JEFF_FX_CHECKOUT` / `CODEX_CHECKOUT` 复验通过。
 
 ```bash
-git show <reference-branch>:catalog/references.json > /tmp/references.json
-node gallery/build.mjs --catalog /tmp/references.json
+# 复现集成复验（示例：临时 worktree 内）
+git checkout origin/codex/fx-pixel-effects -- fx
+git checkout origin/codex/fx-reference-intake -- catalog/references.json
+git checkout origin/codex/fx-cartoon-effects -- style/canvas2d
+git checkout origin/codex/fx-realistic-effects -- style/webgl2
+node tools/setup.mjs
+node gallery/build.mjs --reference-dir <共享参考目录>
+node work/gallery-test.mjs
 ```
+
+本轮提交的 `gallery/index.html` / `gallery/manifest.json` 仍按**默认夹具输入**重建（任务分支不含真实目录/风格
+资产），Codex 在分支汇合后用上面流程重建即可切到真实输入。参考目录/风格分支若继续更新，以
+`manifest.inputs` 实际记录为准。
 
 ## 验证
 
 ```bash
 node work/gallery-test.mjs                  # 画廊总验收：清单不变量 + file:// 浏览器交互（自动启动本机 Chrome）
-node gallery/test/jeff.test.mjs             # Jeff FX 31 preset：元数据、原生帧、seed/换色、stage 剔除、浏览器帧差
-node gallery/test/codex.test.mjs            # Codex 138 条：定义加载、离线资产逐字节可重复、代表帧哈希
+node gallery/test/jeff.test.mjs             # Jeff FX 31 preset（JEFF_FX_CHECKOUT 指定共享检出）
+node gallery/test/codex.test.mjs            # Codex 138 条（CODEX_CHECKOUT 指定共享检出）
 node gallery/test/style.test.mjs            # 风格播放层 + WebGL2 池（可用 --no-browser 跳过浏览器部分）
-node gallery/tools/bake-codex-previews.mjs --check   # 离线预览资产与固定版本一致
+node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pixel-vfx-codex
 ```
 
-前三个来源测试默认从 `work/reference/<project>` 读取固定版本检出（也可 `--checkout` 指定），
-需要先按上一节准备 Jeff FX / Pixel VFX Codex 子集；浏览器部分需要本机 Chrome（或 `CHROME_PATH`）。
+| 入口 | 参数 | 说明 |
+|---|---|---|
+| `gallery/build.mjs` | `--reference-dir <dir>` / `--catalog <file>` / `--no-minify` | 构建读取共享参考检出与目录；缺省 `work/reference`、`catalog/references.json` → 夹具 |
+| `gallery/tools/bake-codex-previews.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | `--checkout` 与构建的 `--reference-dir` 是两套入口：前者准备 Codex 子检出，后者是父目录 |
+| `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 选中目录必须存在且 HEAD 为固定 SHA；测试会把该路径显式传给适配器 |
+| `gallery/test/codex.test.mjs` | 环境变量 `CODEX_CHECKOUT` | 同上；离线资产 JSON 比较按 LF 换行契约（Windows CRLF 检出可复验） |
+
+前两个来源测试默认从 `work/reference/<project>` 读取固定版本检出，也可用 `JEFF_FX_CHECKOUT` /
+`CODEX_CHECKOUT` 指向共享只读检出；烘焙校验用 `--checkout` 参数。浏览器部分需要本机 Chrome（或 `CHROME_PATH`）。
 总验收 `node work/gallery-test.mjs` 的截图与 JSON 证据写到 `work/tmp/gallery-test/`。
 
 ## 构建流程
@@ -127,7 +163,7 @@ node gallery/build.mjs --no-minify    # 调试：不压缩，报错栈可读
 | 搜索框（`/` 聚焦） | 匹配名称、英文名、ID、标签、来源项目、别名、固定源码路径 |
 | 筛选 chip | 风格 / 来源 / 来源项目 / 分类 / 预览方式 / 形态 / 循环 / 特性 / 内容标签；同组 OR、跨组 AND |
 | 点击卡片 | 详情：大图播放、完整来源与许可、seed/换色（按条目能力）、同技能风格切换；离线/链接/索引条目显示对应操作 |
-| 「并排对照」 | 同技能像素/卡通/写实三版共用**同一绝对时间轴**（如 0.76s 首击、1.41s 命中），各自按自身时长/循环收尾 |
+| 「并排对照」 | 同技能像素/卡通/写实三版共用**同一绝对时间轴**（雷击 0.76/1.04/1.26s，火球 0.08/0.95/1.41s），各自按自身时长/循环收尾 |
 | 顶部下拉 | 全局换色（6 套 palette，仅对声明支持的条目生效）、显示倍率 1x–4x |
 | 复选框 | 替身角色（pixelfx 的 `meta.actor`）、自动重播 |
 | 暂停 | 停掉所有卡片/详情/对照的时间推进（最后一帧保留） |
@@ -154,9 +190,13 @@ node gallery/build.mjs --no-minify    # 调试：不压缩，报错栈可读
 许可正文与固定 SHA 随构建写入 HTML 的「许可与署名」。重新生成：
 
 ```bash
-node gallery/tools/bake-codex-previews.mjs --reference-dir work/reference
+node gallery/tools/bake-codex-previews.mjs --checkout work/reference/pixel-vfx-codex
+node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pixel-vfx-codex
 node gallery/test/codex.test.mjs
 ```
+
+`index.json` 是文本产物，生成与比较统一按 **LF** 契约：Windows 默认 CRLF 检出在比较前会被归一化为 LF，
+但 JSON 内容漂移仍会失败；PNG 始终按字节严格比对。
 
 ## 已知限制
 
