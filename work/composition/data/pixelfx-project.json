@@ -1,0 +1,32 @@
+{
+  "id": "pixelfx",
+  "repo": "https://github.com/patch-gg/pixelfx",
+  "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+  "status": "available",
+  "section": "pixel",
+  "license": "MIT",
+  "licenseEvidence": "LICENSE:1-22",
+  "disposition": "asset-library",
+  "enumeration": {
+    "total": 244,
+    "source": "src/fx/index.js effects 映射（21 个分类；_lib.js/index.js/categories.js 不计），并与 src/fx/*/*.js 目录扫描交叉验证",
+    "notes": "244 条 = 上游 checkout 的 effects 映射；目录扫描 244 条，集合完全一致；moves 12 条全部由 chain() 组合"
+  },
+  "checked": {
+    "scope": "全量静态扫描 244（meta/形态/act/drawBack/发射器/特效 import）+ 逐条动态导入与 createFx 出帧探针 + 12 个 moves 的 chain cue 逐条解析 + 23 条人工逐条阅读 + 4 个样本运行时出帧（PNG 联系表）+ fireball-throw 子件 create/draw 调度探针",
+    "samplePaths": [
+      "src/fx/moves/fireball-throw.js",
+      "src/fx/ice/frost-nova.js",
+      "src/fx/fire/torch.js",
+      "src/fx/explosions/barrel-explosion.js",
+      "src/core/fx.js",
+      "src/core/chain.js"
+    ],
+    "commands": [
+      "node work/composition/scan/scan-pixelfx.mjs",
+      "node work/composition/scan/scan-pixelfx.mjs --check"
+    ]
+  },
+  "notes": "构成分类：choreographed 12（multi 8 / single 4）、layered 178（drawBack 层 149 + 仅多发射器 29）、overall 54、unverified 0；共 31 个 cue，涉及 21 个不同子件模块。\n与 docs/01 基线复核：244 特效 ✓；12 moves 全部调用 chain() ✓；8 multi / 4 single ✓；act 73 ✓；loop 108 ✓；pure/sim 112/132 ✓。drawBack 有两个口径：docs/01 的 66 只是\"顶层 export function drawBack\"（纯函数型）；实测该口径 66 个，另有 83 个模拟型把 drawBack 写成 create() 返回对象的方法（docs/01 漏计），模块自带后层合计 149 个；再加 12 个 moves 由 chain() 把子件 drawBack 转发到同一 draw(frame, layer) → 运行时可 drawBack 161 个（features.drawBackStyle 区分 export 66 / create-return 83 / chain 12）。\nlead 侧独立复核与本扫描一致：244 总数；12 moves（8 multi / 4 single）；export const act 73；loop:true 108；export function draw 112 / export function create 120 + moves 12 = 模拟型 132；drawBack 66 + create-return 83 = 149；emitter 分布 {\"0\":124,\"1\":11,\"2\":68,\"3\":36,\"4\":5}（Particles/Bits/Lights/Blazes 构造点）。\nmoves 之外没有任何特效 import 其它特效模块（0 个），即 Pixelfx 的\"可独立调度子件\"只存在于 12 个 moves；其余 232 条都是单入口。layered 的多发射器判据把内部多个 Particle/Bits/Lights/Blazes 实例算作层（CONTRACT §3 features.emitters 口径），其中仅因多发射器（无 drawBack）判 layered 的有 29 条。\n运行时验证：4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）全部出帧，非空帧 ice/frost-nova 102/103、moves/fireball-throw 193/205、fire/torch 60/60、explosions/barrel-explosion 156/157（空帧出现在招式起手前/收尾后或循环末帧，符合预期）；fireball-throw 探针：Spell charge create@父t=0.1、Fireball create@父t=0.967、Explosion create@父t=1.433，draw 时 chain 逐帧改写 opts.x → 子件确可独立调度。\n人工复核：23 条 depth=source（清单与理由见 scan/overrides-pixelfx.json 与 scan/notes-pixelfx-scan.md），其余 221 条为批量扫描（结构字段由脚本机械提取，evidence 标注\"批量扫描\"）；本次没有条目需要覆盖脚本的分类结果。",
+  "remaining": "244 条的结构字段为脚本批量提取 + 抽样人工复核（23 条 depth=source），未逐条人工精读全部 244 个源文件的绘制细节；分类依赖机械判据（drawBack 定义 / new Particles|Bits|Lights|Blazes 实例数 ≥2）。 未对每个特效逐帧人工评估视觉质量与美术构成；运行验证只覆盖 4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）。 act 的舞蹈时序/命中参数（docs/01 的 actTiming）未展开分析，只记录 act 是否存在。"
+}

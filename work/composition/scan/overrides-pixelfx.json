@@ -1,0 +1,100 @@
+{
+  "about": "scan-pixelfx.mjs 的人工复核覆盖（CONTRACT §5：区分批量扫描与人工复核）。本文件只用于：(1) 把已逐条读过源码的条目 depth 标为 source 并追加一条「人工复核」static 证据；(2) 记录复核结论。本次没有条目需要覆盖脚本给出的 category/arrangement/reason（机械判据与人工阅读一致），故 category 字段不出现；如未来要覆盖，可在条目里加 category/reason 并在 notes-pixelfx-scan.md 说明。",
+  "manualReviewCount": 23,
+  "effects": {
+    "pixelfx:moves/arrow-shot": {
+      "depth": "source",
+      "review": "逐条读源码：chain 2 cue（projectiles/arrow t=0.56 until hit、impacts/hit-spark t=0.8）；act 的 LOOSE/HIT 常数与 cue 时间一致，箭的 x 是 t 的函数"
+    },
+    "pixelfx:moves/dash-strike": {
+      "depth": "source",
+      "review": "逐条读源码：chain 2 cue（melee/sword-slash t=0.16 x=116、impacts/crit-hit t=0.22 x=166）；act 的 CUT/HIT 与 cue 对齐"
+    },
+    "pixelfx:moves/earth-stomp": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（nature/earth-spike t=0.06 x=112）；act 的 STOMP/RAM 与 cue 对齐，单子件"
+    },
+    "pixelfx:moves/fireball-throw": {
+      "depth": "source",
+      "review": "逐条读源码 + 运行时探针：chain 3 cue（arcane/spell-charge t=0.08 until 0.95 palette=PAL.fire、fire/fireball t=0.95 until 1.41 x=(t)=>28+(t-THROW)*SPEED、explosions/small-explosion t=1.41 x=190）；运行时实测三个子件分别在父 t≈0.08/0.95/1.41 创建并被 chain 逐帧改写 opts.x"
+    },
+    "pixelfx:moves/ground-pound": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（impacts/ground-slam t=0.62）；act 的 LAND=0.62 与 cue 对齐，单子件"
+    },
+    "pixelfx:moves/holy-smite": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（holy/smite t=0 x=118）；act 的 BOLT=0.47 与子件时序配合，单子件"
+    },
+    "pixelfx:moves/ice-lance-throw": {
+      "depth": "source",
+      "review": "逐条读源码：chain 3 cue（arcane/spell-charge t=0.06 until 0.8 palette=PAL.ice、ice/ice-lance t=0.8 until 1.14 x 为 t 的函数、ice/snowflake-burst t=1.14 x=170）"
+    },
+    "pixelfx:moves/lightning-call": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（lightning/lightning-strike t=0 x=130）；act 的 BOLT=0.76 与子件时序配合，单子件"
+    },
+    "pixelfx:moves/meteor-call": {
+      "depth": "source",
+      "review": "逐条读源码：chain 2 cue（arcane/magic-circle-cast t=0、fire/meteor t=HIT-0.62=1.43 x=170）；act 的 BOLT/HIT 与 cue 对齐"
+    },
+    "pixelfx:moves/pistol-shots": {
+      "depth": "source",
+      "review": "逐条读源码 + 运行时捕获：chain 参数由 SHOTS.flatMap(3 发) 展开为 9 cue（每发 projectiles/muzzle-pistol t、projectiles/bullet-tracer t until t+FLY x 为函数、impacts/hit-spark t+FLY x=170）；运行时捕获确实 9 条 cue",
+      "reviewLines": "32-34"
+    },
+    "pixelfx:moves/rocket-launcher": {
+      "depth": "source",
+      "review": "逐条读源码：chain 3 cue（projectiles/muzzle-shotgun t=0.6、projectiles/rocket t=0.6 until 1.16 x 为 t 的函数、explosions/small-explosion t=1.16 x=200）"
+    },
+    "pixelfx:moves/sword-combo": {
+      "depth": "source",
+      "review": "逐条读源码：chain 3 cue（melee/sword-slash t=0、melee/double-slash t=0.5 x=10、melee/heavy-cleave t=1.04 x=20）；act 用 shiftKeys 复用三个子件的 poses/hits"
+    },
+    "pixelfx:ice/frost-nova": {
+      "depth": "source",
+      "review": "逐条读源码：create(o) 单入口内部 3 个发射器（new Particles/new Bits/new Lights）+ 独立 drawBack 后层；drawBack 与 draw 只是同一入口的两层，没有 snowflake/crystal/particle 子件模块，不能单独播",
+      "reviewLines": "187-194"
+    },
+    "pixelfx:fire/torch": {
+      "depth": "source",
+      "review": "逐条读源码：纯函数 export function draw(p,t,o)（loop 2s），光靠 _lib.burn() 内部的 p.glow 写 light，本模块无发射器实例、无 drawBack → overall"
+    },
+    "pixelfx:explosions/barrel-explosion": {
+      "depth": "source",
+      "review": "逐条读源码：create() 返回对象含 drawBack，内部 4 个发射器实例（Particles/Blazes/Lights/Bits）；单入口、无子件模块 → layered"
+    },
+    "pixelfx:ui/damage-number": {
+      "depth": "source",
+      "review": "逐条读源码：create() 单入口，内部 Particles+Lights 两个发射器 + 程序化数字本体；无 drawBack → layered"
+    },
+    "pixelfx:fire/fireball": {
+      "depth": "source",
+      "review": "逐条读源码：纯函数 draw 单入口，粒子式拖尾/余烬都由 _lib 辅助函数在 draw 内临时计算，无发射器实例、无 drawBack → overall"
+    },
+    "pixelfx:impacts/hit-flash": {
+      "depth": "source",
+      "review": "逐条读源码：create() 单入口，仅 1 个 new Lights（角色闪白/描边由 act.onBody 驱动）；无 drawBack → overall"
+    },
+    "pixelfx:ice/ice-crystal": {
+      "depth": "source",
+      "review": "逐条读源码：export drawBack（阴影/地面冷光/背后 mote）+ export draw（水晶本体/前层 mote）两段，纯函数无发射器；同一入口的 back/front 两层 → layered"
+    },
+    "pixelfx:melee/sword-slash": {
+      "depth": "source",
+      "review": "逐条读源码：create() 单入口，仅 1 个 new Particles；draw 内连续两次 drawSlash（主刀光+回声）但都是同一函数内的绘制，不是独立入口 → overall"
+    },
+    "pixelfx:transitions/burn-away": {
+      "depth": "source",
+      "review": "逐条读源码：create() 单入口，内部 3 个发射器实例（Particles 火焰/灰烬 + Lights）；全屏过渡靠 clipTo 直接改像素，无 drawBack → 按多发射器判 layered"
+    },
+    "pixelfx:holy/halo": {
+      "depth": "source",
+      "review": "逐条读源码：纯函数 draw 单入口，光环/尘埃均由 cycle+sparkle 在 draw 内计算，无发射器实例、无 drawBack → overall"
+    },
+    "pixelfx:arcane/spell-charge": {
+      "depth": "source",
+      "review": "逐条读源码：纯函数 draw 单入口（loop 1.6s），环/条纹/球体都由 cycle 与 _lib 辅助在 draw 内计算，无发射器实例、无 drawBack → overall"
+    }
+  }
+}

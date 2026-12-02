@@ -1,0 +1,2267 @@
+[
+  {
+    "id": "jeff-fx-forge:flying_dragon",
+    "projectId": "jeff-fx-forge",
+    "effectId": "flying_dragon",
+    "name": "飞龙在天",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 12 个 layer（src/presets/wuxia.js:29-263），由 glyph/light×2/particles×6/dragon/ring×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "6-264",
+        "note": "preset 定义块（id/name/globals/layers）；12 个 layer，glyph/light×2/particles×6/dragon/ring×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "29-263",
+        "note": "layers 数组：glyph@30-50、light@51-56、particles@57-79、particles@80-107、dragon@108-126、light@127-133、ring@134-142、ring@143-150、particles@151-179、particles@180-206、particles@207-232、particles@233-262"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "17-28",
+        "note": "globals：canvas 288×280、frames 72、fps 30、seed 1、theme holy"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('flying_dragon') 实际出帧：288×280，72 帧@30fps，2.467s，RGBA 322560 字节/帧，opaque>0 71/72 帧；早/中/晚帧 opaque=15/3164/0"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 12,
+      "emitters": 8,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Soaring Dragon。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=holy；palette_main=holy(内置)、accent=spark(内置)、smoke=sand(内置)。 层（module@行）：glyph@30-50、light@51-56、particles@57-79、particles@80-107、dragon@108-126、light@127-133、ring@134-142、ring@143-150、particles@151-179、particles@180-206、particles@207-232、particles@233-262。 实测：288×280，72 帧@30fps，总时长 2.467s，origin=[144, 166.04]；opaque>0 的帧 71/72，最大不透明像素 5719（f39）。 样本早/中/晚帧 opaque=15/3164/0，首/末非空帧 f0/f70；seed+7 覆写改变 72/72 帧；palette_main 覆写为同长红色渐变后红主导像素 0→366903（默认输出用 holy）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:double_dragon",
+    "projectId": "jeff-fx-forge",
+    "effectId": "double_dragon",
+    "name": "双龙取水",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 16 个 layer（src/presets/wuxia.js:289-602），由 glyph/light×2/particles×6/dragon×4/ring×3 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "265-603",
+        "note": "preset 定义块（id/name/globals/layers）；16 个 layer，glyph/light×2/particles×6/dragon×4/ring×3"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "289-602",
+        "note": "layers 数组：glyph@290-310、light@311-316、particles@317-339、particles@340-367、dragon@368-388、dragon@389-411、dragon@412-432、dragon@433-455、light@456-462、ring@463-471、ring@472-481、ring@482-489、particles@490-518、particles@519-545、particles@546-571、particles@572-601"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "276-288",
+        "note": "globals：canvas 288×280、frames 72、fps 30、seed 1、theme holy"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('double_dragon') 实际出帧：288×280，72 帧@30fps，2.467s，RGBA 322560 字节/帧，opaque>0 71/72 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 16,
+      "emitters": 8,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Twin Dragons。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=holy；palette_main=holy(内置)、accent=inline list(6)、smoke=sand(内置)。 层（module@行）：glyph@290-310、light@311-316、particles@317-339、particles@340-367、dragon@368-388、dragon@389-411、dragon@412-432、dragon@433-455、light@456-462、ring@463-471、ring@472-481、ring@482-489、particles@490-518、particles@519-545、particles@546-571、particles@572-601。 实测：288×280，72 帧@30fps，总时长 2.467s，origin=[144, 166.04]；opaque>0 的帧 71/72，最大不透明像素 7684（f39）。 README 官方预览动画：docs/readme/fx/double_dragon.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/double_dragon.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:dragon_claw",
+    "projectId": "jeff-fx-forge",
+    "effectId": "dragon_claw",
+    "name": "龙爪手",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 8 个 layer（src/presets/wuxia.js:629-757），由 particles×3/light×2/dragon_claw/burst/ring 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "604-758",
+        "note": "preset 定义块（id/name/globals/layers）；8 个 layer，particles×3/light×2/dragon_claw/burst/ring"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "629-757",
+        "note": "layers 数组：particles@630-652、light@653-659、dragon_claw@660-675、light@676-685、burst@686-706、particles@707-727、ring@728-737、particles@738-756"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "615-628",
+        "note": "globals：canvas 264×152、frames 42、fps 30、seed 1、theme holy"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/data/dragon_claw_map.js",
+        "lines": "1-2",
+        "note": "龙爪像素图数据（MIT，NOTICE.md:7），供 dragon_claw 模块使用"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('dragon_claw') 实际出帧：264×152，42 帧@30fps，1.5s，RGBA 160512 字节/帧，opaque>0 41/42 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 8,
+      "emitters": 6,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Dragon Claw。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=holy；palette_main=inline list(11)、accent=holy(内置)、smoke=sand(内置)。 层（module@行）：particles@630-652、light@653-659、dragon_claw@660-675、light@676-685、burst@686-706、particles@707-727、ring@728-737、particles@738-756。 实测：264×152，42 帧@30fps，总时长 1.5s，origin=[66, 76]；opaque>0 的帧 41/42，最大不透明像素 3628（f13）。 README 官方预览动画：docs/readme/fx/dragon_claw.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/dragon_claw.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:kunai",
+    "projectId": "jeff-fx-forge",
+    "effectId": "kunai",
+    "name": "苦无",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 2 个 layer（src/presets/wuxia.js:780-793），由 anqi×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "759-794",
+        "note": "preset 定义块（id/name/globals/layers）；2 个 layer，anqi×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "780-793",
+        "note": "layers 数组：anqi@781-786、anqi@787-792"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "770-779",
+        "note": "globals：canvas 300×80、frames 30、fps 30、seed 1、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/anqi.js",
+        "lines": "1-2",
+        "note": "模块头：Two layers per effect（暗器 main 色板 + 命中 accent 色板）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('kunai') 实际出帧：300×80，30 帧@30fps，1.067s，RGBA 96000 字节/帧，opaque>0 29/30 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Kunai。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=steel；palette_main=inline list(10)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：anqi@781-786、anqi@787-792。 实测：300×80，30 帧@30fps，总时长 1.067s，origin=[32, 40]；opaque>0 的帧 29/30，最大不透明像素 268（f6）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:shuriken",
+    "projectId": "jeff-fx-forge",
+    "effectId": "shuriken",
+    "name": "手里剑·三连掷",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 2 个 layer（src/presets/wuxia.js:816-829），由 anqi×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "795-830",
+        "note": "preset 定义块（id/name/globals/layers）；2 个 layer，anqi×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "816-829",
+        "note": "layers 数组：anqi@817-822、anqi@823-828"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "806-815",
+        "note": "globals：canvas 300×80、frames 37、fps 30、seed 1、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/anqi.js",
+        "lines": "1-2",
+        "note": "模块头：Two layers per effect（暗器 main 色板 + 命中 accent 色板）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('shuriken') 实际出帧：300×80，37 帧@30fps，1.3s，RGBA 96000 字节/帧，opaque>0 37/37 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": true,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Triple Shuriken。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=steel；palette_main=inline list(10)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：anqi@817-822、anqi@823-828。 实测：300×80，37 帧@30fps，总时长 1.3s，origin=[32, 40]；opaque>0 的帧 37/37，最大不透明像素 491（f11）。 舞台演示 renderDemo('shuriken') 可用（src/stage/demo.js:61 SHOWS），含演示角色/稻草人，非 preset 本体",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:shuriken_lightning",
+    "projectId": "jeff-fx-forge",
+    "effectId": "shuriken_lightning",
+    "name": "雷光手里剑",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 2 个 layer（src/presets/wuxia.js:853-889），由 anqi×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "831-890",
+        "note": "preset 定义块（id/name/globals/layers）；2 个 layer，anqi×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "853-889",
+        "note": "layers 数组：anqi@854-870、anqi@871-888"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "842-852",
+        "note": "globals：canvas 300×80、frames 34、fps 30、seed 1、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/anqi.js",
+        "lines": "1-2",
+        "note": "模块头：Two layers per effect（暗器 main 色板 + 命中 accent 色板）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('shuriken_lightning') 实际出帧：300×80，34 帧@30fps，1.2s，RGBA 96000 字节/帧，opaque>0 33/34 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": true,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Lightning Shuriken。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=steel；palette_main=inline list(10)、accent=thunder(内置)、smoke=smoke(内置)。 层（module@行）：anqi@854-870、anqi@871-888。 实测：300×80，34 帧@30fps，总时长 1.2s，origin=[32, 40]；opaque>0 的帧 33/34，最大不透明像素 463（f9）。 舞台演示 renderDemo('shuriken_lightning') 可用（src/stage/demo.js:62 SHOWS），含演示角色/稻草人，非 preset 本体",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:feibiao",
+    "projectId": "jeff-fx-forge",
+    "effectId": "feibiao",
+    "name": "飞镖",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 2 个 layer（src/presets/wuxia.js:912-925），由 anqi×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "891-926",
+        "note": "preset 定义块（id/name/globals/layers）；2 个 layer，anqi×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "912-925",
+        "note": "layers 数组：anqi@913-918、anqi@919-924"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "902-911",
+        "note": "globals：canvas 300×80、frames 30、fps 30、seed 1、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/anqi.js",
+        "lines": "1-2",
+        "note": "模块头：Two layers per effect（暗器 main 色板 + 命中 accent 色板）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('feibiao') 实际出帧：300×80，30 帧@30fps，1.067s，RGBA 96000 字节/帧，opaque>0 29/30 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": true,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Dart。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=steel；palette_main=inline list(10)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：anqi@913-918、anqi@919-924。 实测：300×80，30 帧@30fps，总时长 1.067s，origin=[32, 40]；opaque>0 的帧 29/30，最大不透明像素 263（f6）。 舞台演示 renderDemo('feibiao') 可用（src/stage/demo.js:63 SHOWS），含演示角色/稻草人，非 preset 本体",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:feibiao_volley",
+    "projectId": "jeff-fx-forge",
+    "effectId": "feibiao_volley",
+    "name": "飞镖·三连发",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 2 个 layer（src/presets/wuxia.js:948-961），由 anqi×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "927-962",
+        "note": "preset 定义块（id/name/globals/layers）；2 个 layer，anqi×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "948-961",
+        "note": "layers 数组：anqi@949-954、anqi@955-960"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "938-947",
+        "note": "globals：canvas 300×80、frames 35、fps 30、seed 1、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/anqi.js",
+        "lines": "1-2",
+        "note": "模块头：Two layers per effect（暗器 main 色板 + 命中 accent 色板）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('feibiao_volley') 实际出帧：300×80，35 帧@30fps，1.233s，RGBA 96000 字节/帧，opaque>0 35/35 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": true,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Dart Volley。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=steel；palette_main=inline list(10)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：anqi@949-954、anqi@955-960。 实测：300×80，35 帧@30fps，总时长 1.233s，origin=[32, 40]；opaque>0 的帧 35/35，最大不透明像素 480（f9）。 舞台演示 renderDemo('feibiao_volley') 可用（src/stage/demo.js:64 SHOWS），含演示角色/稻草人，非 preset 本体",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:lightning_lunge",
+    "projectId": "jeff-fx-forge",
+    "effectId": "lightning_lunge",
+    "name": "雷光突刺",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 2 个 layer（src/presets/wuxia.js:988-1001），由 lightning_thrust×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "963-1002",
+        "note": "preset 定义块（id/name/globals/layers）；2 个 layer，lightning_thrust×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "988-1001",
+        "note": "layers 数组：lightning_thrust@989-995、lightning_thrust@996-1000"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "974-987",
+        "note": "globals：canvas 300×112、frames 73、fps 30、seed 1、theme thunder"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/lightning_thrust.js",
+        "lines": "1-3",
+        "note": "模块头：两阶段/两层（雷光 main + 尘土烟 accent）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('lightning_lunge') 实际出帧：300×112，73 帧@30fps，2.533s，RGBA 134400 字节/帧，opaque>0 72/73 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": true,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Lightning Lunge。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=thunder；palette_main=inline list(8)、accent=dust(内置)、smoke=smoke(内置)。 层（module@行）：lightning_thrust@989-995、lightning_thrust@996-1000。 实测：300×112，73 帧@30fps，总时长 2.533s，origin=[40, 92]；opaque>0 的帧 72/73，最大不透明像素 1817（f39）。 舞台演示 renderDemo('lightning_lunge') 可用（src/stage/demo.js:59 SHOWS），含演示角色/稻草人，非 preset 本体",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:wind_blade_orb",
+    "projectId": "jeff-fx-forge",
+    "effectId": "wind_blade_orb",
+    "name": "风刃旋丸",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/wuxia.js:1026-1144），由 light×2/particles×3/wind_orb/ring 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "1003-1145",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，light×2/particles×3/wind_orb/ring"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "1026-1144",
+        "note": "layers 数组：light@1027-1032、particles@1033-1055、particles@1056-1079、wind_orb@1080-1094、light@1095-1102、ring@1103-1121、particles@1122-1143"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "1014-1025",
+        "note": "globals：canvas 232×120、frames 92、fps 30、seed 1、theme nature"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('wind_blade_orb') 实际出帧：232×120，92 帧@30fps，3.133s，RGBA 111360 字节/帧，opaque>0 90/92 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": true,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 5,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Wind Blade Orb。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=nature；palette_main=inline list(8)、accent=inline list(8)、smoke=smoke(内置)。 层（module@行）：light@1027-1032、particles@1033-1055、particles@1056-1079、wind_orb@1080-1094、light@1095-1102、ring@1103-1121、particles@1122-1143。 实测：232×120，92 帧@30fps，总时长 3.133s，origin=[46.4, 60]；opaque>0 的帧 90/92，最大不透明像素 1203（f76）。 舞台演示 renderDemo('wind_blade_orb') 可用（src/stage/demo.js:60 SHOWS），含演示角色/稻草人，非 preset 本体 README 官方预览动画：docs/readme/fx/wind_blade_orb.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/wind_blade_orb.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:taiji_formation",
+    "projectId": "jeff-fx-forge",
+    "effectId": "taiji_formation",
+    "name": "太极阵法",
+    "style": "pixel",
+    "sourcePath": "src/presets/wuxia.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/wuxia.js:1170-1279），由 particles×3/taiji/light/ring×2 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "1146-1280",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×3/taiji/light/ring×2"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "1170-1279",
+        "note": "layers 数组：particles@1171-1195、taiji@1196-1201、light@1202-1208、ring@1209-1217、ring@1218-1226、particles@1227-1254、particles@1255-1278"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/wuxia.js",
+        "lines": "1157-1169",
+        "note": "globals：canvas 384×224、frames 60、fps 30、seed 1、theme energy"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('taiji_formation') 实际出帧：384×224，60 帧@30fps，2s，RGBA 344064 字节/帧，opaque>0 57/60 帧；早/中/晚帧 opaque=0/8223/0"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 4,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Taiji Formation。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=energy；palette_main=energy(内置)、accent=ice(内置)、smoke=smoke(内置)。 层（module@行）：particles@1171-1195、taiji@1196-1201、light@1202-1208、ring@1209-1217、ring@1218-1226、particles@1227-1254、particles@1255-1278。 实测：384×224，60 帧@30fps，总时长 2s，origin=[192, 114.24]；opaque>0 的帧 57/60，最大不透明像素 8343（f26）。 样本早/中/晚帧 opaque=0/8223/0，首/末非空帧 f1/f57；seed+7 覆写改变 57/60 帧；palette_main 覆写为同长红色渐变后红主导像素 0→448617（默认输出用 energy）。 below_actors=true（src/presets/wuxia.js:1164，游戏内画在角色下层）；size_scale=2（wuxia.js:1160，画布 192×112×2） README 官方预览动画：docs/readme/fx/taiji_formation.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/taiji_formation.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:gatling_storm",
+    "projectId": "jeff-fx-forge",
+    "effectId": "gatling_storm",
+    "name": "弹雨加特林",
+    "style": "pixel",
+    "sourcePath": "src/presets/heavy.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单层预设（src/presets/heavy.js:29-35 仅 1 个 gatling layer）；模块在单个 render() 内按时间顺序调用 smoke/gun/shells/fire 画完整招式（src/modules/gatling.js:262-268），火光、弹壳、烟雾均为函数内阶段、无独立图层或发射器实例可调度 → 整体（overall），非 layered",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "6-36",
+        "note": "preset 定义块（id/name/globals/layers）；1 个 layer，gatling"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "29-35",
+        "note": "layers 数组：gatling@30-34"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "18-28",
+        "note": "globals：canvas 420×240、frames 96、fps 30、seed 137、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/gatling.js",
+        "lines": "1",
+        "note": "模块头注明 'Single layer that draws the whole move'"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/buffer.js",
+        "lines": "1-6",
+        "note": "一个 layer 一个 Buffer，加色光层 l/lt 在同一 Buffer 内分配"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/gatling.js",
+        "lines": "262-268",
+        "note": "单 render() 顺序 smoke/gun/shells/fire，阶段在函数内硬编码"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/gatling.js",
+        "lines": "343-419",
+        "note": "fire()：开火/曳光/命中火星阶段，与枪身/弹壳/烟同写一个 Buffer"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('gatling_storm') 实际出帧：420×240，96 帧@30fps，3.2s，RGBA 403200 字节/帧，opaque>0 96/96 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Bullet Storm Gatling。默认 seed=137（预设显式）；theme=steel；palette_main=inline list(39)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：gatling@30-34。 实测：420×240，96 帧@30fps，总时长 3.2s，origin=[100, 220]；opaque>0 的帧 96/96，最大不透明像素 5846（f51）。 整体判定说明：模块内部有可辨识的 甩枪/开火/弹壳/烟 阶段与加色火光，但 preset 只声明 1 个 layer、各阶段共用同一 render 入口与 Buffer，无可独立调度的 layer/发射器边界；若按模块内部阶段口径可争议为 layered（证据行号已列）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:grenade_blaze",
+    "projectId": "jeff-fx-forge",
+    "effectId": "grenade_blaze",
+    "name": "烈焰手雷",
+    "style": "pixel",
+    "sourcePath": "src/presets/heavy.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单层预设（src/presets/heavy.js:60-66 仅 1 个 grenade layer）；模块单个 render() 按时间硬编码 手雷/装填/爆炸 阶段（src/modules/grenade.js:84-89、92-134、174-251），爆炸内部注释区分加色光层与普通层（grenade.js:137-140）但同写一个 Buffer，无独立图层/发射器/子件入口 → overall",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "37-67",
+        "note": "preset 定义块（id/name/globals/layers）；1 个 layer，grenade"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "60-66",
+        "note": "layers 数组：grenade@61-65"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "49-59",
+        "note": "globals：canvas 512×240、frames 47、fps 30、seed 14、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "1",
+        "note": "模块头注明 'Single layer that draws the whole move'"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/buffer.js",
+        "lines": "1-6",
+        "note": "一个 layer 一个 Buffer，加色光层 l/lt 在同一 Buffer 内分配"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "84-89",
+        "note": "单 render() 按时间切 grenade()/blast() 两阶段"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "137-140",
+        "note": "爆炸内部注释区分叠加发光层+普通层，但同写一个 Buffer"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "174-251",
+        "note": "blast()：烈焰爆炸阶段（火团/雾/碎片/冲击波），与飞行阶段共用同一 render"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('grenade_blaze') 实际出帧：512×240，47 帧@30fps，1.567s，RGBA 491520 字节/帧，opaque>0 45/47 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Blaze Grenade。默认 seed=14（预设显式）；theme=steel；palette_main=inline list(27)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：grenade@61-65。 实测：512×240，47 帧@30fps，总时长 1.567s，origin=[64, 220]；opaque>0 的帧 45/47，最大不透明像素 13536（f35）。 整体判定说明：模块内部有可辨识的 装填/飞行/爆炸 阶段，爆炸内有加色光层+普通层注释，但 preset 只声明 1 个 layer、各阶段共用同一 render 入口与 Buffer，无可独立调度的 layer/发射器边界；若按模块内部阶段口径可争议为 layered（证据行号已列）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:grenade_frost",
+    "projectId": "jeff-fx-forge",
+    "effectId": "grenade_frost",
+    "name": "霜冻手雷",
+    "style": "pixel",
+    "sourcePath": "src/presets/heavy.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单层预设（src/presets/heavy.js:91-97 仅 1 个 grenade layer, kind=ice）；模块单个 render() 按时间硬编码 手雷/装填/冰爆 阶段（src/modules/grenade.js:84-89；冰爆 blastIce:378-445），冰雾/冰晶为同一 Buffer 内阶段，无可独立调度的图层或发射器实例 → overall",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "68-98",
+        "note": "preset 定义块（id/name/globals/layers）；1 个 layer，grenade"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "91-97",
+        "note": "layers 数组：grenade@92-96"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "80-90",
+        "note": "globals：canvas 512×240、frames 53、fps 30、seed 18、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "1",
+        "note": "模块头注明 'Single layer that draws the whole move'"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/buffer.js",
+        "lines": "1-6",
+        "note": "一个 layer 一个 Buffer，加色光层 l/lt 在同一 Buffer 内分配"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "84-89",
+        "note": "单 render() 按时间切 grenade()/blast() 两阶段"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "137-140",
+        "note": "爆炸内部注释区分叠加发光层+普通层，但同写一个 Buffer"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "376-377",
+        "note": "冰爆阶段构成注释：青色光心→白色冰花→冰雾由青转蓝"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "378-445",
+        "note": "blastIce()：霜冻爆炸阶段实现（同一 Buffer 内）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('grenade_frost') 实际出帧：512×240，53 帧@30fps，1.767s，RGBA 491520 字节/帧，opaque>0 51/53 帧；早/中/晚帧 opaque=7/103/0"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Frost Grenade。默认 seed=18（预设显式）；theme=steel；palette_main=inline list(27)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：grenade@92-96。 实测：512×240，53 帧@30fps，总时长 1.767s，origin=[64, 220]；opaque>0 的帧 51/53，最大不透明像素 13247（f38）。 样本早/中/晚帧 opaque=7/103/0，首/末非空帧 f0/f50；seed+7 覆写改变 34/53 帧；palette_main 覆写为同长红色渐变后红主导像素 0→281245（默认输出用 inline list 27 colors）。 整体判定说明：模块内部有可辨识的 装填/飞行/冰爆 阶段（blastIce），但 preset 只声明 1 个 layer、各阶段共用同一 render 入口与 Buffer，无可独立调度的 layer/发射器边界；若按模块内部阶段口径可争议为 layered（证据行号已列） README 官方预览动画：docs/readme/fx/grenade_frost.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/grenade_frost.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:grenade_thunder",
+    "projectId": "jeff-fx-forge",
+    "effectId": "grenade_thunder",
+    "name": "雷暴手雷",
+    "style": "pixel",
+    "sourcePath": "src/presets/heavy.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单层预设（src/presets/heavy.js:122-128 仅 1 个 grenade layer, kind=light）；模块单个 render() 按时间硬编码 手雷/装填/雷爆 阶段（src/modules/grenade.js:84-89；雷爆 blastLight:450-540），十六道闪电/亮球为同一 Buffer 内阶段，无独立图层或发射器实例 → overall",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "99-129",
+        "note": "preset 定义块（id/name/globals/layers）；1 个 layer，grenade"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "122-128",
+        "note": "layers 数组：grenade@123-127"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/heavy.js",
+        "lines": "111-121",
+        "note": "globals：canvas 512×240、frames 47、fps 30、seed 35、theme steel"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "1",
+        "note": "模块头注明 'Single layer that draws the whole move'"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/buffer.js",
+        "lines": "1-6",
+        "note": "一个 layer 一个 Buffer，加色光层 l/lt 在同一 Buffer 内分配"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "84-89",
+        "note": "单 render() 按时间切 grenade()/blast() 两阶段"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "137-140",
+        "note": "爆炸内部注释区分叠加发光层+普通层，但同写一个 Buffer"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "446-449",
+        "note": "雷爆阶段构成注释：白芯亮球 + 十六道闪电 + 电纹蓝光"
+      },
+      {
+        "kind": "static",
+        "path": "src/modules/grenade.js",
+        "lines": "450-540",
+        "note": "blastLight()：雷暴爆炸阶段实现（同一 Buffer 内）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('grenade_thunder') 实际出帧：512×240，47 帧@30fps，1.567s，RGBA 491520 字节/帧，opaque>0 46/47 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Thunder Grenade。默认 seed=35（预设显式）；theme=steel；palette_main=inline list(27)、accent=spark(内置)、smoke=smoke(内置)。 层（module@行）：grenade@123-127。 实测：512×240，47 帧@30fps，总时长 1.567s，origin=[64, 220]；opaque>0 的帧 46/47，最大不透明像素 12301（f39）。 整体判定说明：模块内部有可辨识的 装填/飞行/雷爆 阶段（blastLight），但 preset 只声明 1 个 layer、各阶段共用同一 render 入口与 Buffer，无可独立调度的 layer/发射器边界；若按模块内部阶段口径可争议为 layered（证据行号已列） README 官方预览动画：docs/readme/fx/grenade_thunder.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/grenade_thunder.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_sphere",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_sphere",
+    "name": "烟花·球形绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 8 个 layer（src/presets/fireworks.js:30-233），由 particles×6/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "6-234",
+        "note": "preset 定义块（id/name/globals/layers）；8 个 layer，particles×6/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "30-233",
+        "note": "layers 数组：particles@31-59、particles@60-83、particles@84-111、particles@112-138、particles@139-172、particles@173-201、burst@202-224、light@225-232"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "17-29",
+        "note": "globals：canvas 176×240、frames 66、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_sphere') 实际出帧：176×240，66 帧@20fps，3.3s，RGBA 168960 字节/帧，opaque>0 51/66 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 8,
+      "emitters": 8,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Sphere Burst。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@31-59、particles@60-83、particles@84-111、particles@112-138、particles@139-172、particles@173-201、burst@202-224、light@225-232。 实测：176×240，66 帧@20fps，总时长 3.3s，origin=[88, 228]；opaque>0 的帧 51/66，最大不透明像素 1128（f18）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_willow",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_willow",
+    "name": "烟花·垂柳绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:259-429），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "235-430",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "259-429",
+        "note": "layers 数组：particles@260-288、particles@289-316、particles@317-343、particles@344-372、particles@373-396、burst@397-419、light@420-428"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "246-258",
+        "note": "globals：canvas 176×240、frames 88、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_willow') 实际出帧：176×240，88 帧@20fps，4.4s，RGBA 168960 字节/帧，opaque>0 72/88 帧；早/中/晚帧 opaque=13/1549/0"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Willow。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@260-288、particles@289-316、particles@317-343、particles@344-372、particles@373-396、burst@397-419、light@420-428。 实测：176×240，88 帧@20fps，总时长 4.4s，origin=[88, 228]；opaque>0 的帧 72/88，最大不透明像素 1766（f36）。 样本早/中/晚帧 opaque=13/1549/0，首/末非空帧 f0/f71；seed+7 覆写改变 73/88 帧；palette_main 覆写为同长红色渐变后红主导像素 5→58971（默认输出用 inline list 8 colors）。 README 官方预览动画：docs/readme/fx/firework_willow.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/firework_willow.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_palm",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_palm",
+    "name": "烟花·棕榈绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:455-633），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "431-634",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "455-633",
+        "note": "layers 数组：particles@456-484、particles@485-512、particles@513-539、particles@540-572、particles@573-601、burst@602-624、light@625-632"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "442-454",
+        "note": "globals：canvas 176×240、frames 68、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_palm') 实际出帧：176×240，68 帧@20fps，3.4s，RGBA 168960 字节/帧，opaque>0 47/68 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Palm。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@456-484、particles@485-512、particles@513-539、particles@540-572、particles@573-601、burst@602-624、light@625-632。 实测：176×240，68 帧@20fps，总时长 3.4s，origin=[88, 228]；opaque>0 的帧 47/68，最大不透明像素 495（f13）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_ring",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_ring",
+    "name": "烟花·圆环绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:659-835），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "635-836",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "659-835",
+        "note": "layers 数组：particles@660-688、particles@689-716、particles@717-743、particles@744-775、particles@776-803、burst@804-826、light@827-834"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "646-658",
+        "note": "globals：canvas 176×240、frames 64、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_ring') 实际出帧：176×240，64 帧@20fps，3.2s，RGBA 168960 字节/帧，opaque>0 44/64 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Ring。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(6)、smoke=inline list(5)。 层（module@行）：particles@660-688、particles@689-716、particles@717-743、particles@744-775、particles@776-803、burst@804-826、light@827-834。 实测：176×240，64 帧@20fps，总时长 3.2s，origin=[88, 228]；opaque>0 的帧 44/64，最大不透明像素 830（f15）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_saturn",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_saturn",
+    "name": "烟花·土星绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:861-1037），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "837-1038",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "861-1037",
+        "note": "layers 数组：particles@862-890、particles@891-918、particles@919-945、particles@946-975、particles@976-1005、burst@1006-1028、light@1029-1036"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "848-860",
+        "note": "globals：canvas 176×240、frames 68、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_saturn') 实际出帧：176×240，68 帧@20fps，3.4s，RGBA 168960 字节/帧，opaque>0 46/68 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Saturn。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@862-890、particles@891-918、particles@919-945、particles@946-975、particles@976-1005、burst@1006-1028、light@1029-1036。 实测：176×240，68 帧@20fps，总时长 3.4s，origin=[88, 228]；opaque>0 的帧 46/68，最大不透明像素 1070（f16）。 README 官方预览动画：docs/readme/fx/firework_saturn.webp（固定 commit 内）",
+    "previewUrl": "https://github.com/jeffstudio-dev/Jeff-FX-forge/blob/692db658bed853ffb4258f47852253ffcd51c8a9/docs/readme/fx/firework_saturn.webp",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_crossette",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_crossette",
+    "name": "烟花·十字分裂绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 6 个 layer（src/presets/fireworks.js:1063-1211），由 particles×4/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1039-1212",
+        "note": "preset 定义块（id/name/globals/layers）；6 个 layer，particles×4/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1063-1211",
+        "note": "layers 数组：particles@1064-1092、particles@1093-1120、particles@1121-1147、particles@1148-1179、burst@1180-1202、light@1203-1210"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1050-1062",
+        "note": "globals：canvas 176×240、frames 68、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_crossette') 实际出帧：176×240，68 帧@20fps，3.4s，RGBA 168960 字节/帧，opaque>0 49/68 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 6,
+      "emitters": 6,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Crossette。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@1064-1092、particles@1093-1120、particles@1121-1147、particles@1148-1179、burst@1180-1202、light@1203-1210。 实测：176×240，68 帧@20fps，总时长 3.4s，origin=[88, 228]；opaque>0 的帧 49/68，最大不透明像素 484（f28）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_multibreak",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_multibreak",
+    "name": "烟花·千轮绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 6 个 layer（src/presets/fireworks.js:1237-1385），由 particles×4/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1213-1386",
+        "note": "preset 定义块（id/name/globals/layers）；6 个 layer，particles×4/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1237-1385",
+        "note": "layers 数组：particles@1238-1266、particles@1267-1294、particles@1295-1321、particles@1322-1353、burst@1354-1376、light@1377-1384"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1224-1236",
+        "note": "globals：canvas 176×240、frames 72、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_multibreak') 实际出帧：176×240，72 帧@20fps，3.6s，RGBA 168960 字节/帧，opaque>0 53/72 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 6,
+      "emitters": 6,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Multi-break。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@1238-1266、particles@1267-1294、particles@1295-1321、particles@1322-1353、burst@1354-1376、light@1377-1384。 实测：176×240，72 帧@20fps，总时长 3.6s，origin=[88, 228]；opaque>0 的帧 53/72，最大不透明像素 370（f25）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_crackle",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_crackle",
+    "name": "烟花·碎裂绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:1411-1586），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1387-1587",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1411-1586",
+        "note": "layers 数组：particles@1412-1440、particles@1441-1468、particles@1469-1495、particles@1496-1529、particles@1530-1554、burst@1555-1577、light@1578-1585"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1398-1410",
+        "note": "globals：canvas 176×240、frames 64、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_crackle') 实际出帧：176×240，64 帧@20fps，3.2s，RGBA 168960 字节/帧，opaque>0 56/64 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Crackle。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(6)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@1412-1440、particles@1441-1468、particles@1469-1495、particles@1496-1529、particles@1530-1554、burst@1555-1577、light@1578-1585。 实测：176×240，64 帧@20fps，总时长 3.2s，origin=[88, 228]；opaque>0 的帧 56/64，最大不透明像素 523（f14）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_strobe",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_strobe",
+    "name": "烟花·频闪绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 6 个 layer（src/presets/fireworks.js:1612-1757），由 particles×4/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1588-1758",
+        "note": "preset 定义块（id/name/globals/layers）；6 个 layer，particles×4/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1612-1757",
+        "note": "layers 数组：particles@1613-1641、particles@1642-1669、particles@1670-1696、particles@1697-1725、burst@1726-1748、light@1749-1756"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1599-1611",
+        "note": "globals：canvas 176×240、frames 76、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_strobe') 实际出帧：176×240，76 帧@20fps，3.8s，RGBA 168960 字节/帧，opaque>0 65/76 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 6,
+      "emitters": 6,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Strobe。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(6)、accent=inline list(6)、smoke=inline list(5)。 层（module@行）：particles@1613-1641、particles@1642-1669、particles@1670-1696、particles@1697-1725、burst@1726-1748、light@1749-1756。 实测：176×240，76 帧@20fps，总时长 3.8s，origin=[88, 228]；opaque>0 的帧 65/76，最大不透明像素 416（f13）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_heart",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_heart",
+    "name": "烟花·心形绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:1783-1953），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1759-1954",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1783-1953",
+        "note": "layers 数组：particles@1784-1812、particles@1813-1840、particles@1841-1867、particles@1868-1897、particles@1898-1921、burst@1922-1944、light@1945-1952"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1770-1782",
+        "note": "globals：canvas 176×240、frames 64、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_heart') 实际出帧：176×240，64 帧@20fps，3.2s，RGBA 168960 字节/帧，opaque>0 56/64 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Heart。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@1784-1812、particles@1813-1840、particles@1841-1867、particles@1868-1897、particles@1898-1921、burst@1922-1944、light@1945-1952。 实测：176×240，64 帧@20fps，总时长 3.2s，origin=[88, 228]；opaque>0 的帧 56/64，最大不透明像素 598（f16）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_star",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_star",
+    "name": "烟花·星形绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:1979-2149），由 particles×5/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1955-2150",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×5/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1979-2149",
+        "note": "layers 数组：particles@1980-2008、particles@2009-2036、particles@2037-2063、particles@2064-2092、particles@2093-2116、burst@2117-2139、light@2140-2148"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "1966-1978",
+        "note": "globals：canvas 176×240、frames 64、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_star') 实际出帧：176×240，64 帧@20fps，3.2s，RGBA 168960 字节/帧，opaque>0 55/64 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Star。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@1980-2008、particles@2009-2036、particles@2037-2063、particles@2064-2092、particles@2093-2116、burst@2117-2139、light@2140-2148。 实测：176×240，64 帧@20fps，总时长 3.2s，origin=[88, 228]；opaque>0 的帧 55/64，最大不透明像素 656（f17）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_smile",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_smile",
+    "name": "烟花·笑脸绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 6 个 layer（src/presets/fireworks.js:2175-2322），由 particles×4/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2151-2323",
+        "note": "preset 定义块（id/name/globals/layers）；6 个 layer，particles×4/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2175-2322",
+        "note": "layers 数组：particles@2176-2204、particles@2205-2232、particles@2233-2259、particles@2260-2288、burst@2289-2312、light@2313-2321"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2162-2174",
+        "note": "globals：canvas 176×240、frames 64、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_smile') 实际出帧：176×240，64 帧@20fps，3.2s，RGBA 168960 字节/帧，opaque>0 46/64 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 6,
+      "emitters": 6,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Smiley。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@2176-2204、particles@2205-2232、particles@2233-2259、particles@2260-2288、burst@2289-2312、light@2313-2321。 实测：176×240，64 帧@20fps，总时长 3.2s，origin=[88, 228]；opaque>0 的帧 46/64，最大不透明像素 753（f16）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_text",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_text",
+    "name": "烟花·文字绽放",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 8 个 layer（src/presets/fireworks.js:2348-2553），由 particles×6/burst/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2324-2554",
+        "note": "preset 定义块（id/name/globals/layers）；8 个 layer，particles×6/burst/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2348-2553",
+        "note": "layers 数组：particles@2349-2377、particles@2378-2405、particles@2406-2432、particles@2433-2461、particles@2462-2495、particles@2496-2521、burst@2522-2544、light@2545-2552"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2335-2347",
+        "note": "globals：canvas 352×240、frames 128、fps 12、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/pixel_font.js",
+        "lines": "1-3",
+        "note": "文字烟花使用代码内 5×7 像素字体（MIT 代码，无外部字体文件）"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_text') 实际出帧：352×240，128 帧@12fps，10.667s，RGBA 337920 字节/帧，opaque>0 123/128 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 8,
+      "emitters": 8,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Text。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@2349-2377、particles@2378-2405、particles@2406-2432、particles@2433-2461、particles@2462-2495、particles@2496-2521、burst@2522-2544、light@2545-2552。 实测：352×240，128 帧@12fps，总时长 10.667s，origin=[176, 228]；opaque>0 的帧 123/128，最大不透明像素 2769（f9）。 文字内容由 particles 的 text 参数绘制（core/pixel_font.js），默认字符串见 preset params",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_fountain",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_fountain",
+    "name": "烟花·地面喷泉",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 3 个 layer（src/presets/fireworks.js:2580-2637），由 particles×2/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2555-2638",
+        "note": "preset 定义块（id/name/globals/layers）；3 个 layer，particles×2/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2580-2637",
+        "note": "layers 数组：particles@2581-2608、particles@2609-2631、light@2632-2636"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2566-2579",
+        "note": "globals：canvas 96×128、frames 24、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_fountain') 实际出帧：96×128，24 帧@20fps，1.2s，RGBA 49152 字节/帧，opaque>0 24/24 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 3,
+      "emitters": 3,
+      "additiveLight": true,
+      "actor": false,
+      "loop": true,
+      "options": []
+    },
+    "notes": "英文名 Ground Fountain。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@2581-2608、particles@2609-2631、light@2632-2636。 实测：96×128，24 帧@20fps，总时长 1.2s，origin=[48, 116]；opaque>0 的帧 24/24，最大不透明像素 160（f13）。 loop=true（src/presets/fireworks.js:2571）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_fan",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_fan",
+    "name": "烟花·扇形齐射",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 7 个 layer（src/presets/fireworks.js:2663-2855），由 particles×4/burst×3 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2639-2856",
+        "note": "preset 定义块（id/name/globals/layers）；7 个 layer，particles×4/burst×3"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2663-2855",
+        "note": "layers 数组：particles@2664-2695、burst@2696-2717、particles@2718-2749、burst@2750-2772、particles@2773-2805、burst@2806-2828、particles@2829-2854"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2650-2662",
+        "note": "globals：canvas 208×200、frames 52、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_fan') 实际出帧：208×200，52 帧@20fps，2.6s，RGBA 166400 字节/帧，opaque>0 37/52 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 7,
+      "emitters": 7,
+      "additiveLight": true,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "英文名 Fan Volley。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@2664-2695、burst@2696-2717、particles@2718-2749、burst@2750-2772、particles@2773-2805、burst@2806-2828、particles@2829-2854。 实测：208×200，52 帧@20fps，总时长 2.6s，origin=[104, 188]；opaque>0 的帧 37/52，最大不透明像素 473（f13）。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "jeff-fx-forge:firework_waterfall",
+    "projectId": "jeff-fx-forge",
+    "effectId": "firework_waterfall",
+    "name": "烟花·瀑布垂落",
+    "style": "pixel",
+    "sourcePath": "src/presets/fireworks.js",
+    "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+    "category": "layered",
+    "depth": "source",
+    "reason": "预设声明 3 个 layer（src/presets/fireworks.js:2882-2946），由 particles×2/light 模块分别绘制；各层可用 t_start/t_end/offset 单独调度（LAYER_DEFS src/core/globals.js:59-70）但共用 makeJob 单一入口逐层渲染（src/core/renderer.js:71-78、105-128）→ 内部拆层（layered）；无独立特效/子件入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2857-2947",
+        "note": "preset 定义块（id/name/globals/layers）；3 个 layer，particles×2/light"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2882-2946",
+        "note": "layers 数组：particles@2883-2914、particles@2915-2939、light@2940-2945"
+      },
+      {
+        "kind": "static",
+        "path": "src/presets/fireworks.js",
+        "lines": "2868-2881",
+        "note": "globals：canvas 224×160、frames 30、fps 20、seed 1、theme custom"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "71-78",
+        "note": "Job.frame 对每个 layer 新建 Buffer → module.render → Post 合成：层的渲染边界（layered 依据）"
+      },
+      {
+        "kind": "static",
+        "path": "src/core/renderer.js",
+        "lines": "105-128",
+        "note": "每层单独 prepare(rng/state) 并带 t0/t1，由同一 makeJob 入口调度"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/index.js",
+        "lines": "75-86",
+        "command": "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+        "note": "makeJob('firework_waterfall') 实际出帧：224×160，30 帧@20fps，1.5s，RGBA 143360 字节/帧，opaque>0 30/30 帧"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 3,
+      "emitters": 3,
+      "additiveLight": true,
+      "actor": false,
+      "loop": true,
+      "options": []
+    },
+    "notes": "英文名 Waterfall。默认 seed=1（未显式，GLOBAL_DEFS 默认 1）；theme=custom；palette_main=inline list(8)、accent=inline list(8)、smoke=inline list(5)。 层（module@行）：particles@2883-2914、particles@2915-2939、light@2940-2945。 实测：224×160，30 帧@20fps，总时长 1.5s，origin=[112, 148]；opaque>0 的帧 30/30，最大不透明像素 1713（f24）。 loop=true（src/presets/fireworks.js:2873）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  }
+]

@@ -1,0 +1,3546 @@
+[
+  {
+    "id": "pixi:particle-container_basic",
+    "projectId": "pixi",
+    "effectId": "particle-container_basic",
+    "name": "Particle Container (10,000 sprites)",
+    "style": "other",
+    "sourcePath": "examples/particle-container_basic.ts",
+    "commit": "5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/particle-container_basic.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"particle-container_basic\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: 10,000 individually animated maggot sprites in a Container — the engine's particle-system idiom.；官方预览 https://pixijs.com/8.x/examples",
+    "previewUrl": "https://pixijs.com/8.x/examples",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi:animated-sprite_particles",
+    "projectId": "pixi",
+    "effectId": "animated-sprite_particles",
+    "name": "Animated Sprite Explosion",
+    "style": "cartoon",
+    "sourcePath": "examples/animated-sprite_particles.ts",
+    "commit": "5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/animated-sprite_particles.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"animated-sprite_particles\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Explosion animation frames (mc.json spritesheet) scattered like particles; authored with AnimatedSprite.；官方预览 https://pixijs.com/8.x/examples",
+    "previewUrl": "https://pixijs.com/8.x/examples",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi:misc_star-warp",
+    "projectId": "pixi",
+    "effectId": "misc_star-warp",
+    "name": "Star Warp",
+    "style": "realistic",
+    "sourcePath": "examples/misc_star-warp.ts",
+    "commit": "5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/misc_star-warp.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"misc_star-warp\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: 1,000 stars projected from 3D to 2D with FOV, speed and stretch to fake hyperspace warp.；官方预览 https://pixijs.com/8.x/examples",
+    "previewUrl": "https://pixijs.com/8.x/examples",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "phaser:particle-emitter",
+    "projectId": "phaser",
+    "effectId": "particle-emitter",
+    "name": "Particle Emitter",
+    "style": "other",
+    "sourcePath": "src/gameobjects/particles/ParticleEmitter.js",
+    "commit": "0b1f27c2e65607534674d99ee4e46406e450e9e1",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/gameobjects/particles/ParticleEmitter.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"particle-emitter\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Phaser 4 particle system: config-driven emitter with emit/death zones, gravity wells, ops/interpolation, explode/start/stop/death-zone events; the engine's one particle capability rather than a single effect.；官方预览 https://phaser.io/examples",
+    "previewUrl": "https://phaser.io/examples",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "phaser:glow",
+    "projectId": "phaser",
+    "effectId": "glow",
+    "name": "Glow Filter",
+    "style": "other",
+    "sourcePath": "src/filters/Glow.js",
+    "commit": "0b1f27c2e65607534674d99ee4e46406e450e9e1",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/filters/Glow.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"glow\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Glow/bloom-like outer glow, documented in skills/filters-and-postfx.；官方预览 https://phaser.io/examples",
+    "previewUrl": "https://phaser.io/examples",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "phaser:blocky",
+    "projectId": "phaser",
+    "effectId": "blocky",
+    "name": "Blocky Filter",
+    "style": "pixel",
+    "sourcePath": "src/filters/Blocky.js",
+    "commit": "0b1f27c2e65607534674d99ee4e46406e450e9e1",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/filters/Blocky.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"blocky\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Blocky/pixelation effect used by the Phaser 4 Pixel Art Guide.；官方预览 https://phaser.io/examples",
+    "previewUrl": "https://phaser.io/examples",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "tsparticles:fireworks",
+    "projectId": "tsparticles",
+    "effectId": "fireworks",
+    "name": "Fireworks",
+    "style": "realistic",
+    "sourcePath": "presets/fireworks/src/index.ts",
+    "commit": "814efd3b661df2e0594168430926331ff753a0e6",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "presets/fireworks/src/index.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"fireworks\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "presets/fireworks/src/options.ts",
+        "lines": "24",
+        "note": "人工复核：export function initOptions() 返回 fireworks 的 ISourceOptions；package.json:2 name=@tsparticles/preset-fireworks"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: README: 'a beautiful fireworks effect'. Uses emitters plus the trail effect; options include a custom explode event handler.；官方预览 https://particles.js.org/demos/recipes/fireworks",
+    "previewUrl": "https://particles.js.org/demos/recipes/fireworks",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "tsparticles:fire",
+    "projectId": "tsparticles",
+    "effectId": "fire",
+    "name": "Fire",
+    "style": "realistic",
+    "sourcePath": "presets/fire/src/index.ts",
+    "commit": "814efd3b661df2e0594168430926331ff753a0e6",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "presets/fire/src/index.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"fire\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: README: 'faded red to black background with particles colored like fire and ash sparks'.；官方预览 https://particles.js.org/demos/recipes/fire",
+    "previewUrl": "https://particles.js.org/demos/recipes/fire",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "tsparticles:confetti",
+    "projectId": "tsparticles",
+    "effectId": "confetti",
+    "name": "Confetti",
+    "style": "cartoon",
+    "sourcePath": "presets/confetti/src/index.ts",
+    "commit": "814efd3b661df2e0594168430926331ff753a0e6",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "presets/confetti/src/index.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"confetti\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: README: 'white and red confetti launched from the screen center on a transparent background'.；官方预览 https://particles.js.org/demos/recipes/confetti",
+    "previewUrl": "https://particles.js.org/demos/recipes/confetti",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "tsparticles:snow",
+    "projectId": "tsparticles",
+    "effectId": "snow",
+    "name": "Snow",
+    "style": "realistic",
+    "sourcePath": "presets/snow/src/index.ts",
+    "commit": "814efd3b661df2e0594168430926331ff753a0e6",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "presets/snow/src/index.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"snow\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Winter snow preset.；官方预览 https://particles.js.org/demos/recipes/snow",
+    "previewUrl": "https://particles.js.org/demos/recipes/snow",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "canvas-confetti:realistic",
+    "projectId": "canvas-confetti",
+    "effectId": "realistic",
+    "name": "Realistic Look",
+    "style": "realistic",
+    "sourcePath": "index.html",
+    "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "index.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"realistic\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Demo mode `modes.realistic`: five layered confetti() calls with different spread/decay/scalar to fake depth.；官方预览 https://catdad.github.io/canvas-confetti/#realistic",
+    "previewUrl": "https://catdad.github.io/canvas-confetti/#realistic",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "canvas-confetti:fireworks",
+    "projectId": "canvas-confetti",
+    "effectId": "fireworks",
+    "name": "Fireworks",
+    "style": "realistic",
+    "sourcePath": "index.html",
+    "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "index.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"fireworks\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "runtime",
+        "path": "src/confetti.js",
+        "lines": "1-878",
+        "command": "node work/tmp/refs-engines/runtime/cdp-shot.mjs file:///.../confetti-inline.html <out.png> 2500 800 600",
+        "note": "实际运行：headless Chrome（CDP, real-time wait 2500ms）加载 src/confetti.js 并连发 3 次 burst；截图 1258x702、PNG 32,058 B，采样非黑像素 1795/98280=1.83%，document.title=frames-drawn"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Demo mode `modes.fireworks`: 15s interval-launched bursts from page edges.；官方预览 https://catdad.github.io/canvas-confetti/#fireworks；本会话已实跑代表渲染（见 runtime 证据）",
+    "previewUrl": "https://catdad.github.io/canvas-confetti/#fireworks",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "canvas-confetti:snow",
+    "projectId": "canvas-confetti",
+    "effectId": "snow",
+    "name": "Snow",
+    "style": "realistic",
+    "sourcePath": "index.html",
+    "commit": "20eebad51dde793070c373d594099a7ed8d96e22",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "index.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"snow\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Demo mode `modes.snow`: continuous single white circle particles with varying gravity/drift/scale.；官方预览 https://catdad.github.io/canvas-confetti/#snow",
+    "previewUrl": "https://catdad.github.io/canvas-confetti/#snow",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "proton:bigfire",
+    "projectId": "proton",
+    "effectId": "bigfire",
+    "name": "Big Fire",
+    "style": "realistic",
+    "sourcePath": "example/sparks/bigfire/bigfire.html",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/sparks/bigfire/bigfire.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"bigfire\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "example/sparks/bigfire/bigfire.html",
+        "lines": "67-68",
+        "note": "人工复核：createProton(image){proton = new Proton; ...}"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: flagship spark demo; fire.png particle texture, additive lighter compositing.；官方预览 https://drawcall.github.io/Proton/",
+    "previewUrl": "https://drawcall.github.io/Proton/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "proton:bomb",
+    "projectId": "proton",
+    "effectId": "bomb",
+    "name": "Bomb Explosion",
+    "style": "realistic",
+    "sourcePath": "example/sparks/bomb/bomb.html",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/sparks/bomb/bomb.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"bomb\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "example/sparks/bomb/bomb.html",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Explosion burst using particle.png.；官方预览 https://drawcall.github.io/Proton/",
+    "previewUrl": "https://drawcall.github.io/Proton/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "proton:fireworks",
+    "projectId": "proton",
+    "effectId": "fireworks",
+    "name": "Fireworks",
+    "style": "realistic",
+    "sourcePath": "example/sparks/firework/fireworks.html",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/sparks/firework/fireworks.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"fireworks\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "example/sparks/firework/fireworks.html",
+        "lines": "56-57",
+        "note": "人工复核：new Proton; new Proton.Emitter()"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Rocket + burst fireworks effect with bg.jpg backdrop.；官方预览 https://drawcall.github.io/Proton/",
+    "previewUrl": "https://drawcall.github.io/Proton/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "proton:fireball",
+    "projectId": "proton",
+    "effectId": "fireball",
+    "name": "Fireball",
+    "style": "realistic",
+    "sourcePath": "example/sparks/sun/fireball.html",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/sparks/sun/fireball.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"fireball\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "example/sparks/sun/fireball.html",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Large fireball/sun spark effect using particle.png.；官方预览 https://drawcall.github.io/Proton/",
+    "previewUrl": "https://drawcall.github.io/Proton/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "phenomenon:demo",
+    "projectId": "phenomenon",
+    "effectId": "demo",
+    "name": "GPU Particle Transition Demo",
+    "style": "other",
+    "sourcePath": "demo/src/index.js",
+    "commit": "3cc0ce8908394768f2e9aa07a3afdffcf71d2326",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "demo/src/index.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"demo\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: 10 instances x 4000 particles; custom vertex/fragment shaders ease each particle between random start/end positions, re-seeding attribute buffers each cycle while the model matrix rotates.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-filters:bloom",
+    "projectId": "pixi-filters",
+    "effectId": "bloom",
+    "name": "BloomFilter",
+    "style": "realistic",
+    "sourcePath": "src/bloom/BloomFilter.ts",
+    "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/bloom/BloomFilter.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"bloom\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/bloom/BloomFilter.ts",
+        "lines": "48",
+        "note": "人工复核：export class BloomFilter extends AlphaFilter"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official demo module: examples/src/filters/bloom.mjs；官方预览 https://filters.pixijs.download/main/examples/index.html?enabled=BloomFilter",
+    "previewUrl": "https://filters.pixijs.download/main/examples/index.html?enabled=BloomFilter",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-filters:glow",
+    "projectId": "pixi-filters",
+    "effectId": "glow",
+    "name": "GlowFilter",
+    "style": "realistic",
+    "sourcePath": "src/glow/GlowFilter.ts",
+    "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/glow/GlowFilter.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"glow\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/glow/GlowFilter.ts",
+        "lines": "9",
+        "note": "人工复核：export interface GlowFilterOptions"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official demo module: examples/src/filters/glow.mjs；官方预览 https://filters.pixijs.download/main/examples/index.html?enabled=GlowFilter",
+    "previewUrl": "https://filters.pixijs.download/main/examples/index.html?enabled=GlowFilter",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-filters:shockwave",
+    "projectId": "pixi-filters",
+    "effectId": "shockwave",
+    "name": "ShockwaveFilter",
+    "style": "realistic",
+    "sourcePath": "src/shockwave/ShockwaveFilter.ts",
+    "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/shockwave/ShockwaveFilter.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"shockwave\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/shockwave/ShockwaveFilter.ts",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Official demo module: examples/src/filters/shockwave.mjs；官方预览 https://filters.pixijs.download/main/examples/index.html?enabled=ShockwaveFilter",
+    "previewUrl": "https://filters.pixijs.download/main/examples/index.html?enabled=ShockwaveFilter",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-filters:glitch",
+    "projectId": "pixi-filters",
+    "effectId": "glitch",
+    "name": "GlitchFilter",
+    "style": "other",
+    "sourcePath": "src/glitch/GlitchFilter.ts",
+    "commit": "e9d1ca987864f121680bb0d7e9612c05b37748de",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/glitch/GlitchFilter.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/glitch/GlitchFilter.ts",
+        "lines": "18",
+        "note": "人工复核：export interface GlitchFilterOptions（slices/seed 等）"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official demo module: examples/src/filters/glitch.mjs；官方预览 https://filters.pixijs.download/main/examples/index.html?enabled=GlitchFilter",
+    "previewUrl": "https://filters.pixijs.download/main/examples/index.html?enabled=GlitchFilter",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-particles:explosion",
+    "projectId": "pixi-particles",
+    "effectId": "explosion",
+    "name": "Explosion 1",
+    "style": "realistic",
+    "sourcePath": "docs/examples/explosion.html",
+    "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "docs/examples/explosion.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"explosion\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "docs/examples/explosion.html",
+        "lines": "36-37",
+        "note": "人工复核：\"frequency\": 0.008, \"emitterLifetime\": 0.31（内联 emitter config）"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Short burst (0.31s emitterLifetime) with colour ramp #fb1010 -> #f5b830. Emitter config is inline in the page; harness in docs/examples/js/ParticleExample.js.；官方预览 https://particle-emitter.pixijs.io/examples/explosion.html",
+    "previewUrl": "https://particle-emitter.pixijs.io/examples/explosion.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-particles:flame",
+    "projectId": "pixi-particles",
+    "effectId": "flame",
+    "name": "Flame",
+    "style": "realistic",
+    "sourcePath": "docs/examples/flame.html",
+    "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "docs/examples/flame.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"flame\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "docs/examples/flame.html",
+        "lines": "36-37",
+        "note": "人工复核：\"frequency\": 0.001, \"emitterLifetime\": 0"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Alpha/scale/colour lifelines drive a flickering flame. Emitter config is inline in the page; harness in docs/examples/js/ParticleExample.js.；官方预览 https://particle-emitter.pixijs.io/examples/flame.html",
+    "previewUrl": "https://particle-emitter.pixijs.io/examples/flame.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-particles:cartoonSmoke",
+    "projectId": "pixi-particles",
+    "effectId": "cartoonSmoke",
+    "name": "Cartoon Smoke",
+    "style": "cartoon",
+    "sourcePath": "docs/examples/cartoonSmoke.html",
+    "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "docs/examples/cartoonSmoke.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"cartoonSmoke\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "docs/examples/cartoonSmoke.html",
+        "lines": "36-37",
+        "note": "人工复核：\"frequency\": 0.001, \"emitterLifetime\": 0.2"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Cartoon puff smoke from the CartoonSmoke texture. Emitter config is inline in the page; harness in docs/examples/js/ParticleExample.js.；官方预览 https://particle-emitter.pixijs.io/examples/cartoonSmoke.html",
+    "previewUrl": "https://particle-emitter.pixijs.io/examples/cartoonSmoke.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "pixi-particles:snow",
+    "projectId": "pixi-particles",
+    "effectId": "snow",
+    "name": "Snow",
+    "style": "realistic",
+    "sourcePath": "docs/examples/snow.html",
+    "commit": "0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "docs/examples/snow.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"snow\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "docs/examples/snow.html",
+        "lines": "53-54",
+        "note": "人工复核：\"frequency\": 0.004, \"emitterLifetime\": 0"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Screen-wide snowfall with drift. Emitter config is inline in the page; harness in docs/examples/js/ParticleExample.js.；官方预览 https://particle-emitter.pixijs.io/examples/snow.html",
+    "previewUrl": "https://particle-emitter.pixijs.io/examples/snow.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three:webgl_points_sprites",
+    "projectId": "three",
+    "effectId": "webgl_points_sprites",
+    "name": "Particle sprites (snow)",
+    "style": "realistic",
+    "sourcePath": "examples/webgl_points_sprites.html",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/webgl_points_sprites.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"webgl_points_sprites\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: particles/snow/sprites；官方预览 https://threejs.org/examples/webgl_points_sprites.html",
+    "previewUrl": "https://threejs.org/examples/webgl_points_sprites.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three:webgl_postprocessing_glitch",
+    "projectId": "three",
+    "effectId": "webgl_postprocessing_glitch",
+    "name": "Digital glitch",
+    "style": "other",
+    "sourcePath": "examples/webgl_postprocessing_glitch.html",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/webgl_postprocessing_glitch.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"webgl_postprocessing_glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: postprocessing/glitch/chromatic-aberration；官方预览 https://threejs.org/examples/webgl_postprocessing_glitch.html",
+    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_glitch.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three:webgl_points_waves",
+    "projectId": "three",
+    "effectId": "webgl_points_waves",
+    "name": "Particle waves",
+    "style": "other",
+    "sourcePath": "examples/webgl_points_waves.html",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/webgl_points_waves.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"webgl_points_waves\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: particles/waves/points；官方预览 https://threejs.org/examples/webgl_points_waves.html",
+    "previewUrl": "https://threejs.org/examples/webgl_points_waves.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three:webgl_postprocessing_unreal_bloom",
+    "projectId": "three",
+    "effectId": "webgl_postprocessing_unreal_bloom",
+    "name": "Unreal bloom",
+    "style": "realistic",
+    "sourcePath": "examples/webgl_postprocessing_unreal_bloom.html",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/webgl_postprocessing_unreal_bloom.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"webgl_postprocessing_unreal_bloom\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: postprocessing/bloom/glow；官方预览 https://threejs.org/examples/webgl_postprocessing_unreal_bloom.html",
+    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "postprocessing:BloomEffect",
+    "projectId": "postprocessing",
+    "effectId": "BloomEffect",
+    "name": "Bloom effect",
+    "style": "realistic",
+    "sourcePath": "src/effects/BloomEffect.js",
+    "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/effects/BloomEffect.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"BloomEffect\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/effects/BloomEffect.js",
+        "lines": "19",
+        "note": "人工复核：export class BloomEffect extends Effect；引用 glsl/bloom.frag"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: No dedicated official demo page found; BloomEffect is the README usage-snippet effect and appears in the legacy performance demo only.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "postprocessing:GlitchEffect",
+    "projectId": "postprocessing",
+    "effectId": "GlitchEffect",
+    "name": "Glitch effect",
+    "style": "other",
+    "sourcePath": "src/effects/GlitchEffect.js",
+    "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/effects/GlitchEffect.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"GlitchEffect\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/effects/GlitchEffect.js",
+        "lines": "33",
+        "note": "人工复核：export class GlitchEffect extends Effect"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: glitch/digital；官方预览 https://pmndrs.github.io/postprocessing/public/manual/demos/special-effects/glitch/",
+    "previewUrl": "https://pmndrs.github.io/postprocessing/public/manual/demos/special-effects/glitch/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "postprocessing:ShockWaveEffect",
+    "projectId": "postprocessing",
+    "effectId": "ShockWaveEffect",
+    "name": "Shock wave effect",
+    "style": "other",
+    "sourcePath": "src/effects/ShockWaveEffect.js",
+    "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/effects/ShockWaveEffect.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"ShockWaveEffect\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/effects/ShockWaveEffect.js",
+        "lines": "18",
+        "note": "人工复核：export class ShockWaveEffect extends Effect"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: shock-wave/distortion；官方预览 https://pmndrs.github.io/postprocessing/public/demo/#shock-wave",
+    "previewUrl": "https://pmndrs.github.io/postprocessing/public/demo/#shock-wave",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "postprocessing:GodRaysEffect",
+    "projectId": "postprocessing",
+    "effectId": "GodRaysEffect",
+    "name": "God rays effect",
+    "style": "realistic",
+    "sourcePath": "src/effects/GodRaysEffect.js",
+    "commit": "a1f103559d15cf56cbcbb15d4373711b09418f3f",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "src/effects/GodRaysEffect.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"GodRaysEffect\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "src/effects/GodRaysEffect.js",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: god-rays/light-shafts；官方预览 https://pmndrs.github.io/postprocessing/public/manual/demos/light-shadow/god-rays/",
+    "previewUrl": "https://pmndrs.github.io/postprocessing/public/manual/demos/light-shadow/god-rays/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "regl:particles",
+    "projectId": "regl",
+    "effectId": "particles",
+    "name": "Point particles",
+    "style": "other",
+    "sourcePath": "example/particles.js",
+    "commit": "581f8071182a8127d37a0cd1d3b035d7e5fef074",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/particles.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"particles\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official gallery description: 'render point particles in regl'.；官方预览 https://regl-project.github.io/regl/www/gallery/particles.js.html",
+    "previewUrl": "https://regl-project.github.io/regl/www/gallery/particles.js.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "regl:sprites",
+    "projectId": "regl",
+    "effectId": "sprites",
+    "name": "GPU particle simulation",
+    "style": "other",
+    "sourcePath": "example/sprites.js",
+    "commit": "581f8071182a8127d37a0cd1d3b035d7e5fef074",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/sprites.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"sprites\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official gallery description: update and render particles on the GPU (particle simulation).；官方预览 https://regl-project.github.io/regl/www/gallery/sprites.js.html",
+    "previewUrl": "https://regl-project.github.io/regl/www/gallery/sprites.js.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "regl:matrix_code",
+    "projectId": "regl",
+    "effectId": "matrix_code",
+    "name": "Matrix digital rain",
+    "style": "pixel",
+    "sourcePath": "example/matrix_code.js",
+    "commit": "581f8071182a8127d37a0cd1d3b035d7e5fef074",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "example/matrix_code.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"matrix_code\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official gallery description: implementation of the green Matrix code effect. The file and its gallery thumbnail exist in the repo, but the deployed gallery does not include a page for it (https://regl-project.github.io/regl/www/gallery/matrix_code.js.html returns 404), so no official preview URL is recorded.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "ogl:particles",
+    "projectId": "ogl",
+    "effectId": "particles",
+    "name": "Particles",
+    "style": "other",
+    "sourcePath": "examples/particles.html",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/particles.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"particles\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official example title: 'Particles' (Geometry section).；官方预览 https://oframe.github.io/ogl/examples/particles.html",
+    "previewUrl": "https://oframe.github.io/ogl/examples/particles.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "ogl:gpgpu-particles",
+    "projectId": "ogl",
+    "effectId": "gpgpu-particles",
+    "name": "GPGPU particles",
+    "style": "other",
+    "sourcePath": "examples/gpgpu-particles.html",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/gpgpu-particles.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"gpgpu-particles\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official example title: 'GPGPU Particles' (Frame Buffer section).；官方预览 https://oframe.github.io/ogl/examples/gpgpu-particles.html",
+    "previewUrl": "https://oframe.github.io/ogl/examples/gpgpu-particles.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "ogl:post-bloom",
+    "projectId": "ogl",
+    "effectId": "post-bloom",
+    "name": "Post bloom",
+    "style": "realistic",
+    "sourcePath": "examples/post-bloom.html",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/post-bloom.html",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"post-bloom\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Official example title: 'Post Bloom Effect'.；官方预览 https://oframe.github.io/ogl/examples/post-bloom.html",
+    "previewUrl": "https://oframe.github.io/ogl/examples/post-bloom.html",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-nebula:arcane-vortex",
+    "projectId": "three-nebula",
+    "effectId": "arcane-vortex",
+    "name": "Arcane Vortex — spell charge-up",
+    "style": "cartoon",
+    "sourcePath": "sandbox/experiments/arcane-vortex/index.js",
+    "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/arcane-vortex/index.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"arcane-vortex\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/arcane-vortex/index.js",
+        "lines": "44",
+        "note": "人工复核：new Emitter() 构建 vortex 粒子系统，83: new System()"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Runs locally via `npm run sandbox` (vite); index.html is the shared harness page, index.js builds the particle system passed to run().；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-nebula:cauldron-smoke",
+    "projectId": "three-nebula",
+    "effectId": "cauldron-smoke",
+    "name": "Cauldron Smoke — magic brew plume",
+    "style": "realistic",
+    "sourcePath": "sandbox/experiments/cauldron-smoke/index.js",
+    "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/cauldron-smoke/index.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"cauldron-smoke\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/cauldron-smoke/index.js",
+        "lines": "38",
+        "note": "人工复核：new Emitter() 烟雾；66-67 addEmitter + GPURenderer"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Runs locally via `npm run sandbox` (vite); index.html is the shared harness page, index.js builds the particle system passed to run().；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-nebula:meteor-strike",
+    "projectId": "three-nebula",
+    "effectId": "meteor-strike",
+    "name": "Meteor Strike — trail plus impact",
+    "style": "realistic",
+    "sourcePath": "sandbox/experiments/meteor-strike/index.js",
+    "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/meteor-strike/index.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"meteor-strike\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/meteor-strike/index.js",
+        "lines": "23-27",
+        "note": "人工复核：注释说明 parent sky emitter + death-spawn trail/ember 子发射器层级"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Runs locally via `npm run sandbox` (vite); index.html is the shared harness page, index.js builds the particle system passed to run().；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-nebula:fireworks",
+    "projectId": "three-nebula",
+    "effectId": "fireworks",
+    "name": "Fireworks — rockets burst on emitter death",
+    "style": "realistic",
+    "sourcePath": "sandbox/experiments/fireworks/index.js",
+    "commit": "1264b628eaace16365f6ccd07df174f5544b2a86",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/fireworks/index.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"fireworks\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "sandbox/experiments/fireworks/index.js",
+        "lines": "20-24",
+        "note": "人工复核：注释说明 parent rocket emitter + trigger:'death' child burst"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Runs locally via `npm run sandbox` (vite); index.html is the shared harness page, index.js builds the particle system passed to run().；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-quarks:explosionDemo",
+    "projectId": "three-quarks",
+    "effectId": "explosionDemo",
+    "name": "explosion (Unity Exported)",
+    "style": "realistic",
+    "sourcePath": "packages/quarks.examples/explosionDemo.js",
+    "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/explosionDemo.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"explosionDemo\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/explosionDemo.js",
+        "lines": "17-24",
+        "note": "人工复核：QuarksUtil.play/runOnAllParticleEmitters(clone) 播放 Unity 导出的爆炸 prefab"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Registered in packages/quarks.examples/main.js (demoFiles 'explosionDemo.js'); hash deep link uses the class name ExplosionDemo.；官方预览 https://demo.quarks.art/vanilla.html#ExplosionDemo",
+    "previewUrl": "https://demo.quarks.art/vanilla.html#ExplosionDemo",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-quarks:muzzleFlashDemo",
+    "projectId": "three-quarks",
+    "effectId": "muzzleFlashDemo",
+    "name": "Muzzle Flash Performance",
+    "style": "cartoon",
+    "sourcePath": "packages/quarks.examples/muzzleFlashDemo.js",
+    "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/muzzleFlashDemo.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"muzzleFlashDemo\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/muzzleFlashDemo.js",
+        "lines": "43-57",
+        "note": "人工复核：initMuzzleEffect(index) + emissionBursts 配置"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Registered in packages/quarks.examples/main.js (demoFiles 'muzzleFlashDemo.js'); hash deep link uses the class name MuzzleFlashDemo.；官方预览 https://demo.quarks.art/vanilla.html#MuzzleFlashDemo",
+    "previewUrl": "https://demo.quarks.art/vanilla.html#MuzzleFlashDemo",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-quarks:trailDemo",
+    "projectId": "three-quarks",
+    "effectId": "trailDemo",
+    "name": "Trail Renderer and Physics",
+    "style": "other",
+    "sourcePath": "packages/quarks.examples/trailDemo.js",
+    "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/trailDemo.js",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"trailDemo\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/trailDemo.js",
+        "lines": "33-63",
+        "note": "人工复核：initTrailEffect() + renderMode: RenderMode.Trail"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Registered in packages/quarks.examples/main.js (demoFiles 'trailDemo.js'); hash deep link uses the class name TrailDemo.；官方预览 https://demo.quarks.art/vanilla.html#TrailDemo",
+    "previewUrl": "https://demo.quarks.art/vanilla.html#TrailDemo",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "three-quarks:AcidBoiling",
+    "projectId": "three-quarks",
+    "effectId": "AcidBoiling",
+    "name": "Acid Boiling prefab (AcidBoiling.json)",
+    "style": "cartoon",
+    "sourcePath": "packages/quarks.examples/public/AcidBoiling.json",
+    "commit": "9d0445c5949c7da570f412ad7007efecd0357886",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/public/AcidBoiling.json",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"AcidBoiling\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "packages/quarks.examples/public/AcidBoiling.json",
+        "lines": "4",
+        "note": "人工复核：JSON 首层 \"type\": \"Object\"，为 QuarksLoader 可加载的 effect prefab"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Loaded by subEmitterDemo.js as a sub-emitter effect. Preview URL opens SubEmitterDemo, which loads this prefab.；官方预览 https://demo.quarks.art/vanilla.html#SubEmitterDemo",
+    "previewUrl": "https://demo.quarks.art/vanilla.html#SubEmitterDemo",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "vfx-js:glitch",
+    "projectId": "vfx-js",
+    "effectId": "glitch",
+    "name": "Block glitch",
+    "style": "other",
+    "sourcePath": "packages/effects/src/glitch.ts",
+    "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/effects/src/glitch.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "packages/effects/src/glitch.ts",
+        "lines": "1-5",
+        "note": "人工复核：文件头注明 glitch shader preset 移植；FRAG_GLITCH 从第 5 行起"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Class GlitchEffect; official demo page https://amagi.dev/vfx-js/effects/glitch/.；官方预览 https://amagi.dev/vfx-js/effects/glitch/",
+    "previewUrl": "https://amagi.dev/vfx-js/effects/glitch/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "vfx-js:particle-explode",
+    "projectId": "vfx-js",
+    "effectId": "particle-explode",
+    "name": "Particle burst explosion",
+    "style": "other",
+    "sourcePath": "packages/effects/src/particle-explode.ts",
+    "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/effects/src/particle-explode.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"particle-explode\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Class ParticleExplodeEffect; official demo page https://amagi.dev/vfx-js/effects/particle-explode/.；官方预览 https://amagi.dev/vfx-js/effects/particle-explode/",
+    "previewUrl": "https://amagi.dev/vfx-js/effects/particle-explode/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "vfx-js:holo",
+    "projectId": "vfx-js",
+    "effectId": "holo",
+    "name": "Holographic foil",
+    "style": "realistic",
+    "sourcePath": "packages/effects/src/holo.ts",
+    "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/effects/src/holo.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"holo\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Class HoloEffect; official demo page https://amagi.dev/vfx-js/effects/holo/.；官方预览 https://amagi.dev/vfx-js/effects/holo/",
+    "previewUrl": "https://amagi.dev/vfx-js/effects/holo/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "vfx-js:matrix",
+    "projectId": "vfx-js",
+    "effectId": "matrix",
+    "name": "Digital rain",
+    "style": "pixel",
+    "sourcePath": "packages/effects/src/matrix.ts",
+    "commit": "b0a966a4c4659e7d812b9e3993e124eff145fabd",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/effects/src/matrix.ts",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"matrix\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Class MatrixEffect; official demo page https://amagi.dev/vfx-js/effects/matrix/.；官方预览 https://amagi.dev/vfx-js/effects/matrix/",
+    "previewUrl": "https://amagi.dev/vfx-js/effects/matrix/",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "particle-editor:explosion",
+    "projectId": "particle-editor",
+    "effectId": "explosion",
+    "name": "Explosion",
+    "style": "realistic",
+    "sourcePath": "deploy/assets/config/explosion.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/explosion.json",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"explosion\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/explosion.json",
+        "lines": "30-32",
+        "note": "人工复核：frequency 0.008 / emitterLifetime 0.31 / maxParticles 1000"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": false,
+      "options": []
+    },
+    "notes": "catalog: Loads via the editor's #<id> hash deep link; legacy config format needs upgradeConfig().；官方预览 https://particle-emitter-editor.pixijs.io/#explosion",
+    "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "particle-editor:flame",
+    "projectId": "particle-editor",
+    "effectId": "flame",
+    "name": "Flame",
+    "style": "realistic",
+    "sourcePath": "deploy/assets/config/flame.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/flame.json",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"flame\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/flame.json",
+        "lines": "31-33",
+        "note": "人工复核：frequency 0.001 / emitterLifetime 0 / maxParticles 1000"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Loads via the editor's #<id> hash deep link; legacy config format needs upgradeConfig().；官方预览 https://particle-emitter-editor.pixijs.io/#flame",
+    "previewUrl": "https://particle-emitter-editor.pixijs.io/#flame",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "particle-editor:cartoonSmoke",
+    "projectId": "particle-editor",
+    "effectId": "cartoonSmoke",
+    "name": "Cartoon Smoke",
+    "style": "cartoon",
+    "sourcePath": "deploy/assets/config/cartoonSmoke.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/cartoonSmoke.json",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"cartoonSmoke\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/cartoonSmoke.json",
+        "lines": "31-33",
+        "note": "人工复核：frequency 0.001 / emitterLifetime 0.2 / maxParticles 100"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Loads via the editor's #<id> hash deep link; legacy config format needs upgradeConfig().；官方预览 https://particle-emitter-editor.pixijs.io/#cartoonSmoke",
+    "previewUrl": "https://particle-emitter-editor.pixijs.io/#cartoonSmoke",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "particle-editor:pixelTrail",
+    "projectId": "particle-editor",
+    "effectId": "pixelTrail",
+    "name": "Pixel Trail",
+    "style": "pixel",
+    "sourcePath": "deploy/assets/config/pixelTrail.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/pixelTrail.json",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"pixelTrail\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/pixelTrail.json",
+        "lines": "31-33",
+        "note": "人工复核：frequency 0.01 / emitterLifetime 0 / maxParticles 200"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Loads via the editor's #<id> hash deep link; legacy config format needs upgradeConfig().；官方预览 https://particle-emitter-editor.pixijs.io/#pixelTrail",
+    "previewUrl": "https://particle-emitter-editor.pixijs.io/#pixelTrail",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "particle-editor:trail",
+    "projectId": "particle-editor",
+    "effectId": "trail",
+    "name": "Trail",
+    "style": "other",
+    "sourcePath": "deploy/assets/config/trail.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/trail.json",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"trail\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "deploy/assets/config/trail.json",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Loads via the editor's #<id> hash deep link; legacy config format needs upgradeConfig().；官方预览 https://particle-emitter-editor.pixijs.io/#trail",
+    "previewUrl": "https://particle-emitter-editor.pixijs.io/#trail",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-skinner:skinner-particle",
+    "projectId": "keijiro-skinner",
+    "effectId": "skinner-particle",
+    "name": "Skinner Particle",
+    "style": "realistic",
+    "sourcePath": "Assets/Skinner/SkinnerParticle.cs",
+    "commit": "4f1b8656985d89c92f31d20e93ca1b1446c4640e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Skinner/SkinnerParticle.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"skinner-particle\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Assets/Skinner/SkinnerParticle.cs",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在（配套 Shader/ParticleKernels.shader 已读）"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Mesh-template particles emitted from the deformed vertices of an animated character; life/rotation/scale driven by vertex speed (speedLimit, drag, gravity, speedToLife). Requires a Skinner Model plus a particle template asset.；官方预览 http://68.media.tumblr.com/c4c573ccfcf50011cdff66e3c7106a69/tumblr_oiup1kbJCp1qio469o2_320.gif",
+    "previewUrl": "http://68.media.tumblr.com/c4c573ccfcf50011cdff66e3c7106a69/tumblr_oiup1kbJCp1qio469o2_320.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-skinner:skinner-trail",
+    "projectId": "keijiro-skinner",
+    "effectId": "skinner-trail",
+    "name": "Skinner Trail",
+    "style": "realistic",
+    "sourcePath": "Assets/Skinner/SkinnerTrail.cs",
+    "commit": "4f1b8656985d89c92f31d20e93ca1b1446c4640e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Skinner/SkinnerTrail.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"skinner-trail\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Assets/Skinner/SkinnerTrail.cs",
+        "lines": "1",
+        "note": "catalog 登记；配套 Shader/TrailKernels.shader 已读"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Trail lines drawn from skinned-mesh vertices with speed-dependent width and cutoff; line count/length fixed by a trail template asset. Portable concept but needs the same vertex-baking pipeline as the other Skinner renderers.；官方预览 http://68.media.tumblr.com/712809e81cda209c86e9744ca54ea3d9/tumblr_oir3z03Vaf1qio469o2_320.gif",
+    "previewUrl": "http://68.media.tumblr.com/712809e81cda209c86e9744ca54ea3d9/tumblr_oir3z03Vaf1qio469o2_320.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-skinner:skinner-glitch",
+    "projectId": "keijiro-skinner",
+    "effectId": "skinner-glitch",
+    "name": "Skinner Glitch",
+    "style": "other",
+    "sourcePath": "Assets/Skinner/SkinnerGlitch.cs",
+    "commit": "4f1b8656985d89c92f31d20e93ca1b1446c4640e",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Skinner/SkinnerGlitch.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"skinner-glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Assets/Skinner/SkinnerGlitch.cs",
+        "lines": "1",
+        "note": "catalog 登记；配套 Shader/GlitchKernels.shader 已读"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Draws a fixed 21,845 triangles between randomly chosen skinned-mesh vertices; edge/area thresholds pull long triangles out to preserve the character silhouette. Needs WebGL2 render-texture kernels plus skinned-vertex baking; Unity-only demo.；官方预览 http://68.media.tumblr.com/74a888fdc96661fee217808fa250e33e/tumblr_ohgpbnM7ce1qio469o2_320.gif",
+    "previewUrl": "http://68.media.tumblr.com/74a888fdc96661fee217808fa250e33e/tumblr_ohgpbnM7ce1qio469o2_320.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-kino:streak",
+    "projectId": "keijiro-kino",
+    "effectId": "streak",
+    "name": "Kino Streak",
+    "style": "realistic",
+    "sourcePath": "Packages/jp.keijiro.kino.post-processing/Runtime/Streak.cs",
+    "commit": "2e0dff770d98ff1c4df9290d865ef27395d2061c",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.kino.post-processing/Runtime/Streak.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"streak\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.kino.post-processing/Resources/Streak.shader",
+        "lines": "1-7",
+        "note": "人工复核：Shader Hidden/Kino/PostProcess/Streak + HDRP/URP shader library include"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Horizontally stretched bloom built from a 16-level image pyramid (threshold/prefilter, downsample, upsample, composite) - Resources/Streak.shader; HDRP custom post process injected before post-process.；官方预览 https://i.imgur.com/buCdMYm.gif",
+    "previewUrl": "https://i.imgur.com/buCdMYm.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-kino:glitch",
+    "projectId": "keijiro-kino",
+    "effectId": "glitch",
+    "name": "Kino Glitch",
+    "style": "other",
+    "sourcePath": "Packages/jp.keijiro.kino.post-processing/Runtime/Glitch.cs",
+    "commit": "2e0dff770d98ff1c4df9290d865ef27395d2061c",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.kino.post-processing/Runtime/Glitch.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.kino.post-processing/Resources/Glitch.shader",
+        "lines": "1-11",
+        "note": "人工复核：Shader Hidden/Kino/PostProcess/Glitch + #include Glitch.hlsl"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: One volume component bundling five video-glitch sub-effects (block, drift, jitter, jump, shake) in two shader passes (GLITCH_BASIC/GLITCH_BLOCK) in Resources/Glitch.hlsl; seeds/stride are randomised per 1/30 s in C#.；官方预览 https://i.imgur.com/bCLcgBi.gif",
+    "previewUrl": "https://i.imgur.com/bCLcgBi.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-kino:recolor",
+    "projectId": "keijiro-kino",
+    "effectId": "recolor",
+    "name": "Kino Recolor",
+    "style": "cartoon",
+    "sourcePath": "Packages/jp.keijiro.kino.post-processing/Runtime/Recolor.cs",
+    "commit": "2e0dff770d98ff1c4df9290d865ef27395d2061c",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.kino.post-processing/Runtime/Recolor.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"recolor\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.kino.post-processing/Resources/Recolor.shader",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: False-color effect: maps luminance through a gradient and adds depth/color/normal edge contours plus Bayer 2x2-8x8 dithering (Resources/Recolor.hlsl); the README still shows a duotone/outlined stylized look, hence cartoony tagging.；官方预览 https://i.imgur.com/uWiOrpDm.jpg",
+    "previewUrl": "https://i.imgur.com/uWiOrpDm.jpg",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-kino-glitch:analog-glitch",
+    "projectId": "keijiro-kino-glitch",
+    "effectId": "analog-glitch",
+    "name": "Analog Glitch",
+    "style": "other",
+    "sourcePath": "Assets/Kino/Glitch/AnalogGlitch.cs",
+    "commit": "e102950361c260aba8967d55f14212b5a70f4cce",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Kino/Glitch/AnalogGlitch.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"analog-glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Assets/Kino/Glitch/Shader/AnalogGlitch.shader",
+        "lines": "64",
+        "note": "人工复核：tex2D(_MainTex, frac(...)) 实现 scanline jitter/jump/shake"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Camera image effect combining four analogue-video artefacts (scan-line jitter, vertical jump, horizontal shake, RGB color drift) in one pass, AnalogGlitch.shader; simple UV maths that ports directly to a WebGL full-screen quad.；官方预览 http://33.media.tumblr.com/f1750d6553817e32b9a9716bd8d25f0e/tumblr_nqwxq8Kw8a1qio469o2_400.gif",
+    "previewUrl": "http://33.media.tumblr.com/f1750d6553817e32b9a9716bd8d25f0e/tumblr_nqwxq8Kw8a1qio469o2_400.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-kino-glitch:digital-glitch",
+    "projectId": "keijiro-kino-glitch",
+    "effectId": "digital-glitch",
+    "name": "Digital Glitch",
+    "style": "other",
+    "sourcePath": "Assets/Kino/Glitch/DigitalGlitch.cs",
+    "commit": "e102950361c260aba8967d55f14212b5a70f4cce",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Kino/Glitch/DigitalGlitch.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"digital-glitch\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Assets/Kino/Glitch/Shader/DigitalGlitch.shader",
+        "lines": "52",
+        "note": "人工复核：float4 source = tex2D(_MainTex, uv) 块位移"
+      }
+    ],
+    "standalonePlayable": true,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Digital block-damage glitch driven by a generated 64x32 point-filtered noise texture plus two buffered trash frames (captured every 13 and 73 frames); displacement/frame/color glitch weights computed in DigitalGlitch.shader.；官方预览 http://33.media.tumblr.com/b7cbce006a2772e920478964ce233b1c/tumblr_nqwxq8Kw8a1qio469o3_400.gif",
+    "previewUrl": "http://33.media.tumblr.com/b7cbce006a2772e920478964ce233b1c/tumblr_nqwxq8Kw8a1qio469o3_400.gif",
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-noise:simplex-noise-2d",
+    "projectId": "keijiro-noise",
+    "effectId": "simplex-noise-2d",
+    "name": "Simplex Noise 2D",
+    "style": "other",
+    "sourcePath": "Packages/jp.keijiro.noiseshader/Shader/SimplexNoise2D.hlsl",
+    "commit": "550100d4a74de1ba90eb1b8e90f25f9dbeec28d2",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.noiseshader/Shader/SimplexNoise2D.hlsl",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"simplex-noise-2d\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.noiseshader/Shader/SimplexNoise2D.hlsl",
+        "lines": "2-22",
+        "note": "人工复核：Ashima/stegu webgl-noise 2D simplex；include Common.hlsl"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: SimplexNoise(float2) plus SimplexNoiseGrad(float2) analytical derivative; 2D variant is the cheapest port for pixel/cartoon effects.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-noise:classic-perlin-noise-2d",
+    "projectId": "keijiro-noise",
+    "effectId": "classic-perlin-noise-2d",
+    "name": "Classic Perlin Noise 2D",
+    "style": "other",
+    "sourcePath": "Packages/jp.keijiro.noiseshader/Shader/ClassicNoise2D.hlsl",
+    "commit": "550100d4a74de1ba90eb1b8e90f25f9dbeec28d2",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.noiseshader/Shader/ClassicNoise2D.hlsl",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"classic-perlin-noise-2d\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      },
+      {
+        "kind": "static",
+        "path": "Packages/jp.keijiro.noiseshader/Shader/ClassicNoise2D.hlsl",
+        "lines": "1",
+        "note": "catalog 登记；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: ClassicNoise(float2) plus PeriodicNoise(float2, rep) from webgl-noise; useful base for smoke/fire/water UV distortion in the gallery.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-klak:brownian-motion",
+    "projectId": "keijiro-klak",
+    "effectId": "brownian-motion",
+    "name": "Brownian Motion",
+    "style": "other",
+    "sourcePath": "Assets/Klak/Motion/Runtime/BrownianMotion.cs",
+    "commit": "b38ec4dbc0c614fd6fba08c44ddef80783855c02",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Klak/Motion/Runtime/BrownianMotion.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"brownian-motion\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Fractal Perlin FBM applied to position/rotation through six independent time channels (frequency, amplitude, per-axis scale, fractal level); demoed in Assets/Samples/BrownianMotion.unity on teapots. The C# maths ports directly to JS/GLSL for drifting props, debris or floating ambient motion.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "keijiro-klak:constant-motion",
+    "projectId": "keijiro-klak",
+    "effectId": "constant-motion",
+    "name": "Constant Motion",
+    "style": "other",
+    "sourcePath": "Assets/Klak/Motion/Runtime/ConstantMotion.cs",
+    "commit": "b38ec4dbc0c614fd6fba08c44ddef80783855c02",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "catalog 登记的单个 effect（单入口示例/预设），未见独立子件模块入口，按 overall 处理；构成见 notes/tags",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Assets/Klak/Motion/Runtime/ConstantMotion.cs",
+        "lines": "1",
+        "note": "批量：catalog/references.json@3bdc81c 登记 effect \"constant-motion\"（名称/风格/预览均取自 catalog）；本会话 ls-tree 复核路径存在"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "catalog: Constant translation/rotation driver with axis/vector/random modes and local/world coordinate switch; demoed in Assets/Samples/ConstantMotion.unity. Simple enough to port directly as a gallery motion driver.；无官方逐效果预览",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "shader-particle-engine:explosion",
+    "projectId": "shader-particle-engine",
+    "effectId": "explosion",
+    "name": "SPE Explosion (5 emitters)",
+    "style": "realistic",
+    "sourcePath": "examples/explosion.html",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
+    "category": "overall",
+    "depth": "batch",
+    "reason": "单页示例组装 5 个 SPE.Emitter（shockwave/debris/fireball/mist/flash）成两组 emitter group，共用同一渲染循环入口，按 overall 处理",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/explosion.html",
+        "lines": "61",
+        "note": "人工复核：shockwave = new SPE.Emitter({...})"
+      },
+      {
+        "kind": "static",
+        "path": "examples/explosion.html",
+        "lines": "92",
+        "note": "人工复核：debris = new SPE.Emitter({...})"
+      },
+      {
+        "kind": "static",
+        "path": "examples/explosion.html",
+        "lines": "125",
+        "note": "人工复核：fireball = new SPE.Emitter({...})"
+      },
+      {
+        "kind": "static",
+        "path": "examples/explosion.html",
+        "lines": "146",
+        "note": "人工复核：mist = new SPE.Emitter({...})"
+      },
+      {
+        "kind": "static",
+        "path": "examples/explosion.html",
+        "lines": "165",
+        "note": "人工复核：flash = new SPE.Emitter({...})"
+      },
+      {
+        "kind": "static",
+        "path": "examples/explosion.html",
+        "lines": "178-179",
+        "note": "人工复核：group.addEmitter(fireball).addEmitter(flash)；shockwaveGroup.addEmitter(debris).addEmitter(mist)"
+      },
+      {
+        "kind": "runtime",
+        "path": "examples/explosion.html",
+        "lines": "1",
+        "command": "node work/tmp/refs-engines/runtime/serve.mjs <cloneDir> 8123 && node work/tmp/refs-engines/runtime/cdp-shot.mjs http://127.0.0.1:8123/examples/explosion.html <out.png> 3000 800 600",
+        "note": "实际运行：headless Chrome（CDP + SwiftShader WebGL）打开本仓库 examples/explosion.html，真实等待 3000ms 出帧并截图；PNG work/tmp/refs-engines/runtime/spe-explosion.png、1258x702、112,365 B，采样非黑像素 31.26%，document.title=\"SPE: Explosion\""
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 5,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "仓库自带 three.js r84 与纹理；本机未起服务器实跑（WebGL + Grunt 构建链）；本会话已实跑该示例（见 runtime 证据）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "shader-particle-engine:clouds",
+    "projectId": "shader-particle-engine",
+    "effectId": "clouds",
+    "name": "SPE Clouds",
+    "style": "realistic",
+    "sourcePath": "examples/clouds.html",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
+    "category": "overall",
+    "depth": "sample",
+    "reason": "单 emitter 云层粒子示例，单入口渲染",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/clouds.html",
+        "lines": "52",
+        "note": "人工复核：emitter = new SPE.Emitter({...})；83: particleGroup.addEmitter(emitter)"
+      },
+      {
+        "kind": "runtime",
+        "path": "examples/clouds.html",
+        "lines": "1",
+        "command": "node work/tmp/refs-engines/runtime/serve.mjs <cloneDir> 8123 && node work/tmp/refs-engines/runtime/cdp-shot.mjs http://127.0.0.1:8123/examples/clouds.html <out.png> 3000 800 600",
+        "note": "实际运行：headless Chrome（CDP + SwiftShader WebGL）打开本仓库 examples/clouds.html，真实等待 3000ms 出帧并截图；PNG work/tmp/refs-engines/runtime/spe-clouds.png、1258x702、10,788 B，采样非黑像素 100%，document.title=\"SPE: Clouds\""
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 1,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。；本会话已实跑该示例（见 runtime 证据）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "shader-particle-engine:multipleEmitters",
+    "projectId": "shader-particle-engine",
+    "effectId": "multipleEmitters",
+    "name": "SPE Multiple Emitters (120)",
+    "style": "other",
+    "sourcePath": "examples/multipleEmitters.html",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
+    "category": "overall",
+    "depth": "sample",
+    "reason": "单页启动 120 个 emitter 的压测/构图示例，单入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "examples/multipleEmitters.html",
+        "lines": "60-61",
+        "note": "人工复核：for(i<numEmitters=120){ emitter = new SPE.Emitter({...}) }"
+      },
+      {
+        "kind": "runtime",
+        "path": "examples/multipleEmitters.html",
+        "lines": "1",
+        "command": "node work/tmp/refs-engines/runtime/serve.mjs <cloneDir> 8123 && node work/tmp/refs-engines/runtime/cdp-shot.mjs http://127.0.0.1:8123/examples/multipleEmitters.html <out.png> 3000 800 600",
+        "note": "实际运行：headless Chrome（CDP + SwiftShader WebGL）打开本仓库 examples/multipleEmitters.html，真实等待 3000ms 出帧并截图；PNG work/tmp/refs-engines/runtime/spe-multi.png、1258x702、94,360 B，采样非黑像素 2.93%，document.title=\"SPE: Multiple Emitters\""
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "sim",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 120,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。；本会话已实跑该示例（见 runtime 证据）",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "thebookofshaders:11/lava-lamp",
+    "projectId": "thebookofshaders",
+    "effectId": "11/lava-lamp",
+    "name": "Lava Lamp (2D simplex noise)",
+    "style": "other",
+    "sourcePath": "11/lava-lamp.frag",
+    "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单 fragment shader 程序化图案（snoise + polar），单入口 main()，按 overall 处理",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "11/lava-lamp.frag",
+        "lines": "5-10",
+        "note": "人工复核：precision mediump float + u_resolution/u_mouse/u_time uniforms"
+      },
+      {
+        "kind": "static",
+        "path": "11/lava-lamp.frag",
+        "lines": "16",
+        "note": "人工复核：float snoise(vec2 v) 内联 noise 实现"
+      },
+      {
+        "kind": "static",
+        "path": "11/lava-lamp.frag",
+        "lines": "45-59",
+        "note": "人工复核：void main() + DF += snoise(...) 熔岩灯形变"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": true,
+      "options": []
+    },
+    "notes": "glslViewer/WebGL 宿主直接播放；许可 All rights reserved，只参考思路",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "thebookofshaders:12/metaballs",
+    "projectId": "thebookofshaders",
+    "effectId": "12/metaballs",
+    "name": "Metaballs",
+    "style": "other",
+    "sourcePath": "12/metaballs.frag",
+    "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单 fragment shader 的 2D metaball 场，单入口 main()",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "12/metaballs.frag",
+        "lines": "5-10",
+        "note": "人工复核：precision + u_resolution/u_mouse/u_time"
+      },
+      {
+        "kind": "static",
+        "path": "12/metaballs.frag",
+        "lines": "16",
+        "note": "人工复核：void main() 开始"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": true,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "thebookofshaders:13/clouds",
+    "projectId": "thebookofshaders",
+    "effectId": "13/clouds",
+    "name": "Clouds (fbm)",
+    "style": "realistic",
+    "sourcePath": "13/clouds.frag",
+    "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单 fragment shader 的 fbm 云层，单入口 main()",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "13/clouds.frag",
+        "lines": "5-10",
+        "note": "人工复核：precision + uniforms"
+      },
+      {
+        "kind": "static",
+        "path": "13/clouds.frag",
+        "lines": "39",
+        "note": "人工复核：float fbm(in vec2 _st)"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": true,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "3d-shaders:bloom",
+    "projectId": "3d-shaders",
+    "effectId": "bloom",
+    "name": "Bloom post-processing",
+    "style": "realistic",
+    "sourcePath": "demonstration/shaders/fragment/bloom.frag",
+    "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单后处理 fragment pass（colorTexture 输入），单入口 main()",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "demonstration/shaders/fragment/bloom.frag",
+        "lines": "6-14",
+        "note": "人工复核：#version 150 + uniform colorTexture/enabled + void main()"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "3d-shaders:ssao",
+    "projectId": "3d-shaders",
+    "effectId": "ssao",
+    "name": "SSAO",
+    "style": "realistic",
+    "sourcePath": "demonstration/shaders/fragment/ssao.frag",
+    "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单后处理 SSAO fragment pass（position/normal texture 输入），单入口 main()",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "demonstration/shaders/fragment/ssao.frag",
+        "lines": "6-17",
+        "note": "人工复核：#version 150 + lensProjection/samples[]/noise[]/positionTexture/normalTexture uniforms"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "3d-shaders:depth-of-field",
+    "projectId": "3d-shaders",
+    "effectId": "depth-of-field",
+    "name": "Depth of field",
+    "style": "realistic",
+    "sourcePath": "demonstration/shaders/fragment/depth-of-field.frag",
+    "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单后处理 DOF fragment pass，单入口 main()",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "demonstration/shaders/fragment/depth-of-field.frag",
+        "lines": "6-13",
+        "note": "人工复核：#version 150 + position/noise/focus/outOfFocus textures + mouseFocusPoint"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "awesome-unity-shader:rapid-blur",
+    "projectId": "awesome-unity-shader",
+    "effectId": "rapid-blur",
+    "name": "Rapid Gaussian Blur (Volume 15)",
+    "style": "other",
+    "sourcePath": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+    "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单个 Unity 屏幕后处理 shader（vert_BlurVertical/Horizontal 两 pass），单入口 OnRenderImage",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+        "lines": "1-7",
+        "note": "人工复核：Shader \"Learning Unity Shader/Lecture 15/RapidBlurEffect\" + Properties/_MainTex"
+      },
+      {
+        "kind": "static",
+        "path": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+        "lines": "44",
+        "note": "人工复核：#pragma vertex vert_BlurVertical"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "awesome-unity-shader:pixel-effect",
+    "projectId": "awesome-unity-shader",
+    "effectId": "pixel-effect",
+    "name": "Pixelate (Volume 11)",
+    "style": "pixel",
+    "sourcePath": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+    "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单个 Unity 屏幕后处理 shader（PixelateOperation），单入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+        "lines": "1-9",
+        "note": "人工复核：Shader \"浅墨Shader编程/Volume11/PixelEffect\" + _MainTex/_Params"
+      },
+      {
+        "kind": "static",
+        "path": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+        "lines": "72",
+        "note": "人工复核：//进行像素化操作的自定义函数PixelateOperation"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "awesome-unity-shader:motion-blur",
+    "projectId": "awesome-unity-shader",
+    "effectId": "motion-blur",
+    "name": "Radial Motion Blur (Volume 08)",
+    "style": "other",
+    "sourcePath": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+    "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单个 Unity 屏幕径向模糊后处理 shader，单入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+        "lines": "2-7",
+        "note": "人工复核：Shader \"浅墨Shader编程/Volume8/运动模糊特效标准版\" + Properties/_MainTex"
+      },
+      {
+        "kind": "static",
+        "path": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+        "lines": "101",
+        "note": "人工复核：color += tex2D(_MainTex, uv * scale + center) 径向采样"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "shaders:glow",
+    "projectId": "shaders",
+    "effectId": "glow",
+    "name": "Glow (compute-backed bloom)",
+    "style": "realistic",
+    "sourcePath": "packages/core/src/shaders/Glow/index.ts",
+    "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单 defineShader 组件（name Glow；bright-extract+blur 后合成），单入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/core/src/shaders/Glow/index.ts",
+        "lines": "10-11",
+        "note": "人工复核：export const componentDefinition = defineShader<ComponentProps>({ name: \"Glow\""
+      },
+      {
+        "kind": "static",
+        "path": "packages/core/src/shaders/Glow/index.ts",
+        "lines": "38",
+        "note": "人工复核：注释说明 compute-backed bloom 组合方式"
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 2,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "shaders:aurora",
+    "projectId": "shaders",
+    "effectId": "aurora",
+    "name": "Aurora",
+    "style": "other",
+    "sourcePath": "packages/core/src/shaders/Aurora/index.ts",
+    "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单 defineShader 组件（name Aurora，228 行 TS/GLSL 定义），单入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/core/src/shaders/Aurora/index.ts",
+        "lines": "50-51",
+        "note": "人工复核：componentDefinition: GpuShaderDefinition = defineShader({ name: \"Aurora\""
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": true,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  },
+  {
+    "id": "shaders:bokeh-blur",
+    "projectId": "shaders",
+    "effectId": "bokeh-blur",
+    "name": "BokehBlur",
+    "style": "realistic",
+    "sourcePath": "packages/core/src/shaders/BokehBlur/index.ts",
+    "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+    "category": "overall",
+    "depth": "source",
+    "reason": "单 defineShader 组件（name BokehBlur），单入口",
+    "evidence": [
+      {
+        "kind": "static",
+        "path": "packages/core/src/shaders/BokehBlur/index.ts",
+        "lines": "19-20",
+        "note": "人工复核：defineShader<ComponentProps>({ name: \"BokehBlur\""
+      }
+    ],
+    "standalonePlayable": false,
+    "subEffectCount": 0,
+    "arrangement": "none",
+    "subEffects": [],
+    "features": {
+      "form": "other",
+      "act": false,
+      "drawBack": false,
+      "drawPasses": 1,
+      "emitters": 0,
+      "additiveLight": null,
+      "actor": false,
+      "loop": null,
+      "options": []
+    },
+    "notes": "本会话独立核查登记（catalog 检查点为 blocked）；构成/限制见 features/reason。",
+    "previewUrl": null,
+    "canonicalEffectId": null
+  }
+]
