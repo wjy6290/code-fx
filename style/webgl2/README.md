@@ -129,6 +129,10 @@ inst = entries[1].create({ canvas, seed: 7 });
 `FxError`（如 `code = "shader-compile"`，message 含失败阶段与 label）；**不会销毁 canvas 上下文，也不会删除
 宿主事先创建的对象**。同 canvas 用正常参数可立即重新 `create()`（验证见 §7.2、§7.3）。
 
+`dispose()` 释放 Program 时会读取 native `CURRENT_PROGRAM`：**只有当前绑定正好是本实例持有的该 Program 时才先
+解绑再删除**（WebGL 对仍绑定的 Program 会延迟实际释放）；若当前绑定是宿主或其他实例的 Program，则保持其绑定、
+`isProgram` 与 `DELETE_STATUS` 不变。`dispose()` 幂等，dispose 后当前实例不再绑定任何 Program。
+
 上下文丢失恢复的内部行为：`preventDefault()` → 标记 lost → 恢复事件里**重新探测能力**（扩展在丢失后失效）
 → 重建 program/FBO/纹理/buffer → 继续按 `render(t)` 播放。宿主侧也可以选择「丢失即销毁重建」，
 两条路径都验证过（见 §8）。
@@ -263,32 +267,39 @@ node style/webgl2/serve.mjs               # 预览页（人工复核）
   与第 8 次 `linkProgram` 链接失败（base 已取得大部分资源），断言 `FxError(shader-compile)` + 失败阶段、
   失败前后 GPU 资源的 created/deleted/live 差值（Program/Shader/Buffer/VAO/Texture/Framebuffer/Query 全为 0）、
   宿主预先创建对象仍存活、上下文未丢失；还原注入后同 canvas `create/render/dispose×2` 回到宿主基线。
+- **Program 实际释放（native WebGL 状态）**：两项各渲染非空帧后，断言释放前 `CURRENT_PROGRAM` 正是实例 copy Program、
+  `DELETE_STATUS=false`；`dispose()` 后 `gl.isProgram(copyProgram)===false`、`CURRENT_PROGRAM===null`，重复 `dispose()`
+  结果相同且不抛错（测试侧不解绑，不替实现完成释放）；`Program create/delete` 计数配平、live Δ=0。
+- **宿主 Program 保留**：宿主创建并链接独立 Program，在特效渲染后绑定为当前，再释放特效；断言宿主 Program 仍是
+  `CURRENT_PROGRAM`、`isProgram=true`、`DELETE_STATUS=false`、`LINK_STATUS=true`，同时特效 copy Program 已实际释放。
 - 性能：见 §8 口径。
 - 跨渲染器容差（软件渲染可用时）：SwiftShader 与硬件 ANGLE 同批关键帧对比，忽略 alpha=0 像素，
   容差：平均绝对差 ≤ 3/255、p99 ≤ 24/255；起不来则记录 unverified + 原因。
 
 ### 7.3 结果与证据位置
 
-复验（2026-12-02，基线 `99bf2c8` + 本轮初始化失败清理修复；运行期间 `style/webgl2` 依赖摘要
-`a18b93a211a92364`，0 文件变化）：
+复验（2026-12-02，基线 `966ff4d` + 本轮 Program 实际释放修复；运行期间 `style/webgl2` 依赖摘要
+`69238ba8f41809a0`，0 文件变化）：
 
 | 项 | 结果 |
 |---|---|
-| `node style/webgl2/verify/run.mjs --port 9477 --evidence work/tmp/codex-reverify-webgl2-rework` | **PASS，exit 0：70 PASS / 0 FAIL / 0 UNVERIFIED**（原 66 项 + 4 项初始化失败回滚；含双特效、SwiftShader、预览页） |
+| `node style/webgl2/verify/run.mjs --evidence work/tmp/webgl2-program-disposal-rework` | **PASS，exit 0：74 PASS / 0 FAIL / 0 UNVERIFIED**（原 70 项 + 4 项 native Program 生命周期；含双特效、SwiftShader、预览页） |
 | 确定性 | 两项各 40 个时点：正序/倒序/随机跳转全部一致；3 个时点全像素逐字节相等；replay 40/40 一致；palette 10/10、seed 10/10 时点哈希不同 |
 | 透明空帧 | `t<0 / t=duration / t>duration / NaN / Infinity` 全部 RGBA 全 0、`render()=false` 不抛错 |
 | 伸缩 | 960×540 → 640×360 → 1280×720 → 800×540（非 16:9）→ 回 960×540，同 t 哈希恢复一致 |
 | 生命周期 | 同 canvas 连续 create/dispose 3 轮有效；dispose 幂等；dispose 后 render=false |
 | 上下文丢失/恢复 | 丢失期 render=false 不抛错；恢复后 `hdr=true`、`recovered=true`、同 t 哈希与丢失前完全一致；丢失后 dispose+create 抛 `FxError(webgl2-lost)`（契约允许路径） |
 | 降级 | 无 WebGL2 → `FxError(webgl2-unavailable)`；强制无 float color buffer → `hdr=false` 仍渲染；无 timer → `available=false, reason=ext-disjoint-timer-query-missing` |
-| **初始化失败回滚** | 第 6 次 compileShader 注入无效 GLSL → `FxError(shader-compile)`「particles (fs): shader 编译失败」，失败前已取得 program 2 / shader 6 / buffer 5 / VAO 3，失败后 live 差值全部 0；第 8 次 linkProgram 注入链接失败 → `FxError(shader-compile)`「fireball/bg: shader program 链接失败」，失败前已取得 program 8 / shader 16 / buffer 8 / VAO 5，失败后 live 差值全部 0；宿主 texture/buffer/framebuffer/VAO 全部存活、contextLost=false；还原注入后同 canvas create/render/dispose×2，帧非空（hash `52c44010`）且 live 回到宿主基线 |
+| 初始化失败回滚 | 第 6 次 compileShader 注入无效 GLSL → `FxError(shader-compile)`「particles (fs): shader 编译失败」，失败前已取得 program 2 / shader 6 / buffer 5 / VAO 3，失败后 live 差值全部 0；第 8 次 linkProgram 注入链接失败 → `FxError(shader-compile)`「fireball/bg: shader program 链接失败」，失败前已取得 program 8 / shader 16 / buffer 8 / VAO 5，失败后 live 差值全部 0；宿主 texture/buffer/framebuffer/VAO 全部存活、contextLost=false；还原注入后同 canvas create/render/dispose×2，帧非空（hash `52c44010`）且 live 回到宿主基线 |
+| **Program 实际释放** | 雷击（hash `52c44010`）/ 火球（hash `7d3c499f`）各渲染非空帧：释放前 `CURRENT_PROGRAM` 即实例 copy Program、`DELETE_STATUS=false`；`dispose()` 后 `isProgram(copyProgram)=false`、`CURRENT_PROGRAM=null`，重复 dispose 同且不抛错；Program create=8 / delete=8、liveΔ=0 |
+| **宿主 Program 保留** | 宿主 Program 在特效 dispose 后仍为 `CURRENT_PROGRAM`、`isProgram=true`、`DELETE_STATUS=false`、`LINK_STATUS=true`；特效 copy Program `isProgram=false`（两项均 PASS） |
 | 关键帧 | 硬件 8 张全 PASS（960×540，alpha=1），hash 与预览页冻结帧 4/4 一致 |
 | 跨渲染器 | SwiftShader vs ANGLE D3D11：8/8 帧 PASS；忽略 alpha=0 像素后 mean 0.037–0.986/255（阈值 ≤3）、p99 1–7/255（阈值 ≤24） |
 | 控制台 | 0 console error / 0 uncaught exception（负向测试预期错误已单独归类） |
 
-产物（gitignored，可再生）：本轮 `work/tmp/codex-reverify-webgl2-rework/report.md`（完整环境/逐项结果/资源计数）、
+产物（gitignored，可再生）：本轮 `work/tmp/webgl2-program-disposal-rework/report.md`（完整环境/逐项结果/native Program 状态）、
 `report.json`、`perf.json`、`shots/hardware/*.png`（8 张）、`shots/swiftshader/*.png`（8 张）、`shots/preview/*.png`；
-预览页回归证据另见 `work/tmp/fx-webgl2/preview-check/`（83/83 PASS）。
+上轮回归证据另见 `work/tmp/codex-reverify-webgl2-rework/`，预览页证据 `work/tmp/fx-webgl2/preview-check/`（83/83 PASS）。
 
 关键帧时间与证据（960×540）：
 
@@ -326,15 +337,15 @@ node style/webgl2/serve.mjs               # 预览页（人工复核）
 
 | 特效 | seed / palette | CPU 提交 tight median/p95 | rAF CPU median/p95 | rAF 间隔 median/p95 | GPU timer median/p95 | 有效/总样本 | disjoint |
 |---|---|---|---|---|---|---|---|
-| lightning-strike | 5 / storm | **0.1 / 0.2 ms**（300/300） | 0.2 / 0.4 ms（180/180） | 7.6 / 8.2 ms（≈131.6fps） | **0.224 / 0.244 ms** | 240 / 398 | 0 |
-| fireball-throw | 7 / inferno | **0.1 / 0.2 ms**（300/300） | 0.2 / 0.3 ms（180/180） | 7.7 / 8.2 ms（≈129.9fps） | **0.482 / 1.139 ms** | 240 / 398 | 0 |
+| lightning-strike | 5 / storm | **0.1 / 0.2 ms**（300/300） | 0.2 / 0.4 ms（180/180） | 6.9 / 7.0 ms（≈144.9fps） | **0.222 / 0.540 ms** | 240 / 398 | 0 |
+| fireball-throw | 7 / inferno | **0.0 / 0.1 ms**（300/300） | 0.2 / 0.3 ms（180/180） | 6.9 / 7.0 ms（≈144.9fps） | **0.186 / 0.624 ms** | 240 / 398 | 0 |
 
 > 一次完整 run 的数字（同一机器多次 run 中位数/p95 会有小幅波动，量级稳定；完整字段见 report.md/perf.json）。
 
 说明：
 - GPU 有效样本 240/398 是引擎滑动窗口上限（≤240）所致，非丢样；总样本为 query 发起数，disjoint 0。
-- rAF 间隔 ≈7.6–7.7ms（≈130fps）是 headless 无 vsync 的合成节拍（同机不同 run 会随系统负载在 6.9–7.7ms 波动），
-  不代表真实屏显帧率；真实浏览器 60Hz 下 CPU/GPU 余量约两个数量级。
+- rAF 间隔 ≈6.9–7.7ms 是 headless 无 vsync 的合成节拍（同机不同 run 会随系统负载波动），不代表真实屏显帧率；
+  真实浏览器 60Hz 下 CPU/GPU 余量约两个数量级。
 - GPU p95 高于 median 主要来自前段 shader/驱动暖机与偶发调度尖峰；CPU 提交为纯 JS 成本（特效编排 + 实例数据上传）。
 - 无 timer query 的设备只报 CPU/rAF（`available:false + reason`），不伪造 GPU 数值。
 
