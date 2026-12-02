@@ -1,0 +1,21 @@
+{
+ "projects": {
+  "pixelbolt": {
+   "code": "no-published-animation-asset",
+   "detail": "Pixelbolt 的 76 个目录条目中，49 个在固定版本仓库 showcase/ 下确有可再分发的演示 GIF，已转换为本地离线帧条；其余 27 个条目只对应 examples/*.fx.json recipe，而固定版本 checkout 的 showcase 构建脚本只产出 fluid/powder/bodies/crystals/waves 六类 GIF，没有任何 fx 类 GIF，也没有随仓库发布成品帧。recipe 需要 Pixelbolt 编译器（src/，独立 npm 包）才能烘焙；许可证 MIT 但本轮不复制其编译器，因此保留官方/来源索引。",
+   "evidence": "catalog/references.json#projects[pixelbolt].notAdoptedReasons.adapt；固定版本 d0c6c810c60f096e781593a2367b703e79162a01 的 showcase 目录清单与 examples/*.fx.json；证据 work/tmp/media-coverage/mapping.md（未匹配 27 条逐项列出）"
+  }
+ },
+ "entries": {
+  "beanfx:meteor_rite": {
+   "code": "interactive-demo-runtime-only",
+   "detail": "固定版本包含 docs/demo/meteor_rite.json 与 color/light sheets，docs/beanfx.js 提供按 dt 步进的 canvas 2D 运行时，官方站点可直接播放；但该 demo 为交互式 ES module 页面，本轮没有为它加入确定性的逐帧离线烘焙适配，故保留官方预览链接（同来源其余 3 条 README GIF 与 SpriteFX/Canvas Confetti 等已离线）。这是剩余可接入项，不是许可或素材缺失。",
+   "evidence": "catalog/references.json#projects[beanfx]；固定版本 b5b98c6255dcc04c361815e1b6b5070bd44500e5 的 docs/demo/meteor_rite.json、docs/demo/meteor_rite_color.png、docs/demo/meteor_rite_light.png、docs/beanfx.js"
+  },
+  "beanfx:sigil_thunder_strike": {
+   "code": "missing-referenced-cast-sheet",
+   "detail": "固定版本包含 docs/demo/sigil_thunder_strike.json 与 color/light sheets，官方站点可播放；catalog 记录该 recipe 的 parts.cast 引用的 cast sheet 未随 docs/demo 提供，且 docs runtime 是交互式 ES module，本轮未做确定性逐帧离线烘焙，于是保留官方预览链接。这是剩余可接入项，需补齐缺失 sheet 或改用官方站点输入。",
+   "evidence": "catalog/references.json#projects[beanfx].effects[sigil_thunder_strike].notes；固定版本 b5b98c6255dcc04c361815e1b6b5070bd44500e5 的 docs/demo/sigil_thunder_strike.json 与 docs/ 目录清单"
+  }
+ }
+}
