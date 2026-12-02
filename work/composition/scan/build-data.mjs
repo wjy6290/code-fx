@@ -135,8 +135,8 @@ const portable = (value) => {
   // …/code-fx prefix first (generic, so a different checkout path normalizes identically), then the exact local
   // prefixes with a boundary so a shorter prefix can never eat a longer sibling path (…/code-fx vs …/code-fx-worktrees).
   let out = value
-    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx-worktrees[\\/][^\\/"'\s]+/g, "<WT>")
-    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx(?=[\\/"'\s]|$)/g, "<MAIN_WT>");
+    .replace(/[A-Za-z]:[\\/][^"']*?[\\/]code-fx-worktrees[\\/][^\\/"'\s]+/g, "<WT>")
+    .replace(/[A-Za-z]:[\\/][^"']*?[\\/]code-fx(?=[\\/"'\s]|$)/g, "<MAIN_WT>");
   for (const [prefix, token] of [
     [WT, "<WT>"],
     [WT.replaceAll("\\", "/"), "<WT>"],
