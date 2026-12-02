@@ -87,6 +87,10 @@ inst.dispose();      // 释放全部 GL 资源与监听器；可重复调用
 - `dispose()`：删除自己创建的 program / buffer / texture / framebuffer / VAO 与事件监听器；**不销毁
   canvas 上下文**（宿主可能复用同一 canvas 创建下一个实例）。dispose 后 `render` 返回 `false`，不 throw。
   可重复调用；`dispose()` 之后同一 canvas 立刻再 `create()` 必须可用（验证项）。
+- **初始化失败语义**：`create()` 内部（如 shader 编译/链接、render target 分配）失败时，必须按获取顺序**回滚
+  本次创建已经取得的全部 GL 资源与监听器**，并保留最初的 `FxError`（code 分类与失败阶段/label 可定位）；
+  **不得销毁 canvas 上下文，也不得删除宿主在创建前已持有的 GL 对象**。宿主修正参数后可在同一 canvas 重新
+  `create()`（验证项：故障注入 + 资源计数，见 §8）。
 
 ## 4. 调试 / 验证扩展（宿主可忽略，verify/与 preview/ 使用）
 
