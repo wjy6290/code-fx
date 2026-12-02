@@ -6,18 +6,26 @@
 //   node tools/fetch-references.mjs --only pixelfx jeff-fx-forge
 //   node tools/fetch-references.mjs --category pixel
 //   node tools/fetch-references.mjs --all --depth 1
+//   node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out work/reference
 //   node tools/fetch-references.mjs --only pixi --proxy http://127.0.0.1:11047   # flaky network
 //
-// Shallow clones by default; re-run with --update to `git pull --ff-only` existing checkouts.
+// Default: shallow clone (depth 1) of the default branch. Existing checkouts are verified
+// (origin URL + HEAD) but never modified unless --update or --pinned asks for it.
+// --pinned reads the locked commit SHA per project from catalog/references.json and checks
+// that exact commit out (shallow SHA fetch), so every checkout is bit-for-bit reproducible.
+//
+// Local changes in an existing checkout are preserved: --pinned stashes them before switching
+// commits and re-applies the stash afterwards (the stash is kept if re-applying conflicts).
 
-import { existsSync, mkdirSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "work", "reference");
+const DEFAULT_OUT = join(ROOT, "work", "reference");
+const DEFAULT_CATALOG = join(ROOT, "catalog", "references.json");
 
 /** Curated in docs/07: key -> { repo, category, license, note } */
 export const REFS = {
@@ -30,7 +38,7 @@ export const REFS = {
   beanfx:             { repo: "baenv/beanfx",                        category: "pixel", license: "MIT",        note: "AI 生成像素 VFX 的插件管线" },
   "pixelbolt":        { repo: "skulitom/Pixelbolt",                  category: "pixel", license: "MIT",        note: "JSON recipe → PNG/APNG/图集" },
   "sprite-glow":      { repo: "elringus/sprite-glow",                category: "pixel", license: "MIT",        note: "HDR outline 精灵发光（Unity）" },
-  "pixelforge-ai":    { repo: "Suturobery/pixelforge-ai",                category: "pixel", license: "AGPL-3.0",   note: "本地像素工作室 + 244 个 pixelfx 特效（只参考思路）" },
+  "pixelforge-ai":    { repo: "Suturobery/pixelforge-ai",            category: "pixel", license: "AGPL-3.0",   note: "本地像素工作室 + 244 个 pixelfx 特效（只参考思路）" },
   "pixel-water-demo": { repo: "winkidney/pixel-art-water-vfx-demo",  category: "pixel", license: "-",          note: "Godot 4 像素水特效 demo" },
 
   // ---- 2D cartoon / particles (web)
@@ -50,20 +58,21 @@ export const REFS = {
   postprocessing:     { repo: "pmndrs/postprocessing",               category: "3d",    license: "Zlib",       note: "three.js 后处理（Bloom/色调映射）" },
   regl:               { repo: "regl-project/regl",                   category: "3d",    license: "MIT",        note: "函数式 WebGL" },
   ogl:                { repo: "oframe/ogl",                          category: "3d",    license: "-",          note: "极简 WebGL 库" },
-  "rive-react":       { repo: "rive-app/rive-react",                   category: "anim",  license: "MIT",        note: "Rive 的 React/Web 运行时" },
   "three-nebula":     { repo: "creativelifeform/three-nebula",       category: "3d",    license: "MIT",        note: "three.js 粒子系统" },
   "three-quarks":     { repo: "Alchemist0823/three.quarks",          category: "3d",    license: "MIT",        note: "three.js VFX/粒子引擎" },
   "vfx-js":           { repo: "fand/vfx-js",                         category: "3d",    license: "MIT",        note: "WebGL 特效封装" },
+  "shader-particle-engine": { repo: "squarefeet/ShaderParticleEngine", category: "3d",  license: "MIT",        note: "GLSL 粒子引擎" },
 
   // ---- editors / toolchain
   effekseer:          { repo: "effekseer/Effekseer",                 category: "tools", license: "MIT",        note: "粒子编辑器 + 多引擎运行时" },
-  "particle-editor":  { repo: "pixijs-userland/particle-emitter-editor",  category: "tools", license: "MIT",        note: "PIXI 粒子编辑器" },
-  "phaser-particle-editor": { repo: "koreezgames/phaser3-particle-editor", category: "tools", license: "MIT",      note: "Phaser 粒子编辑器" },
+  "particle-editor":  { repo: "pixijs-userland/particle-emitter-editor",  category: "tools", license: "MIT",   note: "PIXI 粒子编辑器" },
+  "phaser-particle-editor": { repo: "koreezgames/phaser3-particle-editor", category: "tools", license: "MIT",  note: "Phaser 粒子编辑器" },
 
   // ---- cartoon character / UI animation pipeline
   lottie:             { repo: "airbnb/lottie-web",                   category: "anim",  license: "MIT",        note: "AE → JSON → 运行时" },
   spine:              { repo: "EsotericSoftware/spine-runtimes",     category: "anim",  license: "-",          note: "2D 骨骼动画运行时" },
   rive:               { repo: "rive-app/rive-flutter",               category: "anim",  license: "MIT",        note: "Rive 运行时（矢量交互动画）" },
+  "rive-react":       { repo: "rive-app/rive-react",                 category: "anim",  license: "MIT",        note: "Rive 的 React/Web 运行时" },
 
   // ---- learning / collections / Unity GPU VFX
   "thebookofshaders": { repo: "patriciogonzalezvivo/thebookofshaders", category: "learn", license: "-",      note: "着色器入门" },
@@ -73,25 +82,48 @@ export const REFS = {
   "keijiro-kino":     { repo: "keijiro/Kino",                        category: "learn", license: "MIT",        note: "Unity 后处理特效集" },
   "keijiro-noise":    { repo: "keijiro/NoiseShader",                 category: "learn", license: "MIT",        note: "噪声着色器库" },
   "keijiro-kino-glitch": { repo: "keijiro/KinoGlitch",               category: "learn", license: "MIT",        note: "Unity 故障风特效" },
+  "keijiro-klak":     { repo: "keijiro/Klak",                        category: "learn", license: "MIT",        note: "Unity 创意编程库（GPU 粒子/驱动）" },
   shaders:            { repo: "shader-effects-inc/shaders",          category: "learn", license: "MIT",        note: "面向 agent 的 shader 集合（相关性待评估）" },
   "awesome-unity-shader": { repo: "QianMo/Awesome-Unity-Shader",     category: "learn", license: "-",          note: "Unity shader 合集" },
   "the-forge":        { repo: "ConfettiFX/The-Forge",                category: "learn", license: "Apache-2.0", note: "跨平台渲染框架" },
 };
 
 const args = process.argv.slice(2);
-const opt = { depth: "1", update: false, proxy: null, out: OUT, list: false, all: false, only: [], categories: [] };
+const opt = {
+  depth: "1",
+  update: false,
+  proxy: null,
+  out: DEFAULT_OUT,
+  list: false,
+  all: false,
+  only: [],
+  categories: [],
+  pinned: false,
+  catalog: DEFAULT_CATALOG,
+};
+const fail = (msg) => { console.error("[refs] " + msg); process.exit(2); };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === "--list") opt.list = true;
   else if (a === "--all") opt.all = true;
-  else if (a === "--depth") opt.depth = args[++i];
+  else if (a === "--depth") { const v = args[++i]; if (!v || v.startsWith("-")) fail("--depth needs a number"); opt.depth = v; }
   else if (a === "--update") opt.update = true;
-  else if (a === "--proxy") opt.proxy = args[++i];
-  else if (a === "--out") opt.out = join(process.cwd(), args[++i]);
+  else if (a === "--proxy") { const v = args[++i]; if (!v) fail("--proxy needs a URL"); opt.proxy = v; }
+  // path.resolve keeps Windows absolute paths (C:\...), paths containing spaces and
+  // relative paths (resolved against the current working directory) working uniformly.
+  else if (a === "--out") { const v = args[++i]; if (!v) fail("--out needs a directory"); opt.out = resolve(process.cwd(), v); }
+  else if (a === "--pinned") opt.pinned = true;
+  else if (a === "--catalog") { const v = args[++i]; if (!v) fail("--catalog needs a JSON file"); opt.catalog = resolve(process.cwd(), v); }
   else if (a === "--only") while (args[i + 1] && !args[i + 1].startsWith("-")) opt.only.push(args[++i]);
   else if (a === "--category") while (args[i + 1] && !args[i + 1].startsWith("-")) opt.categories.push(args[++i]);
   else if (a === "-h" || a === "--help") {
-    console.log("usage: node tools/fetch-references.mjs [--list] [--all] [--only key...] [--category pixel|2d|3d|tools|anim|learn] [--depth 1] [--update] [--proxy URL] [--out DIR]");
+    console.log([
+      "usage: node tools/fetch-references.mjs [--list] [--all] [--only key...] [--category pixel|2d|3d|tools|anim|learn]",
+      "                                     [--depth 1] [--update] [--pinned [--catalog FILE]] [--out DIR] [--proxy URL]",
+      "",
+      "  --pinned   read each project's locked commit from catalog/references.json (default) and check out that exact SHA",
+      "  --out DIR  clone destination; absolute paths, paths with spaces and relative paths all work (resolved via path.resolve)",
+    ].join("\n"));
     process.exit(0);
   } else { console.error("unknown option " + a); process.exit(2); }
 }
@@ -101,10 +133,23 @@ if (opt.list) {
   for (const [key, r] of Object.entries(REFS)) (byCat[r.category] ??= []).push({ key, ...r });
   for (const [cat, list] of Object.entries(byCat)) {
     console.log(`\n# ${cat}`);
-    for (const r of list) console.log(`  ${r.key.padEnd(22)} ${r.repo.padEnd(48)} ${r.license.padEnd(12)} ${r.note}`);
+    for (const r of list) console.log(`  ${r.key.padEnd(24)} ${r.repo.padEnd(48)} ${r.license.padEnd(12)} ${r.note}`);
   }
-  console.log(`\n${Object.keys(REFS).length} references. clone target: ${relative(ROOT, opt.out)}/`);
+  console.log(`\n${Object.keys(REFS).length} references. clone target: ${opt.out}/`);
   process.exit(0);
+}
+
+// ---- pinned commits: project id -> full 40-hex SHA, read from the committed catalog ----
+let pinnedById = new Map();
+if (opt.pinned) {
+  if (!existsSync(opt.catalog)) fail(`--pinned needs a catalog file, not found: ${opt.catalog}`);
+  let catalog;
+  try { catalog = JSON.parse(readFileSync(opt.catalog, "utf8")); }
+  catch (e) { fail(`cannot parse catalog ${opt.catalog}: ${e.message}`); }
+  const projects = Array.isArray(catalog.projects) ? catalog.projects : [];
+  if (!projects.length) fail(`catalog has no projects array: ${opt.catalog}`);
+  pinnedById = new Map(projects.map((p) => [p.id, p.commit ?? null]));
+  console.log(`[refs] pinned mode: ${opt.catalog} (${projects.length} projects)`);
 }
 
 let keys = opt.all ? Object.keys(REFS)
@@ -115,28 +160,133 @@ const unknown = keys.filter((k) => !REFS[k]);
 if (unknown.length) { console.error("unknown reference key(s): " + unknown.join(", ")); process.exit(2); }
 
 mkdirSync(opt.out, { recursive: true });
-const gitArgs = (extra) => (opt.proxy ? ["-c", "http.proxy=" + opt.proxy, ...extra] : extra);
 
+// ---- git helpers ----------------------------------------------------------------------
+const config = () => (opt.proxy ? ["-c", "http.proxy=" + opt.proxy] : []);
+const git = (extra, opts = {}) => spawnSync("git", [...config(), ...extra], { encoding: "utf8", ...opts });
+const gitIn = (dir, extra, opts = {}) => git(["-C", dir, ...extra], opts);
+const headSha = (dir) => {
+  const r = gitIn(dir, ["rev-parse", "HEAD"]);
+  return r.status === 0 ? r.stdout.trim() : null;
+};
+const originUrl = (dir) => {
+  const r = gitIn(dir, ["remote", "get-url", "origin"]);
+  return r.status === 0 ? r.stdout.trim() : null;
+};
+const normalizeRepo = (url) => (url || "")
+  .trim().toLowerCase()
+  .replace(/^git@github\.com:/, "https://github.com/")
+  .replace(/\.git$/, "")
+  .replace(/\/+$/, "");
+const isDirty = (dir) => {
+  const r = gitIn(dir, ["status", "--porcelain"]);
+  return r.status === 0 && r.stdout.trim().length > 0;
+};
+
+/** Check out an exact commit in an existing checkout, preserving local changes via stash. */
+function pinExisting(dir, sha) {
+  const head = headSha(dir);
+  if (head === sha) {
+    console.log(`[refs] pinned ${dir} @ ${sha}${isDirty(dir) ? " (local changes kept)" : ""}`);
+    return true;
+  }
+  const dirty = isDirty(dir);
+  let stashed = false;
+  if (dirty) {
+    const s = gitIn(dir, ["stash", "push", "--include-untracked", "-m", `fetch-references: preserve local changes before pin ${sha}`]);
+    if (s.status !== 0) {
+      console.error(`[refs] cannot stash local changes in ${dir}; left untouched`);
+      return false;
+    }
+    stashed = true;
+    console.log(`[refs] local changes in ${dir} stashed before switching commit`);
+  }
+  let ok = true;
+  let f = gitIn(dir, ["fetch", "--depth", "1", "origin", sha]);
+  if (f.status !== 0) f = gitIn(dir, ["fetch", "--depth", "1", "origin"]);
+  if (f.status !== 0) { console.error(`[refs] cannot fetch pinned commit ${sha} in ${dir}: ${(f.stderr || "").trim()}`); ok = false; }
+  const c = ok ? gitIn(dir, ["checkout", "--detach", "-q", sha]) : { status: 1, stderr: "skipped" };
+  if (c.status !== 0) { console.error(`[refs] cannot check out ${sha} in ${dir}: ${(c.stderr || "").trim()}`); ok = false; }
+  if (stashed) {
+    const a = gitIn(dir, ["stash", "apply"]);
+    if (a.status === 0) gitIn(dir, ["stash", "drop"]);
+    else {
+      console.error(`[refs] local changes kept in a stash but could not be re-applied: run "git -C ${dir} stash list" / "stash apply"`);
+      ok = false;
+    }
+  }
+  if (ok) console.log(`[refs] pinned ${dir} @ ${headSha(dir)}`);
+  return ok;
+}
+
+/** Fresh shallow checkout that contains exactly one commit (the pinned SHA). */
+function clonePinned(dir, repoUrl, sha) {
+  mkdirSync(dir, { recursive: true });
+  const steps = [
+    ["init", "-q", dir],
+    ["-C", dir, "remote", "add", "origin", repoUrl],
+    ["-C", dir, "fetch", "--depth", "1", "origin", sha],
+    ["-C", dir, "checkout", "--detach", "-q", "FETCH_HEAD"],
+  ];
+  for (const s of steps) {
+    const r = git(s, { stdio: "pipe" });
+    if (r.status !== 0) {
+      console.error(`[refs] pinned clone failed at "git ${s.join(" ")}": ${(r.stderr || "").toString().trim()}`);
+      // Only remove a directory we created and that has no checkout yet.
+      try { if (!headSha(dir)) rmSync(dir, { recursive: true, force: true }); } catch { /* keep dir */ }
+      return false;
+    }
+  }
+  const got = headSha(dir);
+  if (got !== sha) { console.error(`[refs] pinned clone of ${repoUrl} ended at ${got}, expected ${sha}`); return false; }
+  console.log(`[refs] pinned clone ${repoUrl} -> ${dir} @ ${sha}`);
+  return true;
+}
+
+// ---- main loop ------------------------------------------------------------------------
 let failed = 0;
+let pinned = 0;
+let fallback = 0;
 for (const key of keys) {
   const { repo } = REFS[key];
+  const repoUrl = `https://github.com/${repo}.git`;
   const dir = join(opt.out, key);
-  if (existsSync(dir)) {
+  const wanted = opt.pinned ? pinnedById.get(key) ?? null : null;
+  if (opt.pinned && !wanted) {
+    console.error(`[refs] no pinned commit for ${key} in ${opt.catalog}; falling back to default branch`);
+    fallback++;
+  }
+  const exists = existsSync(dir);
+  if (exists) {
+    const url = originUrl(dir);
+    if (!url) { console.error(`[refs] ${dir} exists but is not a git checkout; remove it and retry`); failed++; continue; }
+    if (normalizeRepo(url) !== normalizeRepo(repoUrl)) {
+      console.error(`[refs] remote mismatch for ${key}: ${url} != ${repoUrl}; not touching it`);
+      failed++;
+      continue;
+    }
+    if (wanted) { if (!pinExisting(dir, wanted)) failed++; else pinned++; continue; }
+    const head = headSha(dir);
     if (opt.update) {
-      const r = spawnSync("git", ["-C", dir, "pull", "--ff-only"], { stdio: "inherit" });
+      const r = gitIn(dir, ["pull", "--ff-only"], { stdio: "inherit" });
       console.log(`[refs] updated ${key}` + (r.status ? " (pull failed)" : ""));
       if (r.status) failed++;
     } else {
-      console.log(`[refs] exists, skipped: ${relative(ROOT, dir)}  (use --update to pull)`);
+      console.log(`[refs] exists, skipped: ${dir} @ ${head ?? "unknown"}  (use --update to pull, --pinned to lock)`);
     }
     continue;
   }
-  console.log(`[refs] cloning ${repo} -> ${relative(ROOT, dir)}`);
-  const r = spawnSync("git", gitArgs(["clone", "--depth", opt.depth, `https://github.com/${repo}.git`, dir]), { stdio: "inherit" });
+  if (wanted) {
+    if (clonePinned(dir, repoUrl, wanted)) pinned++;
+    else failed++;
+    continue;
+  }
+  console.log(`[refs] cloning ${repo} -> ${dir}`);
+  const r = spawnSync("git", [...config(), "clone", "--depth", opt.depth, repoUrl, dir], { stdio: "inherit" });
   if (r.status) {
     failed++;
     console.error(`[refs] FAILED ${repo}` + (opt.proxy ? "" : "  — network flaky? retry with: --proxy http://127.0.0.1:11047"));
   }
 }
-console.log(`\n[refs] done: ${keys.length - failed}/${keys.length} ok -> ${relative(ROOT, opt.out)}/`);
-process.exit(failed ? 1 : 0);
+console.log(`\n[refs] done: ${keys.length - failed}/${keys.length} ok${opt.pinned ? `, ${pinned} pinned, ${fallback} unpinned` : ""} -> ${opt.out}/`);
+process.exit(failed || fallback ? 1 : 0);
