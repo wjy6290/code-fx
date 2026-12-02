@@ -1,13 +1,15 @@
 # 07 · 代码特效参考项目清单与特效目录
 
 > 用途：给「像素 / 卡通 / 写实」三条风格线提供开源参考，并交付一份可复现、可校验的**项目 + 特效目录**。
-> 数据：GitHub REST API 实测（星数，2026-12-02）；仓库核查以**官方仓库浅拉检出**为准（本机 GitHub API 匿名额度耗尽时，
+> 数据：GitHub REST API 实测（星数，2026-12-02）；仓库核查以**官方仓库检出**为准（本机 GitHub API 匿名额度耗尽时，
 > 以 git 检出 + LICENSE/NOTICE/registry 文件作为证据，见 §8）。星数会随时间变化；许可以仓库内 LICENSE 正文为准。
 >
-> 本文对应提交产物：`tools/fetch-references.mjs`（取源）、`catalog/references.json`（目录）、本文档。
-> 参考项目源码**不入库**：完整检出放在 `work/reference/`（已 gitignore），用工具按 `catalog/references.json`
-> 锁定的 commit 复现。**46 个不同参考仓库**（含上游 `patch-gg/pixelfx`，其余 45 个为外部参考）+
-> **1 个自研项目 `code-fx`** = 目录内 **47 个项目条目**。
+> 本文对应提交产物：`tools/fetch-references.mjs`（取源）、`tools/verify-reference-catalog.mjs`（目录与样本校验）、
+> `catalog/references.json`（目录）、本文档。参考项目源码**不入库**：
+> **45 个外部参考检出集中在主仓库 `work/reference/`**（gitignored，本机绝对路径见 §13），
+> **Pixelfx 上游单独放在 `references/pixelfx/`**；用 `--pinned` 按目录锁定的 commit 复现。
+> 目录共 **46 个参考仓库**（外部 45 + 上游 pixelfx）+ **1 个自研项目 `code-fx`** = **47 个项目条目**。
+> 本轮已把此前散落在独立 worktree 的检出安全复制到主仓库共享目录，并恢复 `pixel-water-demo`（稀疏检出，11 条路径齐全）。
 >
 > 去重口径：以本文各表的 GitHub 仓库 URL 去重；`Ttanasart-pt/Pixel-Composer` 在 §1 与 §4 各出现一次，
 > 工具与目录都只保留一个项目条目（`pixel-composer`）。`code-fx` 自研项目单列，工具 `REFS` 不含它。
@@ -19,7 +21,7 @@
 | [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) | 10,357 | MIT | **我们的上游**：244 个代码特效 + 2.6k 行内核 + 工具链（联系表/check/精灵表） |
 | [Ttanasart-pt/Pixel-Composer](https://github.com/Ttanasart-pt/Pixel-Composer) | 1,463 | MIT | Node 版像素 VFX 编辑器：节点式编辑、导出——未来做「特效工作台」的参考形态 |
 | [jeffstudio-dev/Jeff-FX-forge](https://github.com/jeffstudio-dev/Jeff-FX-forge) | 103 | MIT | **武侠风 31 个纯 JS 像素战斗特效**，气质最接近「万剑归宗」方向，可对照招式编排 |
-| [888wing/pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) | 7 | NOASSERTION→MIT（正文核实） | 138 个像素 VFX：64 游戏特效 + 28 原创终极技 + 10 范围法术（分类/规模参考） |
+| [888wing/pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) | 7 | MIT（API SPDX 原始值 NOASSERTION；LICENSE 正文核实） | 138 个像素 VFX：64 游戏特效 + 28 原创终极技 + 10 范围法术（分类/规模参考） |
 | [HoangLong256/spritefx](https://github.com/HoangLong256/spritefx) | 28 | MIT | JSON 规格 → 精灵表，带 pixel-art 规则审查（AI 生产 + 导出管线参考） |
 | [baenv/beanfx](https://github.com/baenv/beanfx) | 82 | MIT | Claude Code 插件：一句话/参考图生成像素 VFX（AI 批量生产流程） |
 | [Suturobery/pixelforge-ai](https://github.com/Suturobery/pixelforge-ai) | 10 | AGPL-3.0 | 本地优先像素工作室 + 244 个 pixelfx 特效 + MCP（注意 AGPL） |
@@ -49,7 +51,7 @@
 | [playcanvas/engine](https://github.com/playcanvas/engine) | 17,412 | MIT | WebGPU/WebGL2 引擎 |
 | [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) | 3,013 | Zlib | three.js 后处理（Bloom/DOF/色调映射——写实的关键一环） |
 | [regl-project/regl](https://github.com/regl-project/regl) | 5,610 | MIT | 函数式 WebGL 封装 |
-| [oframe/ogl](https://github.com/oframe/ogl) | 4,773 | Unlicense（README 内嵌；无 LICENSE 文件） | 极简 WebGL 库 |
+| [oframe/ogl](https://github.com/oframe/ogl) | 4,773 | Unlicense（README + package.json 声明；API 原始值 NOASSERTION） | 极简 WebGL 库 |
 | [creativelifeform/three-nebula](https://github.com/creativelifeform/three-nebula) | 1,256 | MIT | three.js 粒子系统引擎 |
 | [Alchemist0823/three.quarks](https://github.com/Alchemist0823/three.quarks) | 1,387 | MIT | three.js VFX/粒子引擎 |
 | [fand/vfx-js](https://github.com/fand/vfx-js) | 1,210 | MIT | WebGL 特效封装 |
@@ -105,12 +107,15 @@
   "source": {
     "document": "docs/07-vfx-reference-projects.md",
     "tool": "tools/fetch-references.mjs",
+    "verifier": "tools/verify-reference-catalog.mjs",
     "toolReferenceCount": 46,
     "selfProject": "code-fx",
     "connectionKeyFormat": "<projectId>:<sourceEffectId>",
+    "sharedCheckoutRoot": "work/reference",        // 45 个外部参考检出（主仓库、gitignored）
+    "upstreamCheckoutRoot": "references/pixelfx",  // Pixelfx 上游单独检出
     "generatedAt": "YYYY-MM-DD"
   },
-  "summary": { /* 项目/特效/分类统计，见 §9 */ },
+  "summary": { /* 项目/特效/分类/检出统计，见 §9 */ },
   "projects": [ /* 47 个项目 */ ]
 }
 ```
@@ -123,8 +128,9 @@
 | `repo` | string\|null | 官方仓库 URL；自研项目为本仓库 |
 | `commit` | string\|null | 实际审查的**完整 40 位 commit SHA**；确实无法取得时为 `null` 并在 `reason` 说明 |
 | `status` | enum | `available`（可拿可用）/ `reference-only`（仅参考，如 AGPL/许可受限）/ `blocked`（无法取得/核查） |
-| `license` | object | `{spdx, path, evidence, verified}`；`evidence` 引 LICENSE/NOTICE 正文摘要 |
+| `license` | object | `{spdx, path, evidence, verified, apiSpdx?, apiSpdxNote?}`；`evidence` 引 LICENSE/NOTICE 正文摘要；`apiSpdx` 保留 GitHub API 原始值（如 Codex/OGL 的 `NOASSERTION`，仅检索记录，以正文核实 SPDX 为准） |
 | `reviewed` | object | `{paths[], method, apiRateLimited, checkedAt}`：实际审查的路径与方法 |
+| `localCheckout` | object | 本地共享检出：`{status, root, mode, shallow, commit, sparsePaths?, verifiedBy}`；`root` 相对仓库根，`mode` ∈ `full-shallow` / `blobless-sparse` / `full-history` / `repo` |
 | `entryPoints` | string[] | 官方入口（registry/示例/工具/文档锚点） |
 | `previewUrl` | string\|null | 项目级官方预览/画廊 |
 | `reason` | string\|null | `reference-only`/`blocked`/`commit=null` 的具体原因 |
@@ -141,17 +147,20 @@
 | `id` | string | 项目内稳定唯一；优先原始 ID（Pixelfx 保留 `分类/名称`，如 `lightning/lightning-strike`） |
 | `name` | string | 显示名（可附 `nameZh`/`nameEn`） |
 | `style` | enum | `pixel` / `cartoon` / `realistic` / `other` / `unknown` |
-| `sourcePath` | string | 相对项目根目录的真实路径（POSIX 斜杠），可追溯到固定 commit |
-| `sourceUrl` | string\|null | 无官方预览时的**固定提交源码索引**：`https://github.com/<repo>/blob/<commit>/<sourcePath>` |
+| `sourcePath` | string | 相对项目根目录的真实路径（POSIX 斜杠），可追溯到固定 commit；PixelForge 重复条目为 `src/lib/pixelforge/vfx-catalog.ts` |
+| `sourceUrl` | string\|null | **本条目的原始来源**固定提交索引：`https://github.com/<repo>/blob/<commit>/<sourcePath>`（重复条目也指向本项目的原始来源） |
 | `previewUrl` | string\|null | 官方预览链接（可选）；无则 `null`，用 `sourceUrl` 索引 |
 | `previewScope` | enum | `per-effect`（直达该特效）/ `category`（官方分类画廊）/ `none` |
 | `recommendedUse` | enum | `native` / `adapt` / `offline-preview` / `official-preview` / `index-only` / `duplicate` / `blocked` |
-| `canonicalEffectId` | string | 仅重复条目：`<projectId>:<effectId>` 规范条目 |
+| `canonicalEffectId` | string | 仅重复条目：`<projectId>:<effectId>` 规范条目的连接键 |
+| `canonicalUrl` | string | 仅重复条目：**规范条目来源**的固定提交 URL（如 `https://github.com/patch-gg/pixelfx/blob/<commit>/src/fx/<id>.js`） |
 | `tags` | string[] | 可选用标签 |
 | 其他 | any | `category`、`durationSec`、`loop`、`fps`、`size`、`pack`、`originKind` 等补充字段 |
 
 **连接键**：`<projectId>:<sourceEffectId>`。目录内已包含两条 Pixelfx 连接键：
-`pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw`。
+`pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw`。PixelForge 的 244 条重复条目保留
+`canonicalEffectId=pixelfx:<id>`，同时用 `sourceUrl`（PixelForge 原始来源）与 `canonicalUrl`（Pixelfx 规范条目）
+两个字段区分；项目/条目键均未改变，画廊既有消费不受影响。
 
 **推荐用途**（给画廊实现的建议与理由）：
 
@@ -170,22 +179,24 @@
 <!-- catalog:summary:start -->
 | 指标 | 数量 | 说明 |
 |---|---:|---|
-| 项目条目 | 47 | 46 个参考仓库（上游 pixelfx 1 + 外部参考 45）+ 自研 code-fx 1 |
-| 已核查项目 | 47 | `reviewStatus=verified`（其余为提前交接/阻塞项，见逐项目表） |
-| 本地可用参考检出 | 46 | 45 可用（43 完整浅拉 + 2 blobless-sparse 降级）；1 个网络阻塞（pixel-water-demo：官方 SHA + raw 文件证据已核，重跑命令见目录） |
-| 发现特效/示例条目 | 1743 | 工具/官方入口实际采集（非估算） |
-| 可原生运行（native） | 290 | 直接接入画廊实时渲染 |
-| 需适配（adapt） | 903 | 需引擎/渲染器包装后可用 |
-| 许可覆盖的离线预览（offline-preview） | 132 | 可预渲染为 GIF/PNG/视频 |
-| 仅官方预览链接（official-preview） | 145 | 只给官方链接，不复制 |
-| 仅资料索引（index-only） | 29 | 无独立可运行/可预览产物 |
-| 归并重复（duplicate） | 244 | 指向 canonical 条目 |
-| 阻塞（blocked） | 0 | 无法取得/核查 |
-| 有官方 `previewUrl` 的条目 | 1228 | 其余用固定提交 `sourceUrl` 索引 |
-| 有固定提交 `sourcePath` 的条目 | 1743 | 全部条目可追溯 |
-| 有固定提交 `sourceUrl` 索引的条目 | 1743 | `https://github.com/<repo>/blob/<full-sha>/<sourcePath>` |
+| 项目条目 | 47 | 46 个参考（外部 45 + 上游 pixelfx 1）+ 自研 code-fx 1 |
+| 已核查项目 | 47 | 全部 `reviewStatus=verified` |
+| 共享外部检出 | 45/45 | 主仓库 `work/reference/`：42 完整浅拉 + 3 blobless-sparse（the-forge / playcanvas / pixel-water-demo） |
+| Pixelfx 上游检出 | 1 | 单独存放 `references/pixelfx/`：full-history，commit `5294518ce7c72e48b6100a744596e0acf57f2826` |
+| 发现特效/示例条目 | 1743 | 官方 registry/preset/example 实际采集 |
+| 可原生运行（native） | 290 | 直接接入画廊 |
+| 需适配（adapt） | 903 | 需引擎/渲染器包装 |
+| 许可覆盖的离线预览（offline-preview） | 132 | 可预渲染播放 |
+| 仅官方预览链接（official-preview） | 145 | 只给官方链接 |
+| 仅资料索引（index-only） | 29 | 无独立产物 |
+| 归并重复（duplicate） | 244 | 全部指向 pixelfx 规范条目 |
+| 阻塞（blocked） | 0 | 无 |
+| 有官方 `previewUrl` | 1228 | 其余用固定提交 `sourceUrl` 索引 |
+| 有固定提交 `sourcePath` / `sourceUrl` | 1743 / 1743 | 全部条目可追溯 |
+| PixelForge 规范映射 | 244 | `canonicalEffectId` + `canonicalUrl` 逐条有效 |
 | 实际可播放（native + 离线预览） | 422 | 直接播放 290 + 预渲染播放 132 |
 | 连接键 | 2/2 | `pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw` |
+| 校验结果 | 373 checks | `node tools/verify-reference-catalog.mjs`：0 错误 / 0 警告 |
 
 > 链接与索引分开汇总：**仅官方链接 145 条**、**仅资料索引 29 条**；
 > **实际可播放 422 条**（原生 290 + 离线预渲染 132），
@@ -195,60 +206,64 @@
 ### 9.1 逐项目统计
 
 <!-- catalog:projects:start -->
-| 项目 | status | 许可 | 完整 commit | 发现 | native | adapt | offline | links | index | dup | blocked | preview | source | sourceUrl |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [pixelfx](https://github.com/patch-gg/pixelfx) | available | MIT | `5294518ce7c72e48b6100a744596e0acf57f2826` | 244 | 244 | 0 | 0 | 0 | 0 | 0 | 0 | 244 | 244 | 244 |
-| [pixel-composer](https://github.com/Ttanasart-pt/Pixel-Composer) | available | MIT | `22dd72652220b8c335bbb56bf11351f2e503c5af` | 40 | 0 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 40 | 40 |
-| [jeff-fx-forge](https://github.com/jeffstudio-dev/Jeff-FX-forge) | available | MIT | `692db658bed853ffb4258f47852253ffcd51c8a9` | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 31 | 31 | 31 |
-| [pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) | available | MIT | `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` | 138 | 0 | 74 | 64 | 0 | 0 | 0 | 0 | 138 | 138 | 138 |
-| [spritefx](https://github.com/HoangLong256/spritefx) | available | MIT | `e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a` | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 28 | 34 | 34 |
-| [beanfx](https://github.com/baenv/beanfx) | available | MIT | `b5b98c6255dcc04c361815e1b6b5070bd44500e5` | 8 | 2 | 0 | 3 | 0 | 3 | 0 | 0 | 2 | 8 | 8 |
-| [pixelforge-ai](https://github.com/Suturobery/pixelforge-ai) | reference-only | AGPL-3.0 | `4db32ed4946c00b408ebb8d088d185f6f353be54` | 244 | 0 | 0 | 0 | 0 | 0 | 244 | 0 | 0 | 244 | 244 |
-| [pixel-water-demo](https://github.com/winkidney/pixel-art-water-vfx-demo) | reference-only | — | `d7f625017342c70516c807d7d2530e4ff7aa4b13` | 11 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 11 | 11 | 11 |
-| [pixelbolt](https://github.com/skulitom/Pixelbolt) | available | MIT | `d0c6c810c60f096e781593a2367b703e79162a01` | 76 | 0 | 76 | 0 | 0 | 0 | 0 | 0 | 0 | 76 | 76 |
-| [sprite-glow](https://github.com/elringus/sprite-glow) | available | MIT | `20b61d978180372726963760cc8be9aa5d9aa16a` | 5 | 0 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 5 | 5 |
-| [pixi](https://github.com/pixijs/pixijs) | available | MIT | `5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5` | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 15 | 15 | 15 |
-| [phaser](https://github.com/phaserjs/phaser) | available | MIT | `0b1f27c2e65607534674d99ee4e46406e450e9e1` | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 20 | 20 | 20 |
-| [tsparticles](https://github.com/tsparticles/tsparticles) | available | MIT | `814efd3b661df2e0594168430926331ff753a0e6` | 22 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | 21 | 22 | 22 |
-| [canvas-confetti](https://github.com/catdad/canvas-confetti) | available | ISC | `20eebad51dde793070c373d594099a7ed8d96e22` | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 10 | 10 |
-| [proton](https://github.com/drawcall/Proton) | available | MIT | `b4fdef5e5416d70a788978bec0fb4a1be26514b4` | 36 | 0 | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 36 | 36 |
-| [phenomenon](https://github.com/vaneenige/phenomenon) | available | MIT | `3cc0ce8908394768f2e9aa07a3afdffcf71d2326` | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| [pixi-filters](https://github.com/pixijs/filters) | available | MIT | `e9d1ca987864f121680bb0d7e9612c05b37748de` | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 | 37 |
-| [pixi-particles](https://github.com/pixijs-userland/particle-emitter) | available | MIT | `0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04` | 27 | 0 | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 27 | 27 |
-| [three](https://github.com/mrdoob/three.js) | available | MIT | `8c808ac855be78ef06f37f28f4ef5465254e03c9` | 46 | 0 | 46 | 0 | 0 | 0 | 0 | 0 | 46 | 46 | 46 |
-| [babylon](https://github.com/BabylonJS/Babylon.js) | available | Apache-2.0 | `edbb1cbe3a7035aa888b9b827abc714c1d3a0a08` | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 | 15 |
-| [playcanvas](https://github.com/playcanvas/engine) | available | MIT | `3077c94ae933630739f514d009efd64c1743c885` | 24 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | 24 | 24 | 24 |
-| [postprocessing](https://github.com/pmndrs/postprocessing) | available | Zlib | `a1f103559d15cf56cbcbb15d4373711b09418f3f` | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 27 | 34 | 34 |
-| [regl](https://github.com/regl-project/regl) | available | MIT | `581f8071182a8127d37a0cd1d3b035d7e5fef074` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 7 | 8 | 8 |
-| [ogl](https://github.com/oframe/ogl) | available | Unlicense | `385ce65c352c70734a36dc98c787fdd1d30ddb3b` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 8 | 8 |
-| [three-nebula](https://github.com/creativelifeform/three-nebula) | available | MIT | `1264b628eaace16365f6ccd07df174f5544b2a86` | 19 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 19 |
-| [three-quarks](https://github.com/Alchemist0823/three.quarks) | available | MIT | `9d0445c5949c7da570f412ad7007efecd0357886` | 17 | 0 | 17 | 0 | 0 | 0 | 0 | 0 | 17 | 17 | 17 |
-| [vfx-js](https://github.com/fand/vfx-js) | available | MIT | `b0a966a4c4659e7d812b9e3993e124eff145fabd` | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 | 37 |
-| [shader-particle-engine](https://github.com/squarefeet/ShaderParticleEngine) | available | MIT | `05c3cbfdb44dff33b7b597452f81c0216da96e59` | 14 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | 13 | 14 | 14 |
-| [effekseer](https://github.com/effekseer/Effekseer) | available | MIT | `b5700082b49bc5f919610880dafddc90211a9a4e` | 90 | 0 | 29 | 61 | 0 | 0 | 0 | 0 | 61 | 90 | 90 |
-| [particle-editor](https://github.com/pixijs-userland/particle-emitter-editor) | available | MIT | `b61b1e7b66e79ea2002cda514f2fd0609121f40e` | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 19 | 20 | 20 |
-| [phaser-particle-editor](https://github.com/koreezgames/phaser3-particle-editor) | reference-only | MIT | `a80eb7d043d93792ed0d5fe44a3b1e72124b9943` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [lottie](https://github.com/airbnb/lottie-web) | available | MIT | `bede03d25d232826e0c9dca1733d542d8a7754fb` | 8 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 8 | 8 |
-| [spine](https://github.com/EsotericSoftware/spine-runtimes) | reference-only | — | `2086ed6d2cb710e37fb30d9f5fb0539eb2065888` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [rive](https://github.com/rive-app/rive-flutter) | reference-only | MIT | `5551515e5839ab7081a90dde539862c6e6ed591c` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [rive-react](https://github.com/rive-app/rive-react) | reference-only | MIT | `e41fe0c960165c353ae24eaadc63f25fddfccfa6` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [thebookofshaders](https://github.com/patriciogonzalezvivo/thebookofshaders) | reference-only | NOASSERTION | `5a537e76d7367dbbcda537723394b5dc03114449` | 134 | 0 | 0 | 0 | 134 | 0 | 0 | 0 | 134 | 134 | 134 |
-| [3d-shaders](https://github.com/lettier/3d-game-shaders-for-beginners) | available | BSD-3-Clause | `29700852da7b730ed7c539efc6b31e08cb3ab684` | 21 | 0 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 21 | 21 |
-| [awesome-creative](https://github.com/terkelg/awesome-creative-coding) | reference-only | — | `9643124b4a883e20dfb1b79df69505418728dbeb` | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| [keijiro-skinner](https://github.com/keijiro/Skinner) | available | MIT | `4f1b8656985d89c92f31d20e93ca1b1446c4640e` | 4 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 4 | 4 | 4 |
-| [keijiro-kino](https://github.com/keijiro/Kino) | available | Unlicense | `2e0dff770d98ff1c4df9290d865ef27395d2061c` | 8 | 0 | 7 | 0 | 0 | 1 | 0 | 0 | 5 | 8 | 8 |
-| [keijiro-kino-glitch](https://github.com/keijiro/KinoGlitch) | available | MIT | `e102950361c260aba8967d55f14212b5a70f4cce` | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 2 |
-| [keijiro-noise](https://github.com/keijiro/NoiseShader) | available | MIT | `550100d4a74de1ba90eb1b8e90f25f9dbeec28d2` | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 5 |
-| [keijiro-klak](https://github.com/keijiro/Klak) | available | MIT | `b38ec4dbc0c614fd6fba08c44ddef80783855c02` | 5 | 0 | 2 | 0 | 0 | 3 | 0 | 0 | 0 | 5 | 5 |
-| [awesome-unity-shader](https://github.com/QianMo/Awesome-Unity-Shader) | reference-only | — | `2e37041035cc4708aff39a5b4387cc8f47c728a8` | 13 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 13 | 13 |
-| [the-forge](https://github.com/ConfettiFX/The-Forge) | available | Apache-2.0 | `cd5046893faba2dc7869243873bf01f02a6f0df9` | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 | 8 |
-| [shaders](https://github.com/shader-effects-inc/shaders) | available | MIT | `a5a5a33ea70d42497e746e48f640ca5fd34d845b` | 201 | 0 | 201 | 0 | 0 | 0 | 0 | 0 | 201 | 201 | 201 |
-| [code-fx](https://github.com/wjy6290/code-fx) | available | MIT | `68ba18fe2aa240a0c4358e797582eaccbced67e8` | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 | 3 |
+| 项目 | status | 许可 | 完整 commit | 检出（相对仓库根） | 发现 | native | adapt | offline | links | index | dup | blocked | preview | sourceUrl |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [pixelfx](https://github.com/patch-gg/pixelfx) | available | MIT | `5294518ce7c72e48b6100a744596e0acf57f2826` | `references/pixelfx` (full-history) | 244 | 244 | 0 | 0 | 0 | 0 | 0 | 0 | 244 | 244 |
+| [pixel-composer](https://github.com/Ttanasart-pt/Pixel-Composer) | available | MIT | `22dd72652220b8c335bbb56bf11351f2e503c5af` | `work/reference/pixel-composer` (full-shallow) | 40 | 0 | 40 | 0 | 0 | 0 | 0 | 0 | 0 | 40 |
+| [jeff-fx-forge](https://github.com/jeffstudio-dev/Jeff-FX-forge) | available | MIT | `692db658bed853ffb4258f47852253ffcd51c8a9` | `work/reference/jeff-fx-forge` (full-shallow) | 31 | 31 | 0 | 0 | 0 | 0 | 0 | 0 | 31 | 31 |
+| [pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) | available | MIT | `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` | `work/reference/pixel-vfx-codex` (full-shallow) | 138 | 0 | 74 | 64 | 0 | 0 | 0 | 0 | 138 | 138 |
+| [spritefx](https://github.com/HoangLong256/spritefx) | available | MIT | `e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a` | `work/reference/spritefx` (full-shallow) | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 28 | 34 |
+| [beanfx](https://github.com/baenv/beanfx) | available | MIT | `b5b98c6255dcc04c361815e1b6b5070bd44500e5` | `work/reference/beanfx` (full-shallow) | 8 | 2 | 0 | 3 | 0 | 3 | 0 | 0 | 2 | 8 |
+| [pixelforge-ai](https://github.com/Suturobery/pixelforge-ai) | reference-only | AGPL-3.0 | `4db32ed4946c00b408ebb8d088d185f6f353be54` | `work/reference/pixelforge-ai` (full-shallow) | 244 | 0 | 0 | 0 | 0 | 0 | 244 | 0 | 0 | 244 |
+| [pixel-water-demo](https://github.com/winkidney/pixel-art-water-vfx-demo) | reference-only | — | `d7f625017342c70516c807d7d2530e4ff7aa4b13` | `work/reference/pixel-water-demo` (blobless-sparse) | 11 | 0 | 0 | 0 | 11 | 0 | 0 | 0 | 11 | 11 |
+| [pixelbolt](https://github.com/skulitom/Pixelbolt) | available | MIT | `d0c6c810c60f096e781593a2367b703e79162a01` | `work/reference/pixelbolt` (full-shallow) | 76 | 0 | 76 | 0 | 0 | 0 | 0 | 0 | 0 | 76 |
+| [sprite-glow](https://github.com/elringus/sprite-glow) | available | MIT | `20b61d978180372726963760cc8be9aa5d9aa16a` | `work/reference/sprite-glow` (full-shallow) | 5 | 0 | 1 | 4 | 0 | 0 | 0 | 0 | 0 | 5 |
+| [pixi](https://github.com/pixijs/pixijs) | available | MIT | `5e6694b9b23ba16d0449d3a7a2ff053d8ed9aaa5` | `work/reference/pixi` (full-shallow) | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 15 | 15 |
+| [phaser](https://github.com/phaserjs/phaser) | available | MIT | `0b1f27c2e65607534674d99ee4e46406e450e9e1` | `work/reference/phaser` (full-shallow) | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 20 | 20 |
+| [tsparticles](https://github.com/tsparticles/tsparticles) | available | MIT | `814efd3b661df2e0594168430926331ff753a0e6` | `work/reference/tsparticles` (full-shallow) | 22 | 0 | 22 | 0 | 0 | 0 | 0 | 0 | 21 | 22 |
+| [canvas-confetti](https://github.com/catdad/canvas-confetti) | available | ISC | `20eebad51dde793070c373d594099a7ed8d96e22` | `work/reference/canvas-confetti` (full-shallow) | 10 | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 10 | 10 |
+| [proton](https://github.com/drawcall/Proton) | available | MIT | `b4fdef5e5416d70a788978bec0fb4a1be26514b4` | `work/reference/proton` (full-shallow) | 36 | 0 | 36 | 0 | 0 | 0 | 0 | 0 | 36 | 36 |
+| [phenomenon](https://github.com/vaneenige/phenomenon) | available | MIT | `3cc0ce8908394768f2e9aa07a3afdffcf71d2326` | `work/reference/phenomenon` (full-shallow) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| [pixi-filters](https://github.com/pixijs/filters) | available | MIT | `e9d1ca987864f121680bb0d7e9612c05b37748de` | `work/reference/pixi-filters` (full-shallow) | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 |
+| [pixi-particles](https://github.com/pixijs-userland/particle-emitter) | available | MIT | `0fffdd9d18cabd99e5ee1d5dc94136613d5fcb04` | `work/reference/pixi-particles` (full-shallow) | 27 | 0 | 27 | 0 | 0 | 0 | 0 | 0 | 27 | 27 |
+| [three](https://github.com/mrdoob/three.js) | available | MIT | `8c808ac855be78ef06f37f28f4ef5465254e03c9` | `work/reference/three` (full-shallow) | 46 | 0 | 46 | 0 | 0 | 0 | 0 | 0 | 46 | 46 |
+| [babylon](https://github.com/BabylonJS/Babylon.js) | available | Apache-2.0 | `edbb1cbe3a7035aa888b9b827abc714c1d3a0a08` | `work/reference/babylon` (full-shallow) | 15 | 0 | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 15 |
+| [playcanvas](https://github.com/playcanvas/engine) | available | MIT | `3077c94ae933630739f514d009efd64c1743c885` | `work/reference/playcanvas` (blobless-sparse) | 24 | 0 | 24 | 0 | 0 | 0 | 0 | 0 | 24 | 24 |
+| [postprocessing](https://github.com/pmndrs/postprocessing) | available | Zlib | `a1f103559d15cf56cbcbb15d4373711b09418f3f` | `work/reference/postprocessing` (full-shallow) | 34 | 0 | 34 | 0 | 0 | 0 | 0 | 0 | 27 | 34 |
+| [regl](https://github.com/regl-project/regl) | available | MIT | `581f8071182a8127d37a0cd1d3b035d7e5fef074` | `work/reference/regl` (full-shallow) | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 7 | 8 |
+| [ogl](https://github.com/oframe/ogl) | available | Unlicense | `385ce65c352c70734a36dc98c787fdd1d30ddb3b` | `work/reference/ogl` (full-shallow) | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 8 |
+| [three-nebula](https://github.com/creativelifeform/three-nebula) | available | MIT | `1264b628eaace16365f6ccd07df174f5544b2a86` | `work/reference/three-nebula` (full-shallow) | 19 | 0 | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+| [three-quarks](https://github.com/Alchemist0823/three.quarks) | available | MIT | `9d0445c5949c7da570f412ad7007efecd0357886` | `work/reference/three-quarks` (full-shallow) | 17 | 0 | 17 | 0 | 0 | 0 | 0 | 0 | 17 | 17 |
+| [vfx-js](https://github.com/fand/vfx-js) | available | MIT | `b0a966a4c4659e7d812b9e3993e124eff145fabd` | `work/reference/vfx-js` (full-shallow) | 37 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 37 | 37 |
+| [shader-particle-engine](https://github.com/squarefeet/ShaderParticleEngine) | available | MIT | `05c3cbfdb44dff33b7b597452f81c0216da96e59` | `work/reference/shader-particle-engine` (full-shallow) | 14 | 0 | 14 | 0 | 0 | 0 | 0 | 0 | 13 | 14 |
+| [effekseer](https://github.com/effekseer/Effekseer) | available | MIT | `b5700082b49bc5f919610880dafddc90211a9a4e` | `work/reference/effekseer` (full-shallow) | 90 | 0 | 29 | 61 | 0 | 0 | 0 | 0 | 61 | 90 |
+| [particle-editor](https://github.com/pixijs-userland/particle-emitter-editor) | available | MIT | `b61b1e7b66e79ea2002cda514f2fd0609121f40e` | `work/reference/particle-editor` (full-shallow) | 20 | 0 | 20 | 0 | 0 | 0 | 0 | 0 | 19 | 20 |
+| [phaser-particle-editor](https://github.com/koreezgames/phaser3-particle-editor) | reference-only | MIT | `a80eb7d043d93792ed0d5fe44a3b1e72124b9943` | `work/reference/phaser-particle-editor` (full-shallow) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [lottie](https://github.com/airbnb/lottie-web) | available | MIT | `bede03d25d232826e0c9dca1733d542d8a7754fb` | `work/reference/lottie` (full-shallow) | 8 | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
+| [spine](https://github.com/EsotericSoftware/spine-runtimes) | reference-only | — | `2086ed6d2cb710e37fb30d9f5fb0539eb2065888` | `work/reference/spine` (full-shallow) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [rive](https://github.com/rive-app/rive-flutter) | reference-only | MIT | `5551515e5839ab7081a90dde539862c6e6ed591c` | `work/reference/rive` (full-shallow) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [rive-react](https://github.com/rive-app/rive-react) | reference-only | MIT | `e41fe0c960165c353ae24eaadc63f25fddfccfa6` | `work/reference/rive-react` (full-shallow) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [thebookofshaders](https://github.com/patriciogonzalezvivo/thebookofshaders) | reference-only | — | `5a537e76d7367dbbcda537723394b5dc03114449` | `work/reference/thebookofshaders` (full-shallow) | 134 | 0 | 0 | 0 | 134 | 0 | 0 | 0 | 134 | 134 |
+| [3d-shaders](https://github.com/lettier/3d-game-shaders-for-beginners) | available | BSD-3-Clause | `29700852da7b730ed7c539efc6b31e08cb3ab684` | `work/reference/3d-shaders` (full-shallow) | 21 | 0 | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 21 |
+| [awesome-creative](https://github.com/terkelg/awesome-creative-coding) | reference-only | — | `9643124b4a883e20dfb1b79df69505418728dbeb` | `work/reference/awesome-creative` (full-shallow) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| [keijiro-skinner](https://github.com/keijiro/Skinner) | available | MIT | `4f1b8656985d89c92f31d20e93ca1b1446c4640e` | `work/reference/keijiro-skinner` (full-shallow) | 4 | 0 | 3 | 0 | 0 | 1 | 0 | 0 | 4 | 4 |
+| [keijiro-kino](https://github.com/keijiro/Kino) | available | Unlicense | `2e0dff770d98ff1c4df9290d865ef27395d2061c` | `work/reference/keijiro-kino` (full-shallow) | 8 | 0 | 7 | 0 | 0 | 1 | 0 | 0 | 5 | 8 |
+| [keijiro-kino-glitch](https://github.com/keijiro/KinoGlitch) | available | MIT | `e102950361c260aba8967d55f14212b5a70f4cce` | `work/reference/keijiro-kino-glitch` (full-shallow) | 2 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| [keijiro-noise](https://github.com/keijiro/NoiseShader) | available | MIT | `550100d4a74de1ba90eb1b8e90f25f9dbeec28d2` | `work/reference/keijiro-noise` (full-shallow) | 5 | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 5 |
+| [keijiro-klak](https://github.com/keijiro/Klak) | available | MIT | `b38ec4dbc0c614fd6fba08c44ddef80783855c02` | `work/reference/keijiro-klak` (full-shallow) | 5 | 0 | 2 | 0 | 0 | 3 | 0 | 0 | 0 | 5 |
+| [awesome-unity-shader](https://github.com/QianMo/Awesome-Unity-Shader) | reference-only | — | `2e37041035cc4708aff39a5b4387cc8f47c728a8` | `work/reference/awesome-unity-shader` (full-shallow) | 13 | 0 | 0 | 0 | 0 | 13 | 0 | 0 | 0 | 13 |
+| [the-forge](https://github.com/ConfettiFX/The-Forge) | available | Apache-2.0 | `cd5046893faba2dc7869243873bf01f02a6f0df9` | `work/reference/the-forge` (blobless-sparse) | 8 | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| [shaders](https://github.com/shader-effects-inc/shaders) | available | MIT | `a5a5a33ea70d42497e746e48f640ca5fd34d845b` | `work/reference/shaders` (full-shallow) | 201 | 0 | 201 | 0 | 0 | 0 | 0 | 0 | 201 | 201 |
+| [code-fx](https://github.com/wjy6290/code-fx) | available | MIT | `68ba18fe2aa240a0c4358e797582eaccbced67e8` | `.` (repo) | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
 
-> 逐项目未采用原因见 `catalog/references.json` 各项目 `notAdoptedReasons`；以上计数由校验脚本从 `effects` 重算并与 `stats` 比对。
-> 46 个参考项目全部完成浅拉（`work/reference/<id>`，gitignored），其中 Pixel-Composer 在 Windows 大小写不敏感文件系统上
-> 有 `docs/nodes/Iteration` vs `iteration` 的 checkout 冲突警告（仅文档路径，示例/预设文件齐全）。
+> 检出模式：`full-shallow`（常规 `--depth 1` 克隆）、`blobless-sparse`（`--filter=blob:none` +
+> `sparse-checkout` 已核查路径）、`full-history`（Pixelfx 上游，为解析 PixelForge 依赖 SHA 做过一次
+> `fetch --unshallow`）。逐项目未采用原因见目录各项目 `notAdoptedReasons`。
 <!-- catalog:projects:end -->
+
+> 许可列是核实后的 SPDX；`—` 表示无 OSI/SPDX 许可证或自定义许可（GitHub API 的原始值 `NOASSERTION` 记录在
+> 对应项目 `license.apiSpdx`）。逐项目未采用原因见目录 `notAdoptedReasons`；检出列括注 `full-shallow` /
+> `blobless-sparse` / `full-history` 三种模式。
 
 字段：`discovered` 发现条目 / `native` 可原生运行 / `adapt` 适配候选 / `offline` 离线预览 /
 `links` 仅官方预览链接 / `index` 仅索引 / `dup` 归并重复 / `blocked` 阻塞 / `preview` 有官方预览 URL 的条目 /
@@ -278,19 +293,20 @@
   `straw_target` MIT）。**去除舞台依赖的入口**：直接 `src/core/renderer.js` 的 `makeJob` + 13 个
   `src/modules/*.js` + 3 个 `src/presets/*.js`（已验证 31 preset 全量加载、无第三方依赖、Node/浏览器均可）；
   需要演示角色时才走 `src/index.js` 的 `renderDemo`。
-- 样本实测（30/20 fps，early=首个非空帧、mid=中点、late=最后非空帧；逐帧全量渲染）：
+- 样本实测（由验证工具渲染；early=第 0 帧、mid=中点帧、late=最后一帧）：
 
 <!-- catalog:jeff:samples:start -->
-| 样本 | 尺寸 | 时长 | opaque early/mid/late | 峰值 opaque@帧 | 帧号 early/mid/late | seed 1↔2 | 主色板换色 |
-|---|---|---|---:|---:|---|---|---|
-| `flying_dragon` | 288×280 | 2.467s @ 30fps | 15 / 3242 / 30 | 5719 @f39 | 0/36/70 | 变化 | 变化 |
-| `taiji_formation` | 384×224 | 2s @ 30fps | 10 / 8119 / 64 | 8343 @f26 | 1/30/57 | 变化 | 变化 |
-| `grenade_frost` | 512×240 | 1.767s @ 30fps | 7 / 103 / 37 | 13247 @f38 | 0/26/50 | 未变化 | 变化 |
-| `firework_willow` | 176×240 | 4.4s @ 20fps | 13 / 1565 / 6 | 1766 @f36 | 0/44/71 | 变化 | 变化 |
+| 样本 | 尺寸 | 时长 | opaque early/mid/late | 二次渲染 | 与目录记录 |
+|---|---|---|---|---|---|
+| `flying_dragon` | 288×280 | 2.467s @ 30fps | 15 / 3242 / 0 | 一致 | 一致 |
+| `taiji_formation` | 384×224 | 2s @ 30fps | 0 / 8119 / 0 | 一致 | 一致 |
+| `grenade_frost` | 512×240 | 1.767s @ 30fps | 7 / 103 / 0 | 一致 | 一致 |
+| `firework_willow` | 176×240 | 4.4s @ 20fps | 13 / 1565 / 0 | 一致 | 一致 |
 
-> 4 个样本全量逐帧渲染：early=首个非空帧、late=最后非空帧；`opaque` 为 alpha≥128 的像素数，均 > 0（输出非空）。
-> 证据文件：`work/tmp/evidence/jeff-verify.json` 与 `work/tmp/evidence/jeff/*-strip.png`（已忽略，可重跑 `node work/tmp/probe-jeff.mjs`）。
-> 重现命令（共享检出内）：`node -e "import('./work/reference/jeff-fx-forge/src/index.js').then(m=>{const j=m.makeJob('flying_dragon');console.log(j.w,j.h,j.frameCount,j.fps,m.EFFECTS.length)})"`
+> 由 `node tools/verify-reference-catalog.mjs` 实跑：**无 stage 入口**
+> `src/core/renderer.js` 的 `makeJob` + 13 个 `src/modules/*.js` + 3 个 `src/presets/*.js`（31 preset 全量加载），
+> early=第 0 帧、mid=中点帧、late=最后一帧，`opaque` 为 alpha≥128 像素数；4 个样本均有非空帧、二次渲染一致且
+> 尺寸/时长与目录记录一致（`taiji_formation` 第 0 帧为空是上游逐帧采样行为，非渲染失败）。
 <!-- catalog:jeff:samples:end -->
 
 - seed / 主色板：`globals.seed` 与 `palette_main` 为官方参数；4 个样本里 3 个 seed 改变出帧、4 个换主色板均改变出帧
@@ -320,16 +336,15 @@
 - 可复现样本（Node 直渲 3D 机位、3 帧、每帧 changed pixels 均 > 0，二次渲染 SHA 一致）：
 
 <!-- catalog:codex:samples:start -->
-| 样本 | pack | display 时长 | 早/中/晚帧 changed pixels @display 时间 / RGBA SHA16 | 二次渲染 |
+| 样本 | pack | display 时长 | changed pixels early/mid/late | 二次渲染 |
 |---|---|---|---|---|
-| `fireball` | game | 2.86s | 9077px@0.714s/2c134ca7fe24f667 · 8690px@1.428s/42d4f03b16317c4b · 8925px@2.142s/fd4ff6f315179f63 | 一致 |
-| `impact-frame` | game | 2.36s | 6870px@0.591s/414844220d2c440e · 1779px@1.182s/9cabc9ee7934cfa8 · 6803px@1.773s/536957e815898539 | 一致 |
-| `sword-rain` | mass | 4.71s | 35739px@1.176s/7dca5b6860d52998 · 27330px@2.353s/0058eda06dd73789 · 20589px@3.529s/24749b8eda03ce58 | 一致 |
-| `petal-blade-storm` | ultimate | 4.51s | 6902px@1.128s/62961b39fca16565 · 7181px@2.257s/6246fb9912728354 · 7059px@3.385s/451581c89f5a3c94 | 一致 |
+| `fireball` | game | 2.86s | 9077 / 8690 / 8925 | 一致 |
+| `impact-frame` | game | 2.36s | 6870 / 1779 / 6803 | 一致 |
+| `sword-rain` | mass | 4.71s | 35739 / 27330 / 20589 | 一致 |
+| `petal-blade-storm` | ultimate | 4.51s | 6902 / 7181 / 7059 | 一致 |
 
-> 3D 机位 240×150；`changedPixels` 为与左上角背景像素不同的像素数，均 > 0；二次渲染 SHA 一致 = 确定性。
-> 证据：`work/tmp/evidence/codex-verify.json`、`work/tmp/evidence/codex-*.png`；重跑 `node work/tmp/probe-codex.mjs`。
-> 官方 headless 命令（在检出内）：`node tools/snap.mjs fireball --frames 3 --modes 3d,25d,2d --out <dir>`。
+> 由 `node tools/verify-reference-catalog.mjs` 实跑：`engine/pxfx.js` + `engine/kit.js` 在 Node `vm` 中加载，
+> 138 个 `PXFX.define` 与 `data/meta.json` 一一对应；3D 机位 240×150，三帧 changed pixels 均 > 0、二次渲染 SHA 一致。
 <!-- catalog:codex:samples:end -->
 
 - 展示建议：64 条再创作 → `offline-preview`（MIT 代码可预渲染，署名 00GameDevs + pixel-plays，不碰其站点 UI/品牌）；
@@ -344,8 +359,11 @@
   `a84159688af3ca37a4be05a0d422b94451b2e24e`（pixelfx 0.3.0，`src/fx` 与 pinned `5294518` 完全一致、244 个特效）。
 - 许可：AGPL-3.0（应用源码）；`LICENSE-ASSETS` 明确 AGPL 只覆盖源码、品牌/宣传图权利保留、第三方依赖（含
   pixelfx）各自许可证。**只作思路/索引参考**。
-- 重复处理：244 条全部标记 `recommendedUse=duplicate`，`canonicalEffectId=pixelfx:<id>`，原始来源保留
-  （`src/lib/pixelforge/vfx-catalog.ts` 动态 `import * as index from 'pixelfx/fx/index'`；README 多处声明 244 built-in）。
+- 重复处理：244 条全部标记 `recommendedUse=duplicate`，`canonicalEffectId=pixelfx:<id>`；两条 URL 字段分别保留来源：
+  - `sourceUrl` ＝ PixelForge 固定版本的**原始来源**：`https://github.com/Suturobery/pixelforge-ai/blob/4db32ed4946c00b408ebb8d088d185f6f353be54/src/lib/pixelforge/vfx-catalog.ts`
+    （`src/lib/pixelforge/vfx-catalog.ts` 动态 `import * as index from 'pixelfx/fx/index'`，README 多处声明 244 built-in）。
+  - `canonicalUrl` ＝ 固定版本 Pixelfx 的**规范条目来源**：`https://github.com/patch-gg/pixelfx/blob/5294518ce7c72e48b6100a744596e0acf57f2826/src/fx/<id>.js`。
+  244 对映射已逐条校验（连接键存在、规范 sourcePath 可追溯），画廊消费的键与 `canonicalEffectId` 均未改变。
 - 结论：不新增可展示特效，规范条目指向 pixelfx 的 MIT 版本；没有发现 PixelForge 自有的可辨认特效定义。
 
 ### 10.5 code-fx（自研）
@@ -360,87 +378,111 @@
   （武侠与忍术 11 / 重火力 4 / 烟花 16，一致）；Pixel VFX Codex 138 → `data/meta.json` + `fx/` 138
   （packs 64/28/10/12/12/12，一致）；PixelForge 声称 244 → 依赖 pixelfx（a841596，244，一致）；
   code-fx 画廊 247 = 上游 244 + 自研 3。**没有发现声称数量与实际 registry 的差异**。
+- **共享检出（本轮实测）**：主仓库 `work/reference/` 集中 **45/45 外部参考检出**，逐个核对 `origin`、
+  `HEAD`、工作区干净、浅克隆/稀疏状态与目录 `sourcePath`：**42 完整浅拉 + 3 个 blobless-sparse**
+  （the-forge、playcanvas、pixel-water-demo）。**Pixelfx 上游单独存放 `references/pixelfx/`**
+  （full-history，`5294518…`，为解析 PixelForge 的 pixelfx 依赖 SHA 做过一次 `fetch --unshallow`；
+  HEAD 仍为锁定 commit）。
+- **pixel-water-demo 已恢复**：审计命令
+  `git -c http.version=HTTP/1.1 clone --depth 1 --filter=blob:none --sparse https://github.com/winkidney/pixel-art-water-vfx-demo.git <空目标>`
+  在空目标复现固定 SHA `d7f6250…`，再 `sparse-checkout set demo docs media`；HEAD 与目录一致，
+  **11 条 `sourcePath` 全部存在**。项目仍无 LICENSE/COPYING，保留 11 条 `official-preview` 官方链接展示方式。
+- **网络降级（2/45）**：`The-Forge` 与 `playcanvas` 的完整 `--depth 1` 克隆各重试两次均卡在 0 字节
+  （大 pack 传输停滞），改用 `--depth 1 --filter=blob:none` + `sparse-checkout` 已核查路径；commit 仍为官方
+  HEAD、所有 `sourcePath` 存在、目录证据完整，重跑命令记录在各项目 `evidenceCommands`/`localCheckout`。
+  其余 43 个外部仓库完整浅拉成功（含 pixel-water-demo 的稀疏恢复）。
 - **GitHub API 限流**：本机匿名 GitHub REST API 额度耗尽（`103.126.92.85`，HTTP 403）。清单星数沿用 2026-12-02
   API 抓取值；仓库核查改用**官方仓库 git 检出**（同一官方树）+ LICENSE/NOTICE/registry/示例文件作为证据，
   工具用 `git ls-remote/rev-parse/ls-tree` 做等价核验。这是本轮唯一的方法替代，未降低 commit 级可追溯性。
-- **网络降级（3/46）**：`The-Forge` 与 `playcanvas` 的完整 `--depth 1` 克隆各重试两次均卡在 0 字节
-  （大 pack 传输停滞），改用 `--depth 1 --filter=blob:none` + `sparse-checkout` 已核查路径，commit 仍为官方 HEAD、
-  所有 `sourcePath` 存在、目录证据完整；`pixel-water-demo` 连 blobless/pinned fetch 与 codeload 也因网络阻塞无法落地
-  本地检出，改用官方 `commits/main.atom` + `raw.githubusercontent.com` 在 commit `d7f6250…` 上逐文件核验
-  （sourcePath 全部 HTTP 200，LICENSE/COPYING 全部 404），目录保留 11 条 `official-preview` 条目并记录重跑命令；
-  其余 43 个参考仓库完整浅拉成功。
-- **检深说明**：为解析 PixelForge 的 pixelfx 依赖 SHA `a841596`，pixelfx 检出做过一次 `git fetch --unshallow`；
-  Jeff FX 也因 pinned 切换测试被 `--unshallow`。两者 HEAD 仍分别等于目录中的锁定 commit，不影响按 commit 复现。
 - **Pixel-Composer**：Windows 大小写不敏感文件系统上 `docs/nodes/Iteration` vs `iteration` 等文档路径冲突
   （git 警告）；示例/预设文件齐全，不影响目录。
-- 最终验收费项（47 项目 / 全部连接键 / sourcePath / 统计）以 §11 校验命令输出为准；仍未通过的检查会在交接消息逐条列出。
+- **未通过项**：无。最终验收费项（47 项目 / 1743 唯一连接键 / 244 规范映射 / 两条 Pixelfx 连接键 / sourcePath /
+  统计 / Jeff 与 Codex 三帧样本）以 `node tools/verify-reference-catalog.mjs` 输出为准（本轮 373 checks、
+  0 错误、0 警告）。
 
 ## 11. 取源与验证命令（可复制运行）
 
 取源（默认浅拉；`--pinned` 从 `catalog/references.json` 读取锁定 SHA 精确检出）：
 
 ```bash
-node tools/fetch-references.mjs --list                                   # 46 个参考仓库
+node tools/fetch-references.mjs --list                                            # 46 个参考仓库
 node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out work/reference
-node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out work/reference
-node tools/fetch-references.mjs --all --pinned --out work/reference      # 全量 46 个（较大）
-node tools/fetch-references.mjs --only pixi --update                     # 更新已有检出（原有参数）
-node tools/fetch-references.mjs --only pixi --proxy http://127.0.0.1:11047  # 网络抖动（原有参数）
+node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out <临时目录>
+node tools/fetch-references.mjs --all --pinned --out work/reference               # 全量（较大）
+node tools/fetch-references.mjs --only pixi --update                              # 更新已有检出（原有参数）
+node tools/fetch-references.mjs --only pixi --proxy http://127.0.0.1:11047        # 网络抖动（原有参数）
 ```
 
-`--out` 用 `path.resolve(process.cwd(), …)` 解析，Windows 绝对路径、含空格路径、相对路径都可用：
+`--out` 用 `path.resolve(process.cwd(), …)` 解析，Windows 绝对路径、含空格/中文路径、相对路径都可用：
 
 ```bash
 node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out "D:\refs\code fx\reference"
 node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out work/reference
 ```
 
-`--pinned` 行为：已有检出先核对 `origin` URL 与 `HEAD`；HEAD 不等于锁定 SHA 时 `git fetch --depth 1 origin <sha>`
-后切到该 commit；**检出中的本地改动会先 `git stash`、切完再恢复**（恢复冲突时保留 stash 并报错，不丢改动）。
-新检出用 `git init + fetch --depth 1 <sha> + checkout --detach`，只含该 commit。
+`--pinned` 的安全切换规则（不创建 stash / commit，不丢用户改动）：
 
-校验（在仓库根目录复制运行）：
+1. `HEAD` 已等于锁定 SHA：**原样保留**，只报告 `local changes kept untouched`。
+2. 需要切换：先确认目标 commit 可本地/浅拉取得，再计算目标改动的路径集合与用户改动集合
+   （已暂存 + 未暂存 + 未跟踪含 ignored 文件）。**有交集 → 拒绝切换**：检出留在原 commit、用户改动
+   原样保留，输出原/目标 SHA、改动统计、`recovery record created: none`，并给出在空目录复现锁定版本的命令。
+3. 无交集 → 直接 `git checkout --detach <sha>`（Git 会把暂存/未暂存边界与未跟踪文件原样带过去）；
+   切换前后逐项对比 `git status --porcelain=v1`、`git diff --cached --binary`、`git diff --binary` 与用户文件
+   SHA-256，任一不一致会尝试回滚并明确报告当前状态。
+4. 新检出：`git init + fetch --depth 1 <sha> + checkout --detach`，只含该 commit。
+
+校验（在仓库根目录复制运行，支持指定共享参考根路径；无需 npm 依赖、不联网、不写文件）：
 
 ```bash
-# 1) 项目/特效/枚举总览（47 项目；244/31/138/3 与连接键）
-node -e "const c=require('./catalog/references.json');const p=Object.fromEntries(c.projects.map(x=>[x.id,x]));console.log(c.projects.length,'projects',c.summary.effectsDiscovered,'effects');console.log('pixelfx',p.pixelfx.effects.length,'jeff',p['jeff-fx-forge'].effects.length,'codex',p['pixel-vfx-codex'].effects.length,'code-fx',p['code-fx'].effects.length);console.log(p.pixelfx.effects.filter(e=>['lightning/lightning-strike','moves/fireball-throw'].includes(e.id)).map(e=>'pixelfx:'+e.id));"
+# 完整校验 + 代表样本（Jeff 无舞台入口 4 个三帧样本；Codex 138 registry + 4 个三帧样本）
+node tools/verify-reference-catalog.mjs \
+  --root "G:/personal ai project/code-fx/work/reference" \
+  --upstream-root "G:/personal ai project/code-fx/references/pixelfx"
 
-# 2) 必填/枚举/唯一键/重复指向（输出空数组 = 通过）
-node -e "const c=require('./catalog/references.json');const ids=new Set(),errs=[],uses=new Set(['native','adapt','offline-preview','official-preview','index-only','duplicate','blocked']),styles=new Set(['pixel','cartoon','realistic','other','unknown']);for(const p of c.projects){for(const k of ['id','repo','commit','status','effects'])if(!(k in p))errs.push(p.id+':missing '+k);for(const e of p.effects){const k=p.id+':'+e.id;if(ids.has(k))errs.push('dup '+k);ids.add(k);for(const f of ['id','name','style','sourcePath'])if(!e[f])errs.push(k+':missing '+f);if(!uses.has(e.recommendedUse))errs.push(k+':use');if(!styles.has(e.style))errs.push(k+':style');if(e.recommendedUse==='duplicate'&&!ids.has(e.canonicalEffectId)&&!c.projects.some(q=>q.effects.some(x=>q.id+':'+x.id===e.canonicalEffectId)))errs.push(k+':canonical')}}console.log(errs.length?errs:'OK')"
+# 另一台设备只拉所需项目后（或只做目录结构校验时）：
+node tools/verify-reference-catalog.mjs --root work/reference --upstream-root references/pixelfx --no-samples
 
-# 3) sourcePath 可追溯（逐个检查检出里是否存在；输出缺失列表）
-node -e "const fs=require('fs'),c=require('./catalog/references.json');const miss=[];for(const p of c.projects){const base=p.id==='code-fx'?'.':'work/reference/'+p.id;if(!fs.existsSync(base))continue;for(const e of p.effects){if(e.recommendedUse==='duplicate')continue;if(!fs.existsSync(base+'/'+e.sourcePath))miss.push(p.id+':'+e.id+' -> '+e.sourcePath)}}console.log(miss.length?miss:'OK')"
-
-# 4) Jeff 分组与 Codex pack 数量
-node -e "const c=require('./catalog/references.json');const p=Object.fromEntries(c.projects.map(x=>[x.id,x]));const g={};for(const e of p['jeff-fx-forge'].effects)g[e.category]=(g[e.category]||0)+1;console.log('jeff',g);const k={};for(const e of p['pixel-vfx-codex'].effects)k[e.pack]=(k[e.pack]||0)+1;console.log('codex packs',k);"
+# 机器可读报告（写入已忽略位置）
+node tools/verify-reference-catalog.mjs --root work/reference --no-samples --json-out <已忽略目录>/verify.json
 ```
+
+校验内容：47 个项目 / 1743 个唯一连接键、必填字段、`style`/`recommendedUse` 枚举、唯一性、检出 `origin`+`HEAD`、
+每个 `sourcePath` 实际存在、`sourceUrl` 与项目 `repo`/`commit`/`sourcePath` 一致、244 条 `canonicalEffectId` 与
+`canonicalUrl` 指向有效（Pixelfx 规范条目）、统计与 `summary` 重算一致、Jeff 11/4/16、Codex packs 64/28/10/12/12/12、
+Pixelforge 244 重复、Codex 许可对齐；代表样本会输出尺寸/时长/三帧像素数与确定性结果，并与目录记录对比。
 
 已有工程验证（与本目录无关但交接时一起复验）：
 
 ```bash
-node tools/setup.mjs                 # 需要时先准备 pixelfx 沙箱
+node tools/setup.mjs                 # 缺少 Pixelfx 沙箱时先准备
 node tools/apply-patches.mjs --check
 ```
 
-### 11.1 本轮验收实测（2026-12-02）
+### 11.1 本轮返修验收实测（2026-12-02）
 
 | 检查 | 命令 | 结果 |
 |---|---|---|
-| 清单数量 | `node tools/fetch-references.mjs --list` | 46 references（含上游 pixelfx） |
-| 固定 SHA 核对（已有检出） | `--pinned` 对 45 个可用检出逐一执行 | 45/45 pinned，HEAD 与 remote 均与目录一致 |
-| 另一设备重现（只拉所需 3 项） | `node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out work/tmp/device-repro` | 3/3，HEAD = `5294518…` / `692db65…` / `7636ee6…` |
-| `--out` Windows 绝对+空格+中文路径 | `--only canvas-confetti --pinned --out "%TEMP%\code-fx ref test\绝对 路径 final"` | 克隆成功，HEAD = `20eebad…` |
+| 清单数量 | `node tools/fetch-references.mjs --list` | 46 references（许可列已对齐 Codex=MIT、OGL=Unlicense） |
+| 主仓库共享检出核对 | 对 45 个外部项目逐一核对 `origin`/`HEAD`/`sourcePath` | 45/45 可用；42 full-shallow + 3 blobless-sparse；缺失 0；pixelfx 上游单独 `5294518…` |
+| 固定 SHA 核对（共享检出） | `--pinned` 对 45 个外部项目执行（`--out` 主仓库 `work/reference`） | 45/45 pinned，HEAD 与 remote 均与目录一致 |
+| 完整目录 + 样本校验 | `node tools/verify-reference-catalog.mjs --root <主仓库共享目录> --upstream-root <主仓库 references/pixelfx>` | **373 checks、0 错误、0 警告**；Jeff 4 样本 / Codex 4 样本尺寸·三帧·确定性·目录对照全部通过 |
+| `--pinned` 混合改动安全切换 | 临时 Jeff 检出：`AM` + 独立未暂存 + 未跟踪，切换目标 SHA | 20/20 断言通过；`status`、暂存/未暂存 diff 字节、未跟踪内容与文件字节切换前后一致；无 stash |
+| `--pinned` 冲突/未跟踪碰撞 | 修改目标也会改的文件 / 在目标新增路径放未跟踪文件 | 退出非 0，原 HEAD 与全部内容不变，消息含重叠路径与“无恢复记录”；20/20 中相关断言通过 |
+| 新检出固定 SHA 重现 | `--only canvas-confetti --pinned --out "%TEMP%\refs 中文 目录\code fx"`；`--only phenomenon --pinned --out <相对临时目录>` | 绝对（含空格/中文）与相对路径均成功，HEAD = `20eebad…` / `3cc0ce8…` |
+| 目录规模与连接键 | `verify-reference-catalog.mjs` | 47 项目 / 1743 唯一条目 / 244 规范映射 / 2 条 Pixelfx 连接键 |
 | 沙箱与补丁 | `node tools/setup.mjs`；`node tools/apply-patches.mjs --check` | 沙箱就绪；补丁 2/2 already in place（exit 0） |
-| 目录结构 / 唯一键 / 必填 / 枚举 / sourcePath / 统计 | `work/tmp/validate-catalog.mjs`（开发期脚本，已忽略） | OK；唯一 warning 是 pixel-water-demo 本地检出网络阻塞（官方 SHA + raw 证据已核） |
-| §11 的 4 条 `node -e` 校验命令 | 逐条复制运行 | 1) 47/1743，两条连接键存在；2) `OK`；3) `OK`；4) `jeff {wuxia:11,heavy:4,fireworks:16}`、`codex packs {game:64,ultimate:28,mass:10,scale:12,twist:12,armory:12}` |
 
 ## 12. 许可提醒
 
 - **MIT / Apache-2.0 / ISC / Zlib / CC0**：可安全参考、复用、二次开发（保留版权声明）。
 - **AGPL-3.0**（PixelForge AI）：只做思路参考，不复制代码；网络分发传染性注意。
-- **NOASSERTION**：不能只看 GitHub API 字段；Pixel VFX Codex 已按固定版本 LICENSE 正文核实为 MIT + 第三方声明。
-- **无 LICENSE / 自定义许可**（pixel-water-demo、ogl、Spine Runtimes、部分教学/合集仓库）：只参考思路，不复制代码；
-  Spine Runtimes 为 Esoteric Software 自定义许可，非标准 OSS。
+- **NOASSERTION**：不能只看 GitHub API 字段。Pixel VFX Codex 的 API 原始值 `NOASSERTION` 保留在
+  `license.apiSpdx` 作为检索记录，固定版本 `LICENSE` 正文核实为 **MIT + 00GameDevs/pixel-plays 第三方声明**；
+  OGL 的原始值同为 `NOASSERTION`，按固定版本 README + package.json 核实为 **Unlicense**；
+  thebookofshaders 的 `NOASSERTION` 对应自定义 All-rights-reserved（非 OSS，仅链接）。
+- **无 LICENSE / 自定义许可**（pixel-water-demo、Spine Runtimes、awesome-creative、awesome-unity-shader、
+  thebookofshaders）：只参考思路，不复制代码；Spine Runtimes 为 Esoteric Software 自定义许可，非标准 OSS；
+  pixel-water-demo 无 LICENSE/COPYING，仅官方链接展示。
 - **素材权利受限**：Jeff FX 的 1.x Godot 分支第三方演示素材、pixelfx 的 Patch Pixel 字体、Pixel VFX Codex 的
   00GameDevs 站点 UI/品牌/宣传图、pixel-plays 音乐，均不在相应代码许可内，未纳入目录的可展示范围。
 - 转载/借用美术或代码时，在 [NOTICE.md](../NOTICE.md) 补署名（同 `patches/` 的做法）。
@@ -448,34 +490,27 @@ node tools/apply-patches.mjs --check
 ## 13. 交接信息（给画廊 / 样板 / 集成会话）
 
 <!-- catalog:handoff:start -->
-- **分支 / 检查点**：`codex/fx-reference-intake`。精确 SHA 用
-  `git rev-parse HEAD` 或 `git rev-parse origin/codex/fx-reference-intake` 获取（本文件不能自引用所在提交的 SHA）；
-  验收记录写在提交信息与交接消息里。基线：`origin/main`。
-- **产物**：`catalog/references.json`（47 项目 / 1743 条目，
-  SHA-256 `eb1428bf73ae0a993aa6b6936f9e2c136e4f9ae064edfd5b0d66d3f3486bc685`）、`tools/fetch-references.mjs`、本文档。
-- **共享检出（本机绝对路径）**：`G:\personal ai project\code-fx-worktrees\fx-reference-intake\work\reference\`
-  （独立 worktree 的 `work/` 已 gitignore；同机其他会话可直接读该目录）。
-  其中重点固定版本：pixelfx `5294518ce7c72e48b6100a744596e0acf57f2826`、Jeff FX `692db658bed853ffb4258f47852253ffcd51c8a9`、
-  Codex `7636ee640563ecdb018e3afb6e8a92f260e4f4bc`、PixelForge `4db32ed4946c00b408ebb8d088d185f6f353be54`。
+- **分支 / 检查点**：`codex/fx-reference-intake`（已合入 `origin/main` 的最新基线）。
+  精确 SHA 用 `git rev-parse HEAD` / `git rev-parse origin/codex/fx-reference-intake` 获取（本文件不能自引用所在提交）；
+  基线审计：`69f551c5310d4eb83fdc6ca59c1fe11352afb8d1`，本轮返修后 SHA 见交接消息。
+- **产物**：`catalog/references.json`（47 项目 / 1743 条，SHA-256 `872d5baacf413c4b059b1da5e56e5230b2d6f3a147dfa6b35d7b4acd89d66fdb`）、
+  `tools/fetch-references.mjs`、`tools/verify-reference-catalog.mjs`、本文档。
+- **共享检出（本机绝对路径）**：外部 45 份 `G:\personal ai project\code-fx\work\reference\`；
+  Pixelfx 上游 `G:\personal ai project\code-fx\references\pixelfx\`（commit `5294518ce7c72e48b6100a744596e0acf57f2826`）。
+  独立 worktree 的忽略目录不共享；主仓库 `work/reference/` 已集中 45/45 外部项目，同机其他会话可直接读取。
+  其中 3 个 sparse 检出：the-forge、playcanvas、pixel-water-demo（后者 11 条 sourcePath 全部存在）。
 - **最先可接入的固定版本与入口**：
-  1. 上游 pixelfx：`pixelfx 5294518ce7c72e48b6100a744596e0acf57f2826` → `src/fx/index.js`（registry 244）、`src/core/index.js`、
-     工具链 `tools/render.mjs`；本仓库已按它接入画廊。
-  2. Jeff FX：`jeff-fx-forge 692db658bed853ffb4258f47852253ffcd51c8a9` → **无 stage 入口**
-     `src/core/renderer.js` 的 `makeJob` + `src/modules/*.js` + `src/presets/*.js`（31 preset、无依赖、RGBA 出帧）；
-     要演示角色才用 `src/index.js` 的 `renderDemo`。
-  3. Codex：`pixel-vfx-codex 7636ee640563ecdb018e3afb6e8a92f260e4f4bc` → `engine/pxfx.js` + `engine/kit.js` + `fx/<id>.js`
-     （Node `vm` 可直渲，见 `tools/snap.mjs`），建议 64 个再创作条目先走离线预览。
+  1. pixelfx `5294518ce7c72e48b6100a744596e0acf57f2826` → `src/fx/index.js` (244) + `src/core/index.js`（画廊已接入）。
+  2. Jeff FX `692db658bed853ffb4258f47852253ffcd51c8a9` → **无 stage 入口** `src/core/renderer.js` + `src/modules/*.js` + `src/presets/*.js`。
+  3. Codex `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` → `engine/pxfx.js` + `engine/kit.js` + `fx/<id>.js`（Node vm 可直渲；64 条再创作建议先离线预览）。
 - **另一台设备只重现所需项目**（仓库内，先 `git fetch origin && git checkout codex/fx-reference-intake`）：
   ```bash
   node tools/fetch-references.mjs --only pixelfx jeff-fx-forge pixel-vfx-codex --pinned --out work/reference
-  # 需要 PixelForge 的依赖核对时再解析 pixelfx 的 a841596：
-  git -C work/reference/pixelfx fetch --unshallow && git -C work/reference/pixelfx rev-parse a841596
+  node tools/verify-reference-catalog.mjs --root work/reference --upstream-root references/pixelfx --no-samples
   ```
-  `--pinned` 新检出只含锁定 commit；无需全量 46 个仓库即可复验 §10 的代表样本。
-- **进度**：已核查 47 个项目；46 个参考项目与自研项目均已核查完成。
-  本地检出：45/46 可用（2 个 blobless-sparse 降级），
-  1 个网络阻塞（pixel-water-demo，未入本地；已用官方 commit + raw 文件核验，重跑命令
-  `node tools/fetch-references.mjs --only pixel-water-demo --pinned --out work/reference`）。
+  只校验目录不需要任何参考检出：`node tools/verify-reference-catalog.mjs --no-samples` 会报告缺失项。
+- **进度**：47/47 项目已核查；外部 45/45 检出可用
+  （42 完整浅拉 + 3 sparse），Pixelfx 上游单独 full-history 核对；无 blocked。
 - **需画廊确认**：① 离线预览的产量/分辨率与存放位置（不入库）；② Codex 三机位是否只取 2D/2.5D；
   ③ AGPL/许可受限项目是否只放链接卡片；④ 自研 3 个特效与上游 244 个的展示分组。
 <!-- catalog:handoff:end -->
