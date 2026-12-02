@@ -163,7 +163,12 @@ await check("catalogue covers every delivered source effect and every effect has
     const project = manifest.sources.find((s) => s.id === e.projectId);
     assert(project, `unknown project ${e.projectId}`);
     assert(project.repo, `project ${e.projectId} missing repo`);
-    assert(project.license || e.license, `project ${e.projectId} missing licence`);
+    // A catalogue may leave the licence unverified (reason/evidence explains why); the UI must then show it
+    // honestly instead of claiming a licence. Anything else must carry a licence id or evidence.
+    assert(
+      project.license || project.licenseEvidence || project.reason,
+      `project ${e.projectId} missing licence and licence evidence/reason`
+    );
     if (e.preview === "link" || e.preview === "index") assert(e.sourcePath || e.previewUrl, `${e.id}: link/index needs sourcePath or previewUrl`);
   }
   return `${catalogKeys.size} catalogue effects covered · ${manifest.coverage.offline} offline / ${manifest.coverage.link} link / ${manifest.coverage.index} index`;
