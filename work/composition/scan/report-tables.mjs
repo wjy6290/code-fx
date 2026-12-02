@@ -33,8 +33,8 @@ function projectsTable() {
   for (const row of summary.byProject) {
     const cp = row.catalog;
     const note = [];
-    if (cp?.status === "blocked") note.push("catalog 检查点为 blocked，独立核查");
     if (row.unverified) note.push(`${row.unverified} 条待核实`);
+    if (row.studyEnumerated !== undefined && row.studyEnumerated !== row.enumerated) note.push(`交接枚举 ${row.enumerated}，本研究独立枚举 ${row.studyEnumerated}`);
     if (row.unitemized) note.push(`${row.unitemized} 条已枚举未逐项分类`);
     if (row.remaining) note.push("余量见 remaining");
     lines.push(

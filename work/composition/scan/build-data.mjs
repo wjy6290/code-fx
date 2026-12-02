@@ -43,9 +43,9 @@ const DISPOSITIONS = new Set(["asset-library", "engine", "editor", "tutorial", "
 // study was reconciled against is recorded here (update together with the catalog snapshot when it moves).
 const CATALOG_HANDOFF = {
   branch: "codex/fx-reference-intake",
-  commit: "3bdc81c",
+  commit: "69f551c",
   published: "2026-12-02",
-  note: "检查点交接：catalog/references.json（47 项目 = 46 参考 + code-fx 自研；其中 20 个仍为 blocked）。本研究独立核查了 pixel 类 blocked 项目，并对齐 available 项目的 ID/commit。",
+  note: "最终交接检查点：catalog/references.json（47 项目 = 46 参考 + code-fx 自研；38 available / 9 reference-only / 0 blocked；1743 条，其中 1740 条属 46 个参考项目）。本研究独立拉取的 20 个原 blocked 项目 commit 与交接完全一致。",
 };
 
 // One row per de-duplicated project in docs/07-vfx-reference-projects.md (46 rows: pixel 10 + 2d 8 + 3d 11 + anim 4 +
@@ -227,20 +227,34 @@ for (const candidate of catalogCandidates) {
   }
 }
 const catalogById = new Map();
+const reconcile = new Map(); // projectId -> { status, total, studyTotal, catalogStatus } aligned to the handoff checkpoint
 if (catalog) {
   for (const cp of catalog.projects ?? []) catalogById.set(cp.id, cp);
   const catalogRefIds = [...catalogById.keys()].filter((id) => id !== "code-fx");
   for (const id of catalogRefIds) if (!expectedById.has(id)) fail(`catalog handoff has project ${id} that is not in the docs/07 de-duplicated list`);
   for (const id of expectedById.keys()) if (!catalogById.has(id)) fail(`our project ${id} is missing from the catalog handoff`);
-  // available catalog projects must agree with our recorded commit and enumeration count
+  // available catalog projects must agree with our recorded commit; enumeration counts are reconciled below
   for (const [id, cp] of catalogById) {
-    if (id === "code-fx" || cp.status !== "available") continue;
+    if (id === "code-fx" || cp.status === "blocked") continue;
     const mine = projectById.get(id);
     if (!mine) continue;
     if (cp.commit && mine.commit !== cp.commit) fail(`${id}: commit ${mine.commit} != catalog handoff commit ${cp.commit}`);
-    if (Number.isInteger(cp.effects?.length) && mine.enumeration?.total !== cp.effects.length) {
-      fail(`${id}: enumeration.total ${mine.enumeration?.total} != catalog handoff effects ${cp.effects.length}`);
-    }
+  }
+  // The intake session's final checkpoint is the authority for project status and enumeration counts (it finishes
+  // the projects this study fetched independently). Its commits match our independent checkouts, so only the
+  // per-project enumeration tally is taken over; the independent itemization stays in notes/byProject.unitemized.
+  for (const [id, cp] of catalogById) {
+    if (id === "code-fx") continue;
+    const mine = projectById.get(id);
+    if (!mine) continue;
+    const usable = cp.status === "available" || cp.status === "reference-only";
+    const catTotal = Array.isArray(cp.effects) ? cp.effects.length : null;
+    reconcile.set(id, {
+      status: usable ? cp.status : mine.status,
+      total: usable && catTotal !== null ? catTotal : mine.enumeration?.total ?? 0,
+      studyTotal: mine.enumeration?.total ?? 0,
+      catalogStatus: cp.status,
+    });
   }
   // content libraries whose effect ids must be adopted verbatim (connection keys / per-effect inventory)
   const STRICT_EFFECT_IDS = new Set(["pixelfx", "jeff-fx-forge", "pixel-vfx-codex"]);
@@ -364,15 +378,18 @@ const byProject = EXPECTED.map((e) => {
   const list = assets.filter((a) => a.projectId === e.id);
   const count = (pred) => list.filter(pred).length;
   const cp = catalogById.get(e.id);
+  const r = reconcile.get(e.id);
   const duplicates = cp?.effects?.filter((effect) => effect.recommendedUse === "duplicate").length ?? 0;
+  const enumerated = r?.total ?? p?.enumeration?.total ?? 0;
   return {
     id: e.id,
     section: e.section,
     repo: e.repo,
-    status: p?.status ?? "missing",
+    status: r?.status ?? p?.status ?? "missing",
     disposition: p?.disposition ?? "missing",
     commit: p?.commit ?? null,
-    enumerated: p?.enumeration?.total ?? 0,
+    enumerated,
+    studyEnumerated: p?.enumeration?.total ?? 0,
     inventory: list.length,
     classified: count((a) => a.category !== "unverified"),
     unverified: count((a) => a.category === "unverified"),
@@ -384,7 +401,7 @@ const byProject = EXPECTED.map((e) => {
     catalog: cp ? { status: cp.status, commit: cp.commit, effects: cp.effects?.length ?? 0, duplicates } : null,
     // "unitemized" = enumerated by this project's own counting but not itemized as an asset here. Duplicate
     // re-distributions (pixelforge-ai) are excluded by design.
-    unitemized: Math.max(0, (p?.enumeration?.total ?? 0) - list.length - (p?.disposition === "duplicate" ? (p?.enumeration?.total ?? 0) : 0)),
+    unitemized: Math.max(0, enumerated - list.length - (p?.disposition === "duplicate" ? enumerated : 0)),
     notes: portable(p?.notes ?? ""),
     remaining: portable(p?.remaining ?? ""),
   };
@@ -487,29 +504,43 @@ const cleanedAssets = stable(
   })),
 );
 const cleanedProjects = stable(
-  projects.map(({ _file, ...p }) => ({
-    id: p.id,
-    repo: p.repo,
-    commit: p.commit,
-    status: p.status,
-    section: p.section,
-    license: p.license ?? "unknown",
-    licenseEvidence: p.licenseEvidence ?? "",
-    disposition: p.disposition,
-    enumeration: p.enumeration
-      ? { ...p.enumeration, source: portable(p.enumeration.source), notes: portable(p.enumeration.notes ?? "") }
-      : p.enumeration,
-    checked: p.checked
-      ? {
-          ...p.checked,
-          scope: portable(p.checked.scope),
-          samplePaths: (p.checked.samplePaths ?? []).map(portable),
-          commands: (p.checked.commands ?? []).map(portable),
-        }
-      : p.checked,
-    notes: portable(p.notes ?? ""),
-    remaining: portable(p.remaining ?? ""),
-  })),
+  projects.map(({ _file, ...p }) => {
+    const r = reconcile.get(p.id);
+    const total = r?.total ?? p.enumeration?.total;
+    const studyTotal = p.enumeration?.total;
+    const alignNote =
+      r && r.catalogStatus !== "blocked" && Number.isInteger(studyTotal) && studyTotal !== r.total
+        ? `对齐交接最终检查点（${catalog?.handoff?.commit ?? CATALOG_HANDOFF.commit}）：交接枚举 ${r.total} 条；本研究独立枚举 ${studyTotal} 条（口径不同，以交接为准；独立明细见 notes/remaining）。`
+        : "";
+    return {
+      id: p.id,
+      repo: p.repo,
+      commit: p.commit,
+      status: r?.status ?? p.status,
+      section: p.section,
+      license: p.license ?? "unknown",
+      licenseEvidence: p.licenseEvidence ?? "",
+      disposition: p.disposition,
+      enumeration:
+        p.enumeration || r
+          ? {
+              total: total ?? 0,
+              source: portable(p.enumeration?.source ?? ""),
+              notes: [portable(p.enumeration?.notes ?? ""), alignNote].filter(Boolean).join(" "),
+            }
+          : undefined,
+      checked: p.checked
+        ? {
+            ...p.checked,
+            scope: portable(p.checked.scope),
+            samplePaths: (p.checked.samplePaths ?? []).map(portable),
+            commands: (p.checked.commands ?? []).map(portable),
+          }
+        : p.checked,
+      notes: portable(p.notes ?? ""),
+      remaining: portable(p.remaining ?? ""),
+    };
+  }),
 );
 
 const outputs = {

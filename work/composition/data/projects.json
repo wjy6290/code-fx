@@ -6,15 +6,15 @@
       "id": "3d-shaders",
       "repo": "https://github.com/lettier/3d-game-shaders-for-beginners",
       "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
-      "status": "reference-only",
+      "status": "available",
       "section": "learn",
       "license": "unknown",
       "licenseEvidence": "README.md#License（无 LICENSE 文件；声明仅 .cxx/.vert/.frag 源码适用所附许可，其余内容未授权；整体 reference-only）",
       "disposition": "tutorial",
       "enumeration": {
-        "total": 35,
+        "total": 21,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "35 = demonstration/shaders/fragment 下 .frag 后处理 demo（bloom/blur/SSAO/DOF/chromatic-aberration/film-grain/...）；3 个 .vert 为支撑文件"
+        "notes": "35 = demonstration/shaders/fragment 下 .frag 后处理 demo（bloom/blur/SSAO/DOF/chromatic-aberration/film-grain/...）；3 个 .vert 为支撑文件 对齐交接最终检查点（69f551c）：交接枚举 21 条；本研究独立枚举 35 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 166 文件；sections/ 33 篇文档 + demonstration/shaders 35 个 .frag/3 个 .vert；人工读 bloom/ssao/depth-of-field 三个 shader 头部与 README License 段",
@@ -72,9 +72,9 @@
       "licenseEvidence": "无 LICENSE 文件（README 无许可声明；仅参考思路）",
       "disposition": "tutorial",
       "enumeration": {
-        "total": 67,
+        "total": 13,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "67 = 16 个 Volume 目录下的 .shader 文件（教程配套源码：基础光照/混合/剔除/表面着色器/屏幕后处理/边缘光/MatCap 等）；无 LICENSE 文件"
+        "notes": "67 = 16 个 Volume 目录下的 .shader 文件（教程配套源码：基础光照/混合/剔除/表面着色器/屏幕后处理/边缘光/MatCap 等）；无 LICENSE 文件 对齐交接最终检查点（69f551c）：交接枚举 13 条；本研究独立枚举 67 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 110 文件；16 个 Volume 教程目录、67 个 .shader 文件；人工读 Volume 08/11/15 三个屏幕特效 shader 头部（文件为 GBK 编码中文注释）",
@@ -102,9 +102,9 @@
       "licenseEvidence": "license.md:1-5（Apache License 2.0）+ NOTICE.md:1-3",
       "disposition": "engine",
       "enumeration": {
-        "total": 0,
+        "total": 15,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "0 = 引擎/管线，无可独立调度的特效资产；粒子系统（CPU/GPU/Node）与后处理为引擎内建能力，仓库不含示例页"
+        "notes": "0 = 引擎/管线，无可独立调度的特效资产；粒子系统（CPU/GPU/Node）与后处理为引擎内建能力，仓库不含示例页 对齐交接最终检查点（69f551c）：交接枚举 15 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 9821 文件；扫描 packages/dev/core/src/Particles/（30 个粒子系统源文件）、EmitterTypes、postProcesses、addons Shaders；无 in-repo examples/（官方示例/Playground 在独立仓库）",
@@ -133,9 +133,9 @@
       "licenseEvidence": "LICENSE:1-21",
       "disposition": "editor",
       "enumeration": {
-        "total": 6,
+        "total": 8,
         "source": "README.md「Examples」3 条 + plugins/beanfx/evals/{hit-spark,ice-sword-slash,torch-loop}/prompt.md 3 条",
-        "notes": "可枚举特效样例 6 个（README 演示 3 + eval 绘制用例 3）。另有 brief-only eval（phoenix rising from ashes）只写 brief 不绘制，未计；4 个 casters 是角色素材不是特效；仓库 HEAD 无 drafts/ 目录（CLAUDE.md 提到的 worked example hoa_cong_v2 未在本 commit 提交）。"
+        "notes": "可枚举特效样例 6 个（README 演示 3 + eval 绘制用例 3）。另有 brief-only eval（phoenix rising from ashes）只写 brief 不绘制，未计；4 个 casters 是角色素材不是特效；仓库 HEAD 无 drafts/ 目录（CLAUDE.md 提到的 worked example hoa_cong_v2 未在本 commit 提交）。 对齐交接最终检查点（69f551c）：交接枚举 8 条；本研究独立枚举 6 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "定位插件入口 plugins/beanfx/skills/beanfx/SKILL.md 与 kit（Rust crate，18 个 knobs 文件、4 个 casters、runtime/beanfx.js）；读 README/CLAUDE.md/CONTRIBUTING；枚举 6 个样例（3 README + 3 eval）；核对 docs/media 演示 GIF；未运行（本机无 cargo）。",
@@ -195,9 +195,9 @@
       "licenseEvidence": "LICENSE:1-5（The MIT License）+ LICENSE_TOOL/LICENSE_RUNTIME_DIRECTX/LICENSE_RUNTIME_VULKAN 均为 MIT",
       "disposition": "editor",
       "enumeration": {
-        "total": 97,
+        "total": 90,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "97 = git ls-tree 全树 .efkproj 63 + .efkefc 18 + .efk 16（编辑器工程与二进制特效资源）；Examples/ 的 C++ 运行时程序与纹理不计入"
+        "notes": "97 = git ls-tree 全树 .efkproj 63 + .efkefc 18 + .efk 16（编辑器工程与二进制特效资源）；Examples/ 的 C++ 运行时程序与纹理不计入 对齐交接最终检查点（69f551c）：交接枚举 90 条；本研究独立枚举 97 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 2558 文件；统计 .efkproj 63 / .efkefc 18 / .efk 16（合计 97 个特效工程/资源）；Examples/Resources 18 个 .efkefc 与纹理；Examples/ 为 C++ 运行时示例（DX/GL/Vulkan/Metal）；README 与 4 个 LICENSE 文件核查",
@@ -425,9 +425,9 @@
       "licenseEvidence": "LICENSE.md:1-5（MIT License）",
       "disposition": "engine",
       "enumeration": {
-        "total": 0,
+        "total": 8,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "0 = 动画管线，非特效资产；test/animations 12 个动画 JSON（UI/角色/图标动画）+ demo 8 个示例页，均不属 VFX 枚举口径"
+        "notes": "0 = 动画管线，非特效资产；test/animations 12 个动画 JSON（UI/角色/图标动画）+ demo 8 个示例页，均不属 VFX 枚举口径 对齐交接最终检查点（69f551c）：交接枚举 8 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 337 文件；枚举 test/animations 11 个顶层动画 JSON（含 footage/data.json 共 12）+ demo/ 8 个示例页；确认非 VFX 资产",
@@ -608,9 +608,9 @@
       "licenseEvidence": "LICENSE:1-21",
       "disposition": "editor",
       "enumeration": {
-        "total": 82,
+        "total": 40,
         "source": "datasrc/Collections/**/*.pxcc 节点图集合枚举（脚本解析 nodes 数组）",
-        "notes": "枚举 82 个节点图模板（8 个分类）；另发现 33 个 Welcome 教程工程 .pxc、4388 个 docs/examples 单节点示例目录、3 个 datasrc/Presets 节点预设——单节点示例是基础能力而非完整特效，未计为资产。"
+        "notes": "枚举 82 个节点图模板（8 个分类）；另发现 33 个 Welcome 教程工程 .pxc、4388 个 docs/examples 单节点示例目录、3 个 datasrc/Presets 节点预设——单节点示例是基础能力而非完整特效，未计为资产。 对齐交接最终检查点（69f551c）：交接枚举 40 条；本研究独立枚举 82 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "定位 GameMaker 工程入口 PixelComposer.yyp 与 README 安装要求（GameMaker Studio 2024.11.0.179）；枚举 datasrc/Collections 全部 .pxcc 节点图并统计节点类型；核对 LICENSE；检出完整源码（60822 文件）；未运行——本机无 GameMaker。",
@@ -676,9 +676,9 @@
       "licenseEvidence": "docs/assets/README.md:36-38（「项目级许可」章节：仓库目前没有统一的项目级 LICENSE；第三方组件/素材各自保留原许可）",
       "disposition": "demo",
       "enumeration": {
-        "total": 9,
+        "total": 11,
         "source": "demo/shaders/*.gdshader（5 个）+ demo/scripts/main.gd 入口 + docs/water-vfx-design.md 效果章节",
-        "notes": "枚举 9 个可辨认效果样例：水面合成、水下焦散/折射、岸线泡沫、交互涟漪、角色浸没、瀑布/落点扰动、环境倒影、前景遮挡、昼夜光照；都是同一批 canvas_item shader + 全局参数的子效果，无独立可调度入口。"
+        "notes": "枚举 9 个可辨认效果样例：水面合成、水下焦散/折射、岸线泡沫、交互涟漪、角色浸没、瀑布/落点扰动、环境倒影、前景遮挡、昼夜光照；都是同一批 canvas_item shader + 全局参数的子效果，无独立可调度入口。 对齐交接最终检查点（69f551c）：交接枚举 11 条；本研究独立枚举 9 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "读 README/docs/water-vfx-design.md/docs/assets/README（许可）；定位 demo/main.tscn、demo/scripts/main.gd 的 _build_world 与 5 个 shader；核对每个效果的 uniform/入口行号；核对 evidence/ 下作者实机验证记录（158 参数、日夜回归、像素检查）；未运行——本机无 Godot 4.7.2。",
@@ -712,9 +712,9 @@
       "licenseEvidence": "LICENSE:1-21",
       "disposition": "editor",
       "enumeration": {
-        "total": 65,
+        "total": 76,
         "source": "examples/*.fx.json 与 showcase/**/*.fx.json 的 effects 映射逐项枚举（脚本解析）",
-        "notes": "65 = 29 个 pixelforge-fx 源文件内的 effects 总数（examples 26 个源/57 条 + showcase 2 个源/8 条）。分类：layered 57、overall 8（按 layers+emitters 组件数判定）。"
+        "notes": "65 = 29 个 pixelforge-fx 源文件内的 effects 总数（examples 26 个源/57 条 + showcase 2 个源/8 条）。分类：layered 57、overall 8（按 layers+emitters 组件数判定）。 对齐交接最终检查点（69f551c）：交接枚举 76 条；本研究独立枚举 65 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "全量枚举 pixelforge-fx 源（layers/emitters/frames/duration 解析）；读 README/package.json（zero-dependency Node CLI、MIT）；定位 fx.schema.json 与 src/fx.js 编译管线；实际跑通火球：compile → render --gif 产出 sheet/atlas/Godot .tres/CSS/8 张方向 GIF。",
@@ -902,9 +902,9 @@
       "licenseEvidence": "LICENSE:1-4（MIT 许可正文，Copyright (c) 2011-2026 PlayCanvas Ltd.）",
       "disposition": "engine",
       "enumeration": {
-        "total": 0,
+        "total": 24,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "0 = 引擎/管线；examples/ 内 7 个粒子示例与 14 个 posteffect 脚本为引擎内建能力演示，非独立特效资产"
+        "notes": "0 = 引擎/管线；examples/ 内 7 个粒子示例与 14 个 posteffect 脚本为引擎内建能力演示，非独立特效资产 对齐交接最终检查点（69f551c）：交接枚举 24 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 3769 文件；examples/ 1796 文件；枚举 examples/src/examples/particles/（7 个粒子示例目录）与 compute/particles；scripts/posteffects 14 个后处理脚本；人工抽样 impact-effects/spark 示例",
@@ -1020,7 +1020,7 @@
       "id": "rive",
       "repo": "https://github.com/rive-app/rive-flutter",
       "commit": "5551515e5839ab7081a90dde539862c6e6ed591c",
-      "status": "available",
+      "status": "reference-only",
       "section": "anim",
       "license": "MIT",
       "licenseEvidence": "LICENSE:1-5（MIT License）",
@@ -1050,7 +1050,7 @@
       "id": "rive-react",
       "repo": "https://github.com/rive-app/rive-react",
       "commit": "e41fe0c960165c353ae24eaadc63f25fddfccfa6",
-      "status": "available",
+      "status": "reference-only",
       "section": "anim",
       "license": "MIT",
       "licenseEvidence": "LICENSE:1-5（MIT License）",
@@ -1085,9 +1085,9 @@
       "licenseEvidence": "LICENSE:1-8（MIT License，Copyright (C) 2015 Luke Moody）",
       "disposition": "engine",
       "enumeration": {
-        "total": 13,
+        "total": 14,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "13 = examples/*.html 自带示例页；另 presets/WheresTheFloor.js 1 个 preset；0 个可脱离 three.js r84 的独立资产"
+        "notes": "13 = examples/*.html 自带示例页；另 presets/WheresTheFloor.js 1 个 preset；0 个可脱离 three.js r84 的独立资产 对齐交接最终检查点（69f551c）：交接枚举 14 条；本研究独立枚举 13 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 116 文件；枚举 examples/ 13 个 html 示例（explosion/clouds/multipleEmitters/basic/...）+ presets/WheresTheFloor.js + src/ 8 个引擎文件；人工读 explosion/clouds/multipleEmitters 三个示例的 emitter 配置",
@@ -1243,9 +1243,9 @@
       "licenseEvidence": "LICENSE:1-5（Apache License Version 2.0）",
       "disposition": "engine",
       "enumeration": {
-        "total": 0,
+        "total": 8,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "0 = 跨平台渲染框架/管线；39_ParticleSystem 是 native C++/FSL 示例程序，不是可独立调度的特效资产"
+        "notes": "0 = 跨平台渲染框架/管线；39_ParticleSystem 是 native C++/FSL 示例程序，不是可独立调度的特效资产 对齐交接最终检查点（69f551c）：交接枚举 8 条；本研究独立枚举 0 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 1825 文件；Examples_3/ 751 文件；定位 39_ParticleSystem 示例（cpp + FSL compute/fragment shaders）与 03_MultiThread 粒子 FSL；无独立可调度特效资产",
@@ -1272,9 +1272,9 @@
       "licenseEvidence": "LICENSE:1-10（All rights reserved；禁止 host/display/distribute：仅参考思路）",
       "disposition": "tutorial",
       "enumeration": {
-        "total": 155,
+        "total": 134,
         "source": "本会话独立核查（catalog 检查点为 blocked）：git ls-tree -r HEAD --name-only 后按后缀/目录枚举",
-        "notes": "155 = 全树 .frag 文件（18 章 glsl 示例 + appendix/glossary；同一效果的渐进变体也计入）"
+        "notes": "155 = 全树 .frag 文件（18 章 glsl 示例 + appendix/glossary；同一效果的渐进变体也计入） 对齐交接最终检查点（69f551c）：交接枚举 134 条；本研究独立枚举 155 条（口径不同，以交接为准；独立明细见 notes/remaining）。"
       },
       "checked": {
         "scope": "git ls-tree 全树 1223 文件；统计 155 个 .frag 文件（00-18 章 + appendix + glossary）；人工读 11/lava-lamp.frag、12/metaballs.frag、13/clouds.frag 头部",

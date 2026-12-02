@@ -2,39 +2,47 @@
   "schemaVersion": 1,
   "handoff": {
     "branch": "codex/fx-reference-intake",
-    "commit": "3bdc81c",
+    "commit": "69f551c",
     "published": "2026-12-02",
-    "extractedFrom": "./work/tmp/composition/catalog-checkpoint.json",
+    "extractedFrom": "git show origin/codex/fx-reference-intake:catalog/references.json @ 69f551c",
     "note": "参考清单交接检查点的派生子集：只保留本研究交叉核对用到的项目/提交/特效 id/sourcePath/推荐用途。完整文件由盘点会话维护。"
   },
   "summary": {
     "projects": 47,
     "referenceProjects": 46,
     "selfProjects": 1,
-    "verifiedProjects": 27,
-    "pendingProjects": 20,
-    "effectsDiscovered": 1041,
-    "withSourcePath": 1041,
-    "withPreviewUrl": 754,
+    "verifiedProjects": 47,
+    "pendingProjects": 0,
+    "effectsDiscovered": 1743,
+    "withSourcePath": 1743,
+    "withPreviewUrl": 1228,
+    "withSourceUrl": 1743,
     "byRecommendedUse": {
-      "native": 288,
-      "adapt": 440,
-      "offlinePreview": 64,
-      "officialPreview": 0,
-      "indexOnly": 5,
+      "native": 290,
+      "adapt": 903,
+      "offlinePreview": 132,
+      "officialPreview": 145,
+      "indexOnly": 29,
       "duplicate": 244,
       "blocked": 0
     },
-    "playableNative": 288,
-    "playableAfterAdapt": 440,
-    "offlinePreviewEntries": 64,
-    "linkEntries": 0,
-    "indexOnlyEntries": 5,
+    "playableNative": 290,
+    "playableAfterAdapt": 903,
+    "offlinePreviewEntries": 132,
+    "linkEntries": 145,
+    "indexOnlyEntries": 29,
     "duplicateEntries": 244,
     "blockedEntries": 0,
     "connectionKeys": {
       "pixelfx:lightning/lightning-strike": true,
       "pixelfx:moves/fireball-throw": true
+    },
+    "checkouts": {
+      "references": 46,
+      "usable": 45,
+      "blocked": 1,
+      "fullShallow": 43,
+      "sparseFallback": 2
     }
   },
   "projects": [
@@ -1267,6 +1275,214 @@
       ]
     },
     {
+      "id": "pixel-composer",
+      "repo": "https://github.com/Ttanasart-pt/Pixel-Composer",
+      "status": "available",
+      "commit": "22dd72652220b8c335bbb56bf11351f2e503c5af",
+      "effects": [
+        {
+          "id": "generator-explosion",
+          "sourcePath": "datasrc/Collections/Generator/Effects/Explosion.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "generator-lightning",
+          "sourcePath": "datasrc/Collections/Generator/Effects/Lightning.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-cloak",
+          "sourcePath": "datasrc/Collections/Disappear/Cloak.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-color-remove",
+          "sourcePath": "datasrc/Collections/Disappear/Color Remove.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-dissolve",
+          "sourcePath": "datasrc/Collections/Disappear/Dissolve.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-erode",
+          "sourcePath": "datasrc/Collections/Disappear/Erode.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-explode",
+          "sourcePath": "datasrc/Collections/Disappear/Explode.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-fade-up",
+          "sourcePath": "datasrc/Collections/Disappear/Fade up.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-mosaic-scale",
+          "sourcePath": "datasrc/Collections/Disappear/Mosaic scale.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-mosaic",
+          "sourcePath": "datasrc/Collections/Disappear/Mosaic.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-pixel-wipe",
+          "sourcePath": "datasrc/Collections/Disappear/Pixel wipe.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-rgb-scale",
+          "sourcePath": "datasrc/Collections/Disappear/RGB Scale.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-speed-away",
+          "sourcePath": "datasrc/Collections/Disappear/Speed away.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-tv-off",
+          "sourcePath": "datasrc/Collections/Disappear/TV off.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "disappear-vanish",
+          "sourcePath": "datasrc/Collections/Disappear/Vanish.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-bubble",
+          "sourcePath": "datasrc/Collections/Warp/Bubble.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-hmmmm",
+          "sourcePath": "datasrc/Collections/Warp/Hmmmm.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-kaleidoscope",
+          "sourcePath": "datasrc/Collections/Warp/Kaleidoscope.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-ripple",
+          "sourcePath": "datasrc/Collections/Warp/Ripple.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-twirl-in",
+          "sourcePath": "datasrc/Collections/Warp/Twirl in.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-twirl-out",
+          "sourcePath": "datasrc/Collections/Warp/Twirl out.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-warp-spin",
+          "sourcePath": "datasrc/Collections/Warp/Warp spin.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "warp-water",
+          "sourcePath": "datasrc/Collections/Warp/Water.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-channel-extract",
+          "sourcePath": "datasrc/Collections/Filter/Channel extract.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-cross-hatch",
+          "sourcePath": "datasrc/Collections/Filter/Cross hatch.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-crumpled",
+          "sourcePath": "datasrc/Collections/Filter/Crumpled.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-dot-matrix",
+          "sourcePath": "datasrc/Collections/Filter/Dot matrix.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-gba",
+          "sourcePath": "datasrc/Collections/Filter/GBA.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-glitch",
+          "sourcePath": "datasrc/Collections/Filter/Glitch.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-lcd",
+          "sourcePath": "datasrc/Collections/Filter/LCD.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-led-glow",
+          "sourcePath": "datasrc/Collections/Filter/LED Glow.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-pixelate",
+          "sourcePath": "datasrc/Collections/Filter/Pixelate.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-rim-light",
+          "sourcePath": "datasrc/Collections/Filter/Rim light.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "filter-wave",
+          "sourcePath": "datasrc/Collections/Filter/Wave.pxcc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sample-box-explode-3d",
+          "sourcePath": "datasrc/Welcome files/Sample Projects/Box Explode 3D.pxc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sample-magic-circle",
+          "sourcePath": "datasrc/Welcome files/Sample Projects/Magic Circle.pxc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sample-smoke-explosion",
+          "sourcePath": "datasrc/Welcome files/Sample Projects/Smoke Explosion.pxc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sample-star-collapse",
+          "sourcePath": "datasrc/Welcome files/Sample Projects/Star Collapse.pxc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "preset-mk-cloud-basic-puff",
+          "sourcePath": "datasrc/Presets/Node_MK_Cloud/Basic Puff",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "preset-mk-cloud-cumulus",
+          "sourcePath": "datasrc/Presets/Node_MK_Cloud/Cumulus",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
       "id": "jeff-fx-forge",
       "repo": "https://github.com/jeffstudio-dev/Jeff-FX-forge",
       "status": "available",
@@ -2124,6 +2340,232 @@
           "id": "endless-blade",
           "sourcePath": "fx/endless-blade.js",
           "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "spritefx",
+      "repo": "https://github.com/HoangLong256/spritefx",
+      "status": "available",
+      "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
+      "effects": [
+        {
+          "id": "black_hole",
+          "sourcePath": "examples/black_hole.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "blizzard",
+          "sourcePath": "examples/blizzard.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "campfire",
+          "sourcePath": "examples/campfire.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "confetti",
+          "sourcePath": "examples/confetti.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "demon_burst",
+          "sourcePath": "examples/demon_burst.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "explosion",
+          "sourcePath": "examples/explosion.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fire_tornado",
+          "sourcePath": "examples/fire_tornado.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "firework",
+          "sourcePath": "examples/firework.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fountain",
+          "sourcePath": "examples/fountain.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "frost_nova",
+          "sourcePath": "examples/frost_nova.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ground_slam",
+          "sourcePath": "examples/ground_slam.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "heal_potion",
+          "sourcePath": "examples/heal_potion.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hearts",
+          "sourcePath": "examples/hearts.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hex_barrier_hit",
+          "sourcePath": "examples/hex_barrier_hit.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hit_spark",
+          "sourcePath": "examples/hit_spark.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "laser_beam",
+          "sourcePath": "examples/laser_beam.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lightning_strike",
+          "sourcePath": "examples/lightning_strike.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "meteor_strike",
+          "sourcePath": "examples/meteor_strike.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "petal_gust",
+          "sourcePath": "examples/petal_gust.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "portal",
+          "sourcePath": "examples/portal.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "rocket_thruster",
+          "sourcePath": "examples/rocket_thruster.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "slash",
+          "sourcePath": "examples/slash.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "slime_splat",
+          "sourcePath": "examples/slime_splat.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "smoke_burst",
+          "sourcePath": "examples/smoke_burst.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "smoke_plume",
+          "sourcePath": "examples/smoke_plume.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "smoke_puff",
+          "sourcePath": "examples/smoke_puff.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "summon",
+          "sourcePath": "examples/summon.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "water_splash",
+          "sourcePath": "examples/water_splash.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "will_o_wisp",
+          "sourcePath": "examples/will_o_wisp.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "dark_smoke",
+          "sourcePath": "examples/witch_summon/dark_smoke.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "demon_circle",
+          "sourcePath": "examples/witch_summon/demon_circle.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "demon_skull",
+          "sourcePath": "examples/witch_summon/demon_skull.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "pink_pop",
+          "sourcePath": "examples/witch_summon/pink_pop.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "staff_charge",
+          "sourcePath": "examples/witch_summon/staff_charge.json",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "beanfx",
+      "repo": "https://github.com/baenv/beanfx",
+      "status": "available",
+      "commit": "b5b98c6255dcc04c361815e1b6b5070bd44500e5",
+      "effects": [
+        {
+          "id": "meteor_rite",
+          "sourcePath": "docs/demo/meteor_rite.json",
+          "recommendedUse": "native"
+        },
+        {
+          "id": "sigil_thunder_strike",
+          "sourcePath": "docs/demo/sigil_thunder_strike.json",
+          "recommendedUse": "native"
+        },
+        {
+          "id": "caster-staff-heavenly-tribulation",
+          "sourcePath": "docs/media/caster_staff_thien_kiep.gif",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "caster-sword-ten-slash",
+          "sourcePath": "docs/media/caster_sword_thap_tram.gif",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "caster-sword-space-rift",
+          "sourcePath": "docs/media/caster_sword_suc_dia_thanh_thon.gif",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "eval-hit-spark",
+          "sourcePath": "plugins/beanfx/evals/hit-spark/prompt.md",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "eval-ice-sword-slash",
+          "sourcePath": "plugins/beanfx/evals/ice-sword-slash/prompt.md",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "eval-torch-loop",
+          "sourcePath": "plugins/beanfx/evals/torch-loop/prompt.md",
+          "recommendedUse": "index-only"
         }
       ]
     },
@@ -3356,6 +3798,490 @@
       ]
     },
     {
+      "id": "pixel-water-demo",
+      "repo": "https://github.com/winkidney/pixel-art-water-vfx-demo",
+      "status": "reference-only",
+      "commit": "d7f625017342c70516c807d7d2530e4ff7aa4b13",
+      "effects": [
+        {
+          "id": "depth-tint-clarity",
+          "sourcePath": "demo/shaders/water.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "pixel-refraction",
+          "sourcePath": "demo/shaders/water.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "underwater-caustics",
+          "sourcePath": "demo/shaders/water.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "shoreline-foam",
+          "sourcePath": "demo/shaders/water.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "interactive-ripples",
+          "sourcePath": "demo/scripts/main.gd",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "waterfall-confluence",
+          "sourcePath": "demo/shaders/waterfall.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "character-submersion",
+          "sourcePath": "demo/shaders/character.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "reflection-night-lighting",
+          "sourcePath": "demo/shaders/reflection.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "foreground-occlusion",
+          "sourcePath": "demo/shaders/occlusion.gdshader",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "stone-basin-day-night-scene",
+          "sourcePath": "demo/main.tscn",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "legacy-grotto-scene",
+          "sourcePath": "docs/legacy-prototype.md",
+          "recommendedUse": "official-preview"
+        }
+      ]
+    },
+    {
+      "id": "pixelbolt",
+      "repo": "https://github.com/skulitom/Pixelbolt",
+      "status": "available",
+      "commit": "d0c6c810c60f096e781593a2367b703e79162a01",
+      "effects": [
+        {
+          "id": "aquarium",
+          "sourcePath": "examples/aquarium.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "boiling-pot",
+          "sourcePath": "examples/boiling-pot.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "campfire",
+          "sourcePath": "examples/campfire.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "campfire-stones",
+          "sourcePath": "examples/campfire-stones.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "cannon-smoke",
+          "sourcePath": "examples/cannon-smoke.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "chimney-smoke",
+          "sourcePath": "examples/chimney-smoke.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "coin-sparkle",
+          "sourcePath": "examples/coin-sparkle.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "crate-splash",
+          "sourcePath": "examples/crate-splash.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "dam-break",
+          "sourcePath": "examples/dam-break.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "drip",
+          "sourcePath": "examples/drip.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "dry-ice",
+          "sourcePath": "examples/dry-ice.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "dust-wave",
+          "sourcePath": "examples/dust-wave.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "effects",
+          "sourcePath": "examples/effects.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "electric-arc",
+          "sourcePath": "examples/electric-arc.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "explosion",
+          "sourcePath": "examples/explosion.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fire-explosion",
+          "sourcePath": "examples/fire-explosion.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fire-spells",
+          "sourcePath": "examples/fire-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fireball",
+          "sourcePath": "examples/fireball.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fireball-explosion",
+          "sourcePath": "examples/fireball-explosion.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fluid-blast",
+          "sourcePath": "examples/fluid-blast.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "forest-waterfall",
+          "sourcePath": "examples/forest-waterfall.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "frost-nova",
+          "sourcePath": "examples/frost-nova.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "frost-window",
+          "sourcePath": "examples/frost-window.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "glug",
+          "sourcePath": "examples/glug.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "healing-circle",
+          "sourcePath": "examples/healing-circle.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hero-magic",
+          "sourcePath": "examples/hero-magic.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "holy-spells",
+          "sourcePath": "examples/holy-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "honey",
+          "sourcePath": "examples/honey.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "honey-dipper",
+          "sourcePath": "examples/honey-dipper.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "honey-drop",
+          "sourcePath": "examples/honey-drop.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hot-stone",
+          "sourcePath": "examples/hot-stone.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hourglass",
+          "sourcePath": "examples/hourglass.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "hut-fire",
+          "sourcePath": "examples/hut-fire.powder.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ice-crystal",
+          "sourcePath": "examples/ice-crystal.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ice-melt",
+          "sourcePath": "examples/ice-melt.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ice-spells",
+          "sourcePath": "examples/ice-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "interference",
+          "sourcePath": "examples/interference.wave.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "jacobs-ladder",
+          "sourcePath": "examples/jacobs-ladder.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lava-falls",
+          "sourcePath": "examples/lava-falls.powder.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lightning",
+          "sourcePath": "examples/lightning.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lightning-pond",
+          "sourcePath": "examples/lightning-pond.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lightning-spells",
+          "sourcePath": "examples/lightning-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lightning-strike",
+          "sourcePath": "examples/lightning-strike.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "magic-swirl",
+          "sourcePath": "examples/magic-swirl.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "meteor",
+          "sourcePath": "examples/meteor.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "plank-tip",
+          "sourcePath": "examples/plank-tip.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "plasma-globe",
+          "sourcePath": "examples/plasma-globe.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "poison-spells",
+          "sourcePath": "examples/poison-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "pond-freeze",
+          "sourcePath": "examples/pond-freeze.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "portal",
+          "sourcePath": "examples/portal.wave.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "potion",
+          "sourcePath": "examples/potion.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "quarry-blast",
+          "sourcePath": "examples/quarry-blast.powder.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "rain-on-fire",
+          "sourcePath": "examples/rain-on-fire.powder.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "roof-snow",
+          "sourcePath": "examples/roof-snow.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sand-gate",
+          "sourcePath": "examples/sand-gate.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sand-plough",
+          "sourcePath": "examples/sand-plough.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sand-slide",
+          "sourcePath": "examples/sand-slide.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shadow-spells",
+          "sourcePath": "examples/shadow-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shield",
+          "sourcePath": "examples/shield.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "slash-hit",
+          "sourcePath": "examples/slash-hit.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "slime",
+          "sourcePath": "examples/slime.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "slime-burst",
+          "sourcePath": "examples/slime-burst.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "smoke-puff",
+          "sourcePath": "examples/smoke-puff.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "splash",
+          "sourcePath": "examples/splash.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "steam-vent",
+          "sourcePath": "examples/steam-vent.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "stilt-hut",
+          "sourcePath": "examples/stilt-hut.powder.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "stone-portal",
+          "sourcePath": "examples/stone-portal.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "swing-trail",
+          "sourcePath": "examples/swing-trail.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "teleport-in",
+          "sourcePath": "examples/teleport-in.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "torch",
+          "sourcePath": "examples/torch.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "vortex",
+          "sourcePath": "examples/vortex.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "wall-torch",
+          "sourcePath": "examples/wall-torch.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "water",
+          "sourcePath": "examples/water.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "water-spells",
+          "sourcePath": "examples/water-spells.fx.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "water-wheel",
+          "sourcePath": "examples/water-wheel.fluid.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "waterfall",
+          "sourcePath": "examples/waterfall.fluid.json",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "sprite-glow",
+      "repo": "https://github.com/elringus/sprite-glow",
+      "status": "available",
+      "commit": "20b61d978180372726963760cc8be9aa5d9aa16a",
+      "effects": [
+        {
+          "id": "sprite-outline-glow",
+          "sourcePath": "Assets/SpriteGlow/Resources/SpriteGlow/Shaders/SpriteOutline.shader",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "demo-scene",
+          "sourcePath": "Assets/Scenes/Demo.unity",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "animated-glow",
+          "sourcePath": "Assets/Animations/GlowAnimationTest.anim",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "tilemap-glow",
+          "sourcePath": "Assets/Scenes/TilemapExample.unity",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "ui-button-glow",
+          "sourcePath": "Assets/Scenes/UIExample.unity",
+          "recommendedUse": "offline-preview"
+        }
+      ]
+    },
+    {
       "id": "pixi",
       "repo": "https://github.com/pixijs/pixijs",
       "status": "available",
@@ -4498,6 +5424,217 @@
       ]
     },
     {
+      "id": "babylon",
+      "repo": "https://github.com/BabylonJS/Babylon.js",
+      "status": "available",
+      "commit": "edbb1cbe3a7035aa888b9b827abc714c1d3a0a08",
+      "effects": [
+        {
+          "id": "BasicParticles",
+          "sourcePath": "packages/tools/npe-mcp-server/examples/BasicParticles.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ColoredParticles",
+          "sourcePath": "packages/tools/npe-mcp-server/examples/ColoredParticles.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ConeFountain",
+          "sourcePath": "packages/tools/npe-mcp-server/examples/ConeFountain.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GravityFountain",
+          "sourcePath": "packages/tools/npe-mcp-server/examples/GravityFountain.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "MathParticles",
+          "sourcePath": "packages/tools/npe-mcp-server/examples/MathParticles.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "MultiSystemParticles",
+          "sourcePath": "packages/tools/npe-mcp-server/examples/MultiSystemParticles.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BloomPipeline",
+          "sourcePath": "packages/tools/nrge-mcp-server/examples/BloomPipeline.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PurpleFire",
+          "sourcePath": "packages/tools/nme-mcp-server/examples/PurpleFire.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PurpleFireBricks",
+          "sourcePath": "packages/tools/nme-mcp-server/examples/PurpleFireBricks.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Water",
+          "sourcePath": "packages/tools/nme-mcp-server/examples/Water.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Psychedelic",
+          "sourcePath": "packages/tools/nme-mcp-server/examples/Psychedelic.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PsychedelicAlt",
+          "sourcePath": "packages/tools/nme-mcp-server/examples/PsychedelicAlt.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BlackAndWhite",
+          "sourcePath": "packages/tools/smart-filters-mcp-server/examples/BlackAndWhite.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BlurChain",
+          "sourcePath": "packages/tools/smart-filters-mcp-server/examples/BlurChain.json",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ContrastFilter",
+          "sourcePath": "packages/tools/smart-filters-mcp-server/examples/ContrastFilter.json",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "playcanvas",
+      "repo": "https://github.com/playcanvas/engine",
+      "status": "available",
+      "commit": "3077c94ae933630739f514d009efd64c1743c885",
+      "effects": [
+        {
+          "id": "particles/anim-index",
+          "sourcePath": "examples/src/examples/particles/anim-index/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "particles/impact-effects",
+          "sourcePath": "examples/src/examples/particles/impact-effects/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "particles/mesh",
+          "sourcePath": "examples/src/examples/particles/mesh/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "particles/random-sprites",
+          "sourcePath": "examples/src/examples/particles/random-sprites/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "particles/snow",
+          "sourcePath": "examples/src/examples/particles/snow/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "particles/spark",
+          "sourcePath": "examples/src/examples/particles/spark/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/cloud-shadows",
+          "sourcePath": "examples/src/examples/shaders/cloud-shadows/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/grab-pass",
+          "sourcePath": "examples/src/examples/shaders/grab-pass/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/ground-fog",
+          "sourcePath": "examples/src/examples/shaders/ground-fog/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/point-cloud-simulation",
+          "sourcePath": "examples/src/examples/shaders/point-cloud-simulation/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/shader-burn",
+          "sourcePath": "examples/src/examples/shaders/shader-burn/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/shader-hatch",
+          "sourcePath": "examples/src/examples/shaders/shader-hatch/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/shader-toon",
+          "sourcePath": "examples/src/examples/shaders/shader-toon/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "shaders/shader-wobble",
+          "sourcePath": "examples/src/examples/shaders/shader-wobble/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/custom-compose-shader",
+          "sourcePath": "examples/src/examples/camera-frame/custom-compose-shader/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/depth-of-field",
+          "sourcePath": "examples/src/examples/camera-frame/depth-of-field/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/ink-outline",
+          "sourcePath": "examples/src/examples/camera-frame/ink-outline/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/lens-flare",
+          "sourcePath": "examples/src/examples/camera-frame/lens-flare/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/post-processing",
+          "sourcePath": "examples/src/examples/camera-frame/post-processing/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/volumetric-fog",
+          "sourcePath": "examples/src/examples/camera-frame/volumetric-fog/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/volumetric-fog-local-lights",
+          "sourcePath": "examples/src/examples/camera-frame/volumetric-fog-local-lights/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "camera-frame/volumetric-fog-shafts",
+          "sourcePath": "examples/src/examples/camera-frame/volumetric-fog-shafts/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "graphics/water",
+          "sourcePath": "examples/src/examples/graphics/water/example.mjs",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "compute/particles",
+          "sourcePath": "examples/src/examples/compute/particles/example.mjs",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
       "id": "postprocessing",
       "repo": "https://github.com/pmndrs/postprocessing",
       "status": "available",
@@ -5161,6 +6298,542 @@
       ]
     },
     {
+      "id": "shader-particle-engine",
+      "repo": "https://github.com/squarefeet/ShaderParticleEngine",
+      "status": "available",
+      "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
+      "effects": [
+        {
+          "id": "basic",
+          "sourcePath": "examples/basic.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "explosion",
+          "sourcePath": "examples/explosion.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "clouds",
+          "sourcePath": "examples/clouds.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fog",
+          "sourcePath": "examples/fog.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "activeMultiplier",
+          "sourcePath": "examples/activeMultiplier.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "mouseFollow",
+          "sourcePath": "examples/mouseFollow.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "clock",
+          "sourcePath": "examples/clock.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "orbit",
+          "sourcePath": "examples/orbit.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "rotation",
+          "sourcePath": "examples/rotation.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "distributions",
+          "sourcePath": "examples/distributions.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "multipleEmitters",
+          "sourcePath": "examples/multipleEmitters.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "pool",
+          "sourcePath": "examples/pool.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtimeChanging",
+          "sourcePath": "examples/runtimeChanging.html",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "presets/wheres-the-floor",
+          "sourcePath": "presets/WheresTheFloor.js",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "effekseer",
+      "repo": "https://github.com/effekseer/Effekseer",
+      "status": "available",
+      "commit": "b5700082b49bc5f919610880dafddc90211a9a4e",
+      "effects": [
+        {
+          "id": "01_AndrewFM01/actionLines_halo",
+          "sourcePath": "Release/Sample/01_AndrewFM01/actionLines_halo.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/actionLines_halo2",
+          "sourcePath": "Release/Sample/01_AndrewFM01/actionLines_halo2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/actionLines_radial",
+          "sourcePath": "Release/Sample/01_AndrewFM01/actionLines_radial.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/actionLines_radial2",
+          "sourcePath": "Release/Sample/01_AndrewFM01/actionLines_radial2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/actionLines_shockwave",
+          "sourcePath": "Release/Sample/01_AndrewFM01/actionLines_shockwave.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/actionLines_strip",
+          "sourcePath": "Release/Sample/01_AndrewFM01/actionLines_strip.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/blue_laser",
+          "sourcePath": "Release/Sample/01_AndrewFM01/blue_laser.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/boss_death",
+          "sourcePath": "Release/Sample/01_AndrewFM01/boss_death.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/drill",
+          "sourcePath": "Release/Sample/01_AndrewFM01/drill.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/electric_dust",
+          "sourcePath": "Release/Sample/01_AndrewFM01/electric_dust.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/fire",
+          "sourcePath": "Release/Sample/01_AndrewFM01/fire.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/hit_eff",
+          "sourcePath": "Release/Sample/01_AndrewFM01/hit_eff.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/magic_circle",
+          "sourcePath": "Release/Sample/01_AndrewFM01/magic_circle.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/smallTexturesRibbon",
+          "sourcePath": "Release/Sample/01_AndrewFM01/smallTexturesRibbon.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_AndrewFM01/smallTexturesSquareWave_orbital",
+          "sourcePath": "Release/Sample/01_AndrewFM01/smallTexturesSquareWave_orbital.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/HealPotion1",
+          "sourcePath": "Release/Sample/01_NextSoft01/HealPotion1.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/HealPotion2",
+          "sourcePath": "Release/Sample/01_NextSoft01/HealPotion2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicCold",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicCold.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicDark",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicDark.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicFire1",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicFire1.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicFire2",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicFire2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicHeal1",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicHeal1.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicHeal2",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicHeal2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicLight",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicLight.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicMeteo",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicMeteo.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicShield",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicShield.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicSword",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicSword.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicThunder",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicThunder.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicTornade",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicTornade.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/MagicWater",
+          "sourcePath": "Release/Sample/01_NextSoft01/MagicWater.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/PowerUp",
+          "sourcePath": "Release/Sample/01_NextSoft01/PowerUp.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/Spear1",
+          "sourcePath": "Release/Sample/01_NextSoft01/Spear1.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/Spear2",
+          "sourcePath": "Release/Sample/01_NextSoft01/Spear2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/Sword1",
+          "sourcePath": "Release/Sample/01_NextSoft01/Sword1.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_NextSoft01/Sword2",
+          "sourcePath": "Release/Sample/01_NextSoft01/Sword2.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/Atmosphere",
+          "sourcePath": "Release/Sample/01_Pierre01/Atmosphere.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/Background",
+          "sourcePath": "Release/Sample/01_Pierre01/Background.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/Flame",
+          "sourcePath": "Release/Sample/01_Pierre01/Flame.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/Herald",
+          "sourcePath": "Release/Sample/01_Pierre01/Herald.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/HolySandstorm",
+          "sourcePath": "Release/Sample/01_Pierre01/HolySandstorm.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/LightningStrike",
+          "sourcePath": "Release/Sample/01_Pierre01/LightningStrike.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/MissileBoost",
+          "sourcePath": "Release/Sample/01_Pierre01/MissileBoost.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/MonsterRoar",
+          "sourcePath": "Release/Sample/01_Pierre01/MonsterRoar.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/PhantasmMeteor",
+          "sourcePath": "Release/Sample/01_Pierre01/PhantasmMeteor.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/PhantasmMeteor_Single",
+          "sourcePath": "Release/Sample/01_Pierre01/PhantasmMeteor_Single.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre01/SonicBoom",
+          "sourcePath": "Release/Sample/01_Pierre01/SonicBoom.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/Benediction",
+          "sourcePath": "Release/Sample/01_Pierre02/Benediction.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/BloodLance",
+          "sourcePath": "Release/Sample/01_Pierre02/BloodLance.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/CosmicMist",
+          "sourcePath": "Release/Sample/01_Pierre02/CosmicMist.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/FeatherBomb",
+          "sourcePath": "Release/Sample/01_Pierre02/FeatherBomb.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/FireBall",
+          "sourcePath": "Release/Sample/01_Pierre02/FireBall.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/GateOfCalve",
+          "sourcePath": "Release/Sample/01_Pierre02/GateOfCalve.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/LossOfBlood",
+          "sourcePath": "Release/Sample/01_Pierre02/LossOfBlood.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/Sword_Ember",
+          "sourcePath": "Release/Sample/01_Pierre02/Sword_Ember.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/Sword_Lightning",
+          "sourcePath": "Release/Sample/01_Pierre02/Sword_Lightning.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/Sword_Moonlight",
+          "sourcePath": "Release/Sample/01_Pierre02/Sword_Moonlight.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/Sword_Sacredlight",
+          "sourcePath": "Release/Sample/01_Pierre02/Sword_Sacredlight.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Pierre02/Sword_Storm",
+          "sourcePath": "Release/Sample/01_Pierre02/Sword_Storm.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Suzuki01/001_magma_effect/aura",
+          "sourcePath": "Release/Sample/01_Suzuki01/001_magma_effect/aura.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Suzuki01/002_sword_effect/sword",
+          "sourcePath": "Release/Sample/01_Suzuki01/002_sword_effect/sword.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "01_Suzuki01/003_snowstorm_effect/snowstorm11",
+          "sourcePath": "Release/Sample/01_Suzuki01/003_snowstorm_effect/snowstorm11.efkproj",
+          "recommendedUse": "offline-preview"
+        },
+        {
+          "id": "CullingSprite",
+          "sourcePath": "Examples/Resources/CullingSprite.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_emit_line",
+          "sourcePath": "Examples/Resources/GpuParticles_emit_line.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_emit_mesh",
+          "sourcePath": "Examples/Resources/GpuParticles_emit_mesh.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_emit_sphere",
+          "sourcePath": "Examples/Resources/GpuParticles_emit_sphere.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_force_turbulence",
+          "sourcePath": "Examples/Resources/GpuParticles_force_turbulence.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_force_vortex",
+          "sourcePath": "Examples/Resources/GpuParticles_force_vortex.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_mesh_simple",
+          "sourcePath": "Examples/Resources/GpuParticles_mesh_simple.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_sprite_directional",
+          "sourcePath": "Examples/Resources/GpuParticles_sprite_directional.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_sprite_gradient",
+          "sourcePath": "Examples/Resources/GpuParticles_sprite_gradient.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_sprite_mass",
+          "sourcePath": "Examples/Resources/GpuParticles_sprite_mass.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_sprite_simple",
+          "sourcePath": "Examples/Resources/GpuParticles_sprite_simple.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GpuParticles_trails_simple",
+          "sourcePath": "Examples/Resources/GpuParticles_trails_simple.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Laser01",
+          "sourcePath": "Examples/Resources/Laser01.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Laser01_reload",
+          "sourcePath": "Examples/Resources/Laser01_reload.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "TriggerLaser",
+          "sourcePath": "Examples/Resources/TriggerLaser.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "distortion",
+          "sourcePath": "Examples/Resources/distortion.efk",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "square_b",
+          "sourcePath": "Examples/Resources/square_b.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "square_g",
+          "sourcePath": "Examples/Resources/square_g.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "square_r",
+          "sourcePath": "Examples/Resources/square_r.efkefc",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/DirectX9",
+          "sourcePath": "Examples/DirectX9/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/DirectX11",
+          "sourcePath": "Examples/DirectX11/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/DirectX12",
+          "sourcePath": "Examples/DirectX12/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/Metal",
+          "sourcePath": "Examples/Metal/main.mm",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/Vulkan",
+          "sourcePath": "Examples/Vulkan/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/OpenGL",
+          "sourcePath": "Examples/OpenGL/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/GpuParticles",
+          "sourcePath": "Examples/GpuParticles/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/Distortion",
+          "sourcePath": "Examples/Distortion/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/SortHandle",
+          "sourcePath": "Examples/SortHandle/main.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "runtime/Trigger",
+          "sourcePath": "Examples/Trigger/main.cpp",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
       "id": "particle-editor",
       "repo": "https://github.com/pixijs-userland/particle-emitter-editor",
       "status": "available",
@@ -5273,6 +6946,873 @@
       "repo": "https://github.com/koreezgames/phaser3-particle-editor",
       "status": "reference-only",
       "commit": "a80eb7d043d93792ed0d5fe44a3b1e72124b9943",
+      "effects": []
+    },
+    {
+      "id": "lottie",
+      "repo": "https://github.com/airbnb/lottie-web",
+      "status": "available",
+      "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb",
+      "effects": [
+        {
+          "id": "adrock",
+          "sourcePath": "demo/adrock/data.json",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "banner",
+          "sourcePath": "demo/banner/data.js",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "bodymovin",
+          "sourcePath": "demo/bodymovin/data.json",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "catrim",
+          "sourcePath": "demo/catrim/data.js",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "gatin",
+          "sourcePath": "demo/gatin/data.json",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "grunt",
+          "sourcePath": "demo/grunt/data.js",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "happy2016",
+          "sourcePath": "demo/happy2016/data.json",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "navidad",
+          "sourcePath": "demo/navidad/data.json",
+          "recommendedUse": "index-only"
+        }
+      ]
+    },
+    {
+      "id": "spine",
+      "repo": "https://github.com/EsotericSoftware/spine-runtimes",
+      "status": "reference-only",
+      "commit": "2086ed6d2cb710e37fb30d9f5fb0539eb2065888",
+      "effects": []
+    },
+    {
+      "id": "rive",
+      "repo": "https://github.com/rive-app/rive-flutter",
+      "status": "reference-only",
+      "commit": "5551515e5839ab7081a90dde539862c6e6ed591c",
+      "effects": []
+    },
+    {
+      "id": "rive-react",
+      "repo": "https://github.com/rive-app/rive-react",
+      "status": "reference-only",
+      "commit": "e41fe0c960165c353ae24eaadc63f25fddfccfa6",
+      "effects": []
+    },
+    {
+      "id": "thebookofshaders",
+      "repo": "https://github.com/patriciogonzalezvivo/thebookofshaders",
+      "status": "reference-only",
+      "commit": "5a537e76d7367dbbcda537723394b5dc03114449",
+      "effects": [
+        {
+          "id": "ch10-1d-random",
+          "sourcePath": "10/1d-random.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-2d-random-dots",
+          "sourcePath": "10/2d-random-dots.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-2d-random-mosaic",
+          "sourcePath": "10/2d-random-mosaic.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-2d-random-truchet",
+          "sourcePath": "10/2d-random-truchet.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-2d-random",
+          "sourcePath": "10/2d-random.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-iching-02",
+          "sourcePath": "10/iching-02.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-ikeda-00",
+          "sourcePath": "10/ikeda-00.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-ikeda-03",
+          "sourcePath": "10/ikeda-03.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-ikeda-04",
+          "sourcePath": "10/ikeda-04.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-ikeda-digits",
+          "sourcePath": "10/ikeda-digits.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-ikeda-numered-grid",
+          "sourcePath": "10/ikeda-numered-grid.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-ikeda-simple-grid",
+          "sourcePath": "10/ikeda-simple-grid.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch10-matrix",
+          "sourcePath": "10/matrix.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-1d-noise",
+          "sourcePath": "11/1d-noise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-2d-gnoise",
+          "sourcePath": "11/2d-gnoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-2d-noise",
+          "sourcePath": "11/2d-noise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-2d-pnoise",
+          "sourcePath": "11/2d-pnoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-2d-snoise-clear",
+          "sourcePath": "11/2d-snoise-clear.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-2d-snoise",
+          "sourcePath": "11/2d-snoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-2d-vnoise",
+          "sourcePath": "11/2d-vnoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-3d-noise",
+          "sourcePath": "11/3d-noise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-3d-pnoise",
+          "sourcePath": "11/3d-pnoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-3d-snoise",
+          "sourcePath": "11/3d-snoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-circlewave-noise",
+          "sourcePath": "11/circleWave-noise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-iching-03",
+          "sourcePath": "11/iching-03.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-lava-lamp",
+          "sourcePath": "11/lava-lamp.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-simplex-grid",
+          "sourcePath": "11/simplex-grid.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-splatter",
+          "sourcePath": "11/splatter.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch11-wood",
+          "sourcePath": "11/wood.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-2d-cnoise-2x2",
+          "sourcePath": "12/2d-cnoise-2x2.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-2d-cnoise-2x2x2",
+          "sourcePath": "12/2d-cnoise-2x2x2.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-2d-cnoise",
+          "sourcePath": "12/2d-cnoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-2d-voronoi",
+          "sourcePath": "12/2d-voronoi.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-2d-voronoise",
+          "sourcePath": "12/2d-voronoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-3d-cnoise",
+          "sourcePath": "12/3d-cnoise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-cell",
+          "sourcePath": "12/cell.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-cellnoise-00",
+          "sourcePath": "12/cellnoise-00.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-cellnoise-01",
+          "sourcePath": "12/cellnoise-01.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-cellnoise-02",
+          "sourcePath": "12/cellnoise-02.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-cracks",
+          "sourcePath": "12/cracks.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-metaballs",
+          "sourcePath": "12/metaballs.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-stippling",
+          "sourcePath": "12/stippling.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-tissue",
+          "sourcePath": "12/tissue.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-vorono-00",
+          "sourcePath": "12/vorono-00.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch12-vorono-01",
+          "sourcePath": "12/vorono-01.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch13-1d-fbm",
+          "sourcePath": "13/1d-fbm.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch13-2d-fbm",
+          "sourcePath": "13/2d-fbm.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch13-clouds",
+          "sourcePath": "13/clouds.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch13-noise",
+          "sourcePath": "13/noise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch13-ridge",
+          "sourcePath": "13/ridge.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch13-turbulence",
+          "sourcePath": "13/turbulence.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch15-texture-kaleidoscope",
+          "sourcePath": "15/texture-kaleidoscope.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch15-texture-noise",
+          "sourcePath": "15/texture-noise.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch15-texture-resolution",
+          "sourcePath": "15/texture-resolution.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch15-texture-sprite",
+          "sourcePath": "15/texture-sprite.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch15-texture-stereo",
+          "sourcePath": "15/texture-stereo.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch15-texture",
+          "sourcePath": "15/texture.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-add",
+          "sourcePath": "16/add.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-blend",
+          "sourcePath": "16/blend.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-diff",
+          "sourcePath": "16/diff.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-div",
+          "sourcePath": "16/div.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-inv",
+          "sourcePath": "16/inv.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-mult",
+          "sourcePath": "16/mult.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-operations",
+          "sourcePath": "16/operations.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch16-sub",
+          "sourcePath": "16/sub.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch18-grain",
+          "sourcePath": "18/grain.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch18-hatch",
+          "sourcePath": "18/hatch.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch18-lut-plain",
+          "sourcePath": "18/lut-plain.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch18-lut",
+          "sourcePath": "18/lut.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch00-cmyk-halftone",
+          "sourcePath": "00/cmyk-halftone.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch00-halftone",
+          "sourcePath": "00/halftone.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch02-hello-world",
+          "sourcePath": "02/hello_world.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch03-space",
+          "sourcePath": "03/space.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch03-time",
+          "sourcePath": "03/time.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch04-shader",
+          "sourcePath": "04/openFrameworks/bin/data/shader.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-cubicpulse",
+          "sourcePath": "05/cubicpulse.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-easing",
+          "sourcePath": "05/easing.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-expo",
+          "sourcePath": "05/expo.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-expstep",
+          "sourcePath": "05/expstep.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-impulse",
+          "sourcePath": "05/impulse.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-linear",
+          "sourcePath": "05/linear.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-parabola",
+          "sourcePath": "05/parabola.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-pcurve",
+          "sourcePath": "05/pcurve.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-smoothstep",
+          "sourcePath": "05/smoothstep.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch05-step",
+          "sourcePath": "05/step.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch06-easing",
+          "sourcePath": "06/easing.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch06-gradient",
+          "sourcePath": "06/gradient.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch06-hsb-colorwheel",
+          "sourcePath": "06/hsb-colorwheel.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch06-hsb",
+          "sourcePath": "06/hsb.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch06-mix",
+          "sourcePath": "06/mix.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-arrow",
+          "sourcePath": "07/arrow.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-batman",
+          "sourcePath": "07/batman.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-circle-making",
+          "sourcePath": "07/circle-making.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-circle",
+          "sourcePath": "07/circle.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-cross",
+          "sourcePath": "07/cross.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-line",
+          "sourcePath": "07/line.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-polar",
+          "sourcePath": "07/polar.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-rect-df",
+          "sourcePath": "07/rect-df.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-rect-making",
+          "sourcePath": "07/rect-making.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-rect",
+          "sourcePath": "07/rect.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-shapes",
+          "sourcePath": "07/shapes.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-triangle-making",
+          "sourcePath": "07/triangle-making.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch07-triangle",
+          "sourcePath": "07/triangle.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-cross-animated",
+          "sourcePath": "08/cross-animated.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-cross-rotate",
+          "sourcePath": "08/cross-rotate.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-cross-scale",
+          "sourcePath": "08/cross-scale.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-cross-translate",
+          "sourcePath": "08/cross-translate.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-cross",
+          "sourcePath": "08/cross.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-matrices",
+          "sourcePath": "08/matrices.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-matrix",
+          "sourcePath": "08/matrix.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch08-yuv",
+          "sourcePath": "08/yuv.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-bricks",
+          "sourcePath": "09/bricks.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-checks",
+          "sourcePath": "09/checks.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-cross",
+          "sourcePath": "09/cross.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-deco",
+          "sourcePath": "09/deco.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-diamondtiles",
+          "sourcePath": "09/diamondtiles.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-dots",
+          "sourcePath": "09/dots.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-dots1",
+          "sourcePath": "09/dots1.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-dots2",
+          "sourcePath": "09/dots2.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-dots3",
+          "sourcePath": "09/dots3.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-dots4",
+          "sourcePath": "09/dots4.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-dots5",
+          "sourcePath": "09/dots5.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-grid-making",
+          "sourcePath": "09/grid-making.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-grid-side",
+          "sourcePath": "09/grid-side.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-grid",
+          "sourcePath": "09/grid.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-iching-01",
+          "sourcePath": "09/iching-01.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-lines-wave",
+          "sourcePath": "09/lines-wave.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-lines",
+          "sourcePath": "09/lines.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-marching-dots",
+          "sourcePath": "09/marching_dots.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-mirrortiles",
+          "sourcePath": "09/mirrortiles.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-nuts",
+          "sourcePath": "09/nuts.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-rotatedtiles",
+          "sourcePath": "09/rotatedtiles.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-truchet",
+          "sourcePath": "09/truchet.frag",
+          "recommendedUse": "official-preview"
+        },
+        {
+          "id": "ch09-zigzag",
+          "sourcePath": "09/zigzag.frag",
+          "recommendedUse": "official-preview"
+        }
+      ]
+    },
+    {
+      "id": "3d-shaders",
+      "repo": "https://github.com/lettier/3d-game-shaders-for-beginners",
+      "status": "available",
+      "commit": "29700852da7b730ed7c539efc6b31e08cb3ab684",
+      "effects": [
+        {
+          "id": "bloom",
+          "sourcePath": "demonstration/shaders/fragment/bloom.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "box-blur",
+          "sourcePath": "demonstration/shaders/fragment/box-blur.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "median-filter",
+          "sourcePath": "demonstration/shaders/fragment/median-filter.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "kuwahara-filter",
+          "sourcePath": "demonstration/shaders/fragment/kuwahara-filter.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "chromatic-aberration",
+          "sourcePath": "demonstration/shaders/fragment/chromatic-aberration.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "depth-of-field",
+          "sourcePath": "demonstration/shaders/fragment/depth-of-field.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "dilation",
+          "sourcePath": "demonstration/shaders/fragment/dilation.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "film-grain",
+          "sourcePath": "demonstration/shaders/fragment/film-grain.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "foam",
+          "sourcePath": "demonstration/shaders/fragment/foam.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "fog",
+          "sourcePath": "demonstration/shaders/fragment/fog.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "gamma-correction",
+          "sourcePath": "demonstration/shaders/fragment/gamma-correction.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "lookup-table",
+          "sourcePath": "demonstration/shaders/fragment/lookup-table.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "motion-blur",
+          "sourcePath": "demonstration/shaders/fragment/motion-blur.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "outline",
+          "sourcePath": "demonstration/shaders/fragment/outline.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "pixelize",
+          "sourcePath": "demonstration/shaders/fragment/pixelize.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "posterize",
+          "sourcePath": "demonstration/shaders/fragment/posterize.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "screen-space-reflection",
+          "sourcePath": "demonstration/shaders/fragment/screen-space-reflection.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "screen-space-refraction",
+          "sourcePath": "demonstration/shaders/fragment/screen-space-refraction.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "sharpen",
+          "sourcePath": "demonstration/shaders/fragment/sharpen.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ssao",
+          "sourcePath": "demonstration/shaders/fragment/ssao.frag",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "cel-shading",
+          "sourcePath": "demonstration/shaders/fragment/base.frag",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "awesome-creative",
+      "repo": "https://github.com/terkelg/awesome-creative-coding",
+      "status": "reference-only",
+      "commit": "9643124b4a883e20dfb1b79df69505418728dbeb",
       "effects": []
     },
     {
@@ -5436,6 +7976,1140 @@
       ]
     },
     {
+      "id": "awesome-unity-shader",
+      "repo": "https://github.com/QianMo/Awesome-Unity-Shader",
+      "status": "reference-only",
+      "commit": "2e37041035cc4708aff39a5b4387cc8f47c728a8",
+      "effects": [
+        {
+          "id": "vol04-glass-cull",
+          "sourcePath": "Volume 04 剔除、深度测试、Alpha测试以及基本雾效合辑/3.用剔除实现玻璃效果.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol05-glass-v2",
+          "sourcePath": "Volume 05 Unity中Shader的三种形态对比&混合操作/5.玻璃效果v2版.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol05-glass-v3",
+          "sourcePath": "Volume 05 Unity中Shader的三种形态对比&混合操作/6.玻璃效果v3版.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol07-toon-ramp",
+          "sourcePath": "Volume 07 表面着色器的写法(二)-自定义光照模式/4.自定义卡通渐变光照.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol07-toon-ramp-v2",
+          "sourcePath": "Volume 07 表面着色器的写法(二)-自定义光照模式/5.自定义卡通渐变光照v2.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol08-radial-motion-blur",
+          "sourcePath": "Volume 08 径向模糊屏幕特效Shader&自定义Shader template/MotionBlurEffects/MotionBlurEffects.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol09-screen-water-drop",
+          "sourcePath": "Volume 09 屏幕水幕特效Shader&Standard Shader/ScreenWaterDropEffect/ScreenWaterDropEffect.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol10-screen-oil-paint",
+          "sourcePath": "Volume 10 屏幕油画特效Shader/ScreenOilPaintEffect/ScreenOilPaintEffect.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol11-pixel-effect",
+          "sourcePath": "Volume 11 屏幕像素化特效Shader/PixelEffect/PixelEffect.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol14-basic-rim",
+          "sourcePath": "Volume 14 边缘发光Shader(Rim Shader)的两种实现形态/BasicRimShader.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol14-surface-rim",
+          "sourcePath": "Volume 14 边缘发光Shader(Rim Shader)的两种实现形态/SurfaceRimShader.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol15-gaussian-blur",
+          "sourcePath": "Volume 15 屏幕高斯模糊(Gaussian Blur)特效的实现/RapidBlurEffect.shader",
+          "recommendedUse": "index-only"
+        },
+        {
+          "id": "vol16-car-paint-matcap",
+          "sourcePath": "Volume 16 基于MatCap实现高真实感车漆Shader/CarPaintShader.shader",
+          "recommendedUse": "index-only"
+        }
+      ]
+    },
+    {
+      "id": "the-forge",
+      "repo": "https://github.com/ConfettiFX/The-Forge",
+      "status": "available",
+      "commit": "cd5046893faba2dc7869243873bf01f02a6f0df9",
+      "effects": [
+        {
+          "id": "39-particle-system",
+          "sourcePath": "Examples_3/Unit_Tests/src/39_ParticleSystem/39_ParticleSystem.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "10-screen-space-reflections",
+          "sourcePath": "Examples_3/Unit_Tests/src/10_ScreenSpaceReflections/10_ScreenSpaceReflections.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "15a-visibility-buffer-oit",
+          "sourcePath": "Examples_3/Unit_Tests/src/15a_VisibilityBufferOIT/15a_VisibilityBufferOIT.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "visibility-buffer",
+          "sourcePath": "Examples_3/Visibility_Buffer/src/Visibility_Buffer.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "visibility-buffer-2",
+          "sourcePath": "Examples_3/Visibility_Buffer2/src/Visibility_Buffer.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "09-light-shadow-playground",
+          "sourcePath": "Examples_3/Unit_Tests/src/09_LightShadowPlayground/09_LightShadowPlayground.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "06-material-playground",
+          "sourcePath": "Examples_3/Unit_Tests/src/06_MaterialPlayground/06_MaterialPlayground.cpp",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "16-raytracing",
+          "sourcePath": "Examples_3/Unit_Tests/src/16_Raytracing/16_Raytracing.cpp",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
+      "id": "shaders",
+      "repo": "https://github.com/shader-effects-inc/shaders",
+      "status": "available",
+      "commit": "a5a5a33ea70d42497e746e48f640ca5fd34d845b",
+      "effects": [
+        {
+          "id": "Aurora",
+          "sourcePath": "packages/core/src/shaders/Aurora/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Beam",
+          "sourcePath": "packages/core/src/shaders/Beam/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Blob",
+          "sourcePath": "packages/core/src/shaders/Blob/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BlockNoise",
+          "sourcePath": "packages/core/src/shaders/BlockNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BlueNoise",
+          "sourcePath": "packages/core/src/shaders/BlueNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BrickPattern",
+          "sourcePath": "packages/core/src/shaders/BrickPattern/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Checkerboard",
+          "sourcePath": "packages/core/src/shaders/Checkerboard/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Chevron",
+          "sourcePath": "packages/core/src/shaders/Chevron/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ColorWheel",
+          "sourcePath": "packages/core/src/shaders/ColorWheel/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ConicGradient",
+          "sourcePath": "packages/core/src/shaders/ConicGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CurlNoise",
+          "sourcePath": "packages/core/src/shaders/CurlNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DiamondGradient",
+          "sourcePath": "packages/core/src/shaders/DiamondGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DotGrid",
+          "sourcePath": "packages/core/src/shaders/DotGrid/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ErosionNoise",
+          "sourcePath": "packages/core/src/shaders/ErosionNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FallingLines",
+          "sourcePath": "packages/core/src/shaders/FallingLines/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FloatingParticles",
+          "sourcePath": "packages/core/src/shaders/FloatingParticles/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FlowingGradient",
+          "sourcePath": "packages/core/src/shaders/FlowingGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FractalNoise",
+          "sourcePath": "packages/core/src/shaders/FractalNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GaborNoise",
+          "sourcePath": "packages/core/src/shaders/GaborNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Godrays",
+          "sourcePath": "packages/core/src/shaders/Godrays/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Grid",
+          "sourcePath": "packages/core/src/shaders/Grid/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "HexGrid",
+          "sourcePath": "packages/core/src/shaders/HexGrid/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "HTMLInCanvas",
+          "sourcePath": "packages/core/src/shaders/HTMLInCanvas/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ImageTexture",
+          "sourcePath": "packages/core/src/shaders/ImageTexture/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "IsometricCubes",
+          "sourcePath": "packages/core/src/shaders/IsometricCubes/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LinearGradient",
+          "sourcePath": "packages/core/src/shaders/LinearGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Marble",
+          "sourcePath": "packages/core/src/shaders/Marble/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "MeshGradient",
+          "sourcePath": "packages/core/src/shaders/MeshGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "MultiPointGradient",
+          "sourcePath": "packages/core/src/shaders/MultiPointGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PerlinNoise",
+          "sourcePath": "packages/core/src/shaders/PerlinNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Plasma",
+          "sourcePath": "packages/core/src/shaders/Plasma/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Prism",
+          "sourcePath": "packages/core/src/shaders/Prism/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "RadialGradient",
+          "sourcePath": "packages/core/src/shaders/RadialGradient/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Ripples",
+          "sourcePath": "packages/core/src/shaders/Ripples/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Satin",
+          "sourcePath": "packages/core/src/shaders/Satin/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Scratches",
+          "sourcePath": "packages/core/src/shaders/Scratches/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SimplexNoise",
+          "sourcePath": "packages/core/src/shaders/SimplexNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SineWave",
+          "sourcePath": "packages/core/src/shaders/SineWave/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SolidColor",
+          "sourcePath": "packages/core/src/shaders/SolidColor/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Spiral",
+          "sourcePath": "packages/core/src/shaders/Spiral/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Strands",
+          "sourcePath": "packages/core/src/shaders/Strands/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Stripes",
+          "sourcePath": "packages/core/src/shaders/Stripes/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "StudioBackground",
+          "sourcePath": "packages/core/src/shaders/StudioBackground/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SunBurst",
+          "sourcePath": "packages/core/src/shaders/SunBurst/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Swirl",
+          "sourcePath": "packages/core/src/shaders/Swirl/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Text",
+          "sourcePath": "packages/core/src/shaders/Text/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "TriangularGrid",
+          "sourcePath": "packages/core/src/shaders/TriangularGrid/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Truchet",
+          "sourcePath": "packages/core/src/shaders/Truchet/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "VideoTexture",
+          "sourcePath": "packages/core/src/shaders/VideoTexture/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Voronoi",
+          "sourcePath": "packages/core/src/shaders/Voronoi/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Waveform",
+          "sourcePath": "packages/core/src/shaders/Waveform/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "WaveletNoise",
+          "sourcePath": "packages/core/src/shaders/WaveletNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Weave",
+          "sourcePath": "packages/core/src/shaders/Weave/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "WebcamTexture",
+          "sourcePath": "packages/core/src/shaders/WebcamTexture/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "WorleyNoise",
+          "sourcePath": "packages/core/src/shaders/WorleyNoise/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Arc",
+          "sourcePath": "packages/core/src/shaders/Arc/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Circle",
+          "sourcePath": "packages/core/src/shaders/Circle/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Crescent",
+          "sourcePath": "packages/core/src/shaders/Crescent/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Cross",
+          "sourcePath": "packages/core/src/shaders/Cross/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Ellipse",
+          "sourcePath": "packages/core/src/shaders/Ellipse/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Flower",
+          "sourcePath": "packages/core/src/shaders/Flower/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Heart",
+          "sourcePath": "packages/core/src/shaders/Heart/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Line",
+          "sourcePath": "packages/core/src/shaders/Line/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Parallelogram",
+          "sourcePath": "packages/core/src/shaders/Parallelogram/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Polygon",
+          "sourcePath": "packages/core/src/shaders/Polygon/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Ring",
+          "sourcePath": "packages/core/src/shaders/Ring/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "RoundedRect",
+          "sourcePath": "packages/core/src/shaders/RoundedRect/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Star",
+          "sourcePath": "packages/core/src/shaders/Star/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Teardrop",
+          "sourcePath": "packages/core/src/shaders/Teardrop/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Trapezoid",
+          "sourcePath": "packages/core/src/shaders/Trapezoid/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Vesica",
+          "sourcePath": "packages/core/src/shaders/Vesica/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BrushedMetal",
+          "sourcePath": "packages/core/src/shaders/BrushedMetal/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CarbonFiber",
+          "sourcePath": "packages/core/src/shaders/CarbonFiber/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Chrome",
+          "sourcePath": "packages/core/src/shaders/Chrome/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Crystal",
+          "sourcePath": "packages/core/src/shaders/Crystal/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Emboss",
+          "sourcePath": "packages/core/src/shaders/Emboss/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Frost",
+          "sourcePath": "packages/core/src/shaders/Frost/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Glass",
+          "sourcePath": "packages/core/src/shaders/Glass/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Goo",
+          "sourcePath": "packages/core/src/shaders/Goo/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Heatmap",
+          "sourcePath": "packages/core/src/shaders/Heatmap/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Hologram",
+          "sourcePath": "packages/core/src/shaders/Hologram/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Holographic",
+          "sourcePath": "packages/core/src/shaders/Holographic/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Irradiance",
+          "sourcePath": "packages/core/src/shaders/Irradiance/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LightEdge",
+          "sourcePath": "packages/core/src/shaders/LightEdge/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LiquidMetal",
+          "sourcePath": "packages/core/src/shaders/LiquidMetal/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Nebula",
+          "sourcePath": "packages/core/src/shaders/Nebula/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Neon",
+          "sourcePath": "packages/core/src/shaders/Neon/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Obsidian",
+          "sourcePath": "packages/core/src/shaders/Obsidian/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Particles",
+          "sourcePath": "packages/core/src/shaders/Particles/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Plastic",
+          "sourcePath": "packages/core/src/shaders/Plastic/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PrismaticGlass",
+          "sourcePath": "packages/core/src/shaders/PrismaticGlass/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SmokeFill",
+          "sourcePath": "packages/core/src/shaders/SmokeFill/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ThinFilm",
+          "sourcePath": "packages/core/src/shaders/ThinFilm/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Voxels",
+          "sourcePath": "packages/core/src/shaders/Voxels/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Water",
+          "sourcePath": "packages/core/src/shaders/Water/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "AngularBlur",
+          "sourcePath": "packages/core/src/shaders/AngularBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Blur",
+          "sourcePath": "packages/core/src/shaders/Blur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BokehBlur",
+          "sourcePath": "packages/core/src/shaders/BokehBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ChannelBlur",
+          "sourcePath": "packages/core/src/shaders/ChannelBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DiffuseBlur",
+          "sourcePath": "packages/core/src/shaders/DiffuseBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LinearBlur",
+          "sourcePath": "packages/core/src/shaders/LinearBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ProgressiveBlur",
+          "sourcePath": "packages/core/src/shaders/ProgressiveBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "TiltShift",
+          "sourcePath": "packages/core/src/shaders/TiltShift/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ZoomBlur",
+          "sourcePath": "packages/core/src/shaders/ZoomBlur/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BarShift",
+          "sourcePath": "packages/core/src/shaders/BarShift/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Bend",
+          "sourcePath": "packages/core/src/shaders/Bend/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Bulge",
+          "sourcePath": "packages/core/src/shaders/Bulge/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ConcentricSpin",
+          "sourcePath": "packages/core/src/shaders/ConcentricSpin/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CornerPin",
+          "sourcePath": "packages/core/src/shaders/CornerPin/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DisplacementMap",
+          "sourcePath": "packages/core/src/shaders/DisplacementMap/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Flip",
+          "sourcePath": "packages/core/src/shaders/Flip/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FlowField",
+          "sourcePath": "packages/core/src/shaders/FlowField/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FlutedGlass",
+          "sourcePath": "packages/core/src/shaders/FlutedGlass/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Form3D",
+          "sourcePath": "packages/core/src/shaders/Form3D/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GlassTiles",
+          "sourcePath": "packages/core/src/shaders/GlassTiles/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Kaleidoscope",
+          "sourcePath": "packages/core/src/shaders/Kaleidoscope/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Mirror",
+          "sourcePath": "packages/core/src/shaders/Mirror/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Perspective",
+          "sourcePath": "packages/core/src/shaders/Perspective/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PolarCoordinates",
+          "sourcePath": "packages/core/src/shaders/PolarCoordinates/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "RectangularCoordinates",
+          "sourcePath": "packages/core/src/shaders/RectangularCoordinates/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Repeater",
+          "sourcePath": "packages/core/src/shaders/Repeater/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Spherize",
+          "sourcePath": "packages/core/src/shaders/Spherize/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Stretch",
+          "sourcePath": "packages/core/src/shaders/Stretch/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Surface3D",
+          "sourcePath": "packages/core/src/shaders/Surface3D/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Twirl",
+          "sourcePath": "packages/core/src/shaders/Twirl/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "WaveDistortion",
+          "sourcePath": "packages/core/src/shaders/WaveDistortion/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BrightnessContrast",
+          "sourcePath": "packages/core/src/shaders/BrightnessContrast/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Duotone",
+          "sourcePath": "packages/core/src/shaders/Duotone/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Exposure",
+          "sourcePath": "packages/core/src/shaders/Exposure/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FilmStock",
+          "sourcePath": "packages/core/src/shaders/FilmStock/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Grayscale",
+          "sourcePath": "packages/core/src/shaders/Grayscale/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "HueShift",
+          "sourcePath": "packages/core/src/shaders/HueShift/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Invert",
+          "sourcePath": "packages/core/src/shaders/Invert/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Posterize",
+          "sourcePath": "packages/core/src/shaders/Posterize/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Saturation",
+          "sourcePath": "packages/core/src/shaders/Saturation/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Sharpness",
+          "sourcePath": "packages/core/src/shaders/Sharpness/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Solarize",
+          "sourcePath": "packages/core/src/shaders/Solarize/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Tint",
+          "sourcePath": "packages/core/src/shaders/Tint/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Tritone",
+          "sourcePath": "packages/core/src/shaders/Tritone/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Vibrance",
+          "sourcePath": "packages/core/src/shaders/Vibrance/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Ascii",
+          "sourcePath": "packages/core/src/shaders/Ascii/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Chalkboard",
+          "sourcePath": "packages/core/src/shaders/Chalkboard/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ChromaticAberration",
+          "sourcePath": "packages/core/src/shaders/ChromaticAberration/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CompressionArtifacts",
+          "sourcePath": "packages/core/src/shaders/CompressionArtifacts/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ContourLines",
+          "sourcePath": "packages/core/src/shaders/ContourLines/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CRTScreen",
+          "sourcePath": "packages/core/src/shaders/CRTScreen/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DataMosh",
+          "sourcePath": "packages/core/src/shaders/DataMosh/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Dither",
+          "sourcePath": "packages/core/src/shaders/Dither/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DropShadow",
+          "sourcePath": "packages/core/src/shaders/DropShadow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Engraving",
+          "sourcePath": "packages/core/src/shaders/Engraving/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "FilmGrain",
+          "sourcePath": "packages/core/src/shaders/FilmGrain/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Glitch",
+          "sourcePath": "packages/core/src/shaders/Glitch/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Glow",
+          "sourcePath": "packages/core/src/shaders/Glow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GradientMap",
+          "sourcePath": "packages/core/src/shaders/GradientMap/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Halftone",
+          "sourcePath": "packages/core/src/shaders/Halftone/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "KeyFrames",
+          "sourcePath": "packages/core/src/shaders/KeyFrames/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LensDistortion",
+          "sourcePath": "packages/core/src/shaders/LensDistortion/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LensFlare",
+          "sourcePath": "packages/core/src/shaders/LensFlare/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LightLeak",
+          "sourcePath": "packages/core/src/shaders/LightLeak/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ObjectTracker",
+          "sourcePath": "packages/core/src/shaders/ObjectTracker/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Paper",
+          "sourcePath": "packages/core/src/shaders/Paper/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ParticleField",
+          "sourcePath": "packages/core/src/shaders/ParticleField/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Pixelate",
+          "sourcePath": "packages/core/src/shaders/Pixelate/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ReflectivePlane",
+          "sourcePath": "packages/core/src/shaders/ReflectivePlane/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Sparkle",
+          "sourcePath": "packages/core/src/shaders/Sparkle/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Stone",
+          "sourcePath": "packages/core/src/shaders/Stone/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "TimeTrail",
+          "sourcePath": "packages/core/src/shaders/TimeTrail/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "VHS",
+          "sourcePath": "packages/core/src/shaders/VHS/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Vignette",
+          "sourcePath": "packages/core/src/shaders/Vignette/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Watercolor",
+          "sourcePath": "packages/core/src/shaders/Watercolor/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Wool",
+          "sourcePath": "packages/core/src/shaders/Wool/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Boids",
+          "sourcePath": "packages/core/src/shaders/Boids/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ChromaFlow",
+          "sourcePath": "packages/core/src/shaders/ChromaFlow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CursorRipples",
+          "sourcePath": "packages/core/src/shaders/CursorRipples/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CursorTrail",
+          "sourcePath": "packages/core/src/shaders/CursorTrail/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Fog",
+          "sourcePath": "packages/core/src/shaders/Fog/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "GridDistortion",
+          "sourcePath": "packages/core/src/shaders/GridDistortion/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "InkFlow",
+          "sourcePath": "packages/core/src/shaders/InkFlow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Liquify",
+          "sourcePath": "packages/core/src/shaders/Liquify/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "MagneticFilings",
+          "sourcePath": "packages/core/src/shaders/MagneticFilings/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ParticleFlow",
+          "sourcePath": "packages/core/src/shaders/ParticleFlow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PixelSort",
+          "sourcePath": "packages/core/src/shaders/PixelSort/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PixelThrow",
+          "sourcePath": "packages/core/src/shaders/PixelThrow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "ReactionDiffusion",
+          "sourcePath": "packages/core/src/shaders/ReactionDiffusion/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Shatter",
+          "sourcePath": "packages/core/src/shaders/Shatter/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Smoke",
+          "sourcePath": "packages/core/src/shaders/Smoke/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SmokeFlow",
+          "sourcePath": "packages/core/src/shaders/SmokeFlow/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BarnDoors",
+          "sourcePath": "packages/core/src/shaders/BarnDoors/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "BlockDissolve",
+          "sourcePath": "packages/core/src/shaders/BlockDissolve/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "CheckerWipe",
+          "sourcePath": "packages/core/src/shaders/CheckerWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "DiamondWipe",
+          "sourcePath": "packages/core/src/shaders/DiamondWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "IrisWipe",
+          "sourcePath": "packages/core/src/shaders/IrisWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "LinearWipe",
+          "sourcePath": "packages/core/src/shaders/LinearWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "NoiseDissolve",
+          "sourcePath": "packages/core/src/shaders/NoiseDissolve/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "PagePeel",
+          "sourcePath": "packages/core/src/shaders/PagePeel/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "RadialWipe",
+          "sourcePath": "packages/core/src/shaders/RadialWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "RandomBars",
+          "sourcePath": "packages/core/src/shaders/RandomBars/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "RippleWipe",
+          "sourcePath": "packages/core/src/shaders/RippleWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "SliceWipe",
+          "sourcePath": "packages/core/src/shaders/SliceWipe/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "VenetianBlinds",
+          "sourcePath": "packages/core/src/shaders/VenetianBlinds/index.ts",
+          "recommendedUse": "adapt"
+        },
+        {
+          "id": "Group",
+          "sourcePath": "packages/core/src/shaders/Group/index.ts",
+          "recommendedUse": "adapt"
+        }
+      ]
+    },
+    {
       "id": "code-fx",
       "repo": "https://github.com/wjy6290/code-fx",
       "status": "available",
@@ -5457,146 +9131,6 @@
           "recommendedUse": "native"
         }
       ]
-    },
-    {
-      "id": "pixel-composer",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "spritefx",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "beanfx",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "pixel-water-demo",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "pixelbolt",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "sprite-glow",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "babylon",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "playcanvas",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "shader-particle-engine",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "effekseer",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "lottie",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "spine",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "rive",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "rive-react",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "thebookofshaders",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "3d-shaders",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "awesome-creative",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "awesome-unity-shader",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "the-forge",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
-    },
-    {
-      "id": "shaders",
-      "repo": null,
-      "status": "blocked",
-      "commit": null,
-      "effects": []
     }
   ]
 }

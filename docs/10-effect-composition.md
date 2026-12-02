@@ -12,7 +12,7 @@
 2. **其余 232 个特效是"整体"或"内部拆层"**：54 个整体（单一绘制入口、无后层、发射器 ≤1）；178 个内部拆层——149 个有独立后层绘制（`drawBack`），29 个虽无后层但内部有 ≥2 个各自独立的发射器（`Particles/Bits/Lights/Blazes`）。它们共用一个特效入口/状态，**子件不能单独实例化、不能按时间/位置调度**；`ice/frost-nova` 是典型：`drawBack` 只是同一个 `create` 入口按 `layer` 调用的另一层。
 3. **拆层不等于可编排**：`createFx` 的 `draw(frame, layer)` 按 `drawBack → 角色 → draw` 三段派发（`src/core/fx.js:70-84`），这是"绘制层"边界；`chain()` 的 cue 才是"调度"边界（`src/core/chain.js:8-36`）。前者只能整体播放，后者才给每个子件独立入口并可改 `t/until/x/y/options`。
 4. **Jeff-FX-forge 31 个 preset 全部可独立播放**（Node 零浏览器，`makeJob` 出帧，31 项共 1880 帧、opaque>0 帧 24–123/项）；但它们是"内部拆层"结构：27 个 preset 显式声明 2–16 个 layer（各自 `t_start/t_end/offset`），4 个重火力 preset 只有 1 层、阶段硬编码在单个 render 内。**没有 preset 级子件编排**（无跨 preset import，13 个 `src/modules/*` 只是绘图基础模块、没有独立特效入口）。
-5. **46 个去重参考项目的处置**：全部记录 commit/许可/检查范围/余量（`data/projects.json`）。其中 **10 个像素类项目逐项/抽样清点**（Pixelfx 244、Jeff 31、Pixel VFX Codex 138、Pixelbolt 65、SpriteFX 34、Pixel-Composer 20、Pixel Water Demo 9、Sprite Glow 5、BeanFX 6、PixelForge AI 244 条重复归并）；其余 36 个引擎/库/编辑器/教程项目按"自带、可定位样例"登记 84 条代表资产 + 逐项目余量。汇总：**枚举 1807 条、逐项清单 636 条、已分类 630 条、待核实 6 条、重复再分发 244 条、已枚举但未逐项分类 927 条**（粒度与原因见 §2）。
+5. **46 个去重参考项目的处置**：全部记录 commit/许可/检查范围/余量（`data/projects.json`）。其中 **10 个像素类项目逐项/抽样清点**（Pixelfx 244、Jeff 31、Pixel VFX Codex 138、Pixelbolt 65、SpriteFX 34、Pixel-Composer 20、Pixel Water Demo 9、Sprite Glow 5、BeanFX 6、PixelForge AI 244 条重复归并）；其余 36 个引擎/库/编辑器/教程项目按"自带、可定位样例"登记 84 条代表资产 + 逐项目余量。汇总：**枚举 1740 条、逐项清单 636 条、已分类 630 条、待核实 6 条、重复再分发 244 条、已枚举但未逐项分类 860 条**（粒度与原因见 §2；枚举数以交接最终检查点为准）。
 6. **重组样例证明三类改动可控**：在相同 seed=1 / 30fps / 同画布（356×244，origin 64,198）下，把同一份 `chain()` 数据改三处——蓄力子件 `until` 0.95→1.35s、火球子件轨迹 `28+340t`→`40+240t`+10px 弧线、爆炸子件 `small-explosion`→`ground-slam`——实测子件创建帧 3/29/43 → 3/41/60，火球锚点 y 恒为 176 → 166…176 弧线，替换后尾部可见帧 195→148。26 条断言全部通过（`node work/composition/demo/verify.mjs`），原作与观察副本逐帧哈希一致。
 7. **边界与代价同样清楚**：`chain()` 不给子件 `stop()`（循环子件到 `until` 硬切、无淡出）；播放器级 `stop()` 的淡出、`light` 强度、`angle` **不会传播到 chain 子件**（子件各自重设 painter）；原作的 `act` 是招式级数据，改 `chain()` 时序必须同步平移 `act` 的 pose/hit 关键帧，否则身体打击会错位 0.565s——样例给了"只改 chain 不改 act"的反例。
 
@@ -30,7 +30,7 @@
 | Pixelfx 枚举入口 | `references/pixelfx/src/fx/index.js` 的 `effects` 映射 = **244 条**；与 `src/fx/<分类>/<名>.js` 目录扫描（排除 `_lib.js`/`index.js`/`categories.js`）集合一致，21 个分类 |
 | Jeff-FX-forge commit | `692db658bed853ffb4258f47852253ffcd51c8a9`（浅克隆，`src/index.js` 的 `list()` = 31） |
 | 其余项目 | 每个项目的完整 commit 见 `work/composition/data/projects.json`；参考检出在 `work/reference/<project-id>/`（gitignored），按项目固定 SHA 复现 |
-| 数据对齐的参考清单检查点 | `codex/fx-reference-intake@3bdc81c`（`catalog/references.json`，2026-12-02：47 项目 = 46 参考 + code-fx 自研；25 available / 20 blocked，1038 条参考特效）。检查点之后该文件仍会更新，本研究按"项目 ID/commit/资产路径"对齐，见 §1.5 |
+| 数据对齐的参考清单检查点 | `codex/fx-reference-intake@69f551c`（最终 `catalog/references.json`，2026-12-02：47 项目 = 46 参考 + code-fx 自研；38 available / 9 reference-only / 0 blocked，1743 条，其中 1740 条属 46 个参考项目）。本研究按"项目 ID/commit/资产路径"对齐，见 §1.5 |
 
 ### 1.2 分类判据（严格四选一，逐条落在 `data/assets.json`）
 
@@ -61,12 +61,13 @@
 
 ### 1.5 与参考清单交接文件的对齐
 
-`catalog/references.json`（检查点 `3bdc81c`）提供 47 个项目、1038 条参考特效。本研究：
+`catalog/references.json`（最终检查点 `69f551c`）提供 47 个项目、1743 条参考特效（1740 条属 46 个参考项目 + code-fx 自研 3 条）。本研究：
 
 - **项目 ID**：46 个参考项目逐一沿用交接 ID（含 `rive`，不是工具 key `rive-flutter`），额外把 code-fx 自研项目排除在研究范围外（`docs/07` 不含它；交接文件把它单列为 self 项目）。
-- **available 项目**：commit 与枚举数与交接一致；本项目清单里 482 条资产的 `effectId` 能在交接条目中命中（0 条不匹配）。Pixel VFX Codex 的 138 条裸 id 与交接逐项一致。
-- **blocked 项目（检查点 20 个）**：其中 8 个像素类项目（pixel-composer、spritefx、beanfx、pixelbolt、sprite-glow、pixel-water-demo 等）由本研究独立拉取/核查并给出完整 commit（`data/projects.json` 里注明"catalog 检查点为 blocked，本研究独立核查"）；其余 12 个（babylon、playcanvas、effekseer、lottie、spine、rive-react 等）也只做到目录/样例级处置，逐项清单留给后续。
-- 交接文件在检查点后仍在增长（近期 1418 条），本文以**已发布的 3bdc81c 检查点**为准做对齐；codex 最终会以新检查点复核本节数字。为使校验离线可复现，检查点被派生为 167KB 的 `data/catalog-handoff.json`（只含 id/sourcePath/status/commit/推荐用途），完整 `catalog/references.json` 仍由盘点会话维护。
+- **commit 对齐**：交接最终版把 20 个原 blocked 项目全部补齐；这 20 个 commit 与本研究独立浅克隆/核查得到的 SHA **完全一致**（0 差异，含 pixel-composer `22dd7265`、spritefx `e5867cc0`、pixelbolt `d0c6c810`、effekseer `b5700082` 等），因此逐项清单与交接版可以互证。
+- **effect ID 对齐**：清单 636 条资产中 517 条的 `effectId` 命中交接条目；其余 104 条是本研究在交接尚未覆盖时从源码独立枚举出的 ID（主要来自 pixel-composer/pixelbolt/spritefx/water-demo 等独立核查），已在 `data/assets.json` 保留、并在 `data/summary.json catalogHandoff.effectIdUnmatched` 列出。Pixel VFX Codex 的 138 条裸 id 与交接逐项一致。
+- **枚举数口径**：项目级 `enumeration.total` 以交接最终检查点为准（available/reference-only 项目 = 交接 effects 数）；本研究独立枚举数保留在 `byProject[].studyEnumerated` 与项目 `enumeration.notes`。两者不同的 16 个项目（如 Effekseer 90 vs 独立 97、The Book of Shaders 134 vs 155、Pixelbolt 76 vs 65）在 §2.3 表中注明。
+- 为使校验离线可复现，检查点被派生为 281KB 的 `data/catalog-handoff.json`（只含 id/sourcePath/status/commit/推荐用途）；完整 `catalog/references.json` 仍由盘点会话维护。`scan/extract-catalog-handoff.mjs --commit <SHA>` 可在新检查点发布后重新生成。
 
 ---
 
@@ -77,89 +78,89 @@
 | 统计 | 数值 |
 |---|---:|
 | 参考项目（去重，含 Pixelfx 自身） | 46 |
-| 其中 available / reference-only / blocked | 38 / 8 / 0（本研究口径；交接检查点另有 20 个 blocked） |
+| 其中 available / reference-only / blocked | 37 / 9 / 0（含 code-fx 自研则交接为 38 available / 9 reference-only / 0 blocked） |
 | 逐项资产清单（`data/assets.json`） | **636** |
 | 其中已分类（overall/layered/choreographed） | **630** |
 | 其中待核实 | **6** |
 | 按分类：overall / layered / choreographed | 307 / 311 / 12 |
 | 按证据深度：source / batch / sample | 73 / 521 / 42 |
-| 各项目自行枚举的条目总数（粒度见下） | **1807** |
-| 已枚举但未逐项分类 | **927** |
+| 各项目枚举条目总数（交接最终口径，粒度见下） | **1740** |
+| 已枚举但未逐项分类 | **860** |
 | 重复再分发（PixelForge AI 收录 Pixelfx） | **244**（不计入清单） |
-| 交接检查点可对齐的参考特效条目 | 1038（46 项目；其中 25 个 available 项目的相关清单 482 条命中） |
+| 交接检查点可对齐的参考特效条目 | 1740（46 项目；清单中 517 条 effectId 命中，104 条为独立核查自有 ID） |
 
-> **枚举口径提醒**：1807 是"各项目按自身性质枚举出的可定位条目"之和，单位并不统一（Pixelfx = 244 个特效模块；Codex = 138 个特效文件；SpriteFX = 34 个 JSON 规格；Effekseer = 97 个 `.efkproj/.efkefc` 工程/二进制；`shader-effects-inc/shaders` = 201 个 shader 文件；The Book of Shaders = 155 个 glsl 示例……）。跨项目相加只用于说明"清点了多少可定位项"，不能理解为同类特效总数；逐项目 `enumeration.source` 写清了各自口径。
+> **枚举口径提醒**：1740 是"各项目按自身性质枚举出的可定位条目"之和（对齐交接最终检查点），单位并不统一（Pixelfx = 244 个特效模块；Codex = 138 个特效文件；SpriteFX = 34 个 JSON 规格；Effekseer = 90 个 `.efkproj/.efkefc` 工程/二进制；`shader-effects-inc/shaders` = 201 个 shader 文件；The Book of Shaders = 134 个 glsl 示例……）。跨项目相加只用于说明"清点了多少可定位项"，不能理解为同类特效总数；逐项目 `enumeration.source` 写清了各自口径。
 
 ### 2.2 按项目分组的统计
 
 | 组 | 项目数 | 枚举 | 清单 | 已分类 | 未逐项 |
 |---|---:|---:|---:|---:|---:|
-| pixel（含 Pixelfx / Jeff / Codex 等） | 10 | 858 | 552 | 546 | 62 |
+| pixel（含 Pixelfx / Jeff / Codex 等） | 10 | 831 | 552 | 546 | 35 |
 | 2d（引擎/粒子库/滤镜） | 8 | 168 | 26 | 26 | 142 |
-| 3d（引擎/后处理/GPU 粒子） | 11 | 182 | 29 | 29 | 153 |
-| anim（Lottie/Spine/Rive） | 4 | 0 | 0 | 0 | 0 |
-| tools（Effekseer/粒子编辑器） | 3 | 117 | 5 | 5 | 112 |
-| learn（shader/教程/合集/Unity 特效） | 10 | 482 | 24 | 24 | 458 |
+| 3d（引擎/后处理/GPU 粒子） | 11 | 230 | 29 | 29 | 201 |
+| anim（Lottie/Spine/Rive） | 4 | 8 | 0 | 0 | 8 |
+| tools（Effekseer/粒子编辑器） | 3 | 110 | 5 | 5 | 105 |
+| learn（shader/教程/合集/Unity 特效） | 10 | 393 | 24 | 24 | 369 |
 
 ### 2.3 逐项目处置表
 
-（状态/处置：`available` 仓库可访问，`reference-only` 只做思路/许可受限参考，`blocked` 不可访问或证据不足；commit 为 8 位缩写，完整 SHA 在 `data/projects.json`。`枚举` = 该项目自身口径的可定位条目数；`清单` = 本文逐项分类的资产数；`未逐项` = 已枚举但未逐项分类数。）
+（状态/处置：`available` 仓库可访问，`reference-only` 只做思路/许可受限参考，`blocked` 不可访问或证据不足；commit 为 8 位缩写，完整 SHA 在 `data/projects.json`。`枚举` = 交接最终检查点口径（available/reference-only 项目取交接 effects 数）；`清单` = 本文逐项分类的资产数；`未逐项` = 已枚举但未逐项分类数；若本研究独立枚举与交接不同，在说明列注明。）
 
 | 项目 | 组 | 状态 / 处置 | commit | 枚举 | 清单 | 已分类 | 未逐项 | 说明 |
 |---|---|---|---|---:|---:|---:|---:|---|
-| `pixelfx` | pixel | available / asset-library | 5294518c | 244 | 244 | 244 | 0 | 上游 244 条全量分类，见 §3 |
-| `jeff-fx-forge` | pixel | available / asset-library | 692db658 | 31 | 31 | 31 | 0 | 31 preset 全量，见 §4 |
-| `pixel-composer` | pixel | available / editor | 22dd7265 | 82 | 20 | 20 | 62 | catalog 检查点为 blocked，独立核查；82 个 `.pxcc` 节点图模板中登记 20 个特效语义模板，余 62 条为非特效/未逐项 |
-| `pixel-vfx-codex` | pixel | available / asset-library | 7636ee64 | 138 | 138 | 138 | 0 | 138 条裸 id 与交接一致，全 overall（单 `PXFX.define` 入口），见 §5.1 |
-| `spritefx` | pixel | available / asset-library | e5867cc0 | 34 | 34 | 34 | 0 | 34 个 JSON 规格（29 examples + 5 witch_summon；layered 31 / overall 3） |
-| `beanfx` | pixel | available / editor | b5b98c62 | 6 | 6 | 0 | 0 | 6 条全待核实：仓库只有 prompt/远程 GIF，无 draft 源码或产物，本机无 cargo |
-| `pixelbolt` | pixel | available / editor | d0c6c810 | 65 | 65 | 65 | 0 | 65 条 recipe（26 示例 + showcase；layered 57 / overall 8） |
-| `sprite-glow` | pixel | available / shader-lib | 20b61d97 | 5 | 5 | 5 | 0 | 5 条 Unity HDR outline/场景示例，全 overall/sample（无 Unity 未运行） |
-| `pixelforge-ai` | pixel | reference-only / duplicate | 4db32ed4 | 244 | 0 | 0 | 0 | 244 条全部是 Pixelfx 的运行时收录/再分发（`canonicalEffectId=pixelfx:<id>`，overlap 244/244，AGPL 不拷码） |
-| `pixel-water-demo` | pixel | reference-only / demo | d7f62501 | 9 | 9 | 9 | 0 | Godot 4 水特效 demo 的 9 个可辨识效果，全 overall/sample（无 Godot 未运行） |
-| `pixi` | 2d | available / engine | 5e6694b9 | 15 | 3 | 3 | 12 | 逐项清单为示例级抽样；余 12 条 catalog 枚举未逐项 |
-| `phaser` | 2d | available / engine | 0b1f27c2 | 20 | 3 | 3 | 17 | 同上 |
-| `tsparticles` | 2d | available / asset-library | 814efd3b | 22 | 4 | 4 | 18 | preset 抽样（fire/fireworks/confetti/snow 等） |
-| `canvas-confetti` | 2d | available / demo | 20eebad5 | 10 | 3 | 3 | 7 | 示例级 |
-| `proton` | 2d | available / demo | b4fdef5e | 36 | 4 | 4 | 32 | example/sparks 抽样 |
-| `phenomenon` | 2d | available / engine | 3cc0ce89 | 1 | 1 | 1 | 0 | 单 demo |
-| `pixi-filters` | 2d | available / shader-lib | e9d1ca98 | 37 | 4 | 4 | 33 | 滤镜 shader 抽样 |
-| `pixi-particles` | 2d | available / demo | 0fffdd9d | 27 | 4 | 4 | 23 | emitter/示例抽样 |
-| `three` | 3d | available / engine | 8c808ac8 | 46 | 4 | 4 | 42 | 粒子/后处理示例抽样 |
-| `babylon` | 3d | available / engine | edbb1cbe | 0 | 0 | 0 | 0 | catalog blocked；独立核查：仓库无 in-repo 官方示例（Playground 另库），只核到粒子系统能力面 |
-| `playcanvas` | 3d | available / engine | 3077c94a | 0 | 0 | 0 | 0 | catalog blocked；独立核查：examples/ 1796 文件、particles 7 个目录、posteffects 14 个脚本（未逐项登记） |
-| `postprocessing` | 3d | available / shader-lib | a1f10355 | 34 | 4 | 4 | 30 | 后处理 shader 抽样 |
-| `regl` | 3d | available / engine | 581f8071 | 8 | 3 | 3 | 5 | 示例级 |
-| `ogl` | 3d | available / engine | 385ce65c | 8 | 3 | 3 | 5 | 示例级 |
-| `three-nebula` | 3d | available / engine | 1264b628 | 19 | 4 | 4 | 15 | 粒子示例抽样 |
-| `three-quarks` | 3d | available / engine | 9d0445c5 | 17 | 4 | 4 | 13 | VFX 示例抽样 |
-| `vfx-js` | 3d | available / shader-lib | b0a966a4 | 37 | 4 | 4 | 33 | WebGL 特效封装示例抽样 |
-| `shader-particle-engine` | 3d | available / engine | 05c3cbfd | 13 | 3 | 3 | 10 | catalog blocked；独立核查示例 13 个 |
-| `the-forge` | 3d | available / engine | cd504689 | 0 | 0 | 0 | 0 | catalog blocked；独立核查 `Examples_3` 751 文件、39_ParticleSystem（C++/FSL，无法 Web 复用） |
-| `lottie` | anim | available / engine | bede03d2 | 0 | 0 | 0 | 0 | 自带动画样本是 UI/图标/角色动画，非 VFX；列 demo 供形态参考 |
-| `spine` | anim | reference-only / engine | 2086ed6d | 0 | 0 | 0 | 0 | 32 个示例工程、175 个 .json/.atlas/.skel；Spine Runtimes License（非开源），只参考不拷资产 |
-| `rive` | anim | available / engine | 5551515e | 0 | 0 | 0 | 0 | 53 个 .riv 交互动画资产，非粒子 VFX |
-| `rive-react` | anim | available / engine | e41fe0c9 | 0 | 0 | 0 | 0 | 21 个 .riv 示例动画，非粒子 VFX |
-| `effekseer` | tools | available / editor | b5700082 | 97 | 0 | 0 | 97 | `.efkproj` 63 / `.efkefc` 18 / `.efk` 16；需 Windows GUI 编辑器或 C++/原生运行时，二进制未逐个打开 |
-| `particle-editor` | tools | available / editor | b61b1e7b | 20 | 5 | 5 | 15 | 20 个 emitter preset JSON，人工读 4 个 + 1 条运行；未逐项 |
-| `phaser-particle-editor` | tools | reference-only / editor | a80eb7d0 | 0 | 0 | 0 | 0 | 只有编辑器 UI + 粒子贴图，无成品 preset/特效 |
-| `thebookofshaders` | learn | reference-only / tutorial | 5a537e76 | 155 | 3 | 3 | 152 | 155 个 glsl 示例；登记 3 条代表（lava-lamp/metaballs/clouds） |
-| `3d-shaders` | learn | reference-only / tutorial | 29700852 | 35 | 3 | 3 | 32 | SSAO/DOF/光照教学；登记 3 条代表 |
-| `awesome-creative` | learn | reference-only / collection | 9643124b | 0 | 0 | 0 | 0 | 索引型合集，仓库只有 readme/website/图片，无代码资产 |
-| `keijiro-skinner` | learn | available / demo | 4f1b8656 | 4 | 3 | 3 | 1 | Unity GPU 蒙皮 VFX，示例 4 条，登记 3 条 |
-| `keijiro-kino` | learn | available / shader-lib | 2e0dff77 | 8 | 3 | 3 | 5 | Unity 后处理特效集 |
-| `keijiro-kino-glitch` | learn | available / shader-lib | e1029503 | 2 | 2 | 2 | 0 | 故障风后处理 |
-| `keijiro-noise` | learn | available / shader-lib | 550100d4 | 5 | 2 | 2 | 3 | 噪声 shader 库 |
-| `keijiro-klak` | learn | available / engine | b38ec4db | 5 | 2 | 2 | 3 | Unity 创意编程库（GPU 粒子/驱动） |
-| `awesome-unity-shader` | learn | reference-only / tutorial | 2e370410 | 67 | 3 | 3 | 64 | Unity shader 合集（索引型 + 示例），登记 3 条代表 |
-| `shaders` | learn | available / shader-lib | a5a5a33e | 201 | 3 | 3 | 198 | 面向 agent 的 shader 集合；登记 3 条代表 |
-| **合计** | 46 项目 |  |  | **1807** | **636** | **630** | **927** | 其中重复再分发 244 条未计入清单 |
+| `pixelfx` | pixel | available / asset-library | 5294518c | 244 | 244 | 244 | 0 | 余量见 remaining |
+| `jeff-fx-forge` | pixel | available / asset-library | 692db658 | 31 | 31 | 31 | 0 | 余量见 remaining |
+| `pixel-composer` | pixel | available / editor | 22dd7265 | 40 | 20 | 20 | 20 | 交接枚举 40，本研究独立枚举 82；20 条已枚举未逐项分类；余量见 remaining |
+| `pixel-vfx-codex` | pixel | available / asset-library | 7636ee64 | 138 | 138 | 138 | 0 | 余量见 remaining |
+| `spritefx` | pixel | available / asset-library | e5867cc0 | 34 | 34 | 34 | 0 | 余量见 remaining |
+| `beanfx` | pixel | available / editor | b5b98c62 | 8 | 6 | 0 | 2 | 6 条待核实；交接枚举 8，本研究独立枚举 6；2 条已枚举未逐项分类；余量见 remaining |
+| `pixelbolt` | pixel | available / editor | d0c6c810 | 76 | 65 | 65 | 11 | 交接枚举 76，本研究独立枚举 65；11 条已枚举未逐项分类；余量见 remaining |
+| `sprite-glow` | pixel | available / shader-lib | 20b61d97 | 5 | 5 | 5 | 0 | 余量见 remaining |
+| `pixelforge-ai` | pixel | reference-only / duplicate | 4db32ed4 | 244 | 0 | 0 | 0 | 余量见 remaining |
+| `pixel-water-demo` | pixel | reference-only / demo | d7f62501 | 11 | 9 | 9 | 2 | 交接枚举 11，本研究独立枚举 9；2 条已枚举未逐项分类；余量见 remaining |
+| `pixi` | 2d | available / engine | 5e6694b9 | 15 | 3 | 3 | 12 | 12 条已枚举未逐项分类；余量见 remaining |
+| `phaser` | 2d | available / engine | 0b1f27c2 | 20 | 3 | 3 | 17 | 17 条已枚举未逐项分类；余量见 remaining |
+| `tsparticles` | 2d | available / asset-library | 814efd3b | 22 | 4 | 4 | 18 | 18 条已枚举未逐项分类；余量见 remaining |
+| `canvas-confetti` | 2d | available / demo | 20eebad5 | 10 | 3 | 3 | 7 | 7 条已枚举未逐项分类；余量见 remaining |
+| `proton` | 2d | available / demo | b4fdef5e | 36 | 4 | 4 | 32 | 32 条已枚举未逐项分类；余量见 remaining |
+| `phenomenon` | 2d | available / engine | 3cc0ce89 | 1 | 1 | 1 | 0 | 余量见 remaining |
+| `pixi-filters` | 2d | available / shader-lib | e9d1ca98 | 37 | 4 | 4 | 33 | 33 条已枚举未逐项分类；余量见 remaining |
+| `pixi-particles` | 2d | available / demo | 0fffdd9d | 27 | 4 | 4 | 23 | 23 条已枚举未逐项分类；余量见 remaining |
+| `three` | 3d | available / engine | 8c808ac8 | 46 | 4 | 4 | 42 | 42 条已枚举未逐项分类；余量见 remaining |
+| `babylon` | 3d | available / engine | edbb1cbe | 15 | 0 | 0 | 15 | 交接枚举 15，本研究独立枚举 0；15 条已枚举未逐项分类；余量见 remaining |
+| `playcanvas` | 3d | available / engine | 3077c94a | 24 | 0 | 0 | 24 | 交接枚举 24，本研究独立枚举 0；24 条已枚举未逐项分类；余量见 remaining |
+| `postprocessing` | 3d | available / shader-lib | a1f10355 | 34 | 4 | 4 | 30 | 30 条已枚举未逐项分类；余量见 remaining |
+| `regl` | 3d | available / engine | 581f8071 | 8 | 3 | 3 | 5 | 5 条已枚举未逐项分类；余量见 remaining |
+| `ogl` | 3d | available / engine | 385ce65c | 8 | 3 | 3 | 5 | 5 条已枚举未逐项分类；余量见 remaining |
+| `three-nebula` | 3d | available / engine | 1264b628 | 19 | 4 | 4 | 15 | 15 条已枚举未逐项分类；余量见 remaining |
+| `three-quarks` | 3d | available / engine | 9d0445c5 | 17 | 4 | 4 | 13 | 13 条已枚举未逐项分类；余量见 remaining |
+| `vfx-js` | 3d | available / shader-lib | b0a966a4 | 37 | 4 | 4 | 33 | 33 条已枚举未逐项分类；余量见 remaining |
+| `shader-particle-engine` | 3d | available / engine | 05c3cbfd | 14 | 3 | 3 | 11 | 交接枚举 14，本研究独立枚举 13；11 条已枚举未逐项分类；余量见 remaining |
+| `the-forge` | 3d | available / engine | cd504689 | 8 | 0 | 0 | 8 | 交接枚举 8，本研究独立枚举 0；8 条已枚举未逐项分类；余量见 remaining |
+| `lottie` | anim | available / engine | bede03d2 | 8 | 0 | 0 | 8 | 交接枚举 8，本研究独立枚举 0；8 条已枚举未逐项分类；余量见 remaining |
+| `spine` | anim | reference-only / engine | 2086ed6d | 0 | 0 | 0 | 0 | 余量见 remaining |
+| `rive` | anim | reference-only / engine | 5551515e | 0 | 0 | 0 | 0 | 余量见 remaining |
+| `rive-react` | anim | reference-only / engine | e41fe0c9 | 0 | 0 | 0 | 0 | 余量见 remaining |
+| `effekseer` | tools | available / editor | b5700082 | 90 | 0 | 0 | 90 | 交接枚举 90，本研究独立枚举 97；90 条已枚举未逐项分类；余量见 remaining |
+| `particle-editor` | tools | available / editor | b61b1e7b | 20 | 5 | 5 | 15 | 15 条已枚举未逐项分类；余量见 remaining |
+| `phaser-particle-editor` | tools | reference-only / editor | a80eb7d0 | 0 | 0 | 0 | 0 | 余量见 remaining |
+| `thebookofshaders` | learn | reference-only / tutorial | 5a537e76 | 134 | 3 | 3 | 131 | 交接枚举 134，本研究独立枚举 155；131 条已枚举未逐项分类；余量见 remaining |
+| `3d-shaders` | learn | available / tutorial | 29700852 | 21 | 3 | 3 | 18 | 交接枚举 21，本研究独立枚举 35；18 条已枚举未逐项分类；余量见 remaining |
+| `awesome-creative` | learn | reference-only / collection | 9643124b | 0 | 0 | 0 | 0 | 余量见 remaining |
+| `keijiro-skinner` | learn | available / demo | 4f1b8656 | 4 | 3 | 3 | 1 | 1 条已枚举未逐项分类；余量见 remaining |
+| `keijiro-kino` | learn | available / shader-lib | 2e0dff77 | 8 | 3 | 3 | 5 | 5 条已枚举未逐项分类；余量见 remaining |
+| `keijiro-kino-glitch` | learn | available / shader-lib | e1029503 | 2 | 2 | 2 | 0 | 余量见 remaining |
+| `keijiro-noise` | learn | available / shader-lib | 550100d4 | 5 | 2 | 2 | 3 | 3 条已枚举未逐项分类；余量见 remaining |
+| `keijiro-klak` | learn | available / engine | b38ec4db | 5 | 2 | 2 | 3 | 3 条已枚举未逐项分类；余量见 remaining |
+| `awesome-unity-shader` | learn | reference-only / tutorial | 2e370410 | 13 | 3 | 3 | 10 | 交接枚举 13，本研究独立枚举 67；10 条已枚举未逐项分类；余量见 remaining |
+| `shaders` | learn | available / shader-lib | a5a5a33e | 201 | 3 | 3 | 198 | 198 条已枚举未逐项分类；余量见 remaining |
+| **合计** | 46 项目 |  |  | **1740** | **636** | **630** | **860** | 其中重复再分发 244 条未计入清单 |
 
 ### 2.4 待核实 / 未逐项 / 排除原因
 
 - **待核实 6 条**（全部 beanfx）：仓库只有 eval 提示词或 README 里的远程 GIF，没有 draft 源码/导出 sheet/运行产物；本机无 Rust `cargo`，0 条可复现。逐条原因在 `data/assets.json`。
-- **blocked 项目 0**：本研究口径下 46 个项目仓库都可访问或可定位；交接检查点有 20 个 blocked，其中 8 个像素类由本研究独立核查补齐，12 个引擎/动画/教程项目仍只做到目录/样例级（见上表"未逐项"）。
-- **未逐项 927 条**：绝大部分是引擎/库/编辑器/教程项目的"已枚举、只抽取代表样本分类"（逐项目数量见表）。原因：这些条目是引擎示例/着色器文件/preset 工程，逐条分类的收益低（构成多为"引擎内建粒子/滤镜 demo"），而报告需要的是"项目处置 + 可定位样例 + 余量"。三类内容库（Pixelfx/Jeff/Codex）和 6 个像素资产库已逐项覆盖。
+- **blocked 项目 0**：交接最终检查点（69f551c）已把全部 46 个参考项目补成 37 available / 9 reference-only / 0 blocked；其中 20 个原 blocked 项目的 commit 与本研究独立核查完全一致，剩余 12 个引擎/动画/教程项目仍只做到目录/样例级处置（见上表"未逐项"）。
+- **未逐项 860 条**：绝大部分是引擎/库/编辑器/教程项目的"已枚举、只抽取代表样本分类"（逐项目数量见表）。原因：这些条目是引擎示例/着色器文件/preset 工程，逐条分类的收益低（构成多为"引擎内建粒子/滤镜 demo"），而报告需要的是"项目处置 + 可定位样例 + 余量"。三类内容库（Pixelfx/Jeff/Codex）和 6 个像素资产库已逐项覆盖。
 - **重复再分发 244 条**：PixelForge AI 内嵌 Pixelfx，条目与 `pixelfx:<id>` 一一对应（overlap 244/244），按 `canonicalEffectId` 归并，不重复分类；AGPL 项目只参考不拷码。
 - **排除**：code-fx 自研 3 个特效（`fx/impacts/splinter-burst`、`fx/weather/cinder-drift`、`fx/moves/thousand-swords`）不在 `docs/07` 参考清单内，交接文件单列 self 项目，本研究未分类。
 
@@ -339,10 +340,10 @@ fireball-throw 子件探针（30fps，`createFx` 代理记录）：Spell charge 
 | `pixel-vfx-codex` | 138 | 138 overall | batch 133 / source 5 | 每个 `.js` 只有一个 `PXFX.define` 的 `draw(p,t)` 整体入口；layers/modules 只被 `engine/prompt.js` 与 UI 消费、`engine/pxfx.js` 渲染不消费 → 无可独立调度子件。138 条 id 与交接清单逐项一致；全量运行 138/138 非空（8 帧/条）。pack 分布 game 64（含 64 条 00GameDevs 再创作）/ultimate 28/mass 10/scale 12/twist 12/armory 12 |
 | `pixelbolt` | 65 | 57 layered / 8 overall | batch 64 / source 1 | JSON recipe → 编译成帧动画；recipe 内多 emitter/多轨 → layered；`fireball` 实跑 compile+render 通过，其余 64 条未 compile |
 | `spritefx` | 34 | 31 layered / 3 overall | batch 33 / source 1 | 29 examples + 5 witch_summon（README:239 一致）；JSON 规格含多个节点/层，共用 build 入口 → layered；`explosion` 实跑 `fx build` 0 faults |
-| `pixel-composer` | 20 | 18 layered / 2 overall | sample 20 | 82 个 `.pxcc` 节点图模板中 20 个是特效语义模板（8 分类）；其余 62 个为图案/精灵/过渡等非特效集合，未登记；需 GameMaker Studio 无法运行 |
-| `pixel-water-demo` | 9 | 9 overall | sample 9 | Godot 4 水面/焦散/泡沫/涟漪/瀑布/倒影/遮挡/昼夜；无项目级 LICENSE（status=reference-only）；无 Godot 未运行，静态核到 uniform/入口行号 |
+| `pixel-composer` | 20 | 18 layered / 2 overall | sample 20 | 独立核查 82 个 `.pxcc` 节点图模板（交接最终枚举 40 条），登记其中 20 个特效语义模板（8 分类）；其余 62 个为图案/精灵/过渡等非特效集合，未登记；需 GameMaker Studio 无法运行 |
+| `pixel-water-demo` | 9 | 9 overall | sample 9 | Godot 4 水面/焦散/泡沫/涟漪/瀑布/倒影/遮挡/昼夜（交接最终枚举 11 条）；无项目级 LICENSE（status=reference-only）；无 Godot 未运行，静态核到 uniform/入口行号 |
 | `sprite-glow` | 5 | 5 overall | sample 5 | Unity URP HDR outline：1 shader + 1 HDR Material 预设 + 2 场景 + 1 glow 片段；无 Unity 未运行 |
-| `beanfx` | 6 | 0（6 unverified） | sample 6 | 插件仓库只有 eval prompt / README 远程 GIF，无 draft 源码或产物；本机无 cargo，0 条可复现（唯一 6 条待核实） |
+| `beanfx` | 6 | 0（6 unverified） | sample 6 | 插件仓库只有 eval prompt / README 远程 GIF，无 draft 源码或产物（交接最终枚举 8 条，本研究独立枚举 6 条）；本机无 cargo，0 条可复现（唯一 6 条待核实） |
 | `pixelforge-ai` | 0（244 重复） | —（duplicate） | batch | 244 条全部是 Pixelfx 运行时收录（`package.json:80 pixelfx github:patch-gg/pixelfx`、`vfx-catalog.ts`），overlap 244/244；AGPL 只参考，`canonicalEffectId=pixelfx:<id>` |
 
 ### 5.2 2D 引擎/粒子库（8 个项目，26 条代表清单）
@@ -353,21 +354,21 @@ pixi（示例粒子容器/爆炸/星流）、phaser（particle-emitter、Glow/Bl
 
 ### 5.3 3D / GPU 粒子（11 个项目，29 条代表清单）
 
-three（粒子/后处理示例）、postprocessing（Bloom/DOF 等 34 个后处理，登记 4）、regl、ogl、three-nebula、three-quarks（VFX 示例 17 条，登记 4）、vfx-js、shader-particle-engine（13 条示例，登记 3）、babylon（无 in-repo 示例，Playground 另库；只核粒子系统能力面）、playcanvas（examples 1796 文件，particles 7 目录 / posteffects 14 脚本）、the-forge（Examples_3 39_ParticleSystem，C++/FSL，不可 Web 复用）。
+three（粒子/后处理示例）、postprocessing（Bloom/DOF 等，登记 4）、regl、ogl、three-nebula、three-quarks（VFX 示例，登记 4）、vfx-js、shader-particle-engine（14 条示例，登记 3）、babylon（仓库无 in-repo 官方示例，Playground 另库；交接最终枚举 15 条，本研究只核粒子系统能力面）、playcanvas（examples 1796 文件，particles 7 目录 / posteffects 14 脚本；交接枚举 24 条）、the-forge（Examples_3 39_ParticleSystem，C++/FSL，不可 Web 复用；交接枚举 8 条）。
 
-处置：全部为**引擎/管线级参考**，没有可直接摘出的独立特效资产；代表样例登记 + 余量说明（153 条未逐项）。写实/3D 线在本项目仍是"搁置/收藏"状态（docs/04/06）。
+处置：全部为**引擎/管线级参考**，没有可直接摘出的独立特效资产；代表样例登记 + 余量说明（201 条未逐项）。写实/3D 线在本项目仍是"搁置/收藏"状态（docs/04/06）。
 
 ### 5.4 动画运行时（4 个项目，0 条资产）
 
-lottie（11 个动画 JSON：ripple/lights/monster 等 UI/图标动画）、spine（32 示例工程、175 个 .json/.atlas/.skel；Spine Runtimes License 非开源）、rive（53 个 .riv）、rive-react（21 个 .riv）。处置：**非 VFX 资产**，作为"动画资产 + 运行时"形态参考；Spine 许可受限，只参考不拷资产。
+lottie（11 个动画 JSON：ripple/lights/monster 等 UI/图标动画；交接最终枚举 8 条视频/动画示例）、spine（32 示例工程、175 个 .json/.atlas/.skel；Spine Runtimes License 非开源；交接枚举 0 条）、rive（53 个 .riv；交接枚举 0）、rive-react（21 个 .riv；交接枚举 0）。处置：**非 VFX 资产**，作为"动画资产 + 运行时"形态参考；Spine 许可受限，只参考不拷资产。
 
 ### 5.5 编辑器（3 个项目）
 
-effekseer（97 个 `.efkproj/.efkefc/.efk` 工程/二进制；需 Windows GUI 编辑器或 C++/原生运行时；枚举但未逐项）、particle-editor（20 个 emitter preset JSON，人工读 4 个 + 1 条运行，登记 5）、phaser-particle-editor（只有编辑器 UI + 粒子贴图，无成品 preset）。处置：**编辑器形态 + preset 导出**参考；产物二进制/依赖引擎，不在本仓库复现。
+effekseer（交接最终枚举 90 个 `.efkproj/.efkefc/.efk` 工程/二进制；本研究独立枚举 97；需 Windows GUI 编辑器或 C++/原生运行时，未逐项打开）、particle-editor（20 个 emitter preset JSON，人工读 4 个 + 1 条运行，登记 5）、phaser-particle-editor（只有编辑器 UI + 粒子贴图，无成品 preset）。处置：**编辑器形态 + preset 导出**参考；产物二进制/依赖引擎，不在本仓库复现。
 
 ### 5.6 学习/合集/Unity 特效（10 个项目，24 条代表清单）
 
-thebookofshaders（155 个 glsl 示例，登记 lava-lamp/metaballs/clouds）、3d-shaders（35 个教学 shader，登记 3）、awesome-creative（索引型，无代码）、awesome-unity-shader（67 条，登记 3）、shader-effects-inc/shaders（201 个面向 agent 的 shader，登记 3）、keijiro-*（Skinner 4 / Kino 8 / KinoGlitch 2 / Noise 5 / Klak 5；登记 2-3 条/项目）。处置：shader 图元/后处理/教学参考，逐条分类收益低（458 条未逐项），代表样本 + 余量已记录。
+thebookofshaders（交接最终枚举 134 个 glsl 示例，本研究独立枚举 155，登记 lava-lamp/metaballs/clouds）、3d-shaders（交接 21 个教学 shader，独立 35，登记 3）、awesome-creative（索引型，无代码）、awesome-unity-shader（交接 13 条，独立 67，登记 3）、shader-effects-inc/shaders（201 个面向 agent 的 shader，登记 3）、keijiro-*（Skinner 4 / Kino 8 / KinoGlitch 2 / Noise 5 / Klak 5；登记 2-3 条/项目）。处置：shader 图元/后处理/教学参考，逐条分类收益低（369 条未逐项），代表样本 + 余量已记录。
 
 ---
 
@@ -535,7 +536,7 @@ node work/composition/demo/verify.mjs
 node work/composition/scan/report-tables.mjs
 ```
 
-实测摘要（本次）：`build-data` → 46/46 项目、636 条清单、630 已分类、6 待核实、0 problems；`sourcePath` 核验：555 条本地检出命中、69 条由交接检查点路径兜底、12 条仅有目录/交接级证据（warning，不影响分类）；`scan-pixelfx --check`、`scan-jeff`、`scan-refs-pixel --check`、`scan-refs-other`、`build-data --check` 全部 exit 0；`verify` → 26/26；`apply-patches --check` → exit 0；`render.mjs moves/fireball-throw` → 205 帧。
+实测摘要（本次）：`build-data` → 46/46 项目、636 条清单、630 已分类、6 待核实、0 problems；`sourcePath` 核验：555 条本地检出命中、72 条由交接检查点路径兜底、9 条仅有目录/交接级证据（warning，不影响分类）；catalog 交接 69f551c：1740 条参考特效 / 46 项目 / 38 available / 0 blocked，清单中 517 条 effectId 命中、104 条为独立核查自有 ID；`scan-pixelfx --check`、`scan-jeff`、`scan-refs-pixel --check`、`scan-refs-other`、`build-data --check` 全部 exit 0；`verify` → 26/26；`apply-patches --check` → exit 0；`render.mjs moves/fireball-throw` → 205 帧。
 
 已知阻塞/条件：拉取参考项目需要 GitHub 网络（本机已完成浅克隆；离线复现只需 `data/` 与 `demo/`）；Unity/Godot/GameMaker/Flutter/C++ 项目无法在本机运行，已在各自 `remaining` 写明；上游若更新，特效数量/行号会漂移，需重新 pin 到本报告的 commit。
 
@@ -546,13 +547,13 @@ node work/composition/scan/report-tables.mjs
 - `data/assets.json`：636 条资产。字段：`id, projectId, effectId, name, style, sourcePath, commit, category, depth, reason, evidence[], standalonePlayable, subEffectCount, arrangement, subEffects[], features{form,act,drawBack,drawBackStyle,drawPasses,emitters,additiveLight,actor,loop,options}, notes, previewUrl, canonicalEffectId`。
 - `data/projects.json`：46 条项目记录。字段：`id, repo, commit, status, section, license, licenseEvidence, disposition, enumeration{total,source,notes}, checked{scope,samplePaths,commands}, notes, remaining`。
 - `data/summary.json`：`projects`, `assets{total,classified,unverified,enumerated,unitemized,duplicates,byCategory,byDepth,byStyle,bySection,choreographedArrangements}`, `byProject[]`, `catalogHandoff`, `unverifiedAssets`, `unverifiedProjects`。
-- `data/catalog-handoff.json`：从交接检查点派生的**小快照**（47 项目 × 1041 条 effect 的 id/sourcePath/status/commit/推荐用途，167KB），用于让 `build-data --check` 在干净 checkout（没有盘点会话的工作树）也可复现；`scan/extract-catalog-handoff.mjs` 可重新生成。
+- `data/catalog-handoff.json`：从交接最终检查点派生的**小快照**（47 项目 × 1743 条 effect 的 id/sourcePath/status/commit/推荐用途，约 281KB），用于让 `build-data --check` 在干净 checkout（没有盘点会话的工作树）也可复现；`scan/extract-catalog-handoff.mjs` 可重新生成。
 - 复现说明与脚本清单：[`work/composition/README.md`](../work/composition/README.md)；调查工作记录：`work/composition/scan/notes-*.md`。
 
 ## 附录 B：仍待核实/未逐项清单（汇总）
 
 - 资产级待核实 6 条（beanfx，原因见 §2.4）。
-- 未逐项分类 927 条（全部按项目的明细与口径见 `data/summary.json` 的 `byProject[].unitemized`；前 12 位：shaders 198、thebookofshaders 152、effekseer 97、awesome-unity-shader 64、pixel-composer 62、three 42、pixi-filters 33、vfx-js 33、proton 32、3d-shaders 32、postprocessing 30、pixi-particles 23，其余为各引擎/工具/教程项目的代表样本余量）。
-- 项目级余量：12 个 catalog blocked 的引擎/动画/教程项目只做到目录/样例级（babylon、playcanvas、the-forge、lottie、spine、rive、rive-react、effekseer、awesome-creative、phaser-particle-editor 等）；Unity/Godot/GameMaker/Flutter/C++ 依赖无法本机运行；Jeff 4 个重火力 preset 的 overall/layered 口径待美术复核；PixelForge AI 的 AGPL 许可范围只做归并说明。
-- `sourcePath` 证据：12 条只到目录/交接级（thebookofshaders、3d-shaders、awesome-unity-shader、shaders、shader-particle-engine 的部分文件因 sparse checkout 未落地）；逐条见 `build-data` 的控制台 warning 输出（不写入 `summary.json`，以保证 `--check` 与本地检出状态无关），不影响项目/资产分类。
-- 交接文件 `catalog/references.json` 在检查点后仍会更新（当前已有更大版本），codex 集成时需用最终检查点复核 §1.5 的计数与 blocked 列表。
+- 未逐项分类 860 条（全部按项目的明细与口径见 `data/summary.json` 的 `byProject[].unitemized`；前 14 位：shaders 198、thebookofshaders 131、effekseer 90、three 42、pixi-filters 33、vfx-js 33、proton 32、postprocessing 30、playcanvas 24、pixi-particles 23、pixel-composer 20、tsparticles 18、3d-shaders 18、phaser 17，其余为各引擎/工具/教程项目的代表样本余量）。
+- 项目级余量：交接最终检查点为 0 blocked，但仍有 12 个引擎/动画/教程项目只做到目录/样例级（babylon、playcanvas、the-forge、lottie、spine、rive、rive-react、effekseer、awesome-creative、phaser-particle-editor 等）；Unity/Godot/GameMaker/Flutter/C++ 依赖无法本机运行；Jeff 4 个重火力 preset 的 overall/layered 口径待美术复核；PixelForge AI 的 AGPL 许可范围只做归并说明。
+- `sourcePath` 证据：9 条只到目录/交接级（thebookofshaders、3d-shaders、awesome-unity-shader、shaders、shader-particle-engine 的部分文件因 sparse checkout 未落地）；逐条见 `build-data` 的控制台 warning 输出（不写入 `summary.json`，以保证 `--check` 与本地检出状态无关），不影响项目/资产分类。另有 104 条独立核查产生的自有 effect id 不在交接条目中（见 §1.5）。
+- 交接文件 `catalog/references.json` 已到最终检查点 69f551c；若之后再有更新，codex 可用 `scan/extract-catalog-handoff.mjs --commit <新 SHA>` 刷新派生快照并重跑 `build-data --check`。

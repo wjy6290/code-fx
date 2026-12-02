@@ -21,6 +21,7 @@ const argOf = (name, fallback) => {
 };
 const OUT = resolve(argOf("--out", join(DATA, "catalog-handoff.json")));
 const COMMIT = argOf("--commit", "3bdc81c");
+const LABEL = argOf("--label", "");
 const CANDIDATES = [
   join(WT, "work", "tmp", "composition", "catalog-checkpoint.json"),
   resolve(WT, "..", "fx-reference-intake", "catalog", "references.json"),
@@ -50,7 +51,7 @@ const handoff = {
     branch: "codex/fx-reference-intake",
     commit: COMMIT,
     published: "2026-12-02",
-    extractedFrom: catalogPath.replace(WT, ".").replace(/\\/g, "/"),
+    extractedFrom: LABEL || catalogPath.replace(WT, ".").replace(/\\/g, "/"),
     note: "参考清单交接检查点的派生子集：只保留本研究交叉核对用到的项目/提交/特效 id/sourcePath/推荐用途。完整文件由盘点会话维护。",
   },
   summary: catalog.summary ?? null,
