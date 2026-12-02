@@ -180,8 +180,24 @@ export class Program {
     return this;
   }
   dispose() {
-    if (this.program) this.gl.deleteProgram(this.program);
+    const gl = this.gl;
+    const program = this.program;
+    if (!program) {
+      this.locations.clear();
+      return;
+    }
+    // Deleting a program that is still bound does not actually free it (WebGL keeps bound objects alive until they
+    // are unbound), so unbind first — but only if the current binding is THIS object. A host-bound program from
+    // another owner must stay bound and remain usable.
+    try {
+      if (!gl.isContextLost() && gl.getParameter(gl.CURRENT_PROGRAM) === program) {
+        gl.useProgram(null);
+      }
+    } catch {
+      /* context lost / invalid state: fall through and let delete be a no-op as well */
+    }
     this.program = null;
+    deleteQuietly(gl, "deleteProgram", program);
     this.locations.clear();
   }
 }
