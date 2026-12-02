@@ -22,6 +22,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { decidePreviewMode, validHttpUrl } from "../gallery/lib/model.mjs";
+
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const GALLERY = join(ROOT, "gallery");
 const INDEX = join(GALLERY, "index.html");
@@ -33,6 +35,18 @@ const WEBGL_MAX = 4;
 const BASELINE_COMMIT = "68ba18f";
 const LEGACY_SELF_IDS = ["impacts/splinter-burst", "weather/cinder-drift", "moves/thousand-swords"];
 const NEW_PIXEL_IDS = ["arcane/rift-pincer", "melee/afterimage-recall", "moves/chakram-return", "projectiles/bank-shot"];
+// Published 1751-entry integration inputs: catalogue entries whose recommendedUse is offline-preview but
+// which have no baked frames and no usable preview URL must be source-index entries, not fake official links.
+const DEMOTED_INDEX_IDS = [
+  "beanfx:caster-staff-heavenly-tribulation",
+  "beanfx:caster-sword-ten-slash",
+  "beanfx:caster-sword-space-rift",
+  "sprite-glow:demo-scene",
+  "sprite-glow:animated-glow",
+  "sprite-glow:tilemap-glow",
+  "sprite-glow:ui-button-glow",
+];
+const RELEASE_EXPECTED = { total: 1751, live: 286, offline: 8, link: 940, index: 517 };
 let baselineManifest = null;
 let baselineError = null;
 try {
@@ -88,6 +102,14 @@ const effects = manifest.effects;
 const byUid = new Map(effects.map((e) => [e.uid, e]));
 const liveEffects = effects.filter((e) => e.preview === "live");
 const offlineEffects = effects.filter((e) => e.preview === "offline");
+// Representative catalogue link: prefer a per-effect official URL from a catalogue-only project (not one of the
+// four wired sources), so the test exercises the catalogue → preview-mode mapping rather than an adapter.
+const INTEGRATED_PROJECTS = new Set(["code-fx", "pixelfx", "jeff-fx-forge", "pixel-vfx-codex"]);
+const catalogueLinks = effects.filter((e) => e.preview === "link" && validHttpUrl(e.previewUrl) && !INTEGRATED_PROJECTS.has(e.projectId));
+const validLinkSample =
+  catalogueLinks.find((e) => e.adaptation && e.adaptation.previewScope === "per-effect") ||
+  catalogueLinks[0] ||
+  effects.find((e) => e.preview === "link" && validHttpUrl(e.previewUrl));
 mkdirSync(OUT, { recursive: true });
 
 console.log("[gallery-test] Node-side manifest checks");
@@ -104,6 +126,84 @@ await check("manifest counts are consistent with the effect list", () => {
   const projectSum = manifest.sources.reduce((n, s) => n + s.counts.total, 0);
   assert(projectSum === effects.length, `project counts ${projectSum} != effects.length`);
   return `${effects.length} effects (${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.link} link / ${manifest.counts.index} index)`;
+});
+await check("preview mode decision regressions (missing/invalid/valid URL, offline/live priority)", () => {
+  const cases = [
+    // [options, expected, label]
+    [{ recommendedUse: "offline-preview", previewUrl: null }, "index", "offline-preview without frames/URL"],
+    [{ recommendedUse: "offline-preview", previewUrl: "" }, "index", "offline-preview with empty URL"],
+    [{ recommendedUse: "offline-preview", previewUrl: "not a url" }, "index", "offline-preview with malformed URL"],
+    [{ recommendedUse: "adapt", previewUrl: "ftp://example.com/demo" }, "index", "non-HTTP(S) URL"],
+    [{ recommendedUse: "adapt", previewUrl: "javascript:alert(1)" }, "index", "javascript: URL"],
+    [{ recommendedUse: "adapt", previewUrl: "//example.com/demo" }, "index", "protocol-relative URL"],
+    [{ recommendedUse: "adapt", previewUrl: "https://example.com/demo" }, "link", "valid https URL"],
+    [{ recommendedUse: "adapt", previewUrl: "http://example.com/demo" }, "link", "valid http URL"],
+    [{ recommendedUse: "offline-preview", previewUrl: null, hasOfflineFrames: true }, "offline", "baked frames outrank missing URL"],
+    [{ recommendedUse: "offline-preview", previewUrl: "https://example.com/demo", hasOfflineFrames: true }, "offline", "baked frames outrank valid URL"],
+    [{ previewUrl: "https://example.com/demo", hasLivePlayer: true }, "live", "wired player outranks URL"],
+    [{ recommendedUse: "index-only", previewUrl: "https://example.com/demo" }, "index", "index-only keeps index"],
+    [{ recommendedUse: "duplicate", previewUrl: "https://example.com/demo" }, "index", "duplicate keeps index"],
+    [{ recommendedUse: "duplicate", previewUrl: "https://example.com/demo", duplicate: true }, "index", "duplicate flag keeps index"],
+  ];
+  for (const [options, expected, label] of cases) {
+    const actual = decidePreviewMode(options);
+    assert(actual === expected, `${label}: expected ${expected}, got ${actual} (${JSON.stringify(options)})`);
+  }
+  const urlCases = [
+    ["https://example.com/demo", true],
+    ["http://example.com/demo", true],
+    [" https://example.com/demo ", true],
+    [null, false],
+    ["", false],
+    ["   ", false],
+    ["example.com/demo", false],
+    ["ftp://example.com/demo", false],
+    ["javascript:alert(1)", false],
+    [42, false],
+  ];
+  for (const [value, expected] of urlCases) {
+    const actual = validHttpUrl(value);
+    assert(actual === expected, `validHttpUrl(${JSON.stringify(value)}) expected ${expected}, got ${actual}`);
+  }
+  return `${cases.length} mode + ${urlCases.length} URL cases`;
+});
+await check("manifest preview modes are internally valid and match the published release", () => {
+  // 1. No link may exist without a usable HTTP(S) address; every invalid URL is dropped from index entries.
+  const badLinks = effects.filter((e) => e.preview === "link" && !validHttpUrl(e.previewUrl));
+  assert(badLinks.length === 0, `preview:"link" without valid HTTP(S) previewUrl: ${badLinks.slice(0, 6).map((e) => e.uid).join(", ")}${badLinks.length > 6 ? ` … +${badLinks.length - 6}` : ""}`);
+  for (const e of effects) {
+    if (e.preview !== "link" && e.previewUrl !== undefined && e.previewUrl !== null) {
+      assert(validHttpUrl(e.previewUrl), `${e.uid}: non-link entry keeps an invalid previewUrl ${JSON.stringify(e.previewUrl)}`);
+    }
+  }
+  // 2. The seven offline-preview catalogue entries have no frames and no URL: they must be source-index entries,
+  //    while keeping their fixed source path, recommendedUse and project/tag metadata.
+  const affected = [];
+  for (const uid of DEMOTED_INDEX_IDS) {
+    const e = byUid.get(uid);
+    assert(e, `demoted catalogue entry missing: ${uid}`);
+    assert(e.preview === "index", `${uid}: expected index, got ${e.preview}`);
+    assert(!e.previewUrl, `${uid}: index entry must not keep a fake preview URL`);
+    assert(e.sourcePath, `${uid}: source index must keep the fixed source path`);
+    assert(e.adaptation && e.adaptation.recommendedUse === "offline-preview", `${uid}: recommendedUse must be preserved`);
+    affected.push({ uid, sourcePath: e.sourcePath, style: e.style, tags: e.tags.length });
+  }
+  // 3. At least one genuine catalogue link entry still exists and points at a real HTTP(S) address.
+  const validLinks = effects.filter((e) => e.preview === "link" && validHttpUrl(e.previewUrl));
+  assert(validLinks.length === manifest.counts.link, `valid link entries ${validLinks.length} != manifest ${manifest.counts.link}`);
+  assert(validLinks.length > 0, "no valid official link entries remain");
+  // 4. Published 1751-entry input: exact release counts (fixture builds are covered by the integration worktree).
+  if (manifest.inputs.catalog && manifest.inputs.catalog.kind === "delivered") {
+    for (const key of ["total", "live", "offline", "link", "index"]) {
+      assert(manifest.counts[key] === RELEASE_EXPECTED[key], `published ${key} ${manifest.counts[key]} != expected ${RELEASE_EXPECTED[key]}`);
+    }
+    assert(effects.length === RELEASE_EXPECTED.total, `published total ${effects.length} != ${RELEASE_EXPECTED.total}`);
+    assert(manifest.coverage.link === RELEASE_EXPECTED.link, `catalogue link coverage ${manifest.coverage.link} != ${RELEASE_EXPECTED.link}`);
+    assert(manifest.coverage.index === RELEASE_EXPECTED.index, `catalogue index coverage ${manifest.coverage.index} != ${RELEASE_EXPECTED.index}`);
+  } else {
+    return `fixture inputs: ${validLinks.length} valid links / ${affected.length} demoted entries（精确发布计数在真实目录构建验证）`;
+  }
+  return `${RELEASE_EXPECTED.total} entries · ${RELEASE_EXPECTED.live} live / ${RELEASE_EXPECTED.offline} offline / ${RELEASE_EXPECTED.link} link / ${RELEASE_EXPECTED.index} index · ${affected.length} demoted entries`;
 });
 await check("IDs and connection keys are unique", () => {
   const ids = new Set();
@@ -493,6 +593,12 @@ try {
       click('src:external');
       const external = api.visibleCards().length;
       api.resetFilters();
+      click('preview:link');
+      const previewLink = api.visibleCards().length;
+      api.resetFilters();
+      click('preview:index');
+      const previewIndex = api.visibleCards().length;
+      api.resetFilters();
       api.setSearch('飞龙在天');
       const searchName = api.visibleCards().length;
       api.setSearch('lightning-strike');
@@ -501,7 +607,7 @@ try {
       const searchSource = api.visibleCards().length;
       api.setSearch('');
       api.resetFilters();
-      return { all, jeff, pixelfxProject, codeFxProject, cartoon, realistic, pixel, external, searchName, searchId, searchSource };
+      return { all, jeff, pixelfxProject, codeFxProject, cartoon, realistic, pixel, external, previewLink, previewIndex, searchName, searchId, searchSource };
     })()`);
     const externalExpected = effects.filter((e) => e.projectId !== "code-fx" && e.projectId !== "pixelfx").length;
     assert(counts.all === effects.length, `visible all ${counts.all} != ${effects.length}`);
@@ -513,10 +619,128 @@ try {
     assert(counts.pixelfxProject === manifest.counts.bySource.pixelfx.total, `pixelfx project filter ${counts.pixelfxProject} != manifest ${manifest.counts.bySource.pixelfx.total}`);
     assert(counts.codeFxProject === manifest.counts.bySource["code-fx"].total, `code-fx project filter ${counts.codeFxProject} != manifest ${manifest.counts.bySource["code-fx"].total}`);
     assert(counts.external === externalExpected, `external filter ${counts.external} != ${externalExpected}`);
+    assert(counts.previewLink === manifest.counts.link, `preview:link filter ${counts.previewLink} != manifest ${manifest.counts.link}`);
+    assert(counts.previewIndex === manifest.counts.index, `preview:index filter ${counts.previewIndex} != manifest ${manifest.counts.index}`);
     assert(counts.searchName === 1, `search 飞龙在天 found ${counts.searchName}`);
     assert(counts.searchId >= 3, `search lightning-strike found ${counts.searchId}`);
     assert(counts.searchSource >= 31, `search jeff found ${counts.searchSource}`);
     return counts;
+  });
+
+  await check("demoted offline-preview entries are index-only cards/details with source entry and no fake controls", async () => {
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      api.closeDetail();
+      window.__opened = [];
+      const originalOpen = window.open;
+      window.open = (url) => { window.__opened.push(String(url)); return null; };
+      const out = {};
+      for (const uid of ${JSON.stringify(DEMOTED_INDEX_IDS)}) {
+        const card = api.cardFor(uid);
+        if (!card) { out[uid] = { missing: true }; continue; }
+        card.el.scrollIntoView({ block: 'center' });
+        await new Promise((res) => setTimeout(res, 250));
+        const media = card.thumb.querySelector('.media');
+        const before = { preview: card.el.dataset.preview, index: media.classList.contains('index'), link: media.classList.contains('link'), badge: (media.querySelector('.media-badge') || {}).textContent || '', opened: window.__opened.length };
+        media.click();
+        await new Promise((res) => setTimeout(res, 250));
+        const afterClick = { detailOpen: document.querySelector('#detail').classList.contains('on'), opened: window.__opened.length };
+        // The click must open the detail modal (index card), never an external window.
+        const placeholder = document.querySelector('#detailPlaceholder');
+        const buttons = [...placeholder.querySelectorAll('button')].map((b) => b.textContent);
+        const detailLinks = [...document.querySelectorAll('#detailLinks a')].map((a) => ({ text: a.textContent, href: a.href }));
+        const hasOfficial = detailLinks.some((l) => /官方预览/.test(l.text));
+        const sourceLink = detailLinks.find((l) => /固定版本源码/.test(l.text)) || null;
+        await new Promise((res) => setTimeout(res, 100));
+        out[uid] = {
+          before,
+          afterClick,
+          placeholderText: placeholder.textContent,
+          placeholderButtons: buttons,
+          hasOfficial,
+          sourceLink,
+          openedAfterDetail: window.__opened.length,
+          sourcePath: (window.__GALLERY__.byUid.get(uid).sourcePath || ''),
+        };
+        api.closeDetail();
+      }
+      window.open = originalOpen;
+      api.resetFilters();
+      return out;
+    })()`);
+    const problems = [];
+    const detail = {};
+    for (const uid of DEMOTED_INDEX_IDS) {
+      const item = r[uid];
+      if (!item || item.missing) { problems.push(`${uid}: missing card`); continue; }
+      if (item.before.preview !== "index") problems.push(`${uid}: card mode ${item.before.preview}`);
+      if (!item.before.index || item.before.link) problems.push(`${uid}: thumbnail is not index-style`);
+      if (!/仅索引/.test(item.before.badge)) problems.push(`${uid}: badge ${item.before.badge}`);
+      if (item.afterClick.opened !== 0) problems.push(`${uid}: card opened an external URL instead of the detail`);
+      if (!item.afterClick.detailOpen) problems.push(`${uid}: detail did not open`);
+      if (!/仅资料索引/.test(item.placeholderText)) problems.push(`${uid}: detail is not marked index-only`);
+      if (item.placeholderButtons.length) problems.push(`${uid}: detail shows fake preview button(s): ${item.placeholderButtons.join(",")}`);
+      if (item.hasOfficial) problems.push(`${uid}: detail shows an official-preview link`);
+      if (item.openedAfterDetail !== 0) problems.push(`${uid}: clicking detail controls opened ${item.openedAfterDetail} URL(s)`);
+      if (!item.sourceLink || !/^https?:\/\//i.test(item.sourceLink.href)) problems.push(`${uid}: no fixed-version source link`);
+      if (!item.sourceLink || !item.sourceLink.href.includes(item.sourcePath.split("/").pop())) problems.push(`${uid}: source link does not target ${item.sourcePath}`);
+      detail[uid] = { badge: item.before.badge, sourceHref: item.sourceLink && item.sourceLink.href };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return detail;
+  });
+
+  await check("a catalogue entry with a real URL stays an official link to that exact address", async () => {
+    assert(validLinkSample, "no catalogue link entry with a valid HTTP(S) previewUrl found");
+    const sample = { uid: validLinkSample.uid, url: validLinkSample.previewUrl };
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      api.closeDetail();
+      const uid = ${JSON.stringify(sample.uid)};
+      const expected = ${JSON.stringify(sample.url)};
+      window.__opened = [];
+      const originalOpen = window.open;
+      window.open = (url) => { window.__opened.push(String(url)); return null; };
+      const card = api.cardFor(uid);
+      if (!card) return { error: 'missing card' };
+      card.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 300));
+      const media = card.thumb.querySelector('.media');
+      const cardState = {
+        preview: card.el.dataset.preview,
+        linkClass: media.classList.contains('link'),
+        badge: (media.querySelector('.media-badge') || {}).textContent || '',
+      };
+      media.click();
+      await new Promise((res) => setTimeout(res, 150));
+      const cardOpened = window.__opened.slice();
+      const cardOpenedDetail = document.querySelector('#detail').classList.contains('on');
+      api.closeDetail();
+      window.__opened = [];
+      api.openDetail(uid);
+      await new Promise((res) => setTimeout(res, 300));
+      const placeholderButton = document.querySelector('#detailPlaceholder button');
+      const detailLinks = [...document.querySelectorAll('#detailLinks a')].map((a) => ({ text: a.textContent, href: a.href }));
+      const officialLink = detailLinks.find((l) => /官方预览/.test(l.text));
+      if (placeholderButton) placeholderButton.click();
+      await new Promise((res) => setTimeout(res, 100));
+      const opened = window.__opened.slice();
+      api.closeDetail();
+      window.open = originalOpen;
+      return { cardState, cardOpened, cardOpenedDetail, placeholderButton: placeholderButton ? placeholderButton.textContent : null, officialLink, opened };
+    })()`);
+    assert(!r.error, r.error);
+    assert(r.cardState.preview === "link", `sample card mode ${r.cardState.preview}`);
+    assert(r.cardState.linkClass && /官方链接/.test(r.cardState.badge), "sample card is not rendered as an official link: " + JSON.stringify(r.cardState));
+    assert(!r.cardOpenedDetail, "link card should open externally, not the detail modal");
+    assert(r.placeholderButton === "打开官方预览 ↗", "detail placeholder missing the official-preview button");
+    const normalizedExpected = new URL(sample.url).href;
+    assert(r.officialLink && r.officialLink.href === normalizedExpected, `detail official link ${JSON.stringify(r.officialLink)} != ${normalizedExpected}`);
+    assert(r.opened.length === 1 && r.opened[0] === normalizedExpected, `detail button opened ${JSON.stringify(r.opened)}, expected ${normalizedExpected}`);
+    assert(r.cardOpened[0] === normalizedExpected, `card click target ${JSON.stringify(r.cardOpened)} != ${normalizedExpected}`);
+    return { uid: sample.uid, url: normalizedExpected };
   });
 
   await check("the four new pixel effects are integrated, locatable and animate", async () => {
