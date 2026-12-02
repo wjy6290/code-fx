@@ -139,11 +139,13 @@ for (const p of projects) {
     if (!styles.has(e.style)) err(`${key}: bad style ${e.style}`);
     if (!uses.has(e.recommendedUse)) err(`${key}: bad recommendedUse ${e.recommendedUse}`);
     if (e.previewUrl && !isHttp(e.previewUrl)) err(`${key}: bad previewUrl`);
-    if (e.sourcePath && needs && checkoutUsable) {
-      if (!existsSync(join(dir, e.sourcePath))) err(`${key}: sourcePath missing in checkout: ${e.sourcePath}`);
+    // Static provenance URL: always checked from repo/commit/sourcePath, even for skipped projects.
+    if (e.sourcePath) {
       const ownUrl = `${p.repo}/blob/${p.commit}/${e.sourcePath}`;
       if (e.sourceUrl !== ownUrl) err(`${key}: sourceUrl is not its own pinned blob (${e.sourceUrl})`);
     }
+    // Local checkout existence is only required for selected projects.
+    if (e.sourcePath && needs && checkoutUsable && !existsSync(join(dir, e.sourcePath))) err(`${key}: sourcePath missing in checkout: ${e.sourcePath}`);
     if (e.recommendedUse === "duplicate") {
       if (!e.canonicalEffectId) err(`${key}: duplicate without canonicalEffectId`);
       const target = byId[e.canonicalEffectId?.split(":")[0]]?.effects.find((x) => `${e.canonicalEffectId.split(":")[0]}:${x.id}` === e.canonicalEffectId);
