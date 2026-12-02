@@ -1,6 +1,6 @@
 {
- "source": "ba0e5db:gallery/manifest.json",
- "commit": "ba0e5db",
+ "source": "4f497a7:gallery/manifest.json",
+ "commit": "4f497a7",
  "counts": {
   "total": 1751,
   "ours": 11,
@@ -11,8 +11,8 @@
   "categories": 28,
   "live": 286,
   "offline": 8,
-  "link": 947,
-  "index": 510,
+  "link": 940,
+  "index": 517,
   "projects": 47,
   "variantGroups": 2,
   "styles": {
@@ -89,8 +89,8 @@
     "total": 8,
     "live": 0,
     "offline": 0,
-    "link": 5,
-    "index": 3,
+    "link": 2,
+    "index": 6,
     "styles": {
      "pixel": 8
     }
@@ -129,8 +129,8 @@
     "total": 5,
     "live": 0,
     "offline": 0,
-    "link": 4,
-    "index": 1,
+    "link": 0,
+    "index": 5,
     "styles": {
      "pixel": 5
     }
@@ -5012,7 +5012,7 @@
    "id": "beanfx:caster-staff-heavenly-tribulation",
    "projectId": "beanfx",
    "name": "Heavenly Tribulation (staff caster)",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "docs/media/caster_staff_thien_kiep.gif",
    "previewUrl": null
   },
@@ -5021,7 +5021,7 @@
    "id": "beanfx:caster-sword-ten-slash",
    "projectId": "beanfx",
    "name": "Ten-slash Combo (sword caster)",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "docs/media/caster_sword_thap_tram.gif",
    "previewUrl": null
   },
@@ -5030,7 +5030,7 @@
    "id": "beanfx:caster-sword-space-rift",
    "projectId": "beanfx",
    "name": "Space Rift Step (sword caster)",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "docs/media/caster_sword_suc_dia_thanh_thon.gif",
    "previewUrl": null
   },
@@ -8054,7 +8054,7 @@
    "id": "sprite-glow:demo-scene",
    "projectId": "sprite-glow",
    "name": "Glow demo scene",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Scenes/Demo.unity",
    "previewUrl": null
   },
@@ -8063,7 +8063,7 @@
    "id": "sprite-glow:animated-glow",
    "projectId": "sprite-glow",
    "name": "Animated glow intensity/colour",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Animations/GlowAnimationTest.anim",
    "previewUrl": null
   },
@@ -8072,7 +8072,7 @@
    "id": "sprite-glow:tilemap-glow",
    "projectId": "sprite-glow",
    "name": "Tilemap glow",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Scenes/TilemapExample.unity",
    "previewUrl": null
   },
@@ -8081,7 +8081,7 @@
    "id": "sprite-glow:ui-button-glow",
    "projectId": "sprite-glow",
    "name": "UI button glow",
-   "preview": "link",
+   "preview": "index",
    "sourcePath": "Assets/Scenes/UIExample.unity",
    "previewUrl": null
   },
