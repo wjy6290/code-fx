@@ -192,7 +192,21 @@ await check("manifest preview modes are internally valid and match the published
   const validLinks = effects.filter((e) => e.preview === "link" && validHttpUrl(e.previewUrl));
   assert(validLinks.length === manifest.counts.link, `valid link entries ${validLinks.length} != manifest ${manifest.counts.link}`);
   assert(validLinks.length > 0, "no valid official link entries remain");
-  // 4. Published 1751-entry input: exact release counts (fixture builds are covered by the integration worktree).
+  // 4. Detail-page supplemental links: live/offline entries and the two index-only entries may carry a valid
+  //    previewUrl even though their card/primary action is mode-gated. They must stay available as detail links.
+  const nonLinkWithUrl = effects.filter((e) => e.preview !== "link" && validHttpUrl(e.previewUrl));
+  const indexWithUrl = nonLinkWithUrl.filter((e) => e.preview === "index");
+  if (manifest.inputs.catalog && manifest.inputs.catalog.kind === "delivered") {
+    assert(nonLinkWithUrl.length === 288, `detail-preview candidates ${nonLinkWithUrl.length} != 288 (286 live/offline + 2 index)`);
+    assert(indexWithUrl.length === 2, `index entries with a supplemental official URL ${indexWithUrl.length} != 2`);
+    for (const uid of ["jeff-fx-forge:flying_dragon", "pixel-vfx-codex:fireball", "keijiro-skinner:skinner-debug"]) {
+      const sample = byUid.get(uid);
+      assert(sample && validHttpUrl(sample.previewUrl), `${uid}: expected a valid supplemental previewUrl`);
+    }
+  } else {
+    return `fixture inputs: ${validLinks.length} valid links / ${nonLinkWithUrl.length} detail-preview candidates / ${affected.length} demoted entries（精确发布计数在真实目录构建验证）`;
+  }
+  // 5. Published 1751-entry input: exact release counts (fixture builds are covered by the integration worktree).
   if (manifest.inputs.catalog && manifest.inputs.catalog.kind === "delivered") {
     for (const key of ["total", "live", "offline", "link", "index"]) {
       assert(manifest.counts[key] === RELEASE_EXPECTED[key], `published ${key} ${manifest.counts[key]} != expected ${RELEASE_EXPECTED[key]}`);
@@ -741,6 +755,94 @@ try {
     assert(r.opened.length === 1 && r.opened[0] === normalizedExpected, `detail button opened ${JSON.stringify(r.opened)}, expected ${normalizedExpected}`);
     assert(r.cardOpened[0] === normalizedExpected, `card click target ${JSON.stringify(r.cardOpened)} != ${normalizedExpected}`);
     return { uid: sample.uid, url: normalizedExpected };
+  });
+
+  await check("detail supplemental official-preview links are restored without changing playback modes", async () => {
+    const samples = [
+      { uid: "jeff-fx-forge:flying_dragon", mode: "live" },
+      { uid: "pixel-vfx-codex:fireball", mode: "offline" },
+      { uid: "keijiro-skinner:skinner-debug", mode: "index" },
+    ].map((s) => {
+      const e = byUid.get(s.uid);
+      assert(e, `sample missing from manifest: ${s.uid}`);
+      assert(e.preview === s.mode, `${s.uid}: manifest mode ${e.preview} != expected ${s.mode}`);
+      assert(validHttpUrl(e.previewUrl), `${s.uid}: sample must carry a valid previewUrl`);
+      return { ...s, previewUrl: e.previewUrl };
+    });
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      const byUid = window.__GALLERY__.byUid;
+      api.resetFilters();
+      api.closeDetail();
+      window.__opened = [];
+      const originalOpen = window.open;
+      window.open = (url) => { window.__opened.push(String(url)); return null; };
+      const out = {};
+      for (const sample of ${JSON.stringify(samples.map((s) => ({ uid: s.uid, mode: s.mode, previewUrl: s.previewUrl })))}) {
+        const card = api.cardFor(sample.uid);
+        if (!card) { out[sample.uid] = { missing: true }; continue; }
+        card.el.scrollIntoView({ block: 'center' });
+        await new Promise((res) => setTimeout(res, 250));
+        const media = card.thumb.querySelector('.media');
+        const cardState = {
+          preview: card.el.dataset.preview,
+          canvas: !!card.thumb.querySelector('canvas'),
+          indexMedia: media ? media.classList.contains('index') : false,
+          linkMedia: media ? media.classList.contains('link') : false,
+        };
+        api.openDetail(sample.uid);
+        await new Promise((res) => setTimeout(res, 500));
+        const links = [...document.querySelectorAll('#detailLinks a')].map((a) => ({ text: a.textContent, href: a.href }));
+        const official = links.find((l) => /官方预览/.test(l.text)) || null;
+        const placeholder = document.querySelector('#detailPlaceholder');
+        const canvas = document.querySelector('#detailCanvas');
+        const state = api.detailState ? api.detailState() : null;
+        const t1 = state ? state.time : null;
+        await new Promise((res) => setTimeout(res, 400));
+        const state2 = api.detailState ? api.detailState() : null;
+        out[sample.uid] = {
+          cardState,
+          detailOpen: document.querySelector('#detail').classList.contains('on'),
+          canvasVisible: canvas && getComputedStyle(canvas).display !== 'none',
+          placeholderVisible: placeholder && getComputedStyle(placeholder).display !== 'none',
+          placeholderText: placeholder ? placeholder.textContent : '',
+          placeholderButtons: [...placeholder.querySelectorAll('button')].map((b) => b.textContent),
+          official,
+          links,
+          t1,
+          t2: state2 ? state2.time : null,
+          opened: window.__opened.slice(),
+        };
+        api.closeDetail();
+      }
+      window.open = originalOpen;
+      api.resetFilters();
+      return out;
+    })()`);
+    const problems = [];
+    const detail = {};
+    for (const sample of samples) {
+      const item = r[sample.uid];
+      if (!item || item.missing) { problems.push(`${sample.uid}: missing card`); continue; }
+      const expectedHref = new URL(sample.previewUrl).href;
+      if (item.cardState.preview !== sample.mode) problems.push(`${sample.uid}: card mode ${item.cardState.preview} != ${sample.mode}`);
+      if (sample.mode === "index") {
+        if (!item.cardState.indexMedia || item.cardState.linkMedia) problems.push(`${sample.uid}: card is not index-styled`);
+        if (item.canvasVisible) problems.push(`${sample.uid}: index detail unexpectedly shows a player`);
+        if (!item.placeholderVisible || !/仅资料索引/.test(item.placeholderText)) problems.push(`${sample.uid}: detail is not marked index-only`);
+        if (item.placeholderButtons.length) problems.push(`${sample.uid}: index detail shows fake primary preview button(s)`);
+      } else {
+        if (!item.canvasVisible) problems.push(`${sample.uid}: ${sample.mode} detail player canvas hidden`);
+        if (item.placeholderVisible) problems.push(`${sample.uid}: ${sample.mode} detail shows the index placeholder`);
+        if (!(item.t2 > item.t1)) problems.push(`${sample.uid}: ${sample.mode} detail clock did not advance (${item.t1} -> ${item.t2})`);
+      }
+      if (!item.official) problems.push(`${sample.uid}: detail is missing the supplemental 官方预览 link`);
+      else if (item.official.href !== expectedHref) problems.push(`${sample.uid}: official link ${item.official.href} != ${expectedHref}`);
+      if (item.opened.length) problems.push(`${sample.uid}: merely opening the detail unexpectedly opened ${JSON.stringify(item.opened)}`);
+      detail[sample.uid] = { mode: sample.mode, href: item.official && item.official.href, clock: [item.t1, item.t2] };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return detail;
   });
 
   await check("the four new pixel effects are integrated, locatable and animate", async () => {
