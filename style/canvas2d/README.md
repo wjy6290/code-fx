@@ -201,7 +201,7 @@ export function create(o = {}) {
 | 实际读取提交 | `5294518ce7c72e48b6100a744596e0acf57f2826`（2026-11-12） |
 | 参考源码 | 雷击：`src/fx/lightning/lightning-strike.js` + `src/fx/lightning/_lib.js`；火球：`src/fx/moves/fireball-throw.js` + `src/fx/fire/fireball.js` + `src/fx/arcane/spell-charge.js` + `src/fx/explosions/small-explosion.js` |
 | 本机来源 | 主仓库 gitignored 的 `work/pixelfx-sandbox/src/fx/`（`references/pixelfx` 的副本）；独立 worktree 里用 `node tools/setup.mjs` 可再生 |
-| 复刻范围 | 只复刻「纯视觉特效」：阶段划分、空间锚点、节奏、配色语言。上游 `act` 层的角色动作/受击/击退/皮肤状态由宿主负责；上游的像素缓冲/逐点 stamp/1px 抖动全部丢弃，改用本目录 `renderer.js` 的路径、渐变、轮廓、加色、粒子重画。 |
+| 复刻范围 | 只复刻「纯视觉特效」：阶段划分、空间锚点、节奏、配色语言。注意上游的分层：`lightning/lightning-strike.js` **本身不导出 `act`**（纯视觉；角色下劈/受击在 `moves/lightning-call.js` 的 act 层），而 `moves/fireball-throw.js` **才有独立的 `act`**（角色动作/受击/恢复）——两项本实现都只做纯视觉 VFX，角色表演由宿主负责。上游像素缓冲/逐点 stamp/1px 抖动全部丢弃，改用本目录 `renderer.js` 的路径、渐变、轮廓、加色、粒子重画。 |
 
 - 两项目标都是**一次性特效**（`loop: false`），透明背景，背景由宿主绘制；特效本身不画背景。
 - 沿用 `ember-slash.js` 的契约（`meta` + `create(o) → { duration, draw(r,t) }`），并新增画廊适配入口 `catalog.js`（见下）。
@@ -220,8 +220,14 @@ inst.dispose();      // 释放该实例（幂等）；不销毁宿主 canvas
   `canvas2d:fireball-throw`（category `moves`，reference `pixelfx:moves/fireball-throw`）；字段
   `{id,name,category,duration,loop,size,origin,tags,referenceEffectId,create}`，另带可选 `marks`/`anchors`/`defaultSeed`/`palettes` 元数据。
 - `create({ canvas, seed, palette })`：浏览器对象与渲染资源在创建时才初始化；`palette` 支持预设名（`volt|ember|frost|toxic`）、
-  主色 hex 数组、或 `{main,accent}`；不传用各特效默认 seed/配色。宿主 canvas 尺寸由调用方决定（适配器等比适配；新建 300×150
-  默认画布会按设计尺寸 960×540 初始化），适配器不改宿主 CSS 布局。
+  主色 hex 数组、或 `{main,accent}`；不传用各特效默认 seed/配色。
+- **宿主 canvas 的 CSS 布局完全归宿主**：适配器不写、也不清空内联 `width`/`height`；创建、渲染、宿主改 backing store、
+  重复 `dispose()` 后都原样保留宿主当前的值与优先级（含 `!important`）；完全由样式表控制尺寸时不会留下内联尺寸。
+  renderer 在 `create()`/`resize()` 内部会按 demo 习惯写内联尺寸，适配器在调用前后快照/恢复宿主设置（Chrome 的
+  CSSStyleDeclaration→style 属性是延迟同步的，恢复时需要先读属性 flush 再移除，否则会残留 `style=""`）。
+- **backing store 尺寸**：适配器跟随 `canvas.width/height`（dpr=1）等比适配；只有 `width`/`height` 两个属性都未配置
+  （DOM 新建 canvas 的默认 300×150）时才按设计画布 `size` 初始化；宿主显式给的 300×150 保持不变（CSS 像素尺寸独立处理）。
+  宿主后续改 backing store 时按新像素尺寸重排，构图仍按设计画布等比缩放。
 - `render(t)` 是 `t` 的纯函数：同 seed/时间一致，任意 seek/倒序跳转一致，`t<0 || t>=duration` 输出透明空帧；
   `dispose()` 幂等，释放后 `render` 不再绘制。该模块 Node 侧可直接 import（顶层不碰 DOM），供画廊构建做静态注册。
 
@@ -241,7 +247,8 @@ inst.dispose();      // 释放该实例（幂等）；不销毁宿主 canvas
 - 空间锚点（设计画布像素）：**落点 = 地面法印中心 = 地纹/电弧扩散中心 = `origin` = (480,430)**；先导入点 `boltTop` = (480,30)；
   地纹水平半径 `crackReach` = 130。`preview.html?anchors=1` 可叠加十字准星核对。
 - 与上游一致：总长 3s、0.48s 先导、0.76/1.04/1.26 三次闪击（30fps 亮度闪烁表）、1.51s 崩解起点、2.3s fade 起点。
-- 与上游差异：上游 30fps 像素点绘 + `act` 角色下劈/受击；本实现 60fps 连续 Canvas2D、无角色、透明层。**不使用 `ctx.shadowBlur`**
+- 与上游差异：上游是 30fps 像素点绘；其中 `lightning/lightning-strike.js` **本身是纯视觉**（不含 `act`），角色下劈/受击由
+  `moves/lightning-call.js` 的 act 层提供。本实现 60fps 连续 Canvas2D、无角色、透明层。**不使用 `ctx.shadowBlur`**
   （实测 headless Chrome 对 shadowBlur 的光栅化跨 canvas 实例存在亚像素噪声，会破坏「同 seed/t 一致 / 任意 seek 一致」硬契约；
   光晕全部走 `r.glow` 缓存贴图 + 多层加色描边，桌面 `draw` 均值仍 ≤0.8ms）。
 
@@ -287,6 +294,7 @@ node style/canvas2d/verify.mjs --cdp-port 9333    # 全量（两项 + Ember 回�
 | 超时长空帧 | `t=duration`、`duration+0.5`、`-0.5` 不透明像素 = 0 |
 | 窗口缩放 | 480×270 / 1440×810 可渲染；回 960×540 与快照容差一致 |
 | 实例反复创建释放 | 20 轮 create/render/dispose（dispose 调两次），释放后画布为空、dispose 后 render 不画不抛 |
+| 宿主画布 CSS/尺寸 | 宿主内联 `width/height`（含 `!important`）在 create/render/宿主改 backing store/改内联值/重复 dispose 后保持；显式 300×150 backing store 保留、未配置才按设计尺寸初始化；样式表控制尺寸不留下内联尺寸；缩放后重渲染与结束空帧 |
 | 控制台错误 | 页面 `error`/`unhandledrejection` + CDP Runtime/Log 错误 = 0 |
 | 现有 Ember Slash 回归 | 回访 `demo.html`，页面自检 4/4 PASS、无 JS 错误 |
 
@@ -327,6 +335,27 @@ node style/canvas2d/verify.mjs --cdp-port 9333    # 全量（两项 + Ember 回�
   若宿主对单帧尖峰敏感，可关掉全屏闪/首击粒子（后续可做低配 profile）。
 - 测试浏览器/口径：Chrome 158.0.8127.89 headless（CDP 驱动）、Windows、画布 960×540、dpr=1、每帧 clear 后紧循环；
   跨机器请比 avg，不要比 headless 的 rAF fps。
+
+#### 返工（2026-12-02 第二轮）：宿主 canvas 尺寸/CSS 与证据路径
+
+- **问题（真实 Chrome 已复现）**：旧 `attach()` 用「数值 == 300×150」判断「宿主未配置 canvas」，并在 `create()` 与
+  `render()` 的 backing store 同步路径里清空 `canvas.style.width/height`。宿主设置 `width:50% !important; height:120px`
+  后，创建时两项均被删除、下次宿主改 backing store 时又被删除；显式 300×150 的 backing store 也会被改成设计尺寸。
+  复现证据：`work/tmp/repro-host-canvas-old.json`（旧代码）↔ `work/tmp/repro-host-canvas-new.json`（修复后）。
+- **修复**：改用 `canvas.hasAttribute("width"/"height")` 区分「显式 300×150」与「DOM 新建未配置」；只有两个属性都未配置
+  才按设计尺寸初始化。渲染器内部会写内联尺寸（demo 习惯），适配器在 `create()`/`resize()` 前后快照并原样恢复宿主的
+  `width/height` 值与 CSS 优先级（含 `!important`），宿主原本没有 style 属性时不会留下空属性（Chrome 的 CSSOM→属性
+  延迟同步需要先读属性 flush 再移除）。backing store 仍跟随宿主 `canvas.width/height` 等比渲染。
+- **新增回归（11 项，合计 90 项）**：每项特效 5 项（内联尺寸全程保留 / 按 backing store 出画 + dispose 后不绘制 /
+  显式 300×150 保留 / 未配置按设计尺寸初始化 / 缩放后重渲染与结束空帧）+ 共享 1 项（样式表控制尺寸不留下内联尺寸）。
+- **证据路径修复**：`preview-page` 与 `ember-slash-regression` 两张截图不再写死默认目录，报告里的 14 张截图全部按本次
+  实际保存位置记录，并校验「存在 / 非空 / mtime 属本次运行」。默认与自定义输出各跑一次均 PASS：
+  - `node style/canvas2d/verify.mjs` → `work/tmp/canvas2d-fx-verify/report.json`
+  - `node style/canvas2d/verify.mjs --cdp-port 9476 --out work/tmp/codex-reverify-canvas2d-rework`
+    → `work/tmp/codex-reverify-canvas2d-rework/report.json`
+- **README 上游说明修正**：`lightning/lightning-strike.js` 在已记录版本 `5294518…` 中**不导出 `act`**（纯视觉；
+  角色下劈/受击在 `moves/lightning-call.js` 的 act 层）；`moves/fireball-throw.js` 才含独立的角色动作层。
+  本轮两项仍只复刻纯视觉 VFX，角色表演由宿主负责。
 
 #### 第二检查点实测（火球投掷 + 两项全量验证，2026-12-02）
 

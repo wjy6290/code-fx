@@ -18,7 +18,7 @@
 //
 // 说明：截图 / 日志 / report.json 都在 gitignore 的 work/tmp/ 下，可随时再生。
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -35,6 +35,10 @@ const arg = (name, dflt) => {
 };
 const outArg = arg("--out", "");
 const OUT = outArg ? (isAbsolute(outArg) ? outArg : join(ROOT, outArg)) : join(ROOT, "work", "tmp", "canvas2d-fx-verify");
+const runStartMs = Date.now();
+/** 报告里的证据路径统一按「本次实际保存到的位置」记录：仓库内给相对路径，仓库外给绝对路径（正斜杠）。 */
+const relPath = (p) => (p.startsWith(ROOT + sep) ? p.slice(ROOT.length + 1) : p).replaceAll("\\", "/");
+const absPath = (p) => (isAbsolute(p) ? p : join(ROOT, p));
 const flag = (name) => args.includes(name);
 const ONLY = arg("--only", "all"); // all | lightning | fireball
 const SERVER_PORT = Number(arg("--server-port", "0")) || 0; // 0 = 自动挑空闲端口
@@ -264,7 +268,7 @@ if (pageErrorsBefore) fail("preview", `启动阶段 JS 错误 ${pageErrorsBefore
 say("[verify] 运行页面自检 …");
 const allChecks = await preview.eval("window.__PREVIEW__.runChecks().then((r) => r)");
 const wantedSet = new Set(wanted);
-const scopedChecks = allChecks.filter((c) => c.effect === "契约" || c.effect === "环境" || wantedSet.has(c.effect));
+const scopedChecks = allChecks.filter((c) => c.effect === "契约" || c.effect === "环境" || c.effect === "宿主画布" || wantedSet.has(c.effect));
 results.checks = scopedChecks;
 results.checksAll = allChecks;
 for (const c of scopedChecks) {
@@ -289,7 +293,7 @@ for (const id of wanted) {
     const png = await preview.eval(`window.__PREVIEW__.framePNG(${JSON.stringify(id)}, ${kf.t}, {bg: true, w: 960, h: 540, seed: ${fxDefaults.seed}, palette: ${JSON.stringify(fxDefaults.palette)}})`);
     const file = join(dir, `${String(list.indexOf(kf)).padStart(2, "0")}-${kf.name}-t${kf.t}.png`);
     writeFileSync(file, Buffer.from(png.dataURL.split(",")[1], "base64"));
-    results.screenshots[`${slug}/${kf.name}`] = file.replace(ROOT + sep, "").replaceAll("\\", "/");
+    results.screenshots[`${slug}/${kf.name}`] = relPath(file);
     // 仅特效层（透明背景）指标：供跨风格对齐/回归用
     const stats = await preview.eval(`window.__PREVIEW__.frameStats(${JSON.stringify(id)}, ${kf.t}, {seed: ${fxDefaults.seed}, palette: ${JSON.stringify(fxDefaults.palette)}})`);
     results.effects[slug].keyframes[kf.name] = { t: kf.t, desc: kf.desc, file: results.screenshots[`${slug}/${kf.name}`], opaque: stats.opaque, hash: stats.hash, centroid: stats.centroid, bbox: stats.bbox };
@@ -419,7 +423,7 @@ if (phaseRows[0]) say(`[verify] 最重阶段: ${phaseRows[0].slug}/${phaseRows[0
 await preview.eval(`(() => { const P = window.__PREVIEW__; P.setEffect(${JSON.stringify(wanted[0])}); P.setPalette(P.state().palette); P.setTime(0.78); return true; })()`);
 await sleep(300);
 await preview.screenshot(join(OUT, "preview-page.png"));
-results.screenshots["preview-page"] = "work/tmp/canvas2d-fx-verify/preview-page.png";
+results.screenshots["preview-page"] = relPath(join(OUT, "preview-page.png"));
 const pageErrorsAfter = await preview.eval("window.__PREVIEW__.errors().length");
 if (pageErrorsAfter) fail("preview", `preview 页面 JS 错误 ${pageErrorsAfter}：${JSON.stringify(await preview.eval("window.__PREVIEW__.errors()"))}`);
 else pass("preview", "preview 页面无 JS 错误");
@@ -439,7 +443,7 @@ try {
   allPass ? pass("ember", `现有 Ember Slash 页面自检 ${info.checks.filter((c) => c.ok).length}/${info.checks.length} PASS`) : fail("ember", "现有 Ember Slash 页面自检未全部通过");
   if (info.stats?.errors) fail("ember", `demo 页面 JS 错误 ${info.stats.errors}`);
   await demo.screenshot(join(OUT, "ember-slash-regression.png"));
-  results.screenshots["ember-slash-regression"] = "work/tmp/canvas2d-fx-verify/ember-slash-regression.png";
+  results.screenshots["ember-slash-regression"] = relPath(join(OUT, "ember-slash-regression.png"));
 } catch (e) {
   fail("ember", "demo.html 回归失败：" + e.message);
 } finally {
@@ -450,9 +454,24 @@ try {
 // 5) 汇总
 // ==============================================================================================
 results.consoleErrors = consoleErrors;
+// 证据自检：报告里记录的每张截图都必须存在、非空，并且是本次运行生成的（防止默认目录残留旧图冒名顶替）
+const shotProblems = [];
+for (const [name, p] of Object.entries(results.screenshots)) {
+  const file = absPath(p);
+  try {
+    const st = statSync(file);
+    if (!st.isFile() || st.size === 0) shotProblems.push(`${name}: 文件为空 (${p})`);
+    else if (st.mtimeMs < runStartMs - 1000) shotProblems.push(`${name}: 不是本次生成 (${p}, mtime=${new Date(st.mtimeMs).toISOString()})`);
+  } catch {
+    shotProblems.push(`${name}: 文件不存在 (${p})`);
+  }
+}
+results.screenshotChecks = { count: Object.keys(results.screenshots).length, runStartMs, problems: shotProblems };
+if (shotProblems.length) for (const p of shotProblems) fail("screenshots", p);
+else pass("screenshots", `${results.screenshotChecks.count} 张证据截图均为本次生成且可定位`);
 results.failures = failures;
 results.finishedAt = new Date().toISOString();
-results.screenshotsDir = OUT.replace(ROOT + sep, "").replaceAll("\\", "/");
+results.screenshotsDir = relPath(OUT);
 writeFileSync(join(OUT, "report.json"), JSON.stringify(results, null, 2));
 if (consoleErrors.length) {
   console.error("[verify] 浏览器控制台错误：");

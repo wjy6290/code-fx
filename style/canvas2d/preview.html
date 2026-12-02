@@ -546,6 +546,7 @@
       checkPromise = (async () => {
         try {
           await checkContracts();
+          checkHostCanvasContract();
           for (const entry of catalogEntries) await checkEffect(entry);
           checkState.results.push({ effect: "环境", name: "运行时 JS 错误 = 0", pass: errors.length === 0, detail: errors.length ? errors.slice(0, 2).join(" | ") : "0" });
         } catch (e) {
@@ -666,6 +667,144 @@
         if (after2 !== 0) emptyOk = false;
       }
       addCheck(id, "反复创建/释放 20 轮", cyclesOk && disposeOk && emptyOk, `cycles=${cyclesOk} dispose=${disposeOk} empty=${emptyOk}`);
+    }
+    // ============================================================================================
+    // 宿主 canvas 契约：CSS 布局归宿主（适配器不覆盖内联尺寸，含 !important），只按 backing store
+    // 等比渲染；创建/渲染/宿主改 backing store/改内联值/重复 dispose 后宿主设置都应保留。
+    // ============================================================================================
+    const styleSnapshot = (cv) => ({
+      width: cv.style.getPropertyValue("width"),
+      widthPriority: cv.style.getPropertyPriority("width"),
+      height: cv.style.getPropertyValue("height"),
+      heightPriority: cv.style.getPropertyPriority("height"),
+    });
+    const sameStyle = (a, b) =>
+      a.width === b.width && a.widthPriority === b.widthPriority &&
+      a.height === b.height && a.heightPriority === b.heightPriority;
+    const opaquePixels = (cv) => {
+      const w = cv.width, h = cv.height;
+      if (!w || !h) return 0;
+      return analyze(cv.getContext("2d").getImageData(0, 0, w, h).data, w, h).opaque;
+    };
+    function checkHostCanvasContract() {
+      const styleProbe = document.createElement("style");
+      styleProbe.textContent = ".host-style-probe{width:50%;height:120px}";
+      document.head.appendChild(styleProbe);
+      try {
+        for (const entry of catalogEntries) {
+          const id = entry.id;
+          const mainT = id === "canvas2d:lightning-strike" ? 0.78 : 1.43;
+          const endT = entry.duration;
+          const seed = entry.defaultSeed;
+          const palette = defaultPalette(entry);
+
+          // A) 宿主内联尺寸（含 !important）+ 显式 640×360 backing store：
+          //    create / render / 宿主改 backing store / 宿主改内联值 / 重复 dispose 后都必须保留宿主设置
+          {
+            const cv = document.createElement("canvas");
+            cv.width = 640; cv.height = 360;
+            cv.style.setProperty("width", "50%", "important");
+            cv.style.setProperty("height", "120px");
+            const want0 = styleSnapshot(cv);
+            const inst = entry.create({ canvas: cv, seed, palette });
+            const keepCreate = sameStyle(styleSnapshot(cv), want0);
+            inst.render(mainT);
+            const keepRender = sameStyle(styleSnapshot(cv), want0);
+            const drew640 = opaquePixels(cv) > 50;
+            cv.width = 480; cv.height = 270;
+            inst.render(mainT);
+            const keepBacking = sameStyle(styleSnapshot(cv), want0);
+            const drew480 = opaquePixels(cv) > 20;
+            cv.style.setProperty("width", "60%", "important");
+            cv.style.setProperty("height", "90px");
+            const want1 = styleSnapshot(cv);
+            inst.render(mainT);
+            const keepHostEdit = sameStyle(styleSnapshot(cv), want1);
+            inst.dispose();
+            inst.dispose();
+            const keepDispose = sameStyle(styleSnapshot(cv), want1);
+            inst.render(mainT);
+            const noDrawAfterDispose = opaquePixels(cv) === 0;
+            addCheck(id, "宿主内联尺寸(含!important)全程保留", keepCreate && keepRender && keepBacking && keepHostEdit && keepDispose,
+              `create=${keepCreate} render=${keepRender} backing=${keepBacking} hostEdit=${keepHostEdit} dispose=${keepDispose}`);
+            addCheck(id, "按宿主 backing store 出画 + dispose 后不再绘制", drew640 && drew480 && noDrawAfterDispose,
+              `640×360=${drew640} 480×270=${drew480} disposedEmpty=${noDrawAfterDispose}`);
+          }
+
+          // B) 宿主显式 300×150 backing store：不得被当作「DOM 新建默认值」改写；CSS 像素尺寸独立
+          {
+            const cv = document.createElement("canvas");
+            cv.width = 300; cv.height = 150;
+            cv.style.setProperty("width", "50%", "important");
+            cv.style.setProperty("height", "120px");
+            const want = styleSnapshot(cv);
+            const inst = entry.create({ canvas: cv, seed, palette });
+            inst.render(mainT);
+            const keptBacking = cv.width === 300 && cv.height === 150;
+            const keptStyle = sameStyle(styleSnapshot(cv), want);
+            const drew = opaquePixels(cv) > 20;
+            addCheck(id, "显式 300×150 backing store 保留、CSS 独立", keptBacking && keptStyle && drew,
+              `backing=${cv.width}×${cv.height} style=${keptStyle} drew=${drew}`);
+            inst.dispose();
+          }
+
+          // C) width/height 两个属性都未配置：按设计尺寸初始化，且不留内联尺寸；结束空帧
+          {
+            const cv = document.createElement("canvas");
+            const inst = entry.create({ canvas: cv, seed, palette });
+            const init = cv.width === entry.size[0] && cv.height === entry.size[1];
+            const clean = !cv.hasAttribute("style") && cv.style.length === 0;
+            inst.render(mainT);
+            const drew = opaquePixels(cv) > 100;
+            inst.render(endT);
+            const emptyEnd = opaquePixels(cv) === 0;
+            addCheck(id, "未配置 backing store → 设计尺寸初始化且不留内联尺寸", init && clean && drew && emptyEnd,
+              `backing=${cv.width}×${cv.height} clean=${clean} drew=${drew} endEmpty=${emptyEnd}`);
+            inst.dispose();
+          }
+
+          // D) 宿主后续缩放 backing store：重新渲染有效、再次渲染仍有效、结束时为空帧
+          {
+            const cv = document.createElement("canvas");
+            cv.width = 960; cv.height = 540;
+            const inst = entry.create({ canvas: cv, seed, palette });
+            inst.render(mainT);
+            const n1 = opaquePixels(cv);
+            cv.width = 320; cv.height = 180;
+            inst.render(mainT);
+            const n2 = opaquePixels(cv);
+            inst.render(mainT);
+            const n3 = opaquePixels(cv);
+            inst.render(endT);
+            const n4 = opaquePixels(cv);
+            addCheck(id, "缩放后重新渲染有效且结束为空帧", n1 > 100 && n2 > 20 && n3 > 20 && n4 === 0,
+              `960×540=${n1} 320×180=${n2}/${n3} end=${n4}`);
+            inst.dispose();
+          }
+        }
+
+        // E) 完全由样式表控制尺寸：适配器不应留下任何内联尺寸
+        {
+          const entry = catalogEntries[0];
+          const cv = document.createElement("canvas");
+          cv.className = "host-style-probe";
+          document.body.appendChild(cv);
+          const inst = entry.create({ canvas: cv, seed: entry.defaultSeed, palette: defaultPalette(entry) });
+          const cleanCreate = !cv.hasAttribute("style") && cv.style.length === 0;
+          inst.render(0.78);
+          const cleanRender = !cv.hasAttribute("style") && cv.style.length === 0;
+          cv.width = 480; cv.height = 270;
+          inst.render(0.78);
+          const cleanBacking = !cv.hasAttribute("style") && cv.style.length === 0;
+          const computed = getComputedStyle(cv);
+          addCheck("宿主画布", "样式表控制尺寸不留下内联尺寸", cleanCreate && cleanRender && cleanBacking,
+            `styleAttr=${cv.getAttribute("style")} computed=${computed.width}/${computed.height}`);
+          inst.dispose();
+          cv.remove();
+        }
+      } finally {
+        styleProbe.remove();
+      }
     }
     function renderChecks() {
       const box = document.getElementById("checks");
