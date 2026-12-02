@@ -14,7 +14,7 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join, normalize, sep } from "node:path";
+import { dirname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -141,13 +141,22 @@ async function test(name, fn) {
 }
 
 mkdirSync(EVIDENCE, { recursive: true });
-const checkout = process.env.JEFF_FX_CHECKOUT ? process.env.JEFF_FX_CHECKOUT : join(ROOT, "work", "reference", PROJECT_ID);
+// JEFF_FX_CHECKOUT may be absolute or relative; relative paths are resolved against the invocation cwd
+// (process.cwd()), exactly like Node/path APIs do. The adapter, the import assertions and the pinned-HEAD
+// check all use this single absolute representation.
+function pathKey(p) {
+  const absolute = normalize(resolve(p));
+  // Windows paths are case-insensitive; POSIX paths are not.
+  return process.platform === "win32" ? absolute.toLowerCase() : absolute;
+}
+const checkoutEnv = process.env.JEFF_FX_CHECKOUT || null;
+const checkout = checkoutEnv ? resolve(checkoutEnv) : resolve(ROOT, "work", "reference", PROJECT_ID);
 const adapterPath = join(ROOT, "gallery", "sources", "jeff-fx-forge.mjs");
 const playerPath = join(ROOT, "gallery", "sources", "jeff-player.mjs");
 
 // ---------------------------------------------------------------------------------------------
 console.log(`# Jeff FX adapter — repo ${ROOT}`);
-console.log(`# checkout: ${checkout}`);
+console.log(`# checkout: ${checkout}${checkoutEnv ? `（JEFF_FX_CHECKOUT=${checkoutEnv}，按 ${process.cwd()} 解析）` : "（默认路径）"}`);
 assert.equal(typeof document, "undefined", "this test must run in Node (no DOM)");
 
 const adapter = await import(pathToFileURL(adapterPath).href);
@@ -183,13 +192,34 @@ await test("prepare() uses the selected checkout (JEFF_FX_CHECKOUT honoured)", (
   const entryDir = dirname(result.runtimeModule);
   const source = readFileSync(result.runtimeModule, "utf8");
   const specifiers = [...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]).filter((s) => s.startsWith("."));
-  const resolved = specifiers.map((s) => normalize(join(entryDir, s)).toLowerCase());
-  const expected = normalize(join(checkout, "src", "core", "renderer.js")).toLowerCase();
-  assert.ok(resolved.includes(expected), `generated entry must import src/core/renderer.js from the selected checkout: ${checkout}`);
-  if (process.env.JEFF_FX_CHECKOUT) {
-    assert.equal(normalize(checkout).toLowerCase(), normalize(process.env.JEFF_FX_CHECKOUT).toLowerCase(), "JEFF_FX_CHECKOUT must be the checkout used");
+  const resolved = specifiers.map((s) => pathKey(join(entryDir, s)));
+  const expected = pathKey(join(checkout, "src", "core", "renderer.js"));
+  const rendererImport = specifiers.find((s) => pathKey(join(entryDir, s)) === expected);
+  assert.ok(rendererImport, `generated entry must import src/core/renderer.js from the selected checkout: ${checkout}`);
+  writeFileSync(
+    join(EVIDENCE, "checkout-evidence.json"),
+    JSON.stringify(
+      {
+        platform: process.platform,
+        cwd: process.cwd(),
+        jeffFxCheckoutEnv: checkoutEnv,
+        resolvedCheckout: checkout,
+        runtimeModule: result.runtimeModule,
+        rendererImportSpecifier: rendererImport,
+        rendererImportResolved: join(entryDir, rendererImport),
+        expectedRendererPath: join(checkout, "src", "core", "renderer.js"),
+      },
+      null,
+      1
+    ) + "\n"
+  );
+  console.log(`# renderer import: ${join(entryDir, rendererImport)}`);
+  if (checkoutEnv) {
+    // The selected absolute path must equal the env value resolved from the invocation cwd — relative and
+    // absolute forms of the same checkout are both supported.
+    assert.equal(pathKey(checkout), pathKey(checkoutEnv), `JEFF_FX_CHECKOUT must be the checkout used: ${checkoutEnv} -> ${checkout}`);
   }
-  return checkout + (process.env.JEFF_FX_CHECKOUT ? "（JEFF_FX_CHECKOUT 已生效）" : "");
+  return checkout + (checkoutEnv ? `（JEFF_FX_CHECKOUT=${checkoutEnv} 已生效）` : "（默认路径）");
 });
 
 await test("prepare() returns the contract shape", () => {

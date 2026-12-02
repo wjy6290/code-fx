@@ -48,10 +48,13 @@ node gallery/build.mjs --reference-dir "D:/shared/code-fx/work/reference"
 # 5) 可复现浏览器验收（自动启动本机 headless Chrome，file:// 离线运行）
 node work/gallery-test.mjs
 #    来源级测试（共享检出用环境变量，不要求工作树里有默认副本）：
+#    环境变量支持绝对路径，也支持相对当前命令行目录（process.cwd()）的路径；含空格时整体加引号。
 #      bash:      JEFF_FX_CHECKOUT=work/reference/jeff-fx-forge CODEX_CHECKOUT=work/reference/pixel-vfx-codex \
 #                 node gallery/test/jeff.test.mjs && node gallery/test/codex.test.mjs
 #      PowerShell: $env:JEFF_FX_CHECKOUT="work/reference/jeff-fx-forge"; $env:CODEX_CHECKOUT="work/reference/pixel-vfx-codex"
 #                 node gallery/test/jeff.test.mjs; node gallery/test/codex.test.mjs
+#      相对路径示例（从仓库根目录）：JEFF_FX_CHECKOUT="../shared/code-fx/work/reference/jeff-fx-forge"
+#      含空格的绝对路径示例：JEFF_FX_CHECKOUT="G:/personal ai project/code-fx/work/reference/jeff-fx-forge"
 node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pixel-vfx-codex
 ```
 
@@ -132,11 +135,12 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
 |---|---|---|
 | `gallery/build.mjs` | `--reference-dir <dir>` / `--catalog <file>` / `--no-minify` | 构建读取共享参考检出与目录；缺省 `work/reference`、`catalog/references.json` → 夹具 |
 | `gallery/tools/bake-codex-previews.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | `--checkout` 与构建的 `--reference-dir` 是两套入口：前者准备 Codex 子检出，后者是父目录 |
-| `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 选中目录必须存在且 HEAD 为固定 SHA；测试会把该路径显式传给适配器 |
+| `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 绝对或相对路径（相对路径从调用目录解析，与 Node `path.resolve` 一致）；选中目录必须存在且 HEAD 为固定 SHA，测试把同一绝对路径显式传给适配器并核对生成入口确实从该检出导入 `src/core/renderer.js` |
 | `gallery/test/codex.test.mjs` | 环境变量 `CODEX_CHECKOUT` | 同上；离线资产 JSON 比较按 LF 换行契约（Windows CRLF 检出可复验） |
 
 前两个来源测试默认从 `work/reference/<project>` 读取固定版本检出，也可用 `JEFF_FX_CHECKOUT` /
-`CODEX_CHECKOUT` 指向共享只读检出；烘焙校验用 `--checkout` 参数。浏览器部分需要本机 Chrome（或 `CHROME_PATH`）。
+`CODEX_CHECKOUT` 指向共享只读检出（绝对路径或相对调用目录的路径均可；含空格路径注意引号）。烘焙校验用
+`--checkout` 参数，构建的 `--reference-dir` 同样支持相对/绝对路径。浏览器部分需要本机 Chrome（或 `CHROME_PATH`）。
 总验收 `node work/gallery-test.mjs` 的截图与 JSON 证据写到 `work/tmp/gallery-test/`。
 
 ## 构建流程
