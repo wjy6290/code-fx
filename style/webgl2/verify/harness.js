@@ -841,6 +841,504 @@ function patchState() {
 // ---------------------------------------------------------------------------------------------
 // GPU stats polling (engine reads timer queries back asynchronously)
 // ---------------------------------------------------------------------------------------------
+// ---------------------------------------------------------------------------------------------
+// GPU resource tracking + deterministic failure injection (init-failure rollback regression)
+//
+// The real WebGL2 context is instrumented at the WebGL2RenderingContext.prototype level:
+//   - create*/delete* wrappers keep per-context created/deleted/live counts for the object kinds the engine uses;
+//   - compileShader / linkProgram / getProgramParameter wrappers inject a reproducible failure at a chosen call.
+// All assertions live in run.mjs; this file only records what happened.
+// ---------------------------------------------------------------------------------------------
+
+const RESOURCE_SPECS = [
+  { kind: "program", create: "createProgram", del: "deleteProgram" },
+  { kind: "shader", create: "createShader", del: "deleteShader" },
+  { kind: "buffer", create: "createBuffer", del: "deleteBuffer" },
+  { kind: "vertexArray", create: "createVertexArray", del: "deleteVertexArray" },
+  { kind: "texture", create: "createTexture", del: "deleteTexture" },
+  { kind: "framebuffer", create: "createFramebuffer", del: "deleteFramebuffer" },
+  { kind: "renderbuffer", create: "createRenderbuffer", del: "deleteRenderbuffer" },
+  { kind: "query", create: "createQuery", del: "deleteQuery" },
+  { kind: "sampler", create: "createSampler", del: "deleteSampler" },
+];
+
+const RESOURCE_KINDS = RESOURCE_SPECS.map((spec) => spec.kind);
+const RESOURCE_EVENT_LIMIT = 4000;
+
+const glTrack = {
+  installed: false,
+  originals: new Map(), // method name -> original
+  contexts: new WeakMap(), // gl -> { created, deleted, live, events }
+};
+
+const fault = {
+  active: false,
+  spec: null,
+  trigger: null,
+  lastTrigger: null,
+  restore: null,
+};
+
+const hostResources = new Map(); // canvasKey -> { canvas, gl, handles, baseline }
+
+const EMPTY_GLSL = `#version 300 es
+precision highp float;
+void main() {
+  // deliberately invalid GLSL: injected by verify/harness.js for rollback testing
+  this is_not_valid_glsl;
+}
+`;
+
+function emptyResourceCounts() {
+  const out = { created: {}, deleted: {}, live: {} };
+  for (const kind of RESOURCE_KINDS) {
+    out.created[kind] = 0;
+    out.deleted[kind] = 0;
+    out.live[kind] = 0;
+  }
+  return out;
+}
+
+function statsFor(gl) {
+  let stats = glTrack.contexts.get(gl);
+  if (!stats) {
+    stats = { ...emptyResourceCounts(), events: [] };
+    glTrack.contexts.set(gl, stats);
+  }
+  return stats;
+}
+
+function recordEvent(stats, op, kind, label) {
+  stats.events.push({ op, kind, live: stats.live[kind], label: label ?? null, at: now() });
+  if (stats.events.length > RESOURCE_EVENT_LIMIT) stats.events.splice(0, stats.events.length - RESOURCE_EVENT_LIMIT);
+}
+
+function installResourceTracker() {
+  if (glTrack.installed) return { ok: true, already: true };
+  const proto = window.WebGL2RenderingContext?.prototype;
+  if (!proto) return { ok: false, reason: "WebGL2RenderingContext.prototype 不存在（无法安装资源计数）" };
+  const methods = [];
+  for (const spec of RESOURCE_SPECS) {
+    const create = proto[spec.create];
+    const del = proto[spec.del];
+    if (typeof create !== "function" || typeof del !== "function") continue;
+    glTrack.originals.set(spec.create, create);
+    glTrack.originals.set(spec.del, del);
+    proto[spec.create] = function trackedCreate(...args) {
+      const obj = create.apply(this, args);
+      if (obj != null) {
+        const stats = statsFor(this);
+        stats.created[spec.kind]++;
+        stats.live[spec.kind]++;
+        recordEvent(stats, "create", spec.kind, null);
+      }
+      return obj;
+    };
+    proto[spec.del] = function trackedDelete(obj) {
+      const stats = statsFor(this);
+      if (obj != null) {
+        stats.deleted[spec.kind]++;
+        stats.live[spec.kind]--;
+        recordEvent(stats, "delete", spec.kind, null);
+      }
+      return del.call(this, obj);
+    };
+    methods.push(spec.create, spec.del);
+  }
+  glTrack.installed = true;
+  return { ok: true, methods };
+}
+
+function restoreResourceTracker() {
+  if (!glTrack.installed) return { ok: true, wasInstalled: false };
+  const proto = window.WebGL2RenderingContext?.prototype;
+  if (proto) {
+    for (const [name, original] of glTrack.originals) proto[name] = original;
+  }
+  glTrack.originals.clear();
+  glTrack.installed = false;
+  return { ok: true, wasInstalled: true };
+}
+
+function snapshotGl(gl) {
+  const stats = statsFor(gl);
+  const events = stats.events.slice(-120);
+  return {
+    ok: true,
+    created: { ...stats.created },
+    deleted: { ...stats.deleted },
+    live: { ...stats.live },
+    eventCount: stats.events.length,
+    eventsTail: events,
+  };
+}
+
+function diffGl(before, after) {
+  const out = {};
+  for (const kind of RESOURCE_KINDS) {
+    out[kind] = {
+      createdDuring: (after.created[kind] ?? 0) - (before.created[kind] ?? 0),
+      deletedDuring: (after.deleted[kind] ?? 0) - (before.deleted[kind] ?? 0),
+      liveBefore: before.live[kind] ?? 0,
+      liveAfter: after.live[kind] ?? 0,
+      liveDelta: (after.live[kind] ?? 0) - (before.live[kind] ?? 0),
+    };
+  }
+  return out;
+}
+
+function shaderTypeName(gl, shader) {
+  try {
+    const type = gl.getShaderParameter(shader, gl.SHADER_TYPE);
+    if (type === gl.VERTEX_SHADER) return "VERTEX";
+    if (type === gl.FRAGMENT_SHADER) return "FRAGMENT";
+    return `UNKNOWN(${String(type)})`;
+  } catch {
+    return "UNKNOWN";
+  }
+}
+
+/**
+ * spec = { compileFailAt?: number, linkFailAt?: number, label?: string }
+ * compileFailAt: replace the source of that shader-compile call with invalid GLSL.
+ * linkFailAt: make the getProgramParameter(LINK_STATUS) query for that link call return false (real link path,
+ *             shaders already compiled, program already created -> exercises Program + engine rollback).
+ */
+function installFault(spec) {
+  restoreFault();
+  const proto = window.WebGL2RenderingContext?.prototype;
+  if (!proto) return { ok: false, reason: "WebGL2RenderingContext.prototype 不存在（无法安装故障注入）" };
+  const compileFailAt = Number.isFinite(spec?.compileFailAt) ? Math.trunc(spec.compileFailAt) : null;
+  const linkFailAt = Number.isFinite(spec?.linkFailAt) ? Math.trunc(spec.linkFailAt) : null;
+  if (!compileFailAt && !linkFailAt) return { ok: false, reason: "需要 compileFailAt 或 linkFailAt" };
+
+  const original = {
+    compileShader: proto.compileShader,
+    linkProgram: proto.linkProgram,
+    getProgramParameter: proto.getProgramParameter,
+  };
+  const counters = new WeakMap();
+  const counterFor = (gl) => {
+    let c = counters.get(gl);
+    if (!c) {
+      c = { compile: 0, link: 0 };
+      counters.set(gl, c);
+    }
+    return c;
+  };
+  const failingPrograms = new WeakSet();
+
+  fault.active = true;
+  fault.spec = { compileFailAt, linkFailAt, label: spec?.label ?? null };
+  fault.trigger = null;
+
+  proto.compileShader = function faultCompileShader(shader) {
+    const c = counterFor(this);
+    c.compile++;
+    if (compileFailAt && c.compile === compileFailAt) {
+      const shaderType = shaderTypeName(this, shader);
+      fault.trigger = {
+        kind: "compile",
+        callIndex: c.compile,
+        shaderType,
+        label: fault.spec.label,
+        injected: "invalid-glsl",
+        stack: String(new Error("fault-trigger").stack ?? "").split("\n").slice(0, 6).join("\n"),
+      };
+      // compileShader takes no source: override the pending shader source first, then compile it for real.
+      this.shaderSource(shader, EMPTY_GLSL);
+      return original.compileShader.call(this, shader);
+    }
+    return original.compileShader.call(this, shader);
+  };
+
+  proto.linkProgram = function faultLinkProgram(program) {
+    const c = counterFor(this);
+    c.link++;
+    if (linkFailAt && c.link === linkFailAt) {
+      failingPrograms.add(program);
+      fault.trigger = { kind: "link", callIndex: c.link, label: fault.spec.label, injected: "link-status-false" };
+    }
+    return original.linkProgram.call(this, program);
+  };
+
+  proto.getProgramParameter = function faultGetProgramParameter(program, pname) {
+    if (pname === this.LINK_STATUS && failingPrograms.has(program)) return false;
+    return original.getProgramParameter.call(this, program, pname);
+  };
+
+  fault.restore = () => {
+    proto.compileShader = original.compileShader;
+    proto.linkProgram = original.linkProgram;
+    proto.getProgramParameter = original.getProgramParameter;
+  };
+  return { ok: true, spec: fault.spec };
+}
+
+function restoreFault() {
+  if (fault.restore) fault.restore();
+  if (fault.trigger) fault.lastTrigger = fault.trigger;
+  fault.restore = null;
+  fault.active = false;
+  fault.trigger = null;
+  fault.spec = null;
+  return { ok: true, lastTrigger: fault.lastTrigger ? { ...fault.lastTrigger } : null };
+}
+
+function faultSnapshot() {
+  return {
+    active: fault.active,
+    spec: fault.spec ? { ...fault.spec } : null,
+    trigger: fault.trigger ? { ...fault.trigger } : null,
+    lastTrigger: fault.lastTrigger ? { ...fault.lastTrigger } : null,
+  };
+}
+
+function createHostResources(gl) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 2, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(2 * 2 * 4));
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(16), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, null);
+  const fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+  const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const vao = gl.createVertexArray();
+  return { tex, buf, fbo, vao, framebufferComplete: status === gl.FRAMEBUFFER_COMPLETE };
+}
+
+function hostCheck(gl, handles) {
+  if (!handles) return { ok: false, reason: "no host handles" };
+  // Headless Chrome/ANGLE reports isVertexArray()=false for a live VAO in this environment, so validate the VAO
+  // by binding it and reading back VERTEX_ARRAY_BINDING (delete would make the binding revert to null).
+  let vertexArrayAlive = false;
+  try {
+    gl.bindVertexArray(handles.vao);
+    vertexArrayAlive = gl.getParameter(gl.VERTEX_ARRAY_BINDING) === handles.vao;
+  } catch {
+    vertexArrayAlive = false;
+  } finally {
+    try {
+      gl.bindVertexArray(null);
+    } catch {
+      /* context lost */
+    }
+  }
+  return {
+    textureAlive: gl.isTexture(handles.tex),
+    bufferAlive: gl.isBuffer(handles.buf),
+    framebufferAlive: gl.isFramebuffer(handles.fbo),
+    vertexArrayAlive,
+    vertexArrayIsApi: (() => {
+      try {
+        return gl.isVertexArray(handles.vao);
+      } catch {
+        return null;
+      }
+    })(),
+    framebufferComplete: handles.framebufferComplete,
+  };
+}
+
+function hostIntact(checks) {
+  return Boolean(checks && checks.textureAlive && checks.bufferAlive && checks.framebufferAlive && checks.vertexArrayAlive && checks.framebufferComplete);
+}
+
+function getCanvasGl(canvasKey) {
+  const canvas = state.canvases.get(canvasKey);
+  if (!canvas) return { ok: false, reason: `未知 canvasKey: ${String(canvasKey)}` };
+  const gl = canvas.getContext("webgl2");
+  if (!gl) return { ok: false, reason: "canvas 上没有可复用的 WebGL2 上下文" };
+  return { ok: true, canvas, gl };
+}
+
+/** Create the tracked context + host-owned resources once per canvas. */
+function faultSetup(opts) {
+  const key = opts?.canvasKey ?? "fault";
+  const width = opts?.width ?? 960;
+  const height = opts?.height ?? 540;
+  const tracker = installResourceTracker();
+  if (!tracker.ok) return { ok: false, reason: tracker.reason };
+  const canvas = getCanvas(key, width, height, opts?.freshCanvas === true);
+  attachContextListeners(canvas);
+  const gl = canvas.getContext("webgl2");
+  if (!gl) return { ok: false, reason: "canvas.getContext('webgl2') 返回 null", canvasKey: key };
+  let host = hostResources.get(key);
+  if (!host) {
+    const handles = createHostResources(gl);
+    host = { canvas, gl, handles, baseline: snapshotGl(gl) };
+    hostResources.set(key, host);
+  }
+  return {
+    ok: true,
+    canvasKey: key,
+    baseline: host.baseline,
+    host: hostCheck(gl, host.handles),
+    hostIntact: hostIntact(hostCheck(gl, host.handles)),
+    contextLost: gl.isContextLost(),
+    tracker,
+  };
+}
+
+/**
+ * Fault-injected create on the same real context. Returns before/after resource snapshots, the injected failure
+ * trigger and host-resource survival checks.
+ */
+function faultCreate(opts) {
+  const key = opts?.canvasKey ?? "fault";
+  const id = opts?.id;
+  const entry = state.entryById[id];
+  if (!entry) return { ok: false, reason: `未知 entry id: ${String(id)}` };
+  const setup = faultSetup({ canvasKey: key, width: opts?.width, height: opts?.height, freshCanvas: opts?.freshCanvas });
+  if (!setup.ok) return { ok: false, reason: setup.reason ?? "faultSetup failed", setup };
+  const host = hostResources.get(key);
+  const gl = host.gl;
+  const install = installFault(opts?.fault ?? {});
+  if (!install.ok) return { ok: false, reason: install.reason };
+  const baseline = snapshotGl(gl);
+  const t0 = now();
+  let createRes = null;
+  try {
+    const inst = entry.create({ canvas: host.canvas, seed: opts?.seed, palette: opts?.palette });
+    createRes = { ok: true, threw: false, createMs: now() - t0, status: safeStatus(inst) };
+    // The failure was not triggered: release immediately so counts can still be compared to baseline.
+    if (inst && typeof inst.dispose === "function") inst.dispose();
+  } catch (e) {
+    createRes = { ok: false, threw: true, createMs: now() - t0, error: errInfo(e) };
+  }
+  const faultInfo = faultSnapshot();
+  restoreFault();
+  const after = snapshotGl(gl);
+  const hostChecks = hostCheck(gl, host.handles);
+  return {
+    ok: true,
+    canvasKey: key,
+    entryId: id,
+    fault: faultInfo,
+    create: createRes,
+    baseline,
+    after,
+    delta: diffGl(baseline, after),
+    host: hostChecks,
+    hostIntact: hostIntact(hostChecks),
+    contextLost: gl.isContextLost(),
+    contextEventCount: state.contextEvents.length,
+  };
+}
+
+function pixelSummary(px) {
+  if (!px || !px.length) return { ok: false };
+  let alphaGt0 = 0;
+  let maxR = 0;
+  let maxG = 0;
+  let maxB = 0;
+  for (let i = 0; i < px.length; i += 4) {
+    if (px[i + 3] > 0) alphaGt0++;
+    if (px[i] > maxR) maxR = px[i];
+    if (px[i + 1] > maxG) maxG = px[i + 1];
+    if (px[i + 2] > maxB) maxB = px[i + 2];
+  }
+  const pixels = px.length >> 2;
+  return { ok: true, length: px.length, pixels, alphaGt0, alphaGt0Ratio: alphaGt0 / Math.max(1, pixels), maxRGB: [maxR, maxG, maxB], fullyTransparent: alphaGt0 === 0 };
+}
+
+/** Recovery on the same canvas after the injected failures: create -> render -> dispose twice -> counts back. */
+function faultRecover(opts) {
+  const key = opts?.canvasKey ?? "fault";
+  const id = opts?.id;
+  const entry = state.entryById[id];
+  if (!entry) return { ok: false, reason: `未知 entry id: ${String(id)}` };
+  const setup = faultSetup({ canvasKey: key, width: opts?.width, height: opts?.height });
+  if (!setup.ok) return { ok: false, reason: setup.reason ?? "faultSetup failed" };
+  restoreFault();
+  const host = hostResources.get(key);
+  const gl = host.gl;
+  const baseline = snapshotGl(gl);
+  const t = Number.isFinite(opts?.t) ? opts.t : 0.8;
+  let inst = null;
+  let createRes = null;
+  let renderRes = null;
+  let frame = null;
+  let hash = null;
+  let status = null;
+  try {
+    inst = entry.create({ canvas: host.canvas, seed: opts?.seed, palette: opts?.palette });
+    createRes = { ok: true, threw: false, status: safeStatus(inst) };
+    status = createRes.status?.status ?? null;
+  } catch (e) {
+    createRes = { ok: false, threw: true, error: errInfo(e) };
+  }
+  if (inst) {
+    try {
+      const ret = inst.render(t);
+      hash = inst.hashFrame();
+      frame = pixelSummary(inst.readPixels());
+      renderRes = { ok: true, ret, hash, frame };
+    } catch (e) {
+      renderRes = { ok: false, error: errInfo(e) };
+    }
+  }
+  const dispose = { first: null, second: null, renderAfter: null };
+  if (inst) {
+    try {
+      inst.dispose();
+      dispose.first = { ok: true };
+    } catch (e) {
+      dispose.first = { ok: false, error: errInfo(e) };
+    }
+    try {
+      inst.dispose();
+      dispose.second = { ok: true };
+    } catch (e) {
+      dispose.second = { ok: false, error: errInfo(e) };
+    }
+    try {
+      dispose.renderAfter = { ret: inst.render(t), threw: false };
+    } catch (e) {
+      dispose.renderAfter = { threw: true, error: errInfo(e) };
+    }
+  }
+  const after = snapshotGl(gl);
+  const hostChecks = hostCheck(gl, host.handles);
+  return {
+    ok: true,
+    canvasKey: key,
+    entryId: id,
+    t,
+    baseline,
+    after,
+    delta: diffGl(baseline, after),
+    create: createRes,
+    status,
+    render: renderRes,
+    dispose,
+    host: hostChecks,
+    hostIntact: hostIntact(hostChecks),
+    contextLost: gl.isContextLost(),
+  };
+}
+
+function faultRelease(opts) {
+  const key = opts?.canvasKey ?? "fault";
+  const host = hostResources.get(key);
+  let released = null;
+  if (host) {
+    try {
+      releaseCanvas({ key });
+      released = { ok: true };
+    } catch (e) {
+      released = { ok: false, error: errInfo(e) };
+    }
+    hostResources.delete(key);
+  }
+  return { ok: true, released };
+}
+
 async function waitGpuStats(opts) {
   const { expected = 0, timeoutMs = 6000, settleMs = 900 } = opts ?? {};
   if (!state.inst) return { ok: false, reason: "没有实例", stats: null };
@@ -1053,6 +1551,14 @@ window.__VERIFY__ = {
   patch,
   restorePatches,
   patchState,
+  installResourceTracker,
+  restoreResourceTracker,
+  faultSetup,
+  faultCreate,
+  faultRecover,
+  faultRelease,
+  faultSnapshot,
+  restoreFault,
   waitGpuStats,
   perfTight,
   perfRaf,

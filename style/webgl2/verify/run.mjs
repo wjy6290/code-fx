@@ -1198,6 +1198,208 @@ async function suiteDegradation(H, entries, probe) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// init-failure rollback: deterministic inject -> assert error + zero resource delta -> recover
+// ---------------------------------------------------------------------------------------------
+const TRACKED_GL_KINDS = ["program", "shader", "buffer", "vertexArray", "texture", "framebuffer", "query"];
+
+function glCountsText(snapshot) {
+  if (!snapshot?.live) return "n/a";
+  return TRACKED_GL_KINDS.map((kind) => `${kind}=${snapshot.live[kind] ?? "?"}`).join(" ");
+}
+
+function glDeltaText(delta) {
+  if (!delta) return "n/a";
+  return TRACKED_GL_KINDS.map((kind) => {
+    const d = delta[kind];
+    return d ? `${kind} ${d.liveBefore}→${d.liveAfter}(Δ${d.liveDelta})` : `${kind}=?`;
+  }).join("；");
+}
+
+function resourceDeltaProblems(delta) {
+  const problems = [];
+  for (const kind of TRACKED_GL_KINDS) {
+    const d = delta?.[kind];
+    if (!d) {
+      problems.push(`缺少 ${kind} 计数`);
+      continue;
+    }
+    if (d.liveDelta !== 0) problems.push(`${kind} live ${d.liveBefore}→${d.liveAfter}（Δ${d.liveDelta}）`);
+  }
+  return problems;
+}
+
+async function suiteInitFailure(H, entries) {
+  section("初始化失败回滚（故障注入 + GPU 资源计数）");
+  const canvasKey = "fault-init";
+  const width = CANVAS.width;
+  const height = CANVAS.height;
+  const windowRef = { label: "init-failure", start: Date.now(), end: Number.MAX_SAFE_INTEGER };
+  expectedWindows.push(windowRef);
+  try {
+    const setup = await H.call("faultSetup", { canvasKey, width, height, freshCanvas: true }, { timeoutMs: 60000 });
+    addResult("初始化失败", "fault.setup", "在同一实际 WebGL2 上下文安装资源计数并创建宿主资源", setup?.ok && setup?.hostIntact ? "PASS" : "FAIL", {
+      expected: "资源计数安装成功；宿主 texture/buffer/framebuffer/VAO 创建成功且基线记录",
+      actual:
+        setup?.ok && setup?.hostIntact
+          ? `基线（含宿主对象）：${glCountsText(setup.baseline)}；宿主 framebuffer 完整=${setup.host.framebufferComplete}；contextLost=${setup.contextLost}`
+          : `失败：${errText(setup)}`,
+      detail: setup,
+    });
+
+    // ---- (1) 第 6 次 compileShader 注入无效 GLSL -> 粒子 fragment shader 编译失败 ----
+    const compileFail = await H.call(
+      "faultCreate",
+      { id: entries[0].id, canvasKey, width, height, fault: { compileFailAt: 6, label: "compile-fail-6" } },
+      { timeoutMs: 120000 }
+    );
+    {
+      const err = compileFail?.create?.error ?? null;
+      const trigger = compileFail?.fault?.trigger ?? null;
+      const message = String(err?.message ?? "");
+      const problems = [];
+      if (!compileFail?.ok) problems.push(`注入执行失败：${errText(compileFail)}`);
+      if (!compileFail?.create?.threw) problems.push("create 未抛错（期望失败）");
+      if (!err?.isFxError) problems.push("错误不是 FxError");
+      if (err?.code !== "shader-compile") problems.push(`code=${err?.code}（期望 shader-compile）`);
+      if (!message.includes("编译失败")) problems.push(`message 未包含「编译失败」：${message.slice(0, 160)}`);
+      if (!message.includes("particles") || !message.includes("(fs)")) problems.push(`message 未定位到粒子 fragment 阶段：${message.slice(0, 160)}`);
+      if (trigger?.kind !== "compile") problems.push(`触发类型=${trigger?.kind}（期望 compile）`);
+      if (trigger?.callIndex !== 6) problems.push(`触发序号=${trigger?.callIndex}（期望第 6 次 compileShader）`);
+      if (trigger?.shaderType !== "FRAGMENT") problems.push(`触发 shader=${trigger?.shaderType}（期望 FRAGMENT）`);
+      problems.push(...resourceDeltaProblems(compileFail?.delta));
+      if (!compileFail?.hostIntact) problems.push("宿主资源被误删或 framebuffer 失效");
+      if (compileFail?.contextLost) problems.push("上下文被销毁/丢失");
+      addResult(
+        "初始化失败",
+        "fault.compile6",
+        "第 6 次 compileShader 使用无效 GLSL → 粒子 fragment 编译失败，错误码/阶段可定位，资源回滚到宿主基线",
+        problems.length ? "FAIL" : "PASS",
+        {
+          expected: "FxError(code=shader-compile)，message 含「编译失败」+ particles/fragment 阶段；失败后 live 资源差值为 0；宿主资源保留；上下文未丢失",
+          actual: problems.length
+            ? problems.join("; ")
+            : `shader-compile @ ${trigger?.shaderType} call#${trigger?.callIndex}；失败后 ${glCountsText(compileFail.after)}；${glDeltaText(compileFail.delta)}`,
+          detail: {
+            trigger,
+            error: err,
+            baseline: compileFail?.baseline,
+            after: compileFail?.after,
+            delta: compileFail?.delta,
+            host: compileFail?.host,
+            contextLost: compileFail?.contextLost,
+          },
+        }
+      );
+    }
+
+    // ---- (2) 后段链接失败：第 8 次 linkProgram 的 program 链接失败（base 已取得大部分资源） ----
+    const linkFail = await H.call(
+      "faultCreate",
+      { id: entries[1].id, canvasKey, width, height, fault: { linkFailAt: 8, label: "link-fail-8" } },
+      { timeoutMs: 120000 }
+    );
+    {
+      const err = linkFail?.create?.error ?? null;
+      const trigger = linkFail?.fault?.trigger ?? null;
+      const message = String(err?.message ?? "");
+      const problems = [];
+      if (!linkFail?.ok) problems.push(`注入执行失败：${errText(linkFail)}`);
+      if (!linkFail?.create?.threw) problems.push("create 未抛错（期望失败）");
+      if (!err?.isFxError) problems.push("错误不是 FxError");
+      if (err?.code !== "shader-compile") problems.push(`code=${err?.code}（期望 shader-compile）`);
+      if (!message.includes("链接失败")) problems.push(`message 未包含「链接失败」：${message.slice(0, 160)}`);
+      if (!message.includes("fireball/bg")) problems.push(`message 未定位到 effect pass（fireball/bg）：${message.slice(0, 160)}`);
+      if (trigger?.kind !== "link") problems.push(`触发类型=${trigger?.kind}（期望 link）`);
+      if (trigger?.callIndex !== 8) problems.push(`触发序号=${trigger?.callIndex}（期望第 8 次 linkProgram）`);
+      problems.push(...resourceDeltaProblems(linkFail?.delta));
+      if (!linkFail?.hostIntact) problems.push("宿主资源被误删或 framebuffer 失效");
+      if (linkFail?.contextLost) problems.push("上下文被销毁/丢失");
+      const acquiredPrograms = linkFail?.delta?.program?.createdDuring ?? 0;
+      const acquiredShaders = linkFail?.delta?.shader?.createdDuring ?? 0;
+      if (acquiredPrograms < 8) problems.push(`失败前已获取 program 数=${acquiredPrograms}（期望 ≥8，覆盖后段构建）`);
+      addResult(
+        "初始化失败",
+        "fault.link8",
+        "第 8 次 linkProgram 后段链接失败 → FxError(shader-compile)，已取得的 base + effect pass 资源全部回滚",
+        problems.length ? "FAIL" : "PASS",
+        {
+          expected: "FxError(code=shader-compile)，message 含「链接失败」+ effect pass label；失败后 live 资源差值为 0；宿主资源保留；上下文未丢失",
+          actual: problems.length
+            ? problems.join("; ")
+            : `shader-compile @ link call#${trigger?.callIndex}；失败前已创建 program=${acquiredPrograms} shader=${acquiredShaders}；失败后 ${glCountsText(linkFail.after)}；${glDeltaText(linkFail.delta)}`,
+          detail: {
+            trigger,
+            error: err,
+            baseline: linkFail?.baseline,
+            after: linkFail?.after,
+            delta: linkFail?.delta,
+            host: linkFail?.host,
+            contextLost: linkFail?.contextLost,
+          },
+        }
+      );
+    }
+
+    // ---- (3) 还原注入后同 canvas 正常 create/render/dispose×2，资源回到宿主基线 ----
+    const recovery = await H.call(
+      "faultRecover",
+      { id: entries[0].id, canvasKey, width, height, t: 0.8 },
+      { timeoutMs: 120000 }
+    );
+    {
+      const problems = [];
+      if (!recovery?.ok) problems.push(`恢复执行失败：${errText(recovery)}`);
+      if (!recovery?.create?.ok) problems.push(`同 canvas 重建失败：${errText(recovery?.create?.error)}`);
+      if (recovery?.render?.ret !== true) problems.push(`render()=${recovery?.render?.ret}（期望 true）`);
+      if (!recovery?.render?.frame?.ok) problems.push("readPixels 不可用");
+      else if (recovery.render.frame.fullyTransparent) problems.push("恢复后帧全透明（期望非空帧）");
+      if (!recovery?.dispose?.first?.ok) problems.push(`首次 dispose 抛错：${errText(recovery?.dispose?.first?.error)}`);
+      if (!recovery?.dispose?.second?.ok) problems.push(`重复 dispose 抛错：${errText(recovery?.dispose?.second?.error)}`);
+      if (recovery?.dispose?.renderAfter?.threw) problems.push(`dispose 后 render 抛错：${errText(recovery?.dispose?.renderAfter?.error)}`);
+      else if (recovery?.dispose?.renderAfter?.ret !== false) problems.push(`dispose 后 render()=${recovery?.dispose?.renderAfter?.ret}（期望 false）`);
+      problems.push(...resourceDeltaProblems(recovery?.delta));
+      if (!recovery?.hostIntact) problems.push("宿主资源被误删或 framebuffer 失效");
+      if (recovery?.contextLost) problems.push("上下文被销毁/丢失");
+      addResult(
+        "初始化失败",
+        "fault.recover",
+        "注入还原后同一 canvas 正常 create/render/dispose×2，live 资源回到宿主基线且宿主对象未受影响",
+        problems.length ? "FAIL" : "PASS",
+        {
+          expected: "create 成功；render(t)=true 且帧非透明；dispose 幂等；dispose 后 render=false；live 资源差值 0；宿主资源保留；上下文未丢失",
+          actual: problems.length
+            ? problems.join("; ")
+            : `create ok；render=true hash=${recovery?.render?.hash ?? "?"}；alpha>0 比例=${round(recovery?.render?.frame?.alphaGt0Ratio, 3)}；dispose×2 ok；恢复后 ${glCountsText(recovery.after)}；${glDeltaText(recovery.delta)}`,
+          detail: {
+            create: recovery?.create,
+            status: recovery?.status,
+            render: recovery?.render,
+            dispose: recovery?.dispose,
+            baseline: recovery?.baseline,
+            after: recovery?.after,
+            delta: recovery?.delta,
+            host: recovery?.host,
+            contextLost: recovery?.contextLost,
+          },
+        }
+      );
+    }
+  } finally {
+    try {
+      await H.call("faultRelease", { canvasKey });
+    } catch {
+      /* ignore cleanup failure; the next run recreates the canvas */
+    }
+    try {
+      await H.call("restoreResourceTracker");
+    } catch {
+      /* ignore */
+    }
+    windowRef.end = Date.now();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // screenshots (harness page) + raw pixels for cross-renderer comparison
 // ---------------------------------------------------------------------------------------------
 async function captureCriticalFrames(H, { prefix, includeResults = false } = {}) {
@@ -2177,6 +2379,17 @@ async function main() {
     } catch (e) {
       addResult("内部", "internal.degradation", "降级测试执行异常", "FAIL", {
         expected: "降级测试正常执行",
+        actual: String(e?.message ?? e).slice(0, 500),
+        detail: { stack: String(e?.stack ?? "").split("\n").slice(0, 8) },
+      });
+    }
+
+    // ---- init-failure rollback / GPU resource accounting ----
+    try {
+      await suiteInitFailure(H, catalogInfo.entries);
+    } catch (e) {
+      addResult("内部", "internal.initFailure", "初始化失败回滚测试执行异常", "FAIL", {
+        expected: "故障注入 / 资源计数测试正常执行",
         actual: String(e?.message ?? e).slice(0, 500),
         detail: { stack: String(e?.stack ?? "").split("\n").slice(0, 8) },
       });
