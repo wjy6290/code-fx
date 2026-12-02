@@ -1071,8 +1071,9 @@ async function main() {
   const projectJson = JSON.stringify(project, null, 2) + "\n";
   let changed = false;
   if (CHECK_ONLY) {
-    if (!exists(ASSETS_FILE) || readFileSync(ASSETS_FILE, "utf8") !== assetsJson) { changed = true; fail("pixelfx-assets.json on disk differs from regenerated data (run without --check to update)"); }
-    if (!exists(PROJECT_FILE) || readFileSync(PROJECT_FILE, "utf8") !== projectJson) { changed = true; fail("pixelfx-project.json on disk differs from regenerated data (run without --check to update)"); }
+    const norm = (s) => s.replace(/\r\n/g, "\n"); // tolerate a Windows checkout materialising CRLF
+    if (!exists(ASSETS_FILE) || norm(readFileSync(ASSETS_FILE, "utf8")) !== assetsJson) { changed = true; fail("pixelfx-assets.json on disk differs from regenerated data (run without --check to update)"); }
+    if (!exists(PROJECT_FILE) || norm(readFileSync(PROJECT_FILE, "utf8")) !== projectJson) { changed = true; fail("pixelfx-project.json on disk differs from regenerated data (run without --check to update)"); }
   } else {
     writeFileSync(ASSETS_FILE, assetsJson);
     writeFileSync(PROJECT_FILE, projectJson);

@@ -543,8 +543,9 @@ report();
 if (CHECK) {
   for (const [name, value] of Object.entries(outputs)) {
     const file = join(DATA, name);
+    const normalized = (s) => s.replace(/\r\n/g, "\n"); // a Windows checkout may materialise CRLF; content is what matters
     if (!existsSync(file)) fail(`--check: ${name} does not exist (run without --check first)`);
-    else if (readFileSync(file, "utf8") !== JSON.stringify(value, null, 2) + "\n") fail(`--check: ${name} is stale (re-run build-data.mjs)`);
+    else if (normalized(readFileSync(file, "utf8")) !== normalized(JSON.stringify(value, null, 2) + "\n")) fail(`--check: ${name} is stale (re-run build-data.mjs)`);
   }
   if (problems.length) {
     console.error(`\nFAIL ${problems.length} problem(s)`);

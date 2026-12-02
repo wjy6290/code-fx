@@ -44,7 +44,8 @@ node work/composition/scan/build-data.mjs --check  # 只校验：唯一 ID、必
 ```
 
 `--check` 还会核对：Pixelfx 244 / Jeff 31 / Pixel VFX Codex 138 的基线、子件 ID 可解析、`pixelfx` 本地 checkout 里
-`sourcePath` 与 evidence 行号真实存在。退出码 0 = 通过。
+`sourcePath` 与 evidence 行号真实存在。退出码 0 = 通过。比较对 CRLF/LF 不敏感（Windows 上 `core.autocrlf=true`
+的 checkout 不会误报）。
 
 数据契约与参考清单交接的对接点在 `data/catalog-handoff.json`：它是盘点会话 `catalog/references.json`（检查点
 `codex/fx-reference-intake@3bdc81c`）的派生小快照（47 项目 / 1041 条 effect 的 id、sourcePath、status、commit、
