@@ -188,7 +188,21 @@ const isDirty = (dir) => {
   return r.status === 0 && r.stdout.trim().length > 0;
 };
 
-/** Check out an exact commit in an existing checkout without losing local changes. */
+/**
+ * Check out an exact commit in an existing checkout without losing local changes.
+ *
+ * Safety model:
+ * - HEAD already at the pinned SHA: leave the whole checkout (including ignored files) untouched.
+ * - Before any switch, list the paths the target commit changes and the paths the user has touched
+ *   (staged, unstaged, untracked and ignored). Refuse when any pair is the same path, an ancestor
+ *   path (file vs directory) or a Windows/macOS case-insensitive collision; Git's own refusal to
+ *   overwrite ignored files is kept as a second line of defence via --no-overwrite-ignore.
+ * - The actual switch and every rollback use `git checkout --detach --no-overwrite-ignore`, so
+ *   ignored files are never silently overwritten even when a pre-check is too weak.
+ * - Before/after we compare git status, staged/unstaged diff bytes, untracked/ignored file hashes.
+ *   A failed run reports the current HEAD, whether the user's bytes were verified as preserved, and
+ *   that no stash/commit recovery record was created.
+ */
 function pinExisting(dir, sha, repoUrl) {
   const head = headSha(dir);
   if (head === sha) {
@@ -196,10 +210,19 @@ function pinExisting(dir, sha, repoUrl) {
     return true;
   }
   const state = describeLocalState(dir);
+  if (!state.ok) {
+    console.error(`[refs] refusing to switch ${dir} from ${head} to ${sha}: cannot inspect local changes (${state.reason})`);
+    console.error(`[refs]   checkout is still at ${head}; nothing was modified; recovery record created: none`);
+    return false;
+  }
   const failSwitch = (reason, extra = "") => {
     const current = headSha(dir);
+    const now = snapshotLocalState(dir);
+    const preserved = now.ok && current === head && equalSnapshots(state.snapshot, now);
     console.error(`[refs] refusing to switch ${dir} from ${head} to ${sha}: ${reason}`);
-    console.error(`[refs]   checkout is now at ${current ?? "unknown"}; user changes preserved: ${state.summary}`);
+    console.error(`[refs]   checkout is now at ${current ?? "unknown"}`);
+    console.error(`[refs]   user changes verified preserved: ${preserved ? "yes" : "no"}`);
+    console.error(`[refs]   user paths: ${state.summary}`);
     console.error(`[refs]   recovery record created by this run: none (no stash/commit was made)`);
     if (extra) console.error(`[refs]   ${extra}`);
     console.error(`[refs]   reproduce the pinned version in an empty directory:`);
@@ -216,76 +239,106 @@ function pinExisting(dir, sha, repoUrl) {
   }
 
   const diff = gitIn(dir, ["diff", "--name-only", "-z", head, sha]);
-  if (diff.status !== 0) return failSwitch("cannot diff the current commit against the target commit");
+  if (diff.status !== 0) return failSwitch("cannot list the paths changed by the target commit");
   const targetChanged = splitZ(diff.stdout);
-  const userPaths = describeLocalState(dir).paths;
-  const overlap = userPaths.filter((p) => targetChanged.includes(p));
-  if (overlap.length) {
+  const conflicts = pathConflicts(state.paths, targetChanged);
+  if (conflicts.length) {
     return failSwitch(
-      `local changes overlap ${overlap.length} path(s) changed by the target`,
-      `overlapping path(s): ${overlap.slice(0, 12).join(", ")}${overlap.length > 12 ? " …" : ""}`,
+      `local changes conflict with ${conflicts.length} path(s) changed by the target`,
+      `conflicts: ${conflicts.slice(0, 8).map((c) => `${c.kind}: ${c.user} <-> ${c.target}`).join("; ")}${conflicts.length > 8 ? " …" : ""}`,
     );
   }
+  if (!state.snapshot.ok) return failSwitch(`cannot snapshot local changes (${state.snapshot.reason})`);
 
-  const before = snapshotLocalState(dir);
-  const c = gitIn(dir, ["checkout", "--detach", "-q", sha]);
+  const before = state.snapshot;
+  const c = gitIn(dir, ["checkout", "--detach", "--no-overwrite-ignore", "-q", sha]);
   if (c.status !== 0) {
-    const now = headSha(dir);
-    const restored = now === head && equalSnapshots(before, snapshotLocalState(dir));
+    const current = headSha(dir);
+    let rollbackNote = "";
+    if (current !== head) {
+      const rb = gitIn(dir, ["checkout", "--detach", "--no-overwrite-ignore", "-q", head]);
+      rollbackNote = rb.status === 0 ? " rolled back to the original commit." : " WARNING: rollback failed.";
+    }
+    const now = snapshotLocalState(dir);
+    const restored = now.ok && headSha(dir) === head && equalSnapshots(before, now);
     return failSwitch(
-      `git checkout failed (${(c.stderr || "").trim()})`,
-      restored ? "HEAD and all user changes are unchanged." : "WARNING: HEAD/user state changed; inspect with `git status` / `git diff`.",
+      `git checkout failed (${(c.stderr || "").trim()})${rollbackNote}`,
+      restored ? "HEAD and all user bytes verified unchanged." : "WARNING: could not verify the original state; inspect `git status` / `git diff`.",
     );
   }
   const got = headSha(dir);
-  if (got !== sha) {
-    const rollback = gitIn(dir, ["checkout", "--detach", "-q", head]);
-    return failSwitch(`checkout ended at ${got}, expected ${sha}` + (rollback.status === 0 ? " (rolled back)" : " (rollback failed)"));
-  }
-  if (!equalSnapshots(before, snapshotLocalState(dir))) {
-    const rollback = gitIn(dir, ["checkout", "--detach", "-q", head]);
-    const restored = rollback.status === 0 && equalSnapshots(before, snapshotLocalState(dir));
+  const after = snapshotLocalState(dir);
+  if (got !== sha || !after.ok || !equalSnapshots(before, after)) {
+    const rb = gitIn(dir, ["checkout", "--detach", "--no-overwrite-ignore", "-q", head]);
+    const rolled = snapshotLocalState(dir);
+    const restored = rb.status === 0 && headSha(dir) === head && rolled.ok && equalSnapshots(before, rolled);
     return failSwitch(
-      "user state changed unexpectedly during checkout",
-      restored ? "rolled back to the original commit with changes restored." : "WARNING: run `git status` / `git diff` and inspect the recovery output above.",
+      got !== sha ? `checkout ended at ${got}, expected ${sha}` : "user state changed unexpectedly during checkout",
+      restored ? "rolled back to the original commit; staged/unstaged/untracked/ignored bytes verified unchanged." : "WARNING: run `git status` / `git diff` and inspect the recovery output above.",
     );
   }
-  console.log(`[refs] pinned ${dir} @ ${sha} (staged/unstaged/untracked changes preserved)`);
+  console.log(`[refs] pinned ${dir} @ ${sha} (staged/unstaged/untracked/ignored changes preserved)`);
   return true;
 }
 
-/** git status entries + sha256 of every local changed/untracked file, for before/after comparison. */
-function snapshotLocalState(dir) {
+/** A user path and a target-changed path conflict when equal or one is an ancestor of the other. */
+function pathConflicts(userPaths, targetPaths) {
+  const fold = (s) => s.toLowerCase();
+  const out = [];
+  for (const user of userPaths) {
+    for (const target of targetPaths) {
+      const u = fold(user), t = fold(target);
+      if (u === t) out.push({ user, target, kind: user === target ? "same path" : "case-insensitive same path" });
+      else if (t.startsWith(u + "/")) out.push({ user, target, kind: "local path is an ancestor directory of target path" });
+      else if (u.startsWith(t + "/")) out.push({ user, target, kind: "target path is an ancestor directory of local path" });
+    }
+  }
+  return out;
+}
+
+/** git status entries + sha256 of every local changed/untracked/ignored file, for before/after comparison. */
+function snapshotLocalState(dir, info = localPathInfo(dir)) {
+  if (!info.ok) return { ok: false, reason: info.reason };
   const status = gitIn(dir, ["status", "--porcelain=v1"]);
   const staged = gitIn(dir, ["diff", "--cached", "--binary"]);
   const unstaged = gitIn(dir, ["diff", "--binary"]);
+  if (status.status !== 0 || staged.status !== 0 || unstaged.status !== 0) return { ok: false, reason: "git status/diff failed" };
   const files = {};
-  for (const p of describeLocalState(dir).paths) {
+  for (const p of info.paths) {
     try {
       const abs = join(dir, p);
       files[p] = existsSync(abs) ? createHash("sha256").update(readFileSync(abs)).digest("hex") : null;
     } catch { files[p] = "unreadable"; }
   }
+  return { ok: true, status: status.stdout, staged: staged.stdout, unstaged: unstaged.stdout, files };
+}
+const equalSnapshots = (a, b) => !!a && !!b && a.ok === b.ok && a.status === b.status && a.staged === b.staged && a.unstaged === b.unstaged && JSON.stringify(a.files) === JSON.stringify(b.files);
+
+/** Paths touched by the user (staged, unstaged, untracked incl. ignored). */
+function localPathInfo(dir) {
+  const split = (r) => (r.status === 0 ? r.stdout.split("\0").filter(Boolean) : null);
+  const unstaged = split(gitIn(dir, ["diff", "--name-only", "-z"]));
+  const staged = split(gitIn(dir, ["diff", "--cached", "--name-only", "-z"]));
+  const untracked = split(gitIn(dir, ["ls-files", "--others", "--exclude-standard", "-z"]));
+  const ignored = split(gitIn(dir, ["ls-files", "--others", "--ignored", "--exclude-standard", "-z"]));
+  if (!unstaged || !staged || !untracked || !ignored) return { ok: false, reason: "cannot list local paths" };
+  const paths = [...new Set([...unstaged, ...staged, ...untracked, ...ignored])].sort();
   return {
-    status: status.status === 0 ? status.stdout : null,
-    staged: staged.status === 0 ? staged.stdout : null,
-    unstaged: unstaged.status === 0 ? unstaged.stdout : null,
-    files,
+    ok: true,
+    paths,
+    summary: paths.length
+      ? `${paths.length} path(s): staged=${staged.length}, unstaged=${unstaged.length}, untracked=${untracked.length}, ignored=${ignored.length}`
+      : "none (clean)",
   };
 }
-const equalSnapshots = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Paths touched by the user (staged, unstaged, untracked incl. ignored) + a one-line summary. */
+/** Paths + a snapshot of their bytes. */
 function describeLocalState(dir) {
-  const splitZ = (r) => (r.status === 0 ? r.stdout.split("\0").filter(Boolean) : []);
-  const unstaged = splitZ(gitIn(dir, ["diff", "--name-only", "-z"]));
-  const staged = splitZ(gitIn(dir, ["diff", "--cached", "--name-only", "-z"]));
-  const untracked = splitZ(gitIn(dir, ["ls-files", "--others", "-z"]));
-  const paths = [...new Set([...unstaged, ...staged, ...untracked])].sort();
-  const summary = paths.length
-    ? `${paths.length} path(s): staged=${staged.length}, unstaged=${unstaged.length}, untracked=${untracked.length}`
-    : "none (clean)";
-  return { paths, summary };
+  const info = localPathInfo(dir);
+  if (!info.ok) return { ok: false, reason: info.reason, paths: [], summary: "unknown", snapshot: { ok: false, reason: info.reason } };
+  const state = { ok: true, paths: info.paths, summary: info.summary };
+  state.snapshot = snapshotLocalState(dir, info);
+  return state;
 }
 const splitZ = (s) => (s ? s.split("\0").filter(Boolean) : []);
 
