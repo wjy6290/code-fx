@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>code-fx · Canvas2D 卡通特效预览 · 雷击 / 火球投掷</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #05060b; color: #c9cfe2; font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; }
+  body { padding: 14px 20px 26px; }
+  h1 { margin: 0; font-size: 19px; letter-spacing: .02em; color: #eef2ff; font-weight: 650; }
+  h1 span { color: #ffb860; font-weight: 500; }
+  h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #8f9ab8; letter-spacing: .08em; text-transform: uppercase; }
+  h2 small { color: #566079; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  #sub { margin: 3px 0 10px; font-size: 12px; color: #6e7894; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; }
+
+  .bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 8px 10px; margin-bottom: 12px;
+         background: #0b0e17; border: 1px solid #1d2333; border-radius: 8px; font-size: 12px; }
+  .bar .lbl { color: #65708c; margin-right: 2px; }
+  .bar .sep { width: 1px; height: 20px; background: #1d2333; margin: 0 5px; }
+  button, select, input[type=number] { font: inherit; font-size: 12px; color: #c9d2ea; background: #141a28; border: 1px solid #283149;
+         border-radius: 6px; padding: 5px 9px; cursor: pointer; transition: background .12s, border-color .12s, color .12s; }
+  button:hover { background: #1c2436; border-color: #3a476a; }
+  button.on { background: #2a2113; border-color: #8a6420; color: #ffcf8a; }
+  button:active { transform: translateY(1px); }
+  input[type=number] { width: 108px; cursor: text; }
+  #t { width: 210px; accent-color: #ff9a3c; }
+  #seedv, #tv { min-width: 74px; color: #9fc2ff; font-size: 12px; }
+  #health { margin-left: auto; font-size: 12px; color: #74e2a0; }
+  #health.bad { color: #ff7a7a; }
+
+  main { display: grid; grid-template-columns: minmax(0, 960px) 340px; gap: 16px; align-items: start; }
+  @media (max-width: 1340px) { main { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(3, 1fr); } }
+  .heroWrap { position: relative; border: 1px solid #202942; background: #07080d; width: 100%; max-width: 960px; }
+  .heroWrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  #bg { position: absolute; inset: 0; }
+  #fx { position: relative; }
+  .badge { position: absolute; top: 10px; right: 12px; font: 11px Consolas, monospace; color: #9fb4e0;
+           background: #05070dcc; border: 1px solid #243052; border-radius: 5px; padding: 3px 7px; pointer-events: none; }
+  .meta { margin-top: 8px; font: 11.5px/1.6 Consolas, monospace; color: #7d89a8; }
+  .meta b { color: #a9c8ff; font-weight: 600; }
+
+  .side { display: grid; gap: 10px; }
+  .card { background: #0b0e17; border: 1px solid #1d2333; border-radius: 8px; padding: 10px 12px; }
+  .card .big { font: 700 20px/1.15 Consolas, monospace; color: #ffd08a; }
+  .card .k { color: #65708c; font-size: 11px; }
+  .card .row { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; padding: 2px 0; }
+  .card .row b { font: 600 12px Consolas, monospace; color: #a9c8ff; }
+  .card .note { margin-top: 6px; font-size: 10.5px; line-height: 1.5; color: #566079; }
+  #checks div { font-size: 12px; padding: 3px 0; border-bottom: 1px dashed #171d2b; }
+  #checks div:last-child { border-bottom: 0; }
+  #checks .grp { margin-top: 6px; color: #8f9ab8; font-weight: 600; border-bottom: 0; }
+  .pass { color: #74e2a0; } .fail { color: #ff7a7a; }
+  #errors { font: 11px/1.5 Consolas, monospace; color: #ff9a9a; max-height: 96px; overflow: auto; white-space: pre-wrap; }
+  #errTag { font: 600 12px Consolas, monospace; padding: 1px 6px; border-radius: 4px; background: #10301c; color: #74e2a0; }
+  #errTag.bad { background: #3a1216; color: #ff8f8f; }
+  .toggles { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #8f9ab8; }
+  .toggles label { display: flex; gap: 4px; align-items: center; cursor: pointer; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Canvas2D 卡通特效 <span>· Lightning Strike 雷击 / Fireball Throw 火球投掷</span></h1>
+    <p id="sub">复用 <code>renderer.js</code> 与 <code>Ember Slash</code> 契约的一次性卡通特效 · 独立预览支持播放/暂停/重播/定位 · 自检 / 帧耗时 / JS 错误全部上屏</p>
+  </header>
+
+  <div class="bar">
+    <span class="lbl">特效</span>
+    <select id="fxSelect"></select>
+    <span class="sep"></span>
+    <span class="lbl">配色</span>
+    <select id="paletteSelect"></select>
+    <span class="sep"></span>
+    <span class="lbl">seed</span>
+    <input id="seed" type="number" step="1" value="20261203">
+    <button id="reroll">换 seed</button>
+    <span class="sep"></span>
+    <button id="play">暂停</button>
+    <button id="replay">重播</button>
+    <input id="t" type="range" min="0" max="3" step="0.005" value="0">
+    <code id="tv">t = 0.000s</code>
+    <span class="sep"></span>
+    <span class="toggles">
+      <label><input id="bgOn" type="checkbox" checked> 背景</label>
+      <label><input id="anchorsOn" type="checkbox"> 锚点</label>
+      <label><input id="loopOn" type="checkbox"> 循环</label>
+    </span>
+    <span id="health">…</span>
+  </div>
+
+  <main>
+    <section>
+      <div class="heroWrap">
+        <canvas id="bg" width="960" height="540"></canvas>
+        <canvas id="fx" width="960" height="540"></canvas>
+        <div class="badge" id="badge">canvas 960×540 · dpr 1</div>
+      </div>
+      <div class="meta" id="meta">…</div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2>性能 · <span id="perfTitle">draw</span> <small>960×540</small></h2>
+        <div class="row"><span class="k">单帧 draw（rAF 采样）</span><b id="pAvg">…</b></div>
+        <div class="row"><span class="k">p90 / max</span><b id="pP90">…</b></div>
+        <div class="row"><span class="k">紧循环 bench ×150</span><b id="pBench">…</b></div>
+        <div class="row"><span class="k">bench 关 shadowBlur</span><b id="pBenchNo">…</b></div>
+        <div class="row"><span class="k">rAF fps</span><b id="pFps">…</b></div>
+        <div class="row"><span class="k">60fps 预算占用</span><b id="pBudget">…</b></div>
+        <div class="row"><span class="k">采样帧数</span><b id="pN">…</b></div>
+        <div class="note">bench 为同页紧循环（每帧 clear）；跨机器应比 draw ms，不比 fps。headless 不锁帧，rAF 仅供参考。</div>
+      </div>
+      <div class="card">
+        <h2>自检 · 确定性与契约 <small>页面内跑</small></h2>
+        <div id="checks">…</div>
+        <div style="margin-top:8px"><button id="runChecks">重跑自检</button> <button id="runBench">重跑 bench</button></div>
+      </div>
+      <div class="card">
+        <h2>JS 错误 <span id="errTag">0</span></h2>
+        <div id="errors">（无）</div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module">
+    import { create as createRenderer, PALETTES, clamp } from "./renderer.js";
+    import { entries as catalogEntries } from "./catalog.js";
+    import * as ember from "./effects/ember-slash.js";
+    import * as lightning from "./effects/lightning-strike.js";
+
+    // ============================================================================================
+    // 错误采集
+    // ============================================================================================
+    const errors = [];
+    const recordError = (msg) => {
+      errors.push(String(msg));
+      const tag = document.getElementById("errTag");
+      tag.textContent = String(errors.length);
+      tag.classList.add("bad");
+      document.getElementById("errors").textContent = errors.join("\n");
+      const h = document.getElementById("health");
+      h.textContent = "● JS 错误 " + errors.length + " · 见右侧";
+      h.classList.add("bad");
+    };
+    window.addEventListener("error", (e) => recordError(e.message + " @ " + (e.filename || "").split("/").pop() + ":" + e.lineno));
+    window.addEventListener("unhandledrejection", (e) => recordError("unhandledrejection: " + (e.reason?.message || e.reason)));
+
+    // ============================================================================================
+    // 特效注册表：catalog 的两条画廊条目 + 现有 Ember Slash（证明旧入口仍可用）
+    // ============================================================================================
+    const VOLT = { main: lightning.meta.options.palette, accent: lightning.meta.options.accent, bg: ["#08081c", "#03030a", "#2a3a8c"] };
+    function palettePack(name) {
+      if (name === "volt") return VOLT;
+      return PALETTES[name] ?? PALETTES.ember;
+    }
+    /** Ember Slash 的预览适配器：和 catalog.js 的 attach() 行为对齐（跟随宿主 canvas 尺寸）。 */
+    function makeEmberEntry() {
+      const m = ember.meta;
+      const entry = {
+        id: "canvas2d:ember-slash", name: m.name, category: "moves", duration: m.duration, loop: false,
+        size: [...m.size], origin: [...m.origin], tags: [...m.tags], referenceEffectId: null,
+        marks: { ...m.marks }, anchors: {}, defaultSeed: m.options.seed,
+        palettes: ["ember", "frost", "toxic", "volt"],
+        create({ canvas, seed, palette, shadow = true } = {}) {
+          if (canvas.width === 300 && canvas.height === 150) { canvas.width = m.size[0]; canvas.height = m.size[1]; }
+          const r = createRenderer({ canvas, width: canvas.width, height: canvas.height, dpr: 1, alpha: true, shadow });
+          canvas.style.width = ""; canvas.style.height = "";
+          const pack = palettePack(palette ?? "ember");
+          const fx = ember.create({ palette: pack.main, accent: pack.accent, seed: seed ?? m.options.seed });
+          let disposed = false;
+          let w = canvas.width, h = canvas.height;
+          return {
+            duration: m.duration,
+            render(t) {
+              if (disposed) return;
+              if (canvas.width !== w || canvas.height !== h) { w = canvas.width; h = canvas.height; r.resize(w || m.size[0], h || m.size[1], 1); canvas.style.width = ""; canvas.style.height = ""; }
+              r.clear(null);
+              fx.draw(r, t);
+            },
+            dispose() { if (!disposed) { disposed = true; r.clear(null); } },
+          };
+        },
+      };
+      return entry;
+    }
+    const registry = [...catalogEntries, makeEmberEntry()];
+    const byId = new Map(registry.map((e) => [e.id, e]));
+
+    // ============================================================================================
+    // 关键帧（自检 + 证据截图用；时间为设计时轴秒数）
+    // ============================================================================================
+    const KEYFRAMES = {
+      "canvas2d:lightning-strike": [
+        { name: "omen", t: 0.4, desc: "法印预兆：地面目标法印点亮" },
+        { name: "leader", t: 0.66, desc: "顶部先导闪电向落点落下" },
+        { name: "main", t: 0.78, desc: "主闪击：落点白闪 + 地纹电弧" },
+        { name: "reflash", t: 1.06, desc: "第一次复闪" },
+        { name: "decay", t: 1.9, desc: "地纹/焦痕冷却衰减" },
+        { name: "end", t: 3.0, desc: "到达时长：透明空帧" },
+      ],
+      "canvas2d:fireball-throw": [
+        { name: "charge", t: 0.55, desc: "手部蓄力：火星/光球/收缩环" },
+        { name: "throw", t: 0.98, desc: "发射瞬间：手部爆发 + 弹道起步" },
+        { name: "flight", t: 1.2, desc: "飞行中段：火球 + 火焰尾迹" },
+        { name: "hit", t: 1.43, desc: "命中爆发：白闪/冲击环/火星" },
+        { name: "decay", t: 2.2, desc: "烟/残焰/余烬衰减" },
+        { name: "end", t: 3.8, desc: "到达时长：透明空帧" },
+      ],
+      "canvas2d:ember-slash": [
+        { name: "charge", t: 0.26, desc: "蓄势" },
+        { name: "impact", t: 0.56, desc: "命中" },
+        { name: "end", t: 1.45, desc: "到达时长：透明空帧" },
+      ],
+    };
+    /** 期望的锚点（设计画布坐标）：用于「阶段内容是否落在该在的位置」的自动检查。 */
+    const EXPECT = {
+      "canvas2d:lightning-strike": { omenAnchor: [480, 430], mainAnchor: [480, 430], tol: 120 },
+      "canvas2d:fireball-throw": { chargeAnchor: [252, 330], hitAnchor: [720, 352], tol: 130 },
+    };
+
+    // ============================================================================================
+    // 状态
+    // ============================================================================================
+    const q = new URLSearchParams(location.search);
+    const state = {
+      fxId: q.get("fx") && byId.has(q.get("fx")) ? q.get("fx") : catalogEntries[0].id,
+      palette: q.get("palette") || null,
+      seed: Number(q.get("seed") || 0) || null,
+      t: Number(q.get("t") || 0),
+      playing: q.get("play") !== "0" && !q.has("t"),
+      loop: q.get("loop") === "1",
+      bg: q.get("bg") !== "0",
+      anchors: q.get("anchors") === "1",
+      w: Number(q.get("w") || 960),
+      h: Number(q.get("h") || 540),
+    };
+    const fxCanvas = document.getElementById("fx");
+    const bgCanvas = document.getElementById("bg");
+    const bgCtx = bgCanvas.getContext("2d");
+    fxCanvas.width = state.w;
+    fxCanvas.height = state.h;
+    bgCanvas.width = state.w;
+    bgCanvas.height = state.h;
+
+    const current = () => byId.get(state.fxId);
+    const curDuration = () => current().duration;
+    const defaultPalette = (entry) => entry.id === "canvas2d:lightning-strike" ? "volt" : "ember";
+
+    // ============================================================================================
+    // 实例生命周期
+    // ============================================================================================
+    let inst = null;
+    function disposeInstance() {
+      if (!inst) return;
+      try { inst.dispose(); } catch (e) { recordError("dispose: " + (e?.message || e)); }
+      inst = null;
+    }
+    function createInstance() {
+      disposeInstance();
+      const entry = current();
+      try {
+        inst = entry.create({
+          canvas: fxCanvas,
+          seed: state.seed ?? entry.defaultSeed,
+          palette: state.palette ?? defaultPalette(entry),
+        });
+      } catch (e) {
+        recordError("create(" + entry.id + "): " + (e?.message || e));
+        inst = null;
+      }
+    }
+    function renderNow() {
+      drawBackdrop();
+      if (!inst) return;
+      const t0 = performance.now();
+      inst.render(state.t);
+      pushSample(perf.draw, performance.now() - t0);
+    }
+
+    // ============================================================================================
+    // 背景（不属于特效；只为看清剪影与地面锚点）
+    // ============================================================================================
+    function paintBackdrop(ctx, w, h, entryId) {
+      const s = Math.min(w / 960, h / 540);
+      const pack = palettePack(state.palette ?? defaultPalette(byId.get(entryId)));
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const g = ctx.createLinearGradient(0, 0, w * 0.35, h);
+      g.addColorStop(0, pack.bg[0]);
+      g.addColorStop(0.55, pack.bg[1]);
+      g.addColorStop(1, "#030409");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(s, s);
+      // 地面：落点/目标都在 y=160（设计空间），画一条可读的地平线和一点透视光
+      const horizon = 160;
+      const floor = ctx.createLinearGradient(0, horizon, 0, 320);
+      floor.addColorStop(0, "rgba(80,110,180,0.10)");
+      floor.addColorStop(1, "rgba(10,14,26,0.0)");
+      ctx.fillStyle = floor;
+      ctx.fillRect(-600, horizon, 1200, 260);
+      ctx.strokeStyle = "rgba(140,180,255,0.18)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-620, horizon);
+      ctx.lineTo(620, horizon);
+      ctx.stroke();
+      for (let i = -6; i <= 6; i++) {
+        ctx.strokeStyle = "rgba(120,160,230,0.07)";
+        ctx.beginPath();
+        ctx.moveTo(i * 90, horizon);
+        ctx.lineTo(i * 210, 360);
+        ctx.stroke();
+      }
+      // 氛围光：落在动作发生的位置
+      const focus = entryId === "canvas2d:fireball-throw" ? { x: 240, y: 82 } : { x: 0, y: 160 };
+      const haze = ctx.createRadialGradient(focus.x, focus.y, 8, focus.x, focus.y, 420);
+      haze.addColorStop(0, "rgba(120,170,255,0.10)");
+      haze.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(-620, -340, 1240, 700);
+      ctx.restore();
+      if (state.anchors) paintAnchors(ctx, w, h, byId.get(entryId));
+    }
+    function paintAnchors(ctx, w, h, entry) {
+      const s = Math.min(w / 960, h / 540);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(s, s);
+      const list = Object.entries(entry.anchors || {}).filter(([, v]) => Array.isArray(v));
+      for (const [name, [x, y]] of list) {
+        const lx = x - 480, ly = y - 270;
+        ctx.strokeStyle = "rgba(255,207,138,0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(lx - 12, ly); ctx.lineTo(lx + 12, ly);
+        ctx.moveTo(lx, ly - 12); ctx.lineTo(lx, ly + 12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(lx, ly, 5, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,207,138,0.55)";
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,220,170,0.95)";
+        ctx.font = "12px Consolas, monospace";
+        ctx.fillText(name, lx + 15, ly - 8);
+      }
+      ctx.restore();
+    }
+    function drawBackdrop() {
+      bgCanvas.style.display = state.bg ? "block" : "none";
+      if (!state.bg) return;
+      paintBackdrop(bgCtx, bgCanvas.width, bgCanvas.height, state.fxId);
+    }
+
+    // ============================================================================================
+    // 帧统计 / 性能
+    // ============================================================================================
+    const perf = { draw: [], fps: [], last: 0, frames: 0, lastTs: 0 };
+    const bench = { shadow: 0, noShadow: 0, shadowP90: 0, noShadowP90: 0 };
+    function pushSample(arr, ms, cap = 120) { arr.push(ms); if (arr.length > cap) arr.shift(); }
+    function summarize(arr) {
+      if (!arr.length) return { avg: 0, p90: 0, max: 0, n: 0 };
+      const s = [...arr].sort((x, y) => x - y);
+      return { avg: arr.reduce((a, b) => a + b, 0) / arr.length, p90: s[Math.floor(s.length * 0.9)], max: s[s.length - 1], n: arr.length };
+    }
+    function benchEntry(entry, { shadow = true, frames = 150, w = 960, h = 540 } = {}) {
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const adapter = entry.create({ canvas: cv, seed: state.seed ?? entry.defaultSeed, palette: state.palette ?? defaultPalette(entry), shadow });
+      const dur = entry.duration || adapter.duration;
+      const samples = [];
+      for (let i = 0; i < 20; i++) adapter.render((i / 20) * dur); // 预热
+      let t0 = performance.now();
+      for (let i = 0; i < frames; i++) {
+        const f0 = performance.now();
+        adapter.render(((i + 0.5) / frames) * dur);
+        samples.push(performance.now() - f0);
+      }
+      const total = performance.now() - t0;
+      adapter.dispose();
+      const s = summarize(samples);
+      return { avg: total / frames, sampleAvg: s.avg, p90: s.p90, max: s.max, frames };
+    }
+    /** 固定某一时点的紧循环耗时（找「哪个阶段慢」用）。 */
+    function benchAt(entry, t, { shadow = true, frames = 120, w = 960, h = 540 } = {}) {
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const adapter = entry.create({ canvas: cv, seed: state.seed ?? entry.defaultSeed, palette: state.palette ?? defaultPalette(entry), shadow });
+      for (let i = 0; i < 10; i++) adapter.render(t); // 预热
+      const samples = [];
+      const t0 = performance.now();
+      for (let i = 0; i < frames; i++) {
+        const f0 = performance.now();
+        adapter.render(t);
+        samples.push(performance.now() - f0);
+      }
+      const total = performance.now() - t0;
+      adapter.dispose();
+      const s = summarize(samples);
+      return { t, avg: total / frames, sampleAvg: s.avg, p90: s.p90, max: s.max, frames, shadow };
+    }
+    function runBench() {
+      const entry = current();
+      const on = benchEntry(entry, { shadow: true });
+      const off = benchEntry(entry, { shadow: false });
+      bench.shadow = on.avg;
+      bench.shadowP90 = on.p90;
+      bench.noShadow = off.avg;
+      bench.noShadowP90 = off.p90;
+      document.getElementById("pBench").textContent = on.avg.toFixed(3) + " ms";
+      document.getElementById("pBenchNo").textContent = off.avg.toFixed(3) + " ms";
+    }
+    let steadyFps = 0;
+    function measureSteadyFps() {
+      const once = () => new Promise((res) => {
+        const gaps = []; let last = 0, n = 0;
+        const step = (ts) => { if (last) gaps.push(ts - last); last = ts; if (++n < 60) requestAnimationFrame(step); else res(1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length)); };
+        requestAnimationFrame(step);
+      });
+      (async () => { const r = [await once(), await once(), await once()]; r.sort((a, b) => a - b); steadyFps = r[1]; })();
+    }
+
+    // ============================================================================================
+    // 像素指标：确定性/锚点/空帧检查用
+    // ============================================================================================
+    function analyze(data, w, h) {
+      let hash = 2166136261, opaque = 0, sx = 0, sy = 0, sw = 0;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const a = data[i + 3];
+          for (let k = 0; k < 4; k++) { hash ^= data[i + k]; hash = Math.imul(hash, 16777619); }
+          if (a > 8) {
+            opaque++;
+            const wt = a / 255;
+            sx += x * wt; sy += y * wt; sw += wt;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+          }
+        }
+      }
+      return { hash: hash >>> 0, opaque, total: w * h, centroid: sw ? [sx / sw, sy / sw] : null, bbox: maxX < 0 ? null : [minX, minY, maxX, maxY] };
+    }
+    function frameDiff(a, b, tol = 16) {
+      let diffPx = 0, bad = 0, maxd = 0;
+      const n = a.data.length;
+      for (let i = 0; i < n; i += 4) {
+        let d = 0;
+        for (let k = 0; k < 4; k++) { const v = Math.abs(a.data[i + k] - b.data[i + k]); if (v > d) d = v; }
+        if (d) diffPx++;
+        if (d > maxd) maxd = d;
+        if (d > tol) bad++;
+      }
+      return { diffPx, bad, maxd, total: n / 4 };
+    }
+    const SAME_TOL = { maxd: 24, badFrac: 0.001 };
+    function sameFrame(a, b) {
+      const d = frameDiff(a, b);
+      return { pass: d.maxd <= SAME_TOL.maxd && d.bad <= Math.max(8, a.total * SAME_TOL.badFrac), diff: d };
+    }
+    /** 统计以 anchor 为心、半径 radius 的圆内不透明像素数（验证落点/命中锚点对齐）。 */
+    function regionOpaque(frame, anchor, radius) {
+      const { data, w, h } = frame;
+      let n = 0;
+      const r2 = radius * radius;
+      const x0 = Math.max(0, Math.floor(anchor[0] - radius)), x1 = Math.min(w - 1, Math.ceil(anchor[0] + radius));
+      const y0 = Math.max(0, Math.floor(anchor[1] - radius)), y1 = Math.min(h - 1, Math.ceil(anchor[1] + radius));
+      for (let y = y0; y <= y1; y++) {
+        const dy = y - anchor[1];
+        for (let x = x0; x <= x1; x++) {
+          const dx = x - anchor[0];
+          if (dx * dx + dy * dy <= r2 && data[(y * w + x) * 4 + 3] > 8) n++;
+        }
+      }
+      return n;
+    }
+    /** 离屏渲染一帧并返回像素指标。 */
+    function capture(entry, { t, seed, palette, w = 960, h = 540, shadow = true } = {}) {
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const adapter = entry.create({ canvas: cv, seed: seed ?? entry.defaultSeed, palette: palette ?? defaultPalette(entry), shadow });
+      adapter.render(t);
+      const data = cv.getContext("2d").getImageData(0, 0, w, h).data;
+      adapter.dispose();
+      return { data, w, h, ...analyze(data, w, h) };
+    }
+    /**
+     * 两次独立渲染（不同 canvas 实例）按同一 (seed/t/palette) 比较，返回容差判定。
+     * 浏览器 GPU 光栅化对 AA 边缘有极少数像素噪声（单测 maxd ≤16、差异像素 ≤0.05%），
+     * 逐字节哈希跨实例不可靠；这里的 sameFrame 就是本项目对「一致」的判定口径。
+     */
+    function compareFrames(entry, optsA, optsB) {
+      const a = capture(entry, optsA);
+      const b = capture(entry, optsB);
+      const same = sameFrame(a, b);
+      return { pass: same.pass, diff: same.diff, a: { hash: a.hash, opaque: a.opaque, centroid: a.centroid }, b: { hash: b.hash, opaque: b.opaque, centroid: b.centroid } };
+    }
+    /** 顺序渲染一组时刻，再倒序渲染同样时刻，逐对按容差比较（验证任意跳转/倒序 seek）。 */
+    function compareSequence(entry, times, opts = {}) {
+      const fwd = times.map((t) => capture(entry, { ...opts, t }));
+      const rev = [...times].reverse().map((t) => capture(entry, { ...opts, t })).reverse();
+      const pairs = times.map((t, i) => {
+        const same = sameFrame(fwd[i], rev[i]);
+        return { t, pass: same.pass, diff: same.diff, fwdHash: fwd[i].hash, revHash: rev[i].hash };
+      });
+      return { pass: pairs.every((p) => p.pass), pairs };
+    }
+    /** 活画布快照/比较（给窗口缩放等生命周期检查用）。 */
+    const liveSnapshots = new Map();
+    function liveSave(name) {
+      const ctx = fxCanvas.getContext("2d");
+      const data = ctx.getImageData(0, 0, fxCanvas.width, fxCanvas.height).data;
+      liveSnapshots.set(name, { data: new Uint8ClampedArray(data), w: fxCanvas.width, h: fxCanvas.height });
+      return { name, w: fxCanvas.width, h: fxCanvas.height, ...analyze(data, fxCanvas.width, fxCanvas.height) };
+    }
+    function liveCompare(name) {
+      const snap = liveSnapshots.get(name);
+      if (!snap) return { pass: false, diff: null, note: "no snapshot " + name };
+      const w = fxCanvas.width, h = fxCanvas.height;
+      if (snap.w !== w || snap.h !== h) return { pass: false, diff: null, note: `size ${w}×${h} != ${snap.w}×${snap.h}` };
+      const data = fxCanvas.getContext("2d").getImageData(0, 0, w, h).data;
+      const same = sameFrame({ data: snap.data, total: w * h }, { data, total: w * h });
+      return { pass: same.pass, diff: same.diff };
+    }
+    const near = (c, a, tol) => !!c && Math.hypot(c[0] - a[0], c[1] - a[1]) <= tol;
+
+    // ============================================================================================
+    // 自检：契约、确定性、seek、换 seed/配色、空帧、缩放、反复创建释放
+    // ============================================================================================
+    const checkState = { results: [], running: false };
+    let checkPromise = null;
+    function addCheck(effectId, name, ok, detail) {
+      checkState.results.push({ effect: effectId, name, pass: !!ok, detail: String(detail ?? "") });
+    }
+    /** 页面自检（幂等并发安全：同时只跑一轮，重复调用复用同一个 Promise）。 */
+    function runChecks() {
+      if (checkPromise) return checkPromise;
+      checkState.running = true;
+      checkState.results = [];
+      checkPromise = (async () => {
+        try {
+          await checkContracts();
+          checkHostCanvasContract();
+          for (const entry of catalogEntries) await checkEffect(entry);
+          checkState.results.push({ effect: "环境", name: "运行时 JS 错误 = 0", pass: errors.length === 0, detail: errors.length ? errors.slice(0, 2).join(" | ") : "0" });
+        } catch (e) {
+          recordError("runChecks: " + (e?.stack || e));
+          checkState.results.push({ effect: "环境", name: "自检执行异常", pass: false, detail: String(e?.message || e) });
+        }
+        checkState.running = false;
+        renderChecks();
+        checkPromise = null;
+        return checkState.results;
+      })();
+      return checkPromise;
+    }
+    function checkContracts() {
+      const need = ["id", "name", "category", "duration", "loop", "size", "origin", "tags", "referenceEffectId", "create"];
+      const ids = new Set();
+      for (const e of catalogEntries) {
+        for (const k of need) addCheck(e.id, "字段 " + k, e[k] !== undefined, typeof e[k]);
+        addCheck(e.id, "id 唯一", !ids.has(e.id), e.id); ids.add(e.id);
+        addCheck(e.id, "loop === false", e.loop === false, String(e.loop));
+        addCheck(e.id, "size/origin 为数值对", e.size?.length === 2 && e.origin?.length === 2 && [...e.size, ...e.origin].every(Number.isFinite), `${e.size} / ${e.origin}`);
+        addCheck(e.id, "id 与 referenceEffectId 稳定值", /^canvas2d:(lightning-strike|fireball-throw)$/.test(e.id) && /^pixelfx:/.test(e.referenceEffectId), `${e.id} ↔ ${e.referenceEffectId}`);
+        addCheck(e.id, "category ∈ {lightning, moves}", ["lightning", "moves"].includes(e.category), e.category);
+        addCheck(e.id, "tags 为非空字符串数组", Array.isArray(e.tags) && e.tags.length >= 4 && e.tags.every((t) => typeof t === "string"), String(e.tags.length));
+      }
+      addCheck("契约", "Ember Slash 旧入口仍可 import/create", typeof ember.create === "function" && typeof ember.meta.duration === "number", `duration=${ember.meta.duration}`);
+    }
+    async function checkEffect(entry) {
+      const id = entry.id;
+      const dur = entry.duration;
+      const marks = entry.marks || {};
+      const mainT = id === "canvas2d:lightning-strike" ? (marks.firstStrike ?? 0.78) + 0.02 : (marks.hit ?? 1.41) + 0.02;
+      const seed = entry.defaultSeed;
+      const kfs = KEYFRAMES[id] || [];
+      const expect = EXPECT[id] || {};
+
+      // 1) 关键帧非空 + 落点/锚点对得上
+      const frames = {};
+      for (const kf of kfs) {
+        frames[kf.name] = capture(entry, { t: kf.t, seed, palette: defaultPalette(entry) });
+        if (kf.name === "end") continue;
+        addCheck(id, `关键帧 ${kf.name}（t=${kf.t}）非空`, frames[kf.name].opaque > 200, `${frames[kf.name].opaque}px`);
+      }
+      if (id === "canvas2d:lightning-strike") {
+        addCheck(id, "预兆质心落在地面法印", near(frames.omen?.centroid, expect.omenAnchor, 110), `${frames.omen?.centroid?.map((v) => v.toFixed(0))}`);
+        const strikePx = regionOpaque(frames.main, expect.mainAnchor, 90);
+        addCheck(id, "主闪内容落在地面落点（±90px）", strikePx > 400, `${strikePx}px`);
+        const rePx = regionOpaque(frames.reflash, expect.mainAnchor, 90);
+        addCheck(id, "复闪内容同一落点（±90px）", rePx > 200, `${rePx}px`);
+        const decayPx = regionOpaque(frames.decay, expect.mainAnchor, 150);
+        addCheck(id, "衰减阶段地纹/焦痕仍在落点", decayPx > 100, `${decayPx}px`);
+      } else if (id === "canvas2d:fireball-throw") {
+        addCheck(id, "蓄力质心在手部锚点", near(frames.charge?.centroid, expect.chargeAnchor, 110), `${frames.charge?.centroid?.map((v) => v.toFixed(0))}`);
+        const chargePx = regionOpaque(frames.charge, expect.chargeAnchor, 80);
+        addCheck(id, "蓄力内容在手部锚点（±80px）", chargePx > 200, `${chargePx}px`);
+        const hitPx = regionOpaque(frames.hit, expect.hitAnchor, 100);
+        addCheck(id, "命中爆发质心在目标锚点（±100px）", hitPx > 400, `${hitPx}px`);
+        addCheck(id, "命中爆发质心位置合理", near(frames.hit?.centroid, expect.hitAnchor, 170), `${frames.hit?.centroid?.map((v) => v.toFixed(0))}`);
+        const mx = (expect.chargeAnchor[0] + expect.hitAnchor[0]) / 2;
+        addCheck(id, "飞行中段位于发射/目标之间", !!frames.flight?.centroid && frames.flight.centroid[0] > expect.chargeAnchor[0] + 40 && frames.flight.centroid[0] < expect.hitAnchor[0] - 20, `${frames.flight?.centroid?.map((v) => v.toFixed(0))}`);
+      }
+
+      // 2) 同 seed / 同 t 两次渲染一致（允许浏览器光栅化的极小噪声）
+      const a = capture(entry, { t: mainT, seed, palette: defaultPalette(entry) });
+      const b = capture(entry, { t: mainT, seed, palette: defaultPalette(entry) });
+      const same = sameFrame(a, b);
+      addCheck(id, "同 seed/t 两帧一致", same.pass, same.diff.diffPx === 0 ? "逐字节一致" : `${same.diff.diffPx}px 差异，最大 ${same.diff.maxd}/255`);
+
+      // 3) 任意跳转 / 倒序 seek 与顺序播放一致（容差判定，见 compareSequence 注释）
+      const times = kfs.filter((k) => k.name !== "end").map((k) => k.t);
+      const seq = compareSequence(entry, times, { seed, palette: defaultPalette(entry) });
+      addCheck(id, "倒序 seek 与顺序一致", seq.pass, seq.pairs.map((p) => (p.pass ? "ok" : `t${p.t}:${p.diff.bad}px`)).join(","));
+
+      // 4) 重播：新实例渲染同一时刻与原实例一致
+      const replay = compareFrames(entry, { t: mainT, seed, palette: defaultPalette(entry) }, { t: mainT, seed, palette: defaultPalette(entry) });
+      addCheck(id, "重播（新实例）同帧一致", replay.pass, replay.diff.diffPx === 0 ? "逐字节一致" : `${replay.diff.diffPx}px 差异，最大 ${replay.diff.maxd}/255`);
+
+      // 5) 换 seed 在含随机元素的阶段产生差异
+      const seedT = id === "canvas2d:lightning-strike" ? 0.95 : 1.75;
+      const s1 = capture(entry, { t: seedT, seed, palette: defaultPalette(entry) });
+      const s2 = capture(entry, { t: seedT, seed: seed + 1, palette: defaultPalette(entry) });
+      addCheck(id, "换 seed 输出不同（随机阶段）", s1.opaque > 50 && s2.opaque > 50 && s1.hash !== s2.hash, `${s1.hash.toString(16)} vs ${s2.hash.toString(16)}`);
+
+      // 6) 换配色产生可见差异
+      const p1 = capture(entry, { t: mainT, seed, palette: defaultPalette(entry) });
+      const p2 = capture(entry, { t: mainT, seed, palette: id === "canvas2d:lightning-strike" ? "frost" : "frost" });
+      addCheck(id, "换配色输出不同", p2.opaque > 50 && p1.hash !== p2.hash, `${p1.hash.toString(16)} vs ${p2.hash.toString(16)}`);
+
+      // 7) 超出有效时段：透明空帧
+      for (const t of [-0.5, dur, dur + 0.4, dur + 2]) {
+        const e = capture(entry, { t, seed, palette: defaultPalette(entry) });
+        addCheck(id, `t=${t} 为空帧`, e.opaque === 0, `${e.opaque}/${e.total}px`);
+      }
+
+      // 8) 窗口缩放：小/大画布都能画；回到 960×540 与基准同帧一致
+      const small = capture(entry, { t: mainT, seed, palette: defaultPalette(entry), w: 480, h: 270 });
+      const large = capture(entry, { t: mainT, seed, palette: defaultPalette(entry), w: 1440, h: 810 });
+      addCheck(id, "480×270 可渲染", small.opaque > 50, `${small.opaque}px`);
+      addCheck(id, "1440×810 可渲染", large.opaque > 200, `${large.opaque}px`);
+      const back = capture(entry, { t: mainT, seed, palette: defaultPalette(entry) });
+      const backSame = sameFrame(back, a);
+      addCheck(id, "缩放回 960×540 构图一致", backSame.pass, backSame.diff.diffPx === 0 ? "逐字节一致" : `${backSame.diff.diffPx}px 差异，最大 ${backSame.diff.maxd}/255`);
+
+      // 9) 反复创建/释放：dispose 幂等、释放后画布为空、重建仍一致
+      let cyclesOk = true, disposeOk = true, emptyOk = true;
+      for (let i = 0; i < 20; i++) {
+        const cv = document.createElement("canvas");
+        cv.width = 480; cv.height = 270;
+        const adapter = entry.create({ canvas: cv, seed, palette: defaultPalette(entry) });
+        adapter.render(mainT);
+        const nonEmpty = analyze(cv.getContext("2d").getImageData(0, 0, 480, 270).data, 480, 270).opaque > 20;
+        if (!nonEmpty) cyclesOk = false;
+        try { adapter.dispose(); adapter.dispose(); } catch { disposeOk = false; }
+        const after = analyze(cv.getContext("2d").getImageData(0, 0, 480, 270).data, 480, 270).opaque;
+        if (after !== 0) emptyOk = false;
+        adapter.render(mainT); // dispose 后 render 不应抛异常 / 不应再画
+        const after2 = analyze(cv.getContext("2d").getImageData(0, 0, 480, 270).data, 480, 270).opaque;
+        if (after2 !== 0) emptyOk = false;
+      }
+      addCheck(id, "反复创建/释放 20 轮", cyclesOk && disposeOk && emptyOk, `cycles=${cyclesOk} dispose=${disposeOk} empty=${emptyOk}`);
+    }
+    // ============================================================================================
+    // 宿主 canvas 契约：CSS 布局归宿主（适配器不覆盖内联尺寸，含 !important），只按 backing store
+    // 等比渲染；创建/渲染/宿主改 backing store/改内联值/重复 dispose 后宿主设置都应保留。
+    // ============================================================================================
+    const styleSnapshot = (cv) => ({
+      width: cv.style.getPropertyValue("width"),
+      widthPriority: cv.style.getPropertyPriority("width"),
+      height: cv.style.getPropertyValue("height"),
+      heightPriority: cv.style.getPropertyPriority("height"),
+    });
+    const sameStyle = (a, b) =>
+      a.width === b.width && a.widthPriority === b.widthPriority &&
+      a.height === b.height && a.heightPriority === b.heightPriority;
+    const opaquePixels = (cv) => {
+      const w = cv.width, h = cv.height;
+      if (!w || !h) return 0;
+      return analyze(cv.getContext("2d").getImageData(0, 0, w, h).data, w, h).opaque;
+    };
+    function checkHostCanvasContract() {
+      const styleProbe = document.createElement("style");
+      styleProbe.textContent = ".host-style-probe{width:50%;height:120px}";
+      document.head.appendChild(styleProbe);
+      try {
+        for (const entry of catalogEntries) {
+          const id = entry.id;
+          const mainT = id === "canvas2d:lightning-strike" ? 0.78 : 1.43;
+          const endT = entry.duration;
+          const seed = entry.defaultSeed;
+          const palette = defaultPalette(entry);
+
+          // A) 宿主内联尺寸（含 !important）+ 显式 640×360 backing store：
+          //    create / render / 宿主改 backing store / 宿主改内联值 / 重复 dispose 后都必须保留宿主设置
+          {
+            const cv = document.createElement("canvas");
+            cv.width = 640; cv.height = 360;
+            cv.style.setProperty("width", "50%", "important");
+            cv.style.setProperty("height", "120px");
+            const want0 = styleSnapshot(cv);
+            const inst = entry.create({ canvas: cv, seed, palette });
+            const keepCreate = sameStyle(styleSnapshot(cv), want0);
+            inst.render(mainT);
+            const keepRender = sameStyle(styleSnapshot(cv), want0);
+            const drew640 = opaquePixels(cv) > 50;
+            cv.width = 480; cv.height = 270;
+            inst.render(mainT);
+            const keepBacking = sameStyle(styleSnapshot(cv), want0);
+            const drew480 = opaquePixels(cv) > 20;
+            cv.style.setProperty("width", "60%", "important");
+            cv.style.setProperty("height", "90px");
+            const want1 = styleSnapshot(cv);
+            inst.render(mainT);
+            const keepHostEdit = sameStyle(styleSnapshot(cv), want1);
+            inst.dispose();
+            inst.dispose();
+            const keepDispose = sameStyle(styleSnapshot(cv), want1);
+            inst.render(mainT);
+            const noDrawAfterDispose = opaquePixels(cv) === 0;
+            addCheck(id, "宿主内联尺寸(含!important)全程保留", keepCreate && keepRender && keepBacking && keepHostEdit && keepDispose,
+              `create=${keepCreate} render=${keepRender} backing=${keepBacking} hostEdit=${keepHostEdit} dispose=${keepDispose}`);
+            addCheck(id, "按宿主 backing store 出画 + dispose 后不再绘制", drew640 && drew480 && noDrawAfterDispose,
+              `640×360=${drew640} 480×270=${drew480} disposedEmpty=${noDrawAfterDispose}`);
+          }
+
+          // B) 宿主显式 300×150 backing store：不得被当作「DOM 新建默认值」改写；CSS 像素尺寸独立
+          {
+            const cv = document.createElement("canvas");
+            cv.width = 300; cv.height = 150;
+            cv.style.setProperty("width", "50%", "important");
+            cv.style.setProperty("height", "120px");
+            const want = styleSnapshot(cv);
+            const inst = entry.create({ canvas: cv, seed, palette });
+            inst.render(mainT);
+            const keptBacking = cv.width === 300 && cv.height === 150;
+            const keptStyle = sameStyle(styleSnapshot(cv), want);
+            const drew = opaquePixels(cv) > 20;
+            addCheck(id, "显式 300×150 backing store 保留、CSS 独立", keptBacking && keptStyle && drew,
+              `backing=${cv.width}×${cv.height} style=${keptStyle} drew=${drew}`);
+            inst.dispose();
+          }
+
+          // C) width/height 两个属性都未配置：按设计尺寸初始化，且不留内联尺寸；结束空帧
+          {
+            const cv = document.createElement("canvas");
+            const inst = entry.create({ canvas: cv, seed, palette });
+            const init = cv.width === entry.size[0] && cv.height === entry.size[1];
+            const clean = !cv.hasAttribute("style") && cv.style.length === 0;
+            inst.render(mainT);
+            const drew = opaquePixels(cv) > 100;
+            inst.render(endT);
+            const emptyEnd = opaquePixels(cv) === 0;
+            addCheck(id, "未配置 backing store → 设计尺寸初始化且不留内联尺寸", init && clean && drew && emptyEnd,
+              `backing=${cv.width}×${cv.height} clean=${clean} drew=${drew} endEmpty=${emptyEnd}`);
+            inst.dispose();
+          }
+
+          // D) 宿主后续缩放 backing store：重新渲染有效、再次渲染仍有效、结束时为空帧
+          {
+            const cv = document.createElement("canvas");
+            cv.width = 960; cv.height = 540;
+            const inst = entry.create({ canvas: cv, seed, palette });
+            inst.render(mainT);
+            const n1 = opaquePixels(cv);
+            cv.width = 320; cv.height = 180;
+            inst.render(mainT);
+            const n2 = opaquePixels(cv);
+            inst.render(mainT);
+            const n3 = opaquePixels(cv);
+            inst.render(endT);
+            const n4 = opaquePixels(cv);
+            addCheck(id, "缩放后重新渲染有效且结束为空帧", n1 > 100 && n2 > 20 && n3 > 20 && n4 === 0,
+              `960×540=${n1} 320×180=${n2}/${n3} end=${n4}`);
+            inst.dispose();
+          }
+        }
+
+        // E) 完全由样式表控制尺寸：适配器不应留下任何内联尺寸
+        {
+          const entry = catalogEntries[0];
+          const cv = document.createElement("canvas");
+          cv.className = "host-style-probe";
+          document.body.appendChild(cv);
+          const inst = entry.create({ canvas: cv, seed: entry.defaultSeed, palette: defaultPalette(entry) });
+          const cleanCreate = !cv.hasAttribute("style") && cv.style.length === 0;
+          inst.render(0.78);
+          const cleanRender = !cv.hasAttribute("style") && cv.style.length === 0;
+          cv.width = 480; cv.height = 270;
+          inst.render(0.78);
+          const cleanBacking = !cv.hasAttribute("style") && cv.style.length === 0;
+          const computed = getComputedStyle(cv);
+          addCheck("宿主画布", "样式表控制尺寸不留下内联尺寸", cleanCreate && cleanRender && cleanBacking,
+            `styleAttr=${cv.getAttribute("style")} computed=${computed.width}/${computed.height}`);
+          inst.dispose();
+          cv.remove();
+        }
+      } finally {
+        styleProbe.remove();
+      }
+    }
+    function renderChecks() {
+      const box = document.getElementById("checks");
+      box.textContent = "";
+      const groups = new Map();
+      for (const r of checkState.results) {
+        if (!groups.has(r.effect)) groups.set(r.effect, []);
+        groups.get(r.effect).push(r);
+      }
+      for (const [effect, rows] of groups) {
+        const g = document.createElement("div");
+        g.className = "grp";
+        g.textContent = effect;
+        box.appendChild(g);
+        for (const r of rows) {
+          const d = document.createElement("div");
+          const tag = `<span class="${r.pass ? "pass" : "fail"}">${r.pass ? "PASS" : "FAIL"}</span>`;
+          d.innerHTML = `${tag} ${r.name} <span class="k">${r.detail}</span>`;
+          box.appendChild(d);
+        }
+      }
+      const pass = checkState.results.filter((r) => r.pass).length;
+      const total = checkState.results.length;
+      const health = document.getElementById("health");
+      if (errors.length) { health.textContent = `● JS 错误 ${errors.length} · 自检 ${pass}/${total}`; health.classList.add("bad"); }
+      else if (pass === total && total > 0) { health.textContent = `● 无 JS 错误 · 自检 ${pass}/${total} PASS`; health.classList.remove("bad"); }
+      else { health.textContent = `● 自检 ${pass}/${total}（${total - pass} FAIL）`; health.classList.add("bad"); }
+    }
+
+    // ============================================================================================
+    // 证据截图：离屏合成「背景 + 特效」，返回 dataURL（PNG，960×540 设计画布）
+    // ============================================================================================
+    function framePNG(entryId, t, { bg = true, anchors = false, w = 960, h = 540, seed = null, palette = null } = {}) {
+      const entry = byId.get(entryId);
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d");
+      const oldAnchors = state.anchors;
+      state.anchors = anchors;
+      if (bg) paintBackdrop(ctx, w, h, entryId);
+      state.anchors = oldAnchors;
+      // 特效画在自己的透明画布上，再合成到背景上（适配器每次 render 会清空自己的画布）
+      const fx = document.createElement("canvas");
+      fx.width = w; fx.height = h;
+      const adapter = entry.create({ canvas: fx, seed: seed ?? entry.defaultSeed, palette: palette ?? defaultPalette(entry) });
+      adapter.render(t);
+      ctx.drawImage(fx, 0, 0);
+      const metrics = analyze(ctx.getImageData(0, 0, w, h).data, w, h);
+      adapter.dispose();
+      return { dataURL: cv.toDataURL("image/png"), metrics };
+    }
+    /** 仅特效层（透明背景）的指标：空帧/确定性检查用。 */
+    function frameStats(entryId, t, { seed = null, palette = null, w = 960, h = 540 } = {}) {
+      const entry = byId.get(entryId);
+      const f = capture(entry, { t, seed, palette, w, h });
+      return { hash: f.hash, opaque: f.opaque, total: f.total, centroid: f.centroid, bbox: f.bbox };
+    }
+
+    // ============================================================================================
+    // UI 绑定
+    // ============================================================================================
+    const el = (id) => document.getElementById(id);
+    function buildSelects() {
+      const fxSel = el("fxSelect");
+      for (const e of registry) {
+        const o = document.createElement("option");
+        o.value = e.id;
+        o.textContent = e.name;
+        fxSel.appendChild(o);
+      }
+      fxSel.value = state.fxId;
+      fillPalettes();
+    }
+    function fillPalettes() {
+      const entry = current();
+      const sel = el("paletteSelect");
+      sel.textContent = "";
+      const names = entry.palettes ?? ["ember", "frost", "toxic", "volt"];
+      for (const n of names) {
+        const o = document.createElement("option");
+        o.value = n;
+        o.textContent = n;
+        sel.appendChild(o);
+      }
+      if (!state.palette || !names.includes(state.palette)) state.palette = defaultPalette(entry);
+      sel.value = state.palette;
+    }
+    function syncControls() {
+      const entry = current();
+      el("t").max = String(entry.duration);
+      el("t").value = String(clamp(state.t, 0, entry.duration));
+      el("tv").textContent = "t = " + state.t.toFixed(3) + "s / " + entry.duration.toFixed(2) + "s";
+      el("seed").value = String(state.seed ?? entry.defaultSeed);
+      el("seedv") && (el("seedv").textContent = String(state.seed ?? entry.defaultSeed));
+      el("play").textContent = state.playing ? "暂停" : "播放";
+      el("play").classList.toggle("on", state.playing);
+      el("bgOn").checked = state.bg;
+      el("anchorsOn").checked = state.anchors;
+      el("loopOn").checked = state.loop;
+      el("badge").textContent = `canvas ${fxCanvas.width}×${fxCanvas.height} · dpr 1`;
+      el("perfTitle").textContent = entry.name.split(" ")[0];
+      const m = entry.marks || {};
+      const marks = Object.entries(m).filter(([k]) => !/^end$|fadeStart|scorch/.test(k)).map(([k, v]) => `${k}=${v}s`).join(" · ");
+      el("meta").innerHTML = `id <b>${entry.id}</b> · category <b>${entry.category}</b> · duration <b>${entry.duration}s</b> · loop <b>false</b> · size <b>${entry.size.join("×")}</b> · origin <b>${entry.origin.join(",")} </b><br>reference <b>${entry.referenceEffectId}</b><br>marks ${marks}`;
+    }
+    function setEffect(id) {
+      if (!byId.has(id)) return false;
+      state.fxId = id;
+      state.t = 0;
+      state.playing = false;
+      fillPalettes();
+      createInstance();
+      syncControls();
+      runBench();
+      return true;
+    }
+    function setSize(w, h) {
+      state.w = clamp(Math.round(w), 64, 1920);
+      state.h = clamp(Math.round(h), 36, 1080);
+      fxCanvas.width = state.w; fxCanvas.height = state.h;
+      bgCanvas.width = state.w; bgCanvas.height = state.h;
+      createInstance();
+      syncControls();
+      renderNow();
+      return { w: state.w, h: state.h, opaque: analyze(fxCanvas.getContext("2d").getImageData(0, 0, state.w, state.h).data, state.w, state.h).opaque };
+    }
+    let lastDom = 0;
+    function updateHud(ts) {
+      if (ts - lastDom < 220) return;
+      lastDom = ts;
+      const h = summarize(perf.draw);
+      el("pAvg").textContent = h.n ? h.avg.toFixed(3) + " ms" : "…";
+      el("pP90").textContent = h.n ? h.p90.toFixed(3) + " / " + h.max.toFixed(3) + " ms" : "…";
+      el("pN").textContent = h.n + " 帧";
+      el("pBench").textContent = bench.shadow ? bench.shadow.toFixed(3) + " ms" : "…";
+      el("pBenchNo").textContent = bench.noShadow ? bench.noShadow.toFixed(3) + " ms" : "…";
+      const gaps = perf.fps;
+      const roll = gaps.length ? 1000 / (gaps.reduce((a, b) => a + b, 0) / gaps.length) : 0;
+      const fps = steadyFps || roll;
+      el("pFps").textContent = fps ? fps.toFixed(1) + " / " + (1000 / fps).toFixed(1) + " ms" : "…";
+      el("pBudget").textContent = bench.shadow ? ((bench.shadow / 16.667) * 100).toFixed(1) + " %" : "…";
+    }
+    function loop(ts) {
+      const dt = perf.last ? Math.min(0.1, (ts - perf.last) / 1000) : 1 / 60;
+      perf.last = ts;
+      if (perf.frames++ > 2) pushSample(perf.fps, ts - perf.lastTs, 90);
+      perf.lastTs = ts;
+      if (state.playing) {
+        state.t += dt;
+        const dur = curDuration();
+        if (state.t >= dur) {
+          if (state.loop) state.t %= dur;
+          else { state.t = dur; state.playing = false; }
+        }
+        el("t").value = String(clamp(state.t, 0, dur));
+        el("tv").textContent = "t = " + state.t.toFixed(3) + "s / " + dur.toFixed(2) + "s";
+        el("play").textContent = state.playing ? "暂停" : "播放";
+      }
+      renderNow();
+      updateHud(ts);
+      requestAnimationFrame(loop);
+    }
+
+    // 控件事件
+    el("fxSelect").addEventListener("change", (e) => { setEffect(e.target.value); });
+    el("paletteSelect").addEventListener("change", (e) => {
+      state.palette = e.target.value;
+      createInstance();
+      renderNow();
+      runChecks().then(() => {});
+    });
+    el("seed").addEventListener("change", (e) => {
+      state.seed = (Number(e.target.value) | 0) || null;
+      createInstance(); renderNow();
+      runChecks().then(() => {});
+    });
+    el("reroll").addEventListener("click", () => {
+      const entry = current();
+      state.seed = ((state.seed ?? entry.defaultSeed) * 1664525 + 1013904223) >>> 0;
+      el("seed").value = String(state.seed);
+      createInstance(); renderNow();
+      runChecks().then(() => {});
+    });
+    el("play").addEventListener("click", () => {
+      if (!state.playing && state.t >= curDuration()) state.t = 0;
+      state.playing = !state.playing;
+      syncControls();
+    });
+    el("replay").addEventListener("click", () => {
+      state.t = 0;
+      state.playing = true;
+      createInstance();
+      syncControls();
+    });
+    el("t").addEventListener("input", (e) => {
+      state.playing = false;
+      state.t = clamp(Number(e.target.value), 0, curDuration());
+      el("tv").textContent = "t = " + state.t.toFixed(3) + "s / " + curDuration().toFixed(2) + "s";
+      el("play").textContent = "播放";
+    });
+    el("bgOn").addEventListener("change", (e) => { state.bg = e.target.checked; });
+    el("anchorsOn").addEventListener("change", (e) => { state.anchors = e.target.checked; });
+    el("loopOn").addEventListener("change", (e) => { state.loop = e.target.checked; });
+    el("runChecks").addEventListener("click", () => { runChecks().then(() => {}); });
+    el("runBench").addEventListener("click", () => { runBench(); });
+    window.addEventListener("resize", () => { /* 画布 CSS 自适应；backing store 由宿主 setSize 决定 */ });
+
+    // ============================================================================================
+    // 启动 + 给自动化脚本的稳定 API
+    // ============================================================================================
+    buildSelects();
+    state.t = clamp(state.t, 0, curDuration());
+    if (!state.playing) state.playing = false;
+    createInstance();
+    syncControls();
+    runBench();
+    measureSteadyFps();
+    runChecks().then(() => {});
+    requestAnimationFrame(loop);
+
+    window.__PREVIEW__ = {
+      ready: true,
+      entries: () => registry.map((e) => ({ id: e.id, name: e.name, category: e.category, duration: e.duration, loop: e.loop, size: e.size, origin: e.origin, referenceEffectId: e.referenceEffectId, defaultSeed: e.defaultSeed, palettes: e.palettes, marks: e.marks, anchors: e.anchors })),
+      keyframes: KEYFRAMES,
+      defaults: Object.fromEntries(registry.map((e) => [e.id, { seed: e.defaultSeed, palette: defaultPalette(e) }])),
+      state: () => ({ ...state, duration: curDuration(), errors: errors.slice() }),
+      errors: () => errors.slice(),
+      setEffect,
+      setTime(t) { state.t = clamp(Number(t), -1, curDuration() + 1); state.playing = false; el("t").value = String(clamp(state.t, 0, curDuration())); el("tv").textContent = "t = " + state.t.toFixed(3) + "s"; return state.t; },
+      getTime: () => state.t,
+      play() { if (state.t >= curDuration()) state.t = 0; state.playing = true; syncControls(); return true; },
+      pause() { state.playing = false; syncControls(); return true; },
+      replay() { state.t = 0; state.playing = true; createInstance(); syncControls(); return true; },
+      setSeed(n) { state.seed = (Number(n) | 0) || null; el("seed").value = String(state.seed ?? current().defaultSeed); createInstance(); renderNow(); return state.seed; },
+      setPalette(p) { state.palette = p; fillPalettes(); createInstance(); renderNow(); return p; },
+      setSize,
+      renderAt(t) { state.t = clamp(Number(t), -1, curDuration() + 1); state.playing = false; createInstance(); renderNow(); return state.t; },
+      frameStats,
+      framePNG,
+      compareFrames: (id, optsA, optsB) => compareFrames(byId.get(id), optsA, optsB),
+      compareSequence: (id, times, opts = {}) => compareSequence(byId.get(id), times, opts),
+      liveSave,
+      liveCompare,
+      capture: (id, t, opts = {}) => { const e = byId.get(id); return capture(e, { t, ...opts }); },
+      runChecks,
+      checks: () => checkState.results.slice(),
+      bench: (id, opts = {}) => benchEntry(byId.get(id), opts),
+      benchAt: (id, t, opts = {}) => benchAt(byId.get(id), t, opts),
+      benchAll: () => Object.fromEntries(catalogEntries.map((e) => [e.id, { shadow: benchEntry(e, { shadow: true }), noShadow: benchEntry(e, { shadow: false }) }])),
+      benchCurrent: () => ({ shadow: bench.shadow, noShadow: bench.noShadow, shadowP90: bench.shadowP90, noShadowP90: bench.noShadowP90 }),
+      canvasInfo: () => ({ w: fxCanvas.width, h: fxCanvas.height, dpr: 1 }),
+    };
+  </script>
+</body>
+</html>

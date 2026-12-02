@@ -1,15 +1,15 @@
-# code-fx —— 纯代码像素特效研究 + 单文件画廊
+# code-fx —— 纯代码特效研究 + 单文件画廊
 
-研究**开源与自创的纯代码特效**（不依赖美术素材、由代码逐帧生成的像素 VFX）：它们怎么设计、能用在哪些平台、怎么用 AI 批量生产，并把研究成果落成一个**可以搜索/筛选/实时播放 247 个特效的单 HTML 画廊**。
+研究开源与自研的纯代码特效，涵盖像素、Canvas2D 卡通和 WebGL2 写实风格。单 HTML 画廊收录 **47 个项目的 1,751 条特效**，包括 **286 条实时播放、8 条离线预览、947 条官方链接和 510 条仅索引**。
 
-上游参考：[`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（244 个特效，MIT）。本项目另含 **3 个自创特效**，发现/复现并**修复了 1 个上游 core bug**，另加了一组**上游补丁**（`patches/`）。
+画廊内有 **7 个自研像素特效、2 个卡通特效和 2 个写实特效**。像素运行时基于 [`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（MIT），`patches/` 包含内核修复和质检补丁。
 
 - **在线画廊**：<https://wjy6290.github.io/code-fx/>（GitHub Pages，push 到 `main` 自动更新）
 - **仓库**：<https://github.com/wjy6290/code-fx>（Public）
 
-![画廊截图](docs/images/gallery.png)
+![早期像素画廊截图](docs/images/gallery.png)
 
-> 画廊是**单个自包含 HTML**（约 1.2 MB，内联了 core 与全部特效），双击即可打开，不需要服务器、不需要联网。
+> 双击 `gallery/index.html` 即可离线使用搜索、筛选、实时播放及已内联的离线预览。跳转到外部官方链接时需要联网。
 
 ---
 
@@ -19,18 +19,17 @@
 code-fx/
 ├─ index.html                   Pages 首页（1 秒跳转到画廊）
 ├─ gallery/                    单文件画廊
-│  ├─ build.mjs                扫描全部特效 → 读 meta → esbuild 打包 → 内联成 index.html
-│  ├─ app.js                   画廊前端（懒加载渲染、搜索、标签筛选、换色、详情）
+│  ├─ build.mjs                读取参考目录和播放器输入，构建单文件输出
+│  ├─ app/main.js              画廊前端（懒加载渲染、搜索、筛选、换色、详情）
 │  ├─ template.html            HTML/CSS 模板
 │  ├─ index.html               ← 构建产物（已提交，可直接打开/放 GitHub Pages）
-│  └─ manifest.json            构建产物：全部特效的元数据清单
-├─ fx/                         我们自己的原创特效（覆盖到 pixelfx 沙箱的 src/fx）
-│  ├─ impacts/splinter-burst.js   模拟型 one-shot：重击砸裂木桩
-│  ├─ weather/cinder-drift.js     纯函数型 loop：篝火余烬
-│  └─ moves/thousand-swords.js    终极技：万剑归宗（剑阵 → 剑雨 → 聚气 → 主剑天降 → 消散）
+│  └─ manifest.json            构建产物：元数据、输入版本和覆盖统计
+├─ catalog/references.json      参考项目和条目目录
+├─ fx/                         7 个原创像素特效（覆盖到 pixelfx 沙箱的 src/fx）
 ├─ runtime/                     HTML 游戏运行时（零依赖：core 副本 + player + 注册表 + demo + 测试），见 docs/08
-├─ style/canvas2d/              第二风格线 spike：Canvas2D 卡通渲染器 + Ember Slash + 像素/卡通对照，见 docs/09
-├─ prompts/                     并行开发会话提示词（HTML runtime / Canvas2D 风格线）
+├─ style/canvas2d/              卡通渲染器、雷击与火球投掷，以及 Ember Slash 样板
+├─ style/webgl2/                写实渲染器、雷击与火球投掷
+├─ prompts/                     并行开发与验收会话提示词
 ├─ patches/                    上游补丁（整文件覆盖，MIT）
 │  ├─ painter.js               + Painter.line(NaN) 有限数守卫（修死循环）
 │  └─ check.mjs                + check --strict（warning 非 0 + 结尾 pop 规则）
@@ -41,7 +40,7 @@ code-fx/
 │  ├─ sprite-sheets.mjs        三图精灵表导出（color / light / index + palette，逐像素自检），见 docs/05
 │  ├─ fetch-references.mjs     按需拉取 docs/07 的参考项目到 work/reference/（不入库，--list 查看）
 │  └─ …                        见「验证脚本」
-├─ docs/                       研究文档（01–09）+ 文档用图
+├─ docs/                       研究文档与用图（01–10）
 ├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
 └─ references/pixelfx/         上游 checkout（不入库，由 setup 生成）
 ```
@@ -50,15 +49,16 @@ code-fx/
 
 ## 快速开始
 
+直接体验时打开 [画廊](gallery/index.html)。需要重新构建时，从仓库根目录运行以下命令（需 Git、Node.js 和 npm）。构建会核对 Jeff FX 和 Pixel VFX Codex 的固定提交，可通过 `--reference-dir` 复用共享检出。 [完整构建说明](gallery/README.md)
+
 ```bash
-# 0) 需要 Node ≥ 18
-node tools/setup.mjs          # 克隆上游 pixelfx + 建 work/pixelfx-sandbox + 覆盖 fx/ 里的自研特效
+node tools/setup.mjs
+npm --prefix gallery ci
+node tools/fetch-references.mjs --pinned --only jeff-fx-forge pixel-vfx-codex
+node gallery/build.mjs
+```
 
-# 1) 打开画廊（无构建步骤，直接开）
-#    gallery/index.html        双击即可
-# 或重新构建（改了特效/加了新特效后）
-cd gallery && npm install && node build.mjs
-
+```bash
 # 2) 渲染单个特效的联系表（看每个采样帧）
 node work/pixelfx-sandbox/tools/render.mjs fire/torch --zoom 3
 #    → work/pixelfx-sandbox/records/fire/torch/contact.png
@@ -74,24 +74,19 @@ node tools/sprite-sheets.mjs --layers --out work/export
 node runtime/serve.mjs          # → http://127.0.0.1:8123/runtime/demo.html
 node runtime/test.mjs           # 无 DOM 验收测试（确定性/换色/结束即空/大帧）
 
-# 6) 第二风格线 spike（Canvas2D 卡通）：像素 vs 卡通同屏对照
-node style/canvas2d/serve.mjs   # → http://127.0.0.1:8124/style/canvas2d/demo.html
+# 6) 预览两条非像素风格线
+node style/canvas2d/serve.mjs   # → http://127.0.0.1:8124/style/canvas2d/preview.html
+node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview.html
 ```
 
 ---
 
 ## 画廊（`gallery/index.html`）
 
-- **247 个特效全部实时渲染**：滚动到时才创建帧缓冲并播放，离开视口释放；30fps 上限；无需视频素材。
-- **搜索**：`/` 聚焦，匹配 id / 名称 / 描述 / 标签。
-- **通用标签筛选**（饼图式多选：同组 OR、跨组 AND）：
-  - 分类（21 类）、形态（模拟型 / 纯函数型）、循环（无缝循环 / 一次性）、特性（带动作编排 / 含替身角色）、来源（自研 / 上游）；
-  - **内容标签云**：从每个特效的 `meta.tags` 自动汇总（`fire`、`impact`、`magic`…），带出现次数，可滚动。
-- **全局换色**：默认 / 冰蓝 / 毒绿 / 黄金 / 灰白 / 糖果——所有特效实时换 palette（`fit()` 重采样），验证"参数化"能力。
-- **详情**：点卡片 → 大图播放 + 完整 meta（形态、时长、画布、原点、调色板阶数、seed、act 命中点数、全部标签），可重播、改 seed。
-- **新增特效即入画廊**：把文件放到 `fx/<分类>/<名字>.js`（遵守 pixelfx 的 `meta` 契约）→ `node tools/setup.mjs` → `node gallery/build.mjs`，它会自动出现在列表里，标签自动汇总。
-
-标签来源分两层：**通用标签**由构建脚本从 meta 自动派生（分类/形态/循环/act/角色/来源），**内容标签**直接取 `meta.tags`——新增特效只要写好 `meta.tags`，就自动获得可搜索的标签。
+- 按风格、项目、预览方式、分类和内容标签筛选。按 `/` 聚焦搜索，支持名称、ID、来源项目与源码路径。
+- 实时卡片进入视口才创建播放器，离开时释放。详情显示出处和许可，按条目能力提供改 seed、换色和重播。
+- 雷击与火球投掷都可以并排对照像素、卡通、写实版本，共用同一时间轴。
+- 新增自研像素特效时，在 `fx/<分类>/<名字>.js` 导出 pixelfx `meta`，然后重新运行 `node tools/setup.mjs` 并构建。卡通与写实资产通过对应的 `catalog.js` 注册。
 
 ---
 
@@ -108,6 +103,9 @@ node style/canvas2d/serve.mjs   # → http://127.0.0.1:8124/style/canvas2d/demo.
 | [`07 参考项目清单`](docs/07-vfx-reference-projects.md) | GitHub 高星代码特效项目（像素 / 卡通 / 写实 / 编辑器 / 学习合集），含星数、许可与「看什么」 |
 | [`08 HTML 游戏运行时`](docs/08-html-runtime.md) | `runtime/`：内核副本 + 播放器 API + 特效注册表 + demo + Node 无 DOM 测试；零依赖、零构建，游戏可直接 `import` |
 | [`09 Canvas2D 卡通风格线`](docs/09-canvas2d-style-line.md) | 第二风格线 spike：零依赖 Canvas2D 渲染器 + Ember Slash 样板特效 + 像素/卡通同屏对照；结论与立项建议 |
+| [`10 特效构成与重组`](docs/10-effect-composition.md) | 单体、内部分层和独立子件的核查，以及火球投掷的重组验证 |
+
+实现与来源可查阅 [参考项目目录](catalog/references.json)、[Canvas2D 风格说明](style/canvas2d/README.md) 和 [WebGL2 风格说明](style/webgl2/README.md)。
 
 ### 三句话结论
 
@@ -165,13 +163,7 @@ node work/pixelfx-sandbox/tools/check.mjs --strict ice/frost-nova
 > **改动前必须先 `git pull`**（远端有新提交时先拉取再改）；**改动后必须提交并 `git push`**，始终保持双端同步。
 > 上游更新带来新特效时，`gallery/` 的重建产物（`index.html` + `manifest.json`）要**与改动一起提交**。
 
-本仓库**不入库**两类可再生内容：上游 checkout（`references/pixelfx`）与沙箱（`work/pixelfx-sandbox`）。新设备上：
-
-```bash
-git clone https://github.com/wjy6290/code-fx.git code-fx && cd code-fx
-node tools/setup.mjs        # 装上游 + 沙箱 + 覆盖 fx/ + 打 patches
-cd gallery && npm install && node build.mjs   # 需要重新构建画廊时
-```
+上游检出 `references/pixelfx/`、参考项目检出 `work/reference/` 和沙箱 `work/pixelfx-sandbox/` 是本地可再生内容。新设备克隆仓库后，按 [构建说明](gallery/README.md) 准备沙箱、构建依赖和两个固定版本的外部来源。
 
 `gallery/index.html` 已提交，克隆后可直接打开；push 到 `main` 后 GitHub Pages 会自动重新部署
 （在线画廊：<https://wjy6290.github.io/code-fx/>）。
@@ -187,9 +179,6 @@ git push -u origin main        # 第一次会弹出 GitHub 登录（Git Credenti
 # 之后每次同步只需：
 git push
 ```
-
-> 注意：本仓库不包含上游源码，所以仓库很小（约 3 MB，主要是 `gallery/index.html` 与文档图片）；
-> 拉下来之后必须先跑 `node tools/setup.mjs` 才能重新构建/渲染。
 
 ---
 

@@ -1,0 +1,32 @@
+{
+  "id": "pixelfx",
+  "repo": "https://github.com/patch-gg/pixelfx",
+  "commit": "5294518ce7c72e48b6100a744596e0acf57f2826",
+  "status": "available",
+  "section": "pixel",
+  "license": "MIT",
+  "licenseEvidence": "LICENSE:1-22",
+  "disposition": "asset-library",
+  "enumeration": {
+    "total": 244,
+    "source": "src/fx/index.js effects 映射（21 个分类；_lib.js/index.js/categories.js 不计），并与 src/fx/*/*.js 目录扫描交叉验证",
+    "notes": "244 条 = 上游 checkout 的 effects 映射；目录扫描 244 条，集合完全一致；moves 12 条全部由 chain() 组合"
+  },
+  "checked": {
+    "scope": "全量静态扫描 244（meta/形态/act/drawBack/发射器/阶段特征/特效 import）+ 逐条动态导入与 createFx 出帧探针 + 12 个 moves 的 chain cue 逐条解析 + 71 条人工逐条阅读（12 moves + 基线 54 条 overall 逐条复核 + 5 条既有对照）+ 4 个样本运行时出帧（PNG 联系表）+ fireball-throw 子件 create/draw 调度探针",
+    "samplePaths": [
+      "src/fx/moves/fireball-throw.js",
+      "src/fx/ice/frost-nova.js",
+      "src/fx/fire/torch.js",
+      "src/fx/explosions/barrel-explosion.js",
+      "src/core/fx.js",
+      "src/core/chain.js"
+    ],
+    "commands": [
+      "node work/composition/scan/scan-pixelfx.mjs",
+      "node work/composition/scan/scan-pixelfx.mjs --check"
+    ]
+  },
+  "notes": "构成分类：choreographed 12（multi 8 / single 4）、layered 184（drawBack 层 149 + 仅多发射器 29 + 新增阶段判据 6）、overall 48、unverified 0；共 31 个 cue，涉及 21 个不同子件模块。features.stages 分布 {\"1\":187,\"3\":36,\"4\":13,\"5\":4,\"6\":4}（1 = 未确认额外内部阶段，含未检出与人工判定候选不成立；3–6 = 规则/人工确认的阶段组，均落在 layered）。\n与 docs/01 基线复核：244 特效 ✓；12 moves 全部调用 chain() ✓；8 multi / 4 single ✓；act 73 ✓；loop 108 ✓；pure/sim 112/132 ✓。drawBack 三口径未变：顶层 export 66（docs/01 口径 66）+ 模拟型 create-return 83（docs/01 漏计）= 模块自带后层 149（149），再加 12 个 moves 由 chain() 转发 → 运行时可 drawBack 161（161）；emitters 分布 {\"0\":124,\"1\":11,\"2\":68,\"3\":36,\"4\":5}（Particles/Bits/Lights/Blazes 构造点）未变。相对上一版 Pixelfx 数据只有分类分布变化：overall 54→48、layered 178→184，全部由新增的「同一入口内可辨识阶段」判据产生（下条），其余结构字段逐项不变。\n新增阶段判据（CONTRACT 之外的 features 扩展，旧字段全部保留）：在单入口 draw/create 主体内检测 4 类机械信号并取最大值——(1) draw 主体顶层、以 t 或其派生变量为条件、守卫绘图调用的 if 时间窗绘制块；(2) 以 t 为第一参数、≥3 个 return 分支的模块级阶段函数（如 crt-off shape(t) 的 6 段）；(3) 以 t 为第一参数、≥3 次不同 life/window 参数重复调用的本地绘制 helper（如 muzzle-smg 的 shots() 6 组窗口）；(4) t 派生帧号 Math.floor(t/FRAME) 的 ≥3 阈值帧阶梯（如 impact-frame 8 帧 3 段）。阶段数 ≥3 且无独立模块子件入口 → layered；它们共用同一入口/状态，阶段间有时序依赖，不能单独 createFx 或按时间/位置调度（CONTRACT §1）。该判据不改变 drawBack/发射器/act/loop 等既有字段口径；每条的信号与真实行号写入 evidence 的「批量扫描：可辨识 N 个内部阶段」与 features.stageEvidence。\n基线 54 条 overall 已逐条重读源码复核（复核表见 scan/notes-pixelfx-scan.md §5，机器记录见 overrides-pixelfx.json 的 category/review）：3 条点名项改判 layered——scifi/scanner 5 阶段（锁定括号/锁定闪光/轮廓冷却/扫描线/读数 panel）、transitions/crt-off 6 阶段（shape 分段/暖机辉光/压扁画面/亮线亮点/点余辉/开点弹光）、projectiles/muzzle-smg 6 阶段（pop/烟/弹壳/闪焰/火星/光 各自的 shots() 窗口）；另按同一判据改判 impacts/impact-frame（白闪 2 帧→反色 2 帧→拉出 4 帧的 3 段帧阶梯）与 projectiles/muzzle-shotgun（延迟抛壳/3 帧闪焰/弹丸流 3 个时间窗）为 layered；projectiles/muzzle-pistol 的 create 内含 Particles+Smoke 两套独立粒子系统与闪焰/弹壳/光斑构件（Smoke 未计入 emitter 口径故规则漏判），人工改判 layered。其余 48 条维持 overall；其中 pickups/collect-burst、explosions/cartoon-pow、lightning/spark-arc、scifi/glitch、critters/bird 被规则标出候选，但人工复核判定为并发构件/循环相位/拍翅姿态插值，已用 override 回退 overall 并写明理由。最终 54 条中 6 条改判 layered、48 条维持 overall。\nmoves 之外没有任何特效 import 其它特效模块（0 个），即 Pixelfx 的\"可独立调度子件\"只存在于 12 个 moves；其余 232 条都是单入口（layered 的内部层/阶段均不能单独实例化）。layered 的三条来由：drawBack 层 149 条、仅多发射器 29 条、新增阶段判据 6 条。\n运行时验证：4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）全部出帧，非空帧 ice/frost-nova 102/103、moves/fireball-throw 193/205、fire/torch 60/60、explosions/barrel-explosion 156/157（空帧出现在招式起手前/收尾后或循环末帧，符合预期）；fireball-throw 探针：Spell charge create@父t=0.1、Fireball create@父t=0.967、Explosion create@父t=1.433，draw 时 chain 逐帧改写 opts.x → 子件确可独立调度。\n人工复核：71 条 depth=source（12 moves + 基线 54 条 overall 逐条 + 5 条既有对照；清单与理由见 scan/overrides-pixelfx.json 与 scan/notes-pixelfx-scan.md），其余 173 条为批量扫描（结构字段与阶段信号由脚本机械提取，evidence 标注\"批量扫描\"，人工条目追加\"人工复核\"）。",
+  "remaining": "244 条中 71 条已逐条读源码（12 moves、基线 54 条 overall、5 条既有对照），其余 173 条仍为批量扫描：阶段判据是机械的（4 类信号 + 阈值 ≥3），个别\"并发构件 vs 时序阶段\"的边界见仁见智，已在 overrides 与 notes §6 逐条写明理由。 未对每个特效逐帧人工评估视觉质量与美术构成；运行验证只覆盖 4 个样本（ice/frost-nova、moves/fireball-throw、fire/torch、explosions/barrel-explosion）。 act 的舞蹈时序/命中参数（docs/01 的 actTiming）未展开分析，只记录 act 是否存在。"
+}

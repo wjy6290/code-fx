@@ -1,111 +1,932 @@
-// Interactive smoke test for gallery/index.html through CDP: search, tag filter, detail modal, and a real-pixel
-// check on one canvas. Writes screenshots to work/. Not part of the site; a dev check.
-import { writeFileSync } from "node:fs";
+// Reproducible acceptance test for the multi-source gallery.
+//
+//   node work/gallery-test.mjs                 # builds nothing: tests the committed gallery/index.html
+//   node work/gallery-test.mjs --keep-shots    # keep screenshots (default: still writes them under work/tmp)
+//
+// It runs with the browser opened on file:// (offline, like a user double-clicking the file), launches its
+// own headless Chrome through CDP, and exits non-zero on any failure. Paths are derived from this file, so
+// the test works on any machine with a Chrome/Chromium installation (set CHROME_PATH when it is elsewhere).
+//
+// Coverage:
+//   * Node side: manifest invariants, IDs/connection keys, source/licence metadata, preview-mode counts,
+//     catalogue coverage, legacy pixelfx baseline (247 effects), Jeff FX 31 presets, style variants.
+//   * Browser side: legacy effects still render and animate, source/style filters + search, detail modal,
+//     palette + seed change real pixels, pause/replay, representative Jeff FX live frames, a Codex offline
+//     preview, same-skill pixel/cartoon/realistic side-by-side on one absolute timeline with per-effect end
+//     behaviour, WebGL2 context cap + release, WebGL2-unavailable degradation, and no JS errors or network.
+
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const URL = "file:///G:/personal%20ai%20project/code-fx/gallery/index.html";
-const OUT = "G:/personal ai project/code-fx/work";
-const version = await (await fetch("http://127.0.0.1:9333/json/version")).json();
-const ws = new WebSocket(version.webSocketDebuggerUrl);
-const pending = new Map();
-const events = [];
-const logs = [];
-let seq = 0;
-ws.addEventListener("message", (ev) => {
-  const m = JSON.parse(ev.data);
-  if (m.id && pending.has(m.id)) {
-    const { resolve, reject } = pending.get(m.id);
-    pending.delete(m.id);
-    m.error ? reject(new Error(JSON.stringify(m.error))) : resolve(m.result);
-    return;
+const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), ".."));
+const GALLERY = join(ROOT, "gallery");
+const INDEX = join(GALLERY, "index.html");
+const MANIFEST_PATH = join(GALLERY, "manifest.json");
+const OUT = join(ROOT, "work", "tmp", "gallery-test");
+const WEBGL_MAX = 4;
+// The unmodified gallery manifest (commit 68ba18f) is the compatibility baseline: all 247 legacy effects
+// must still be present with identical machine-readable fields, regardless of how many new effects landed.
+const BASELINE_COMMIT = "68ba18f";
+const LEGACY_SELF_IDS = ["impacts/splinter-burst", "weather/cinder-drift", "moves/thousand-swords"];
+const NEW_PIXEL_IDS = ["arcane/rift-pincer", "melee/afterimage-recall", "moves/chakram-return", "projectiles/bank-shot"];
+let baselineManifest = null;
+let baselineError = null;
+try {
+  baselineManifest = JSON.parse(
+    execFileSync("git", ["show", `${BASELINE_COMMIT}:gallery/manifest.json`], {
+      cwd: ROOT,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      windowsHide: true,
+    })
+  );
+} catch (e) {
+  baselineError = e;
+}
+
+const results = [];
+const failures = [];
+function check(name, fn) {
+  return (async () => {
+    try {
+      const detail = await fn();
+      results.push({ name, ok: true, detail });
+      console.log("  ✔ " + name + (detail !== undefined ? "  " + short(detail) : ""));
+    } catch (e) {
+      const message = e && e.message ? e.message : String(e);
+      results.push({ name, ok: false, error: message });
+      failures.push(name + ": " + message);
+      console.error("  ✘ " + name + "\n      " + message);
+    }
+  })();
+}
+function short(v) {
+  const s = typeof v === "string" ? v : JSON.stringify(v);
+  return s && s.length > 220 ? s.slice(0, 217) + "…" : s;
+}
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+// ---------------------------------------------------------------------------
+// manifest invariants (Node side)
+// ---------------------------------------------------------------------------
+if (!existsSync(INDEX)) {
+  console.error(`[gallery-test] missing ${INDEX}; run "node gallery/build.mjs" first`);
+  process.exit(2);
+}
+if (!existsSync(MANIFEST_PATH)) {
+  console.error(`[gallery-test] missing ${MANIFEST_PATH}; run "node gallery/build.mjs" first`);
+  process.exit(2);
+}
+const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
+const effects = manifest.effects;
+const byUid = new Map(effects.map((e) => [e.uid, e]));
+const liveEffects = effects.filter((e) => e.preview === "live");
+const offlineEffects = effects.filter((e) => e.preview === "offline");
+mkdirSync(OUT, { recursive: true });
+
+console.log("[gallery-test] Node-side manifest checks");
+await check("manifest counts are consistent with the effect list", () => {
+  assert(effects.length === manifest.counts.total, `counts.total ${manifest.counts.total} != effects.length ${effects.length}`);
+  for (const mode of ["live", "offline", "link", "index"]) {
+    const n = effects.filter((e) => e.preview === mode).length;
+    assert(n === manifest.counts[mode], `counts.${mode} ${manifest.counts[mode]} != ${n}`);
   }
-  if (m.method === "Runtime.exceptionThrown") logs.push(JSON.stringify(m.params.exceptionDetails).slice(0, 300));
-  events.push(m);
+  const styleSum = Object.values(manifest.counts.styles).reduce((a, b) => a + b, 0);
+  assert(styleSum === effects.length, `styles sum ${styleSum} != ${effects.length}`);
+  const sourceSum = Object.values(manifest.counts.bySource).reduce((a, b) => a + b.total, 0);
+  assert(sourceSum === effects.length, `bySource sum ${sourceSum} != ${effects.length}`);
+  const projectSum = manifest.sources.reduce((n, s) => n + s.counts.total, 0);
+  assert(projectSum === effects.length, `project counts ${projectSum} != effects.length`);
+  return `${effects.length} effects (${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.link} link / ${manifest.counts.index} index)`;
 });
-await new Promise((res, rej) => {
-  ws.addEventListener("open", res);
-  ws.addEventListener("error", rej);
+await check("IDs and connection keys are unique", () => {
+  const ids = new Set();
+  const uids = new Set();
+  for (const e of effects) {
+    assert(e.id && e.uid, `effect without id/uid: ${JSON.stringify(e)}`);
+    assert(!ids.has(e.id), `duplicate display id: ${e.id}`);
+    assert(!uids.has(e.uid), `duplicate connection key: ${e.uid}`);
+    assert(e.uid.startsWith(e.projectId + ":"), `uid ${e.uid} does not start with project ${e.projectId}`);
+    ids.add(e.id);
+    uids.add(e.uid);
+  }
+  return `${ids.size} unique ids`;
 });
-const send = (method, params = {}, sessionId) =>
-  new Promise((resolve, reject) => {
-    const id = ++seq;
-    pending.set(id, { resolve, reject });
-    ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+await check("live effects carry complete playback metadata", () => {
+  for (const e of liveEffects) {
+    assert(e.duration > 0, `live ${e.id}: duration`);
+    assert(Array.isArray(e.size) && e.size.length === 2, `live ${e.id}: size`);
+    assert(Array.isArray(e.origin) && e.origin.length === 2, `live ${e.id}: origin`);
+    assert(e.playback, `live ${e.id}: runtime ref (manifest playback)`);
+    assert(e.capabilities && typeof e.capabilities.seed === "boolean", `live ${e.id}: capabilities`);
+  }
+  return `${liveEffects.length} playable entries`;
+});
+await check("legacy pixelfx baseline is preserved while new effects grow the scan", () => {
+  assert(!baselineError, `cannot read ${BASELINE_COMMIT}:gallery/manifest.json（需要完整 git 历史）: ${baselineError && baselineError.message}`);
+  assert(Array.isArray(baselineManifest.effects) && baselineManifest.effects.length === 247, "baseline manifest must contain 247 effects");
+  const upstream = effects.filter((e) => e.projectId === "pixelfx");
+  const scannedOurs = effects.filter((e) => e.projectId === "code-fx" && (e.form === "simulated" || e.form === "pure"));
+  assert(manifest.counts.baseline && manifest.counts.baseline.effects === 247, "manifest.counts.baseline.effects must be 247");
+  assert(upstream.length === manifest.inputs.pixelfx.upstream, `pixelfx cards ${upstream.length} != inputs ${manifest.inputs.pixelfx.upstream}`);
+  // The scan reports what is actually on disk; three legacy self effects are not a hard-coded limit any more.
+  assert(scannedOurs.length === manifest.inputs.pixelfx.ours, `our scanned effects ${scannedOurs.length} != inputs ${manifest.inputs.pixelfx.ours}`);
+  assert(upstream.length + scannedOurs.length === manifest.inputs.pixelfx.effects, "pixelfx scan split");
+  assert(scannedOurs.length >= LEGACY_SELF_IDS.length, "the three legacy self effects must still be scanned");
+  assert(manifest.inputs.pixelfx.upstreamDelta === upstream.length - 244, "upstream delta must track the real scan");
+  // Every one of the 247 pre-multi-source IDs must still be locatable (legacy self effects keep their old id).
+  const currentById = new Map(effects.map((e) => [e.id, e]));
+  const missing = [];
+  for (const old of baselineManifest.effects) {
+    const current = currentById.get(old.id);
+    if (!current) missing.push(old.id);
+    else if ((old.source === "ours") !== (current.projectId === "code-fx")) missing.push(old.id + " (project changed)");
+  }
+  assert(missing.length === 0, "legacy ids missing: " + missing.slice(0, 8).join(", ") + (missing.length > 8 ? ` … +${missing.length - 8}` : ""));
+  // Identity of the three legacy self-made effects, independent of the total scan count.
+  for (const legacyId of LEGACY_SELF_IDS) {
+    const e = byUid.get("code-fx:" + legacyId);
+    assert(e, `missing legacy self effect ${legacyId}`);
+    assert(e.id === legacyId, `legacy self effect id changed: ${legacyId}`);
+  }
+  // When the pixel-effects branch is integrated the scan has 7 ours; those extra entries must be exactly the
+  // four approved additions and each must stay locatable by its legacy id.
+  const newPresent = NEW_PIXEL_IDS.filter((id) => byUid.has("code-fx:" + id));
+  if (scannedOurs.length > LEGACY_SELF_IDS.length) {
+    assert(newPresent.length === NEW_PIXEL_IDS.length, `scan has ${scannedOurs.length} ours but only ${newPresent.length}/4 approved new pixel effects found`);
+  }
+  return `baseline 247/247 · upstream ${upstream.length} (+${manifest.inputs.pixelfx.upstreamDelta}) · ours ${scannedOurs.length}${newPresent.length ? `（含 ${newPresent.length} 个新增像素特效）` : ""}`;
+});
+await check("legacy manifest fields stay machine-readable-compatible (form/tags/playback metadata)", () => {
+  assert(!baselineError, `cannot read ${BASELINE_COMMIT}:gallery/manifest.json: ${baselineError && baselineError.message}`);
+  const currentById = new Map(effects.map((e) => [e.id, e]));
+  const normalize = (e) => ({
+    name: e.name,
+    desc: e.desc ?? "",
+    cat: e.cat,
+    tags: e.tags,
+    // Pre-multi-source manifest used "simulated"/"pure"; that enum is part of the public contract.
+    form: e.form,
+    loop: !!e.loop,
+    act: !!e.act,
+    actor: !!e.actor,
+    size: e.size,
+    origin: e.origin,
+    duration: e.duration,
+    fps: e.fps,
+    source: e.source,
+    lines: e.lines,
   });
-const waitEvent = async (method, s, timeout = 15000) => {
+  const diffs = [];
+  for (const old of baselineManifest.effects) {
+    const current = currentById.get(old.id);
+    assert(current, `legacy effect disappeared from manifest: ${old.id}`);
+    const a = JSON.stringify(normalize(old));
+    const b = JSON.stringify(normalize(current));
+    if (a !== b) {
+      const oa = JSON.parse(a);
+      const ob = JSON.parse(b);
+      diffs.push({ id: old.id, keys: Object.keys(oa).filter((k) => JSON.stringify(oa[k]) !== JSON.stringify(ob[k])), old: oa, current: ob });
+    }
+    if (old.source === "ours" || old.source === "upstream") {
+      assert(old.form === "simulated" || old.form === "pure", `legacy form enum changed: ${old.id} = ${old.form}`);
+    }
+    assert(Array.isArray(current.tags), `${old.id}: tags must be an array`);
+    for (const tag of current.tags) {
+      assert(!/^(cat|style|preview|project|project-name|src|form|loop|feat|fixture):/.test(tag), `${old.id}: internal filter tag leaked into manifest tags: ${tag}`);
+    }
+  }
+  assert(diffs.length === 0, "legacy manifest field drift:\n" + JSON.stringify(diffs.slice(0, 5), null, 1));
+  const oldSim = baselineManifest.effects.filter((e) => e.form === "simulated").length;
+  const oldPure = baselineManifest.effects.filter((e) => e.form === "pure").length;
+  return `247/247 identical fields（${oldSim} simulated / ${oldPure} pure；tags 顺序与内容一致，无内部筛选标签泄漏）`;
+});
+await check("Jeff FX exposes all 31 approved presets as live entries", () => {
+  const jeff = effects.filter((e) => e.projectId === "jeff-fx-forge");
+  assert(jeff.length === 31, `expected 31 Jeff FX entries, found ${jeff.length}`);
+  assert(jeff.every((e) => e.preview === "live"), "every Jeff FX preset must be live");
+  assert(manifest.inputs.sources["jeff-fx-forge"].entries === 31, "manifest Jeff FX entry count");
+  const samples = ["flying_dragon", "taiji_formation", "grenade_frost", "firework_willow"];
+  for (const id of samples) assert(byUid.has("jeff-fx-forge:" + id), `missing Jeff FX sample ${id}`);
+  return `${jeff.length} presets`;
+});
+await check("same-skill pixel/cartoon/realistic variants are linked", () => {
+  const expected = {
+    "pixelfx:lightning/lightning-strike": ["pixelfx:lightning/lightning-strike", "code-fx:canvas2d:lightning-strike", "code-fx:webgl2:lightning-strike"],
+    "pixelfx:moves/fireball-throw": ["pixelfx:moves/fireball-throw", "code-fx:canvas2d:fireball-throw", "code-fx:webgl2:fireball-throw"],
+  };
+  for (const [key, uids] of Object.entries(expected)) {
+    const group = manifest.variants.find((g) => g.key === key);
+    assert(group, `variant group missing: ${key}`);
+    for (const u of uids) assert(group.effects.includes(u), `variant group ${key} missing ${u}`);
+    const styles = uids.map((u) => byUid.get(u).style);
+    assert(styles.includes("pixel") && styles.includes("cartoon") && styles.includes("realistic"), `styles of ${key}: ${styles}`);
+  }
+  assert(manifest.variants.every((g) => g.anchors && Array.isArray(g.anchors)), "variant groups must expose shared anchors");
+  return `${manifest.variants.length} groups`;
+});
+await check("catalogue covers every delivered source effect and every effect has a source/licence", () => {
+  const catalogPath = join(ROOT, manifest.inputs.catalog.path);
+  assert(existsSync(catalogPath), `catalogue file missing: ${catalogPath}`);
+  const catalog = JSON.parse(readFileSync(catalogPath, "utf8"));
+  const catalogKeys = new Set();
+  for (const p of catalog.projects) for (const e of p.effects) catalogKeys.add(p.id + ":" + e.id);
+  for (const key of catalogKeys) assert(byUid.has(key), `catalog effect not reachable in gallery: ${key}`);
+  assert(manifest.coverage.total === catalogKeys.size, `coverage.total ${manifest.coverage.total} != catalogue ${catalogKeys.size}`);
+  for (const e of effects) {
+    if (e.projectId === "code-fx") continue; // our own MIT project
+    assert(e.projectId, "missing projectId");
+    const project = manifest.sources.find((s) => s.id === e.projectId);
+    assert(project, `unknown project ${e.projectId}`);
+    assert(project.repo, `project ${e.projectId} missing repo`);
+    // A catalogue may leave the licence unverified (reason/evidence explains why); the UI must then show it
+    // honestly instead of claiming a licence. Anything else must carry a licence id or evidence.
+    assert(
+      project.license || project.licenseEvidence || project.reason,
+      `project ${e.projectId} missing licence and licence evidence/reason`
+    );
+    if (e.preview === "link" || e.preview === "index") assert(e.sourcePath || e.previewUrl, `${e.id}: link/index needs sourcePath or previewUrl`);
+  }
+  return `${catalogKeys.size} catalogue effects covered · ${manifest.coverage.offline} offline / ${manifest.coverage.link} link / ${manifest.coverage.index} index`;
+});
+await check("offline preview assets exist and are declared", () => {
+  assert(offlineEffects.length > 0, "no offline preview entries (expected representative Codex entries)");
+  assert(offlineEffects.length === manifest.inputs.sources["pixel-vfx-codex"].offline, "offline count mismatch with adapter");
+  const previews = JSON.parse(readFileSync(join(GALLERY, "previews", "pixel-vfx-codex", "index.json"), "utf8"));
+  assert(Array.isArray(previews.assets) && previews.assets.length >= 4, "previews/index.json must list the baked assets");
+  for (const a of previews.assets) {
+    const relativeAsset = String(a.file || ("gallery/previews/pixel-vfx-codex/" + a.id + ".png"));
+    const file = relativeAsset.startsWith("gallery/") ? join(ROOT, relativeAsset) : join(GALLERY, "previews", "pixel-vfx-codex", relativeAsset);
+    assert(existsSync(file), `missing preview atlas ${file}`);
+    const size = readFileSync(file).length;
+    assert(size > 100, `empty preview atlas ${file}`);
+  }
+  return `${offlineEffects.length} offline entries · ${previews.assets.length} atlases`;
+});
+
+// ---------------------------------------------------------------------------
+// headless Chrome via CDP
+// ---------------------------------------------------------------------------
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+  join(process.env.LOCALAPPDATA || "", "Google/Chrome/Application/chrome.exe"),
+  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter(Boolean);
+const chrome = CHROME_CANDIDATES.find((f) => existsSync(f));
+if (!chrome) {
+  console.error("[gallery-test] Chrome/Chromium not found; set CHROME_PATH and rerun");
+  process.exit(2);
+}
+
+function launchChrome(port) {
+  const profile = mkdtempSync(join(tmpdir(), "codefx-gallery-test-"));
+  const proc = spawn(
+    chrome,
+    [
+      "--headless=new",
+      "--remote-debugging-port=" + port,
+      "--user-data-dir=" + profile,
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-sync",
+      "--disable-extensions",
+      "--metrics-recording-only",
+      "--mute-audio",
+      "--hide-scrollbars",
+      "--window-size=1680,1200",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "about:blank",
+    ],
+    { stdio: "ignore" }
+  );
+  return { proc, profile };
+}
+
+async function waitForCdp(port, timeout = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
-    const i = events.findIndex((e) => e.method === method && e.sessionId === s);
-    if (i >= 0) return events.splice(i, 1)[0];
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/json/version`);
+      if (res.ok) return await res.json();
+    } catch { /* not up yet */ }
+    await sleep(200);
+  }
+  throw new Error(`headless Chrome CDP did not start on port ${port}`);
+}
+
+async function connect(port) {
+  const version = await waitForCdp(port);
+  const ws = new WebSocket(version.webSocketDebuggerUrl);
+  const pending = new Map();
+  const events = [];
+  const errors = [];
+  let seq = 0;
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      msg.error ? reject(new Error(msg.method + ": " + JSON.stringify(msg.error))) : resolve(msg.result);
+      return;
+    }
+    if (msg.method === "Runtime.exceptionThrown") {
+      const d = msg.params.exceptionDetails || {};
+      const desc = (d.exception && (d.exception.description || d.exception.value)) || d.text || "unknown exception";
+      errors.push("exception: " + String(desc).slice(0, 1600) + (d.url ? " @ " + d.url + ":" + d.lineNumber + ":" + d.columnNumber : ""));
+    }
+    if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") errors.push("console.error: " + JSON.stringify(msg.params.args).slice(0, 500));
+    if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") errors.push("log: " + msg.params.entry.text.slice(0, 300));
+    events.push(msg);
+  });
+  await new Promise((res, rej) => {
+    ws.addEventListener("open", res);
+    ws.addEventListener("error", rej);
+  });
+  const send = (method, params = {}, sessionId) =>
+    new Promise((resolve, reject) => {
+      const id = ++seq;
+      pending.set(id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+  return { ws, send, events, errors };
+}
+
+async function openPage(cdp, url, { initScript } = {}) {
+  const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
+  const s = sessionId;
+  await cdp.send("Page.enable", {}, s);
+  await cdp.send("Runtime.enable", {}, s);
+  await cdp.send("Log.enable", {}, s);
+  await cdp.send("Network.enable", {}, s);
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true }, s);
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1680, height: 1400, deviceScaleFactor: 1, mobile: false }, s);
+  if (initScript) await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: initScript }, s);
+  await cdp.send("Page.navigate", { url }, s);
+  const t0 = Date.now();
+  while (Date.now() - t0 < 15000) {
+    const loaded = cdp.events.find((e) => e.method === "Page.loadEventFired" && e.sessionId === s);
+    if (loaded) break;
     await sleep(50);
   }
-  return null;
+  await sleep(1800);
+  const evalJs = async (expression) => {
+    const r = await cdp.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s);
+    if (r.exceptionDetails) throw new Error("evaluate failed: " + JSON.stringify(r.exceptionDetails).slice(0, 500));
+    return r.result ? r.result.value : undefined;
+  };
+  const shot = async (name) => {
+    const r = await cdp.send("Page.captureScreenshot", { format: "png", fromSurface: true }, s);
+    writeFileSync(join(OUT, name), Buffer.from(r.data, "base64"));
+  };
+  const close = async () => { try { await cdp.send("Target.closeTarget", { targetId }); } catch { /* ignore */ } };
+  return { targetId, sessionId: s, evalJs, shot, close };
+}
+
+function pixelStatsExpr(selector) {
+  return `(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el || !el.width) return null;
+    const ctx = el.getContext('2d');
+    const d = ctx.getImageData(0, 0, el.width, el.height).data;
+    let opaque = 0, hash = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3]) opaque++;
+      hash = (hash * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) >>> 0;
+    }
+    return { w: el.width, h: el.height, opaque, hash };
+  })()`;
+}
+
+// launch / connect
+const port = 9400 + Math.floor(Math.random() * 300);
+const { proc, profile } = launchChrome(port);
+let cdp;
+try {
+  cdp = await connect(port);
+  const fileUrl = pathToFileURL(INDEX).href;
+  const page = await openPage(cdp, fileUrl);
+  const ev = page.evalJs;
+  const errorsBefore = cdp.errors.length;
+
+  console.log("[gallery-test] browser checks (file:// offline)");
+
+  await check("page boots with the multi-source dataset and no JS errors", async () => {
+    await sleep(1200);
+    const info = await ev(`({
+      cards: document.querySelectorAll('.card').length,
+      total: window.__GALLERY__ ? window.__GALLERY__.data.effects.length : -1,
+      errors: window.__GALLERY_ERRORS__ || [],
+      title: document.title,
+      details: document.querySelector('#detail') !== null,
+      compare: document.querySelector('#compare') !== null,
+      licenses: document.querySelector('#licenses details') ? document.querySelectorAll('#licenses .notice').length : 0,
+    })`);
+    assert(info.total === effects.length, `runtime effects ${info.total} != manifest ${effects.length}`);
+    assert(info.cards === effects.length, `cards ${info.cards} != ${effects.length}`);
+    assert(info.details && info.compare, "detail/compare modals missing");
+    assert(info.errors.length === 0, "window.__GALLERY_ERRORS__: " + info.errors.join(" | "));
+    const pageErrors = [...cdp.errors.slice(errorsBefore)];
+    assert(pageErrors.length === 0, "page errors: " + pageErrors.join(" | "));
+    return { cards: info.cards, licenses: info.licenses };
+  });
+
+  await check("legacy pixelfx and self-made effects are present and animate", async () => {
+    const presence = await ev(`({
+      pixelfx: document.querySelectorAll('.card[data-project="pixelfx"]').length,
+      ours: document.querySelectorAll('.card[data-project="code-fx"][data-id="impacts/splinter-burst"],.card[data-project="code-fx"][data-id="weather/cinder-drift"],.card[data-project="code-fx"][data-id="moves/thousand-swords"]').length,
+      frost: !!document.querySelector('.card[data-id="ice/frost-nova"]'),
+    })`);
+    assert(presence.frost, "ice/frost-nova card missing");
+    assert(presence.ours === 3, "legacy self-made effects missing from the grid");
+    await ev(`(() => { const el = document.querySelector('.card[data-id="weather/cinder-drift"]'); el.scrollIntoView({block:'center'}); return true; })()`);
+    await sleep(900);
+    const a = await ev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor('code-fx:weather/cinder-drift'))`);
+    await sleep(500);
+    const b = await ev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor('code-fx:weather/cinder-drift'))`);
+    assert(a && a.opaque > 0, "weather/cinder-drift rendered no opaque pixels");
+    assert(a.hash !== b.hash, "weather/cinder-drift did not animate (frame hashes equal)");
+    return { pixelfx: presence.pixelfx, animatedHash: a.hash };
+  });
+
+  await check("source/style/project filters, statistics and search narrow the catalogue", async () => {
+    const counts = await ev(`(() => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      const all = api.visibleCards().length;
+      const click = (chip) => { const b = document.querySelector('.chip[data-chip="' + chip + '"]'); if (!b) return false; b.click(); return true; };
+      click('project:jeff-fx-forge');
+      const jeff = { n: api.visibleCards().length, projects: [...new Set(api.visibleCards().map((c) => c.dataset.project))] };
+      api.resetFilters();
+      click('project:pixelfx');
+      const pixelfxProject = api.visibleCards().length;
+      api.resetFilters();
+      click('project:code-fx');
+      const codeFxProject = api.visibleCards().length;
+      api.resetFilters();
+      click('style:cartoon');
+      const cartoon = api.visibleCards().length;
+      api.resetFilters();
+      click('style:realistic');
+      const realistic = api.visibleCards().length;
+      api.resetFilters();
+      click('style:pixel');
+      const pixel = api.visibleCards().length;
+      api.resetFilters();
+      click('src:external');
+      const external = api.visibleCards().length;
+      api.resetFilters();
+      api.setSearch('飞龙在天');
+      const searchName = api.visibleCards().length;
+      api.setSearch('lightning-strike');
+      const searchId = api.visibleCards().length;
+      api.setSearch('jeff');
+      const searchSource = api.visibleCards().length;
+      api.setSearch('');
+      api.resetFilters();
+      return { all, jeff, pixelfxProject, codeFxProject, cartoon, realistic, pixel, external, searchName, searchId, searchSource };
+    })()`);
+    const externalExpected = effects.filter((e) => e.projectId !== "code-fx" && e.projectId !== "pixelfx").length;
+    assert(counts.all === effects.length, `visible all ${counts.all} != ${effects.length}`);
+    assert(counts.jeff.n === 31 && counts.jeff.projects.length === 1 && counts.jeff.projects[0] === "jeff-fx-forge", "Jeff FX source filter: " + JSON.stringify(counts.jeff));
+    // Filter chip counts/totals must agree with the manifest statistics (no silent dropped cards).
+    assert(counts.cartoon === manifest.counts.styles.cartoon, `cartoon filter ${counts.cartoon} != manifest ${manifest.counts.styles.cartoon}`);
+    assert(counts.realistic === manifest.counts.styles.realistic, `realistic filter ${counts.realistic} != manifest ${manifest.counts.styles.realistic}`);
+    assert(counts.pixel === manifest.counts.styles.pixel, `pixel filter ${counts.pixel} != manifest ${manifest.counts.styles.pixel}`);
+    assert(counts.pixelfxProject === manifest.counts.bySource.pixelfx.total, `pixelfx project filter ${counts.pixelfxProject} != manifest ${manifest.counts.bySource.pixelfx.total}`);
+    assert(counts.codeFxProject === manifest.counts.bySource["code-fx"].total, `code-fx project filter ${counts.codeFxProject} != manifest ${manifest.counts.bySource["code-fx"].total}`);
+    assert(counts.external === externalExpected, `external filter ${counts.external} != ${externalExpected}`);
+    assert(counts.searchName === 1, `search 飞龙在天 found ${counts.searchName}`);
+    assert(counts.searchId >= 3, `search lightning-strike found ${counts.searchId}`);
+    assert(counts.searchSource >= 31, `search jeff found ${counts.searchSource}`);
+    return counts;
+  });
+
+  await check("the four new pixel effects are integrated, locatable and animate", async () => {
+    const present = NEW_PIXEL_IDS.filter((id) => byUid.has("code-fx:" + id));
+    if (present.length === 0) return "not present in this build (fixture inputs); integration build validates them";
+    assert(present.length === NEW_PIXEL_IDS.length, `only ${present.length}/4 new pixel effects are present: ${NEW_PIXEL_IDS.filter((id) => !byUid.has("code-fx:" + id))}`);
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      const out = {};
+      for (const id of ${JSON.stringify(NEW_PIXEL_IDS)}) {
+        const uid = 'code-fx:' + id;
+        const card = api.cardFor(uid);
+        if (!card) { out[id] = { missing: true }; continue; }
+        card.el.scrollIntoView({ block: 'center' });
+        await new Promise((res) => setTimeout(res, 700));
+        api.replayCard(uid);
+        await new Promise((res) => setTimeout(res, 150));
+        const a = api.pixelStats(card);
+        await new Promise((res) => setTimeout(res, 450));
+        const b = api.pixelStats(card);
+        out[id] = { a, b, active: card.active, player: !!card.player, status: card.statusEl ? card.statusEl.textContent : '' };
+      }
+      api.resetFilters();
+      return out;
+    })()`);
+    const problems = [];
+    const frames = {};
+    for (const id of NEW_PIXEL_IDS) {
+      const item = r[id];
+      if (!item || item.missing) { problems.push(`${id}: card missing`); continue; }
+      if (!item.a || item.a.opaque === 0) problems.push(`${id}: rendered no opaque pixels`);
+      if (!item.a || !item.b || item.a.hash === item.b.hash) problems.push(`${id}: no frame-to-frame change`);
+      if (!item.player) problems.push(`${id}: no player created`);
+      frames[id] = item.a && { size: [item.a.w, item.a.h], opaque: item.a.opaque };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return frames;
+  });
+
+  await check("detail modal: metadata, pixels, palette and seed change the output", async () => {
+    const detail = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      api.openDetail('pixelfx:lightning/lightning-strike');
+      await new Promise((r) => setTimeout(r, 700));
+      const stats = () => {
+        const el = document.querySelector('#detailCanvas');
+        const d = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+        let o = 0, h = 0; for (let i = 0; i < d.length; i += 4) { if (d[i+3]) o++; h = (h * 31 + d[i] + d[i+1] * 3 + d[i+2] * 7) >>> 0; }
+        return { o, h, w: el.width, hgt: el.height };
+      };
+      const before = stats();
+      const palette = document.querySelector('#palette'); palette.value = 'ice'; palette.dispatchEvent(new Event('change'));
+      await new Promise((r) => setTimeout(r, 500));
+      const afterPalette = stats();
+      document.querySelector('#palette').value = 'default'; document.querySelector('#palette').dispatchEvent(new Event('change'));
+      const seed = document.querySelector('#detailSeed'); seed.value = '7'; seed.dispatchEvent(new Event('change'));
+      await new Promise((r) => setTimeout(r, 700));
+      const afterSeed = stats();
+      const title = document.querySelector('#detailTitle').textContent;
+      const tags = document.querySelectorAll('#detailTags .chip').length;
+      const links = document.querySelectorAll('#detailLinks a').length;
+      const replayVisible = getComputedStyle(document.querySelector('#detailCompare')).display !== 'none';
+      return { before, afterPalette, afterSeed, title, tags, links, replayVisible, open: document.querySelector('#detail').classList.contains('on') };
+    })()`);
+    assert(detail.open, "detail modal did not open");
+    assert(detail.title.includes("lightning-strike"), "detail title: " + detail.title);
+    assert(detail.before.o > 0, "detail canvas rendered no pixels");
+    assert(detail.before.h !== detail.afterPalette.h, "palette change did not change the rendered pixels");
+    assert(detail.afterPalette.h !== detail.afterSeed.h, "seed change did not change the rendered pixels");
+    assert(detail.tags > 0 && detail.links > 0, "detail tags/links missing");
+    assert(detail.replayVisible, "same-skill compare button should be visible for linked variants");
+    return { w: detail.before.w, hgt: detail.before.hgt, tags: detail.tags };
+  });
+
+  await check("pause freezes and replay resets detail playback", async () => {
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      await new Promise((r) => setTimeout(r, 900));
+      const t1 = api.detailState().time;
+      document.querySelector('#detailReplay').click();
+      await new Promise((r) => setTimeout(r, 120));
+      const t2 = api.detailState().time;
+      const stats = () => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return h; };
+      const h1 = stats();
+      document.querySelector('#play').click();
+      await new Promise((r) => setTimeout(r, 700));
+      const h2 = stats();
+      document.querySelector('#play').click();
+      api.closeDetail();
+      return { t1, t2, h1, h2 };
+    })()`);
+    assert(r.t1 > 0.3, "detail clock did not advance: " + r.t1);
+    assert(r.t2 < r.t1, "replay did not reset the detail clock");
+    assert(r.h1 === r.h2, "pause did not freeze the detail canvas");
+    return { before: r.t1, afterReplay: r.t2 };
+  });
+
+  await check("Jeff FX flies on native frames (live, size/duration, seed + palette)", async () => {
+    const r = await ev(`(async () => {
+      window.__GALLERY_IO_LOG__ = [];
+      const api = window.__GALLERY__.api;
+      api.closeDetail(); api.resetFilters();
+      const card = api.cardFor('jeff-fx-forge:flying_dragon');
+      if (!card) return { error: 'no card' };
+      // one-shot end behaviour is checked below; auto-replay would restart it before we can observe the end
+      document.querySelector('#autoreplay').checked = false;
+      document.querySelector('#autoreplay').dispatchEvent(new Event('change'));
+      card.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 900));
+      api.replayCard('jeff-fx-forge:flying_dragon');
+      const s1 = api.pixelStats(card);
+      const rect = card.el.getBoundingClientRect();
+      const diag1 = { active: card.active, clock: card.clock, player: !!card.player, playing: window.__GALLERY__.state.playing, activeSize: window.__GALLERY__.state.active.size, hidden: card.el.hidden, thumbVisible: card.thumb.classList.contains('visible'), scrollY: window.scrollY, rect: { top: Math.round(rect.top), bottom: Math.round(rect.bottom) } };
+      await new Promise((res) => setTimeout(res, 400));
+      const s2 = api.pixelStats(card);
+      const rect2 = card.el.getBoundingClientRect();
+      const diag2 = { active: card.active, clock: card.clock, player: !!card.player, playing: window.__GALLERY__.state.playing, activeSize: window.__GALLERY__.state.active.size, scrollY: window.scrollY, rect: { top: Math.round(rect2.top), bottom: Math.round(rect2.bottom) } };
+      api.openDetail('jeff-fx-forge:flying_dragon');
+      await new Promise((res) => setTimeout(res, 700));
+      const stats = () => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let o=0,h=0; for (let i=0;i<d.length;i+=4){ if(d[i+3])o++; h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0;} return {o,h,w:el.width,hgt:el.height}; };
+      const d1 = stats();
+      const seed = document.querySelector('#detailSeed'); seed.value='13'; seed.dispatchEvent(new Event('change'));
+      await new Promise((res) => setTimeout(res, 600));
+      const d2 = stats();
+      const palette = document.querySelector('#palette'); palette.value='gold'; palette.dispatchEvent(new Event('change'));
+      await new Promise((res) => setTimeout(res, 600));
+      const d3 = stats();
+      document.querySelector('#palette').value='default'; document.querySelector('#palette').dispatchEvent(new Event('change'));
+      const duration = window.__GALLERY__.byUid.get('jeff-fx-forge:flying_dragon').duration;
+      // headless software rendering can run slower than real time; wait for the one-shot contract end.
+      const waitEnd = async (api, maxMs) => { const t0 = performance.now(); while (performance.now() - t0 < maxMs) { if (api.detailState().ended) return true; await new Promise((res) => setTimeout(res, 120)); } return false; };
+      const ended = await waitEnd(api, 15000);
+      const status = api.detailState().status;
+      document.querySelector('#autoreplay').checked = true;
+      document.querySelector('#autoreplay').dispatchEvent(new Event('change'));
+      return { card: s1, card2: s2, detail: d1, seed: d2, palette: d3, duration, status, ended,
+        diagnostics: { playing: window.__GALLERY__.state.playing, active: card.active, clock: card.clock, playText: document.querySelector('#play').textContent, diag1, diag2 } };
+    })()`);
+    assert(!r.error, r.error);
+    assert(r.card && r.card.opaque > 0, "Jeff FX card rendered no pixels: " + JSON.stringify(r.card));
+    assert(r.card.w === 288 && r.card.h === 280, `Jeff FX native size ${r.card.w}x${r.card.h}, expected 288x280`);
+    assert(r.diagnostics.playing === true, "gallery was paused before the Jeff FX check: " + JSON.stringify(r.diagnostics));
+    assert(r.card.hash !== r.card2.hash, "Jeff FX card did not animate: " + JSON.stringify(r.diagnostics));
+    assert(r.detail.o > 0, "Jeff FX detail rendered no pixels");
+    assert(r.detail.h !== r.seed.h, "Jeff FX seed did not change output");
+    assert(r.seed.h !== r.palette.h, "Jeff FX palette did not change output");
+    assert(r.ended === true && /已结束/.test(r.status), "Jeff FX one-shot did not end: " + r.status + " " + JSON.stringify(r.diagnostics));
+    return { size: [r.card.w, r.card.h], duration: r.duration, endStatus: r.status };
+  });
+
+  await check("Codex offline preview renders real baked frames and ends", async () => {
+    const uid = offlineEffects[0].uid;
+    const duration = offlineEffects[0].duration;
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.resetFilters();
+      document.querySelector('#autoreplay').checked = false;
+      document.querySelector('#autoreplay').dispatchEvent(new Event('change'));
+      api.openDetail(${JSON.stringify(uid)});
+      await new Promise((res) => setTimeout(res, 1200));
+      const stats = () => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let o=0,h=0; for (let i=0;i<d.length;i+=4){ if(d[i+3])o++; h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0;} return {o,h,w:el.width,hgt:el.height}; };
+      const a = stats();
+      await new Promise((res) => setTimeout(res, 450));
+      const b = stats();
+      const waitEnd = async (maxMs) => { const t0 = performance.now(); while (performance.now() - t0 < maxMs) { if (api.detailState().ended) return true; await new Promise((res) => setTimeout(res, 120)); } return false; };
+      const ended = await waitEnd(15000);
+      const status = api.detailState().status;
+      document.querySelector('#autoreplay').checked = true;
+      document.querySelector('#autoreplay').dispatchEvent(new Event('change'));
+      return { a, b, status, ended, diagnostics: { playing: window.__GALLERY__.state.playing, time: api.detailState().time, ended: api.detailState().ended, loop: window.__GALLERY__.byUid.get(${JSON.stringify(uid)}).loop } };
+    })()`);
+    assert(r.a.o > 0, `offline preview ${uid} rendered no pixels`);
+    assert(r.a.h !== r.b.h, "offline preview did not animate");
+    assert(r.diagnostics.playing === true, "gallery was paused before the offline preview check: " + JSON.stringify(r.diagnostics));
+    assert(r.ended === true && /已结束/.test(r.status), "offline preview one-shot did not end: " + r.status + " " + JSON.stringify(r.diagnostics));
+    return { uid, size: [r.a.w, r.a.hgt], endStatus: r.status };
+  });
+
+  await check("same-skill comparison shares one absolute timeline, exposes the real lightning anchors and ends per effect", async () => {
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.closeDetail();
+      api.openCompare('pixelfx:lightning/lightning-strike');
+      await new Promise((res) => setTimeout(res, 900));
+      const panels = () => [...document.querySelectorAll('#comparePanels .cmp-panel')].map((p) => {
+        const c = p.querySelector('canvas');
+        const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let o = 0, h = 0; for (let i=0;i<d.length;i+=4) { if (d[i+3]) o++; h = (h * 31 + d[i] + d[i+1] * 3 + d[i+2] * 7) >>> 0; }
+        return { uid: p.dataset.uid, w: c.width, h: c.height, opaque: o, hash: h, status: p.querySelector('.cmp-status').textContent };
+      });
+      const initial = panels();
+      document.querySelector('#comparePlay').click(); // pause the shared timeline before seeking
+      const range = document.querySelector('#compareRange');
+      const seek = async (t) => {
+        range.value = String(Math.round(t * 1000)); range.dispatchEvent(new Event('input'));
+        await new Promise((res) => setTimeout(res, 150));
+        return { T: api.compareState().T, panels: panels() };
+      };
+      const anchorButtons = [...document.querySelectorAll('#compareAnchors .chip')];
+      const anchors = anchorButtons.map((c) => c.textContent);
+      const anchorSeeks = [];
+      for (const [i, button] of anchorButtons.entries()) {
+        button.click();
+        await new Promise((res) => setTimeout(res, 150));
+        anchorSeeks.push({ index: i, T: api.compareState().T, panels: panels() });
+      }
+      const firstStrike = await seek(0.76);
+      const secondStrike = await seek(1.04);
+      const thirdStrike = await seek(1.26);
+      const maxDur = Math.max(
+        window.__GALLERY__.byUid.get('pixelfx:lightning/lightning-strike').duration,
+        window.__GALLERY__.byUid.get('code-fx:canvas2d:lightning-strike').duration,
+        window.__GALLERY__.byUid.get('code-fx:webgl2:lightning-strike').duration,
+      );
+      range.value = String(Math.ceil((maxDur + 0.6) * 1000)); range.dispatchEvent(new Event('input'));
+      await new Promise((res) => setTimeout(res, 400));
+      const afterEnd = { T: api.compareState().T, panels: panels() };
+      api.closeCompare();
+      return { initial, anchors, anchorSeeks, firstStrike, secondStrike, thirdStrike, afterEnd, maxDur };
+    })()`);
+    assert(r.initial.length >= 3, `comparison panels ${r.initial.length}, expected pixel/cartoon/realistic`);
+    const styles = r.initial.map((p) => p.uid);
+    assert(styles.includes("pixelfx:lightning/lightning-strike") && styles.includes("code-fx:canvas2d:lightning-strike") && styles.includes("code-fx:webgl2:lightning-strike"), "comparison panels missing a style: " + styles);
+    // Exact upstream/STROKES anchor times and labels for the lightning skill.
+    assert(JSON.stringify(r.anchors) === JSON.stringify(["0.76s 首击", "1.04s 复闪 1", "1.26s 复闪 2"]), "lightning anchors are not the STROKES times: " + JSON.stringify(r.anchors));
+    assert(r.anchorSeeks.length === 3, "expected three lightning anchor buttons");
+    const expectedAnchorTimes = [0.76, 1.04, 1.26];
+    for (const [i, seek] of r.anchorSeeks.entries()) {
+      assert(Math.abs(seek.T - expectedAnchorTimes[i]) < 0.03, `clicking anchor #${i} (${r.anchors[i]}) did not seek the shared timeline: T=${seek.T}`);
+    }
+    for (const [label, node] of [["firstStrike", r.firstStrike], ["secondStrike", r.secondStrike], ["thirdStrike", r.thirdStrike]]) {
+      assert(Math.abs(node.T - expectedAnchorTimes[["firstStrike", "secondStrike", "thirdStrike"].indexOf(label)]) < 0.03, `${label}: shared time ${node.T}`);
+      const visible = node.panels.filter((p) => p.opaque > 0).length;
+      assert(visible >= 1, `${label}: no panel rendered pixels at ${node.T.toFixed(2)}s`);
+    }
+    assert(r.firstStrike.panels.filter((p) => p.opaque > 0).length >= 2, "at the first strike only " + r.firstStrike.panels.filter((p) => p.opaque > 0).length + " panels render");
+    const ended = r.afterEnd.panels.filter((p) => /已结束/.test(p.status));
+    assert(ended.length >= 2, "one-shot panels did not report their own end: " + JSON.stringify(r.afterEnd.panels));
+    const cleared = r.afterEnd.panels.filter((p) => p.opaque === 0).length;
+    assert(cleared >= 2, "ended one-shot panels should stop drawing (contract: empty after duration)");
+    return { panels: r.initial.length, anchors: r.anchors, anchorSeeks: r.anchorSeeks.map((s) => +s.T.toFixed(3)), maxDuration: r.maxDur };
+  });
+
+  await check("fireball comparison shows visible flight and hit frames in all three styles", async () => {
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.closeCompare();
+      api.openCompare('pixelfx:moves/fireball-throw');
+      await new Promise((res) => setTimeout(res, 900));
+      document.querySelector('#comparePlay').click(); // pause before seeking
+      const range = document.querySelector('#compareRange');
+      const panels = () => [...document.querySelectorAll('#comparePanels .cmp-panel')].map((p) => {
+        const c = p.querySelector('canvas');
+        const d = c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+        let o = 0, h = 0; for (let i=0;i<d.length;i+=4) { if (d[i+3]) o++; h = (h * 31 + d[i] + d[i+1] * 3 + d[i+2] * 7) >>> 0; }
+        return { uid: p.dataset.uid, w: c.width, h: c.height, opaque: o, hash: h, status: p.querySelector('.cmp-status').textContent };
+      });
+      const seek = async (t) => {
+        range.value = String(Math.round(t * 1000)); range.dispatchEvent(new Event('input'));
+        await new Promise((res) => setTimeout(res, 200));
+        return { T: api.compareState().T, panels: panels() };
+      };
+      const anchors = [...document.querySelectorAll('#compareAnchors .chip')].map((c) => c.textContent);
+      const flight = await seek(0.95);
+      const hit = await seek(1.41);
+      api.closeCompare();
+      return { anchors, flight, hit };
+    })()`);
+    assert(JSON.stringify(r.anchors) === JSON.stringify(["0.08s 蓄力", "0.95s 发射", "1.41s 命中"]), "fireball anchors changed: " + JSON.stringify(r.anchors));
+    assert(r.flight.panels.length >= 3, `fireball comparison panels ${r.flight.panels.length}`);
+    assert(Math.abs(r.flight.T - 0.95) < 0.03 && Math.abs(r.hit.T - 1.41) < 0.03, `fireball seek times ${r.flight.T}/${r.hit.T}`);
+    const problems = [];
+    const detail = {};
+    for (const [i, uid] of r.flight.panels.map((p) => p.uid).entries()) {
+      const f = r.flight.panels[i];
+      const h = r.hit.panels[i];
+      assert(h.uid === uid, "panel order changed between seeks");
+      if (f.opaque === 0) problems.push(`${uid}: no visible pixels during flight`);
+      if (h.opaque === 0) problems.push(`${uid}: no visible pixels at the hit`);
+      if (f.hash === h.hash) problems.push(`${uid}: flight and hit frames are identical`);
+      detail[uid] = { flightOpaque: f.opaque, hitOpaque: h.opaque, changed: f.hash !== h.hash };
+    }
+    assert(problems.length === 0, problems.join(" | "));
+    return detail;
+  });
+
+  await check("WebGL2 realism cards respect the shared context cap and release resources", async () => {
+    const r = await ev(`(async () => {
+      const api = window.__GALLERY__.api;
+      api.closeCompare(); api.resetFilters();
+      const cards = [...document.querySelectorAll('.card[data-style="realistic"]')];
+      const uids = cards.slice(0, 8).map((c) => c.dataset.uid);
+      for (const uid of uids) {
+        const card = api.cardFor(uid);
+        if (!card) continue;
+        card.el.scrollIntoView({ block: 'center' });
+        await new Promise((res) => setTimeout(res, 260));
+      }
+      await new Promise((res) => setTimeout(res, 600));
+      const busy = api.webglStats();
+      // open/close details repeatedly, then scroll back to the top and let the pool drain
+      for (let i = 0; i < 4; i++) {
+        api.openDetail(uids[i % uids.length]);
+        await new Promise((res) => setTimeout(res, 260));
+        api.closeDetail();
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      await new Promise((res) => setTimeout(res, 1200));
+      const drained = api.webglStats();
+      return { busy, drained, contexts: busy ? busy.contexts : null };
+    })()`);
+    assert(r.busy, "WebGL2 pool was never created (realistic entries did not activate)");
+    assert(r.busy.contexts <= WEBGL_MAX, `WebGL2 contexts ${r.busy.contexts} exceed cap ${WEBGL_MAX}`);
+    assert(r.busy.active <= WEBGL_MAX, `WebGL2 active leases ${r.busy.active} exceed cap`);
+    assert(r.drained, "WebGL2 pool missing after scroll");
+    assert(r.drained.contexts <= WEBGL_MAX, `WebGL2 contexts grew to ${r.drained.contexts}`);
+    assert(r.drained.active === 0, `WebGL2 leases not released after leaving viewport: active=${r.drained.active}`);
+    return r.drained;
+  });
+
+  await check("gallery stays offline (no http/https requests) and screenshots are captured", async () => {
+    const requests = cdp.events
+      .filter((e) => e.method === "Network.requestWillBeSent")
+      .map((e) => e.params.request.url)
+      .filter((u) => /^https?:/i.test(u));
+    assert(requests.length === 0, "network requests detected: " + requests.slice(0, 5).join(", "));
+    await ev(`window.scrollTo({ top: 0, behavior: 'instant' });`);
+    await sleep(600);
+    await page.shot("gallery-browse.png");
+    await ev(`window.__GALLERY__.api.openDetail('pixelfx:lightning/lightning-strike')`);
+    await sleep(500);
+    await page.shot("gallery-detail.png");
+    await ev(`window.__GALLERY__.api.closeDetail(); window.__GALLERY__.api.openCompare('pixelfx:lightning/lightning-strike')`);
+    await sleep(700);
+    await page.shot("gallery-compare.png");
+    await ev(`window.__GALLERY__.api.closeCompare()`);
+    return { screenshots: OUT };
+  });
+
+  await page.close();
+
+  // WebGL2 unavailable: realistic entries degrade, every other source keeps playing.
+  console.log("[gallery-test] browser checks (WebGL2 unavailable fallback)");
+  const fallback = await openPage(cdp, fileUrl, {
+    initScript: `(() => {
+      const orig = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') return null;
+        return orig.call(this, type, ...args);
+      };
+    })();`,
+  });
+  const fev = fallback.evalJs;
+  await check("WebGL2-unavailable degradation keeps the rest of the gallery working", async () => {
+    const r = await fev(`(async () => {
+      const api = window.__GALLERY__.api;
+      await new Promise((res) => setTimeout(res, 600));
+      const webgl = window.__GALLERY__.state.webgl;
+      const card = api.cardFor('pixelfx:lightning/lightning-strike');
+      card.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 700));
+      const pix = api.pixelStats(card);
+      const jeff = api.cardFor('jeff-fx-forge:flying_dragon');
+      jeff.el.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 900));
+      const jeffPix = api.pixelStats(jeff);
+      const realistic = document.querySelector('.card[data-style="realistic"][data-preview="live"]');
+      realistic.scrollIntoView({ block: 'center' });
+      await new Promise((res) => setTimeout(res, 700));
+      const status = realistic.querySelector('.media-status') ? realistic.querySelector('.media-status').textContent : '';
+      const sourcesVisible = document.querySelectorAll('#sources .srcrow').length;
+      return { webgl, pix, jeffPix, status, sourcesVisible };
+    })()`);
+    assert(r.webgl && r.webgl.ok === false, "detectWebgl2 should report unavailable in the fallback page");
+    assert(r.pix && r.pix.opaque > 0, "pixelfx playback stopped when WebGL2 is unavailable");
+    assert(r.jeffPix && r.jeffPix.opaque > 0, "Jeff FX playback stopped when WebGL2 is unavailable");
+    assert(/WebGL2 不可用/.test(r.status), "realistic card did not show a WebGL2-unavailable status: " + r.status);
+    assert(r.sourcesVisible > 0, "source/project index did not render");
+    return { reason: r.webgl.reason, status: r.status };
+  });
+  await fallback.close();
+
+  const finalErrors = cdp.errors;
+  await check("no runtime JS errors during the whole session", () => {
+    assert(finalErrors.length === 0, finalErrors.slice(0, 6).join(" | "));
+    return `${finalErrors.length} errors`;
+  });
+} finally {
+  try { cdp && cdp.ws.close(); } catch { /* ignore */ }
+  try { proc.kill(); } catch { /* ignore */ }
+  await sleep(400);
+  try { rmSync(profile, { recursive: true, force: true }); } catch { /* ignore */ }
+}
+
+const summary = {
+  ok: failures.length === 0,
+  passed: results.filter((r) => r.ok).length,
+  failed: failures.length,
+  failures,
+  results,
+  evidence: OUT,
+  node: process.version,
+  chrome,
 };
-
-const { targetId } = await send("Target.createTarget", { url: "about:blank" });
-const { sessionId: s } = await send("Target.attachToTarget", { targetId, flatten: true });
-await send("Page.enable", {}, s);
-await send("Runtime.enable", {}, s);
-await send("Emulation.setDeviceMetricsOverride", { width: 1680, height: 1500, deviceScaleFactor: 1, mobile: false }, s);
-await send("Page.navigate", { url: URL }, s);
-await waitEvent("Page.loadEventFired", s);
-await sleep(4000);
-
-const evalJs = async (expression) => {
-  const r = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, s);
-  if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400));
-  return r.result?.value;
-};
-const shot = async (name) => {
-  const r = await send("Page.captureScreenshot", { format: "png", fromSurface: true }, s);
-  writeFileSync(OUT + "/" + name, Buffer.from(r.data, "base64"));
-};
-const results = {};
-
-// 1) initial
-results.total = await evalJs("document.querySelectorAll('.card').length");
-results.count0 = await evalJs("document.querySelector('#count').textContent");
-results.stat0 = await evalJs("document.querySelector('#stat').textContent");
-
-// 2) real pixels on the first visible card (a canvas that never entered the viewport stays blank by design)
-await sleep(1500);
-results.pixel = await evalJs(`(() => {
-  const el = [...document.querySelectorAll('.card')].find((c) => c.querySelector('.thumb.visible'));
-  if (!el) return 'none visible';
-  const c = el.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-  let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
-  return { id: el.dataset.id, size: [c.width, c.height], opaque: n };
-})()`);
-
-// 3) tag filter: 自研
-await evalJs(`[...document.querySelectorAll('.chip')].find((c) => c.textContent.startsWith('自研')).click()`);
-results.countOurs = await evalJs("document.querySelector('#count').textContent");
-results.visibleOurs = await evalJs("[...document.querySelectorAll('.card')].filter((c) => !c.hidden).length");
-await shot("gallery-filter.png");
-
-// 4) reset + search
-await evalJs("document.querySelector('#reset').click()");
-await evalJs(`(() => { const q = document.querySelector('#q'); q.value = 'frost'; q.dispatchEvent(new Event('input')); })()`);
-results.countSearchFrost = await evalJs("document.querySelector('#count').textContent");
-await shot("gallery-search.png");
-
-// 5) reset, open detail of a known effect
-await evalJs("document.querySelector('#reset').click()");
-await evalJs(`document.querySelector('.card[data-id="ice/frost-nova"] .thumb').click()`);
-await sleep(1200);
-results.detailOpen = await evalJs("document.querySelector('#detail').classList.contains('on')");
-results.detailTitle = await evalJs("document.querySelector('#detailTitle').textContent");
-results.detailTags = await evalJs("document.querySelectorAll('#detailTags .chip').length");
-await shot("gallery-detail.png");
-
-// 6) close, switch palette, confirm no errors
-await evalJs("document.querySelector('#detailClose').click()");
-await evalJs(`(() => { const p = document.querySelector('#palette'); p.value = 'ice'; p.dispatchEvent(new Event('change')); })()`);
-await sleep(1500);
-await shot("gallery-ice.png");
-results.errors = logs;
-
-console.log(JSON.stringify(results, null, 1));
-await send("Target.closeTarget", { targetId });
-ws.close();
+writeFileSync(join(OUT, "results.json"), JSON.stringify(summary, null, 1) + "\n");
+console.log("\n[gallery-test] " + (summary.ok ? "PASS" : "FAIL") + ` (${summary.passed}/${results.length}) · evidence: ${OUT}`);
+if (!summary.ok) {
+  console.error("[gallery-test] failures:\n  - " + failures.join("\n  - "));
+  process.exit(1);
+}
 process.exit(0);

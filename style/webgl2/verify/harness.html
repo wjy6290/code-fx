@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>style/webgl2 · verify harness</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #0a0a0f;
+      }
+      /* Alpha checkerboard behind the canvas so unexpected transparency is visible in screenshots. */
+      #alpha-bg {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        background-image: repeating-conic-gradient(#ff00ff 0% 25%, #101010 0% 50%);
+        background-size: 16px 16px;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+      }
+      #stage canvas {
+        position: fixed;
+        left: 0;
+        top: 0;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="alpha-bg"></div>
+    <div id="stage"></div>
+    <script type="module" src="./harness.js"></script>
+  </body>
+</html>

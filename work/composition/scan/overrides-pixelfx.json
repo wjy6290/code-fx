@@ -1,0 +1,413 @@
+{
+  "about": "scan-pixelfx.mjs 的人工复核覆盖（CONTRACT §5：区分批量扫描与人工复核）。每个条目可覆盖 depth、category、review、reviewLines、reason、stages、stageEvidence（仅这些字段会被脚本读取）。本轮返工：(1) 新增「同一入口内可辨识阶段」判据后，逐条复核基线 54 条 overall（改造前 category=overall 的条目），记录 category 与 review（行号以 references/pixelfx checkout 为准）；(2) 3 条点名项 scifi/scanner、transitions/crt-off、projectiles/muzzle-smg 由默认规则判 layered，另 impact-frame / muzzle-shotgun 规则判 layered、muzzle-pistol 人工改判 layered；(3) 被规则标出但人工判定不成立的 5 条（collect-burst、cartoon-pow、spark-arc、glitch、bird）覆盖回 overall 并写明理由。人工复核条目会在资产 evidence 里追加 note 前缀为「人工复核」的 static 证据，批量条目保持「批量扫描」。",
+  "manualReviewCount": 71,
+  "baselineOveralls": 54,
+  "effects": {
+    "pixelfx:moves/arrow-shot": {
+      "depth": "source",
+      "review": "逐条读源码：chain 2 cue（projectiles/arrow t=0.56 until hit、impacts/hit-spark t=0.8）；act 的 LOOSE/HIT 常数与 cue 时间一致，箭的 x 是 t 的函数"
+    },
+    "pixelfx:moves/dash-strike": {
+      "depth": "source",
+      "review": "逐条读源码：chain 2 cue（melee/sword-slash t=0.16 x=116、impacts/crit-hit t=0.22 x=166）；act 的 CUT/HIT 与 cue 对齐"
+    },
+    "pixelfx:moves/earth-stomp": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（nature/earth-spike t=0.06 x=112）；act 的 STOMP/RAM 与 cue 对齐，单子件"
+    },
+    "pixelfx:moves/fireball-throw": {
+      "depth": "source",
+      "review": "逐条读源码 + 运行时探针：chain 3 cue（arcane/spell-charge t=0.08 until 0.95 palette=PAL.fire、fire/fireball t=0.95 until 1.41 x=(t)=>28+(t-THROW)*SPEED、explosions/small-explosion t=1.41 x=190）；运行时实测三个子件分别在父 t≈0.08/0.95/1.41 创建并被 chain 逐帧改写 opts.x"
+    },
+    "pixelfx:moves/ground-pound": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（impacts/ground-slam t=0.62）；act 的 LAND=0.62 与 cue 对齐，单子件"
+    },
+    "pixelfx:moves/holy-smite": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（holy/smite t=0 x=118）；act 的 BOLT=0.47 与子件时序配合，单子件"
+    },
+    "pixelfx:moves/ice-lance-throw": {
+      "depth": "source",
+      "review": "逐条读源码：chain 3 cue（arcane/spell-charge t=0.06 until 0.8 palette=PAL.ice、ice/ice-lance t=0.8 until 1.14 x 为 t 的函数、ice/snowflake-burst t=1.14 x=170）"
+    },
+    "pixelfx:moves/lightning-call": {
+      "depth": "source",
+      "review": "逐条读源码：chain 仅 1 cue（lightning/lightning-strike t=0 x=130）；act 的 BOLT=0.76 与子件时序配合，单子件"
+    },
+    "pixelfx:moves/meteor-call": {
+      "depth": "source",
+      "review": "逐条读源码：chain 2 cue（arcane/magic-circle-cast t=0、fire/meteor t=HIT-0.62=1.43 x=170）；act 的 BOLT/HIT 与 cue 对齐"
+    },
+    "pixelfx:moves/pistol-shots": {
+      "depth": "source",
+      "review": "逐条读源码 + 运行时捕获：chain 参数由 SHOTS.flatMap(3 发) 展开为 9 cue（每发 projectiles/muzzle-pistol t、projectiles/bullet-tracer t until t+FLY x 为函数、impacts/hit-spark t+FLY x=170）；运行时捕获确实 9 条 cue",
+      "reviewLines": "32-34"
+    },
+    "pixelfx:moves/rocket-launcher": {
+      "depth": "source",
+      "review": "逐条读源码：chain 3 cue（projectiles/muzzle-shotgun t=0.6、projectiles/rocket t=0.6 until 1.16 x 为 t 的函数、explosions/small-explosion t=1.16 x=200）"
+    },
+    "pixelfx:moves/sword-combo": {
+      "depth": "source",
+      "review": "逐条读源码：chain 3 cue（melee/sword-slash t=0、melee/double-slash t=0.5 x=10、melee/heavy-cleave t=1.04 x=20）；act 用 shiftKeys 复用三个子件的 poses/hits"
+    },
+    "pixelfx:ice/frost-nova": {
+      "depth": "source",
+      "review": "逐条读源码：create(o) 单入口内部 3 个发射器（new Particles/new Bits/new Lights）+ 独立 drawBack 后层；drawBack 与 draw 只是同一入口的两层，没有 snowflake/crystal/particle 子件模块，不能单独播",
+      "reviewLines": "187-194"
+    },
+    "pixelfx:fire/torch": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：draw(L80-90) 单入口，火焰本体由 _lib.burn()（L86-90）在 draw 内连续计算，烟/余烬为持续发射系统；无时间窗阶段、无 drawBack、发射器构造点 0 → 维持 overall",
+      "reviewLines": "80-90"
+    },
+    "pixelfx:explosions/barrel-explosion": {
+      "depth": "source",
+      "review": "逐条读源码：create() 返回对象含 drawBack，内部 4 个发射器实例（Particles/Blazes/Lights/Bits）；单入口、无子件模块 → layered"
+    },
+    "pixelfx:ui/damage-number": {
+      "depth": "source",
+      "review": "逐条读源码：create() 单入口，内部 Particles+Lights 两个发射器 + 程序化数字本体；无 drawBack → layered"
+    },
+    "pixelfx:fire/fireball": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L48-107) 单入口，火焰/烟/火星全部由 looped() 在 draw 内按粒子生命周期连续计算（L58-100），没有阶段窗口，无发射器实例、无 drawBack → 维持 overall",
+      "reviewLines": "48-107"
+    },
+    "pixelfx:impacts/hit-flash": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：create(L33-102) 单入口，beat() 白色/红色/描边/冷却四段（BEATS L30-31、L53-56）是同一受击闪白的颜色衰减，burst（L78-86）与 hit lines（L88-97）为并发叠加；无 drawBack、仅 1 个 Lights → 单次闪白不成阶段，维持 overall",
+      "reviewLines": "33-102"
+    },
+    "pixelfx:ice/ice-crystal": {
+      "depth": "source",
+      "review": "逐条读源码：export drawBack（阴影/地面冷光/背后 mote）+ export draw（水晶本体/前层 mote）两段，纯函数无发射器；同一入口的 back/front 两层 → layered"
+    },
+    "pixelfx:melee/sword-slash": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：create(L98-137) 单入口，drawSlash 主刀光 A + 回声 E（L125-126）是同一 helper 的两组参数（同函数内连续调用），tip glint L129/L131 为窗口叠加；仅 1 个 Particles、无 drawBack，规则候选阶段 2<3 → 维持 overall",
+      "reviewLines": "98-137"
+    },
+    "pixelfx:transitions/burn-away": {
+      "depth": "source",
+      "review": "逐条读源码：create() 单入口，内部 3 个发射器实例（Particles 火焰/灰烬 + Lights）；全屏过渡靠 clipTo 直接改像素，无 drawBack → 按多发射器判 layered"
+    },
+    "pixelfx:holy/halo": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L28-75) 单入口，光环/glint/尘埃均由 cycle+sparkle 在 draw 内连续计算；无发射器实例、无 drawBack，候选阶段 1<3 → 维持 overall",
+      "reviewLines": "28-75"
+    },
+    "pixelfx:arcane/spell-charge": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L73-133) 单入口（loop 1.6s），环/条纹/球体/电弧都由 cycle 与 _lib 辅助连续计算，无阶段窗口、无 drawBack、0 发射器 → 维持 overall",
+      "reviewLines": "73-133"
+    },
+    "pixelfx:fire/brazier": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L86-113) 单入口，火焰/烟/火星/落烬由 _lib.burn()（L94-101）与 looped()（L103-112）连续发射，无独立时间窗阶段、无 drawBack、0 发射器 → 维持 overall",
+      "reviewLines": "86-113"
+    },
+    "pixelfx:fire/campfire": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L97-186) 单入口，火舌/烟/火星/余烬都是 looped() 在同一火堆上的持续发射（L122-175），窗口只属于粒子生命周期而非绘制阶段；0 发射器、无 drawBack → overall",
+      "reviewLines": "97-186"
+    },
+    "pixelfx:fire/candle": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L75-119) 单入口；蜡油滴落 L90-95 是同一蜡烛视觉的周期子动画（swell/slide/set），不构成内部阶段；无 drawBack、0 发射器 → overall",
+      "reviewLines": "75-119"
+    },
+    "pixelfx:fire/fire-breath": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L30-99) 单入口，火舌/烟/火星由 looped() 连续发射，无阶段守卫、无 drawBack、0 发射器 → overall",
+      "reviewLines": "30-99"
+    },
+    "pixelfx:fire/fire-tornado": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L25-102) 单入口，漏斗/环火/烟/余烬在同一处连续计算（embers/ring 为前后 z 分层但同属一个程序化系统），无阶段窗口、0 发射器 → overall",
+      "reviewLines": "25-102"
+    },
+    "pixelfx:fire/flamethrower": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L33-128) 单入口，喷流/烟/火星连续计算；L119-122 的 COUGH 是一处周期性喷溅子动画，不是可分层阶段；0 发射器、无 drawBack → overall",
+      "reviewLines": "33-128"
+    },
+    "pixelfx:fire/spirit-flame": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L41-87) 单入口，鬼火主体/烟/冷火星由 looped() 连续计算；无阶段窗口、无 drawBack、0 发射器 → overall",
+      "reviewLines": "41-87"
+    },
+    "pixelfx:explosions/cartoon-pow": {
+      "depth": "source",
+      "category": "overall",
+      "stages": 1,
+      "review": "基线 54 条复核（规则候选阶段 3，人工回退 overall）：create(L19-96) 单入口，L52 星星主体（缩放缓动 L50 的出现/回弹/缩没）、L70 action lines、L76 impact ring、L78-92 字母逐个落下、L94 sparkle 是同一 POW 爆发体内互相重叠的并发构件（窗口集中在 0.05-0.37s），不是先后可分的内部阶段；仅 1 个 Particles、无 drawBack → overall",
+      "reviewLines": "47-95"
+    },
+    "pixelfx:water/water-jet": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L26-79) 单入口，水柱/水花/雾由 cycle 与逐像素计算连续生成，无阶段守卫、无 drawBack、0 发射器 → overall",
+      "reviewLines": "26-79"
+    },
+    "pixelfx:water/whirlpool": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L33-85) 单入口，涡流着色 + 两条 cycle 泡沫流是同一连续系统；无独立阶段窗口、无 drawBack、0 发射器 → overall",
+      "reviewLines": "33-85"
+    },
+    "pixelfx:ice/ice-lance": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L42-98) 单入口，冰矛本体/冷环/碎片/霜片由 cycle 连续计算，无阶段守卫、无 drawBack、0 发射器 → overall",
+      "reviewLines": "42-98"
+    },
+    "pixelfx:lightning/ball-lightning": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L27-83) 单入口，球体/尾迹/电弧连续绘制；L68-75 的 zap 是每周期一次的放电事件（循环相位），不是内部阶段分层；0 发射器、无 drawBack → overall",
+      "reviewLines": "27-83"
+    },
+    "pixelfx:lightning/plasma-ball": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L43-101) 单入口，玻璃球/触须/底座连续绘制，无阶段守卫、无 drawBack、0 发射器 → overall",
+      "reviewLines": "43-101"
+    },
+    "pixelfx:lightning/spark-arc": {
+      "depth": "source",
+      "category": "overall",
+      "stages": 1,
+      "review": "基线 54 条复核（规则候选阶段 4，人工回退 overall）：纯函数 draw(L26-95) 单入口，L53 climbing / L64 snap / L69 anticipation 是同一循环电弧（P=2s）的循环相位，循环相位不是内部阶段；棒材冷却/烟/火花均在 draw 内连续计算，无 drawBack、0 发射器 → overall",
+      "reviewLines": "26-95"
+    },
+    "pixelfx:lightning/storm-cloud": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L101-151) 单入口，云/雨/闪/落雷是同一循环天气系统（BOLT 事件每周期一次），阶段守卫 2<3、0 发射器、无 drawBack → overall",
+      "reviewLines": "101-151"
+    },
+    "pixelfx:lightning/tesla-coil": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L124-205) 单入口，弧光 volley/strike 由 plan() 时间表驱动但同属一个连续电弧系统；阶段守卫 2<3、0 发射器、无 drawBack → overall",
+      "reviewLines": "124-205"
+    },
+    "pixelfx:scifi/glitch": {
+      "depth": "source",
+      "category": "overall",
+      "stages": 1,
+      "review": "基线 54 条复核（规则候选阶段 3，人工回退 overall）：纯函数 draw(L46-129) 单入口，L104/L123 的 burst 守卫是 BURSTS 时间表（L21 起）驱动的周期性信号破裂调制；角色本体/撕裂/RGB 分离共用同一绘制与状态，无 drawBack、0 发射器 → overall",
+      "reviewLines": "46-129"
+    },
+    "pixelfx:scifi/hologram": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L32-139) 单入口，L34 的 GLITCHES 窗口是周期性全息闪烁调制，主体为同一投影视觉；无阶段守卫（1<3）、0 发射器、无 drawBack → overall",
+      "reviewLines": "32-139"
+    },
+    "pixelfx:scifi/jetpack": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L69-110) 单入口，双推进器为镜像循环 + Ghosts 尾迹，同一连续视觉；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "69-110"
+    },
+    "pixelfx:scifi/laser-grid": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L107-159) 单入口，光束/尘埃/焦痕连续计算（beams(t) 驱动），无阶段窗口、0 发射器、无 drawBack → overall",
+      "reviewLines": "107-159"
+    },
+    "pixelfx:scifi/scanner": {
+      "depth": "source",
+      "category": "layered",
+      "review": "基线 54 条复核（点名项）：纯函数 draw(L81-146) 单入口但内部 5 个可辨识阶段——锁定括号 L84-92（L85 lock/L86 vis）、锁定闪光框 L93-101（lk∈[0,1)，0.3s 窗口）、轮廓逐行冷却 L102-110（t>SCAN0 的 scanT 行时间窗）、扫描线 L111-126（t∈SCAN0..SCAN1）、读数 panel L127-144（leader/百分比/OK，L128-144）；时间常量 L33（LOCK/SCAN0/SCAN1/DONE/LET）驱动；共用同一 draw 入口与 ghosts 状态，子件不能单独实例化 → layered",
+      "reviewLines": "81-146"
+    },
+    "pixelfx:impacts/impact-frame": {
+      "depth": "source",
+      "category": "layered",
+      "review": "基线 54 条复核（规则判 layered，人工确认）：create(L29-75) 预生成 8 帧掩码（L35-57）：f<4 为 ink/paper 爆裂帧（0-1 白、2-3 反色，inv=f===2||f===3 L67），f>=4 为纸色速度线拉出（L63-73 按 f 取掩码）；固定帧阶梯共 3 个可辨识阶段（白闪/反色/拉出），共用同一 shade 绘制入口、帧表预计算 → layered",
+      "reviewLines": "29-75"
+    },
+    "pixelfx:projectiles/arrow": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L31-61) 单入口，箭体 + beat()/cycle 风痕连续发射；无阶段守卫（1<3）、0 发射器、无 drawBack → overall",
+      "reviewLines": "31-61"
+    },
+    "pixelfx:projectiles/bullet-tracer": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L27-73) 单入口，弹体/尾焰/烟/火花连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "27-73"
+    },
+    "pixelfx:projectiles/energy-disc": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L19-70) 单入口，锯齿盘面/电弧/火花连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "19-70"
+    },
+    "pixelfx:projectiles/laser-bolt": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L19-57) 单入口，弹体/脉冲/尾焰连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "19-57"
+    },
+    "pixelfx:projectiles/muzzle-pistol": {
+      "depth": "source",
+      "category": "layered",
+      "stages": 3,
+      "stageEvidence": [
+        "L29 create 内 2 套独立粒子系统 new Particles(L29) + new Smoke(L29)，各自 update/draw",
+        "L62 弹壳窗口 t<meta.duration + L64-67 闪焰两帧窗口 t<2*F1",
+        "L42-47 烟雾云 + L68 ps.draw 火星 + L70-72 光斑，各自独立生命周期"
+      ],
+      "review": "基线 54 条复核（人工改判 layered）：create(L27-74) 单入口，但内部有 2 套独立粒子系统——new Particles（L29，火星/余烬）与 new Smoke（L29，烟云）——外加程序化闪焰两帧窗口 L64-67、弹壳抛物线窗口 L62、光斑 L70-72；共用同一入口/时间状态，子件不能单独实例化。默认 emitter 口径只数 Particles/Bits/Lights/Blazes，Smoke 未计入，故规则仅 2 个时间窗、漏判；据 CONTRACT「各自的发射器/阶段」人工改判 layered",
+      "reviewLines": "27-74",
+      "reason": "单一 create(o) 入口，内部有 2 套独立粒子系统（new Particles 火星/余烬与 new Smoke 烟云，L29）及独立时间窗阶段（弹壳抛物线 L62、闪焰两帧 L64-67、光斑 L70-72）；共用同一入口/状态，子件不能单独实例化/调度（默认 emitter 口径只数 Particles/Bits/Lights/Blazes，漏计 Smoke，故人工改判 layered）"
+    },
+    "pixelfx:projectiles/muzzle-shotgun": {
+      "depth": "source",
+      "category": "layered",
+      "review": "基线 54 条复核（规则判 layered，人工确认）：create(L39-105) 单入口内部 3 个时间窗阶段——延迟抛壳 t∈[shell.t0=0.42, duration-0.05)（L75-80）、闪焰 3 帧 t<3*F1（L83-86）、弹丸流 t<0.2（L88-98）；另有持续烟雾/火星/光斑；同一入口共享 update 时间 t，不能单独调度 → layered",
+      "reviewLines": "39-105"
+    },
+    "pixelfx:projectiles/muzzle-smg": {
+      "depth": "source",
+      "category": "layered",
+      "review": "基线 54 条复核（点名项）：纯函数 draw(L32-91) 单入口，本地 helper shots()（L27-30，按 SHOTS 多发时间窗遍历）被 6 次以不同 life/window 参数调用——pop 光 L36-37（0.2s）、烟 L39-56（2.2s）、弹壳 L58-62（D）、闪焰 L64-70（2*F1）、火星 L72-82（0.3s）、光 L84-90（0.15s），构成 6 个可辨识阶段；时间常量 SHOTS/F1 L25；共用同一 draw 入口与时间状态 → layered",
+      "reviewLines": "32-91"
+    },
+    "pixelfx:projectiles/plasma-shot": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L24-109) 单入口，等离子体/尾滴/电晕连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "24-109"
+    },
+    "pixelfx:projectiles/rocket": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L76-133) 单入口，尾焰/烟/火花由 beat() 持续发射；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "76-133"
+    },
+    "pixelfx:arcane/arcane-beam": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L41-119) 单入口，光束/脉冲/发射端/末端连续计算（cycle 粒子）；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "41-119"
+    },
+    "pixelfx:transitions/blinds": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：create(L22-93) 单入口，百叶窗闭合/打开由同一 angle() 机制（L16-20 两个分支）正反驱动，各叶片的 t 窗口在数据层；全屏过渡是同一 slat 视觉的镜像过程，无独立层/发射器（Particles 1 个）、无 drawBack → overall",
+      "reviewLines": "37-93"
+    },
+    "pixelfx:transitions/crt-off": {
+      "depth": "source",
+      "category": "layered",
+      "review": "基线 54 条复核（点名项）：纯函数 draw(L29-87) 单入口但内部 6 个可辨识阶段——shape(t) 分段 L20-27（关屏挤压→线→点→黑场→亮线→开屏 6 个返回分支）、开灯暖机辉光 L31-39、压扁画面 L42-53、亮线/亮点 L55-70（dotPhase L56）、点余辉 L71-83、开点弹光 L84-86；时间常量 L17（SQ0/SQ1/LN1/DOT1/ON0/ON1/OPEN1）；同一入口/状态，子件不能单独调度 → layered",
+      "reviewLines": "16-86"
+    },
+    "pixelfx:transitions/diamond-wipe": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L34-88) 单入口，每颗钻石的 tin/tout 数据窗口（L28）驱动同一波次覆盖/揭开，两段是同一 lattice 机制的正反镜像；无独立绘制阶段/层、0 发射器、无 drawBack → overall",
+      "reviewLines": "34-88"
+    },
+    "pixelfx:transitions/glitch-wipe": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L44-101) 单入口，每条带的 t0/t1、o0/o1 数据窗口（L26）由同一 tear() 机制驱动（L35-42），in/out 是同一撕裂过程的正反段；无独立绘制阶段/层、0 发射器、无 drawBack → overall",
+      "reviewLines": "44-101"
+    },
+    "pixelfx:transitions/pixel-dissolve": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L62-106) 单入口，每个 block 的 tin/tout 数据窗口（L36-37）驱动同一 wink in/out 机制，无独立绘制阶段/层、0 发射器、无 drawBack → overall",
+      "reviewLines": "62-106"
+    },
+    "pixelfx:critters/bat": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L73-106) 单入口，蝙蝠按 FRAMES 姿态帧与 at(t) 路径连续绘制，cycle 尘埃持续发射；无阶段窗口、0 发射器、无 drawBack → overall",
+      "reviewLines": "73-106"
+    },
+    "pixelfx:critters/bird": {
+      "depth": "source",
+      "category": "overall",
+      "stages": 1,
+      "review": "基线 54 条复核（规则候选阶段 3，人工回退 overall）：纯函数 draw(L102-125) 单入口，wing(t)（L33-47）的 3 个 return 是拍翅循环的姿态插值（下扑/上收/滑翔），属同一翅膀动画的相位而非绘制阶段；羽毛/尾羽/粒子连续绘制，无 drawBack、0 发射器 → overall",
+      "reviewLines": "102-125"
+    },
+    "pixelfx:critters/butterfly": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L121-139) 单入口，翅膀 fold(t) 姿态 + 光尘 cycle 连续绘制；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "121-139"
+    },
+    "pixelfx:critters/fish-school": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L86-114) 单入口，鱼群/气泡/焦散连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "86-114"
+    },
+    "pixelfx:pickups/collect-burst": {
+      "depth": "source",
+      "category": "overall",
+      "stages": 1,
+      "review": "基线 54 条复核（规则候选阶段 4，人工回退 overall）：create(L21-88) 单入口，L51 白闪（t<0.07）、L52 十字光（t<0.16）、L60 细环（u1）、L66 软环（u2）是同一拾取爆发在 0-0.5s 内互相重叠的并发构件，twinkles（L71-77，从 t=0 起）与 motes（L79-85，延迟 0.05-0.25）只是粒子生命周期；仅 1 个 Lights、无 drawBack → overall",
+      "reviewLines": "21-88"
+    },
+    "pixelfx:holy/sunburst": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L35-69) 单入口，核心/射线/glint/尘埃由 cycle 与逐像素计算连续生成；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "35-69"
+    },
+    "pixelfx:status/sleep": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L57-102) 单入口，闭眼/呼吸光/Z 字（NZ 循环 L77-101）/梦尘连续计算；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "57-102"
+    },
+    "pixelfx:weather/aurora": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L64-105) 单入口，星空/极光帘/光线由场函数逐帧连续生成；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "64-105"
+    },
+    "pixelfx:weather/clouds": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L32-41) 单入口，月亮 + 三层云由 cloud() 连续绘制；无阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "32-41"
+    },
+    "pixelfx:weather/shooting-stars": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L37-40) 单入口，星空 + METEORS 数据表驱动的流星连续绘制（每颗自己的 t0/TRAIN），无绘制阶段守卫、0 发射器、无 drawBack → overall",
+      "reviewLines": "37-40"
+    },
+    "pixelfx:critters/jellyfish": {
+      "depth": "source",
+      "category": "overall",
+      "review": "基线 54 条复核：纯函数 draw(L168-226) 单入口，钟体脉动（BEAT 周期）+ 触须/气泡连续绘制；两个气泡窗口属粒子生命周期而非绘制阶段（候选 2<3）、0 发射器、无 drawBack → overall",
+      "reviewLines": "168-226"
+    }
+  }
+}

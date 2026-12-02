@@ -1,0 +1,45 @@
+{
+  "id": "jeff-fx-forge",
+  "repo": "https://github.com/jeffstudio-dev/Jeff-FX-forge",
+  "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
+  "status": "available",
+  "section": "pixel",
+  "license": "MIT",
+  "licenseEvidence": "LICENSE:1-21",
+  "disposition": "asset-library",
+  "enumeration": {
+    "total": 31,
+    "source": "src/index.js:45 EFFECTS = [...wuxia, ...heavy, ...fireworks]；list() src/index.js:49；分类 src/index.js:39-43",
+    "notes": "实际枚举 31 = 武侠与忍术 11 + 重火力 4 + 烟花 16，与 docs/07-vfx-reference-projects.md:14、README.md:87/115-117、CHANGELOG.md:19-20、prompts/03-reference-intake.md:16 的基线一致；src/presets/ 下只有 wuxia.js/heavy.js/fireworks.js 三个 preset 文件，list()/--list 输出与目录均无额外或遗漏 preset。",
+    "studyTotal": 31
+  },
+  "checked": {
+    "scope": "全量 31 项：逐条从源码解析 preset/layer 结构并核对行号（源码证据）；全部 31 项 Node 端 makeJob 出帧非空（31 项合计 1880 帧，零浏览器）；4 个指定样本 flying_dragon/taiji_formation/grenade_frost/firework_willow 早/中/晚帧 + 首末非空帧 PNG/统计；seed 与 palette_main 覆写；零舞台最小入口与 src/index.js 逐帧哈希一致；在固定 commit 上运行上游 tools/check.mjs 全量基准（31 特效 + 6 舞台演示全部 ok）",
+    "samplePaths": [
+      "src/index.js",
+      "src/core/renderer.js",
+      "src/core/buffer.js",
+      "src/core/palette.js",
+      "src/core/globals.js",
+      "src/presets/wuxia.js",
+      "src/presets/heavy.js",
+      "src/presets/fireworks.js",
+      "src/modules/grenade.js",
+      "src/modules/gatling.js",
+      "src/modules/anqi.js",
+      "src/modules/lightning_thrust.js",
+      "src/stage/demo.js",
+      "src/core/pixel_font.js",
+      "src/data/dragon_claw_map.js"
+    ],
+    "commands": [
+      "node work/composition/scan/scan-jeff.mjs",
+      "node work/composition/scan/scan-jeff.mjs --render --out work/tmp/jeff-scan/scan-render",
+      "node tools/check.mjs   # 在固定 commit 的 checkout 内运行（上游基准，全部 ok）",
+      "node tools/render.mjs --list   # 输出 31 项，与 list() 一致",
+      "node tools/render.mjs flying_dragon --seed 3 --out work/tmp/jeff-scan/render-cli   # 精灵表 PNG+JSON 验证"
+    ]
+  },
+  "notes": "入口与依赖：src/index.js 导出 list()/get()/makeJob()/renderAll()/normalized() 等；makeJob()（src/index.js:75-78）→ core/renderer.js:86-149 生成 Job，job.frame(f) 返回 {pixels: Uint8ClampedArray RGBA, w×h×4, opaque, edge, bbox}（renderer.js:68-82），零 DOM、纯 JS、无第三方依赖（package.json:6-8 type=module；README.md:152-162）。**舞台依赖**：src/index.js:13 静态 import './stage/demo.js'，demo.js:13-15 再 import image.js/straw_target.js/hero_atlas.js（47KB 角色图集），因此只要 import src/index.js 就会把整个演示舞台（人物/稻草人）打进产物；舞台只服务 renderDemo()，仅 6 个特效有演示（shuriken/shuriken_lightning/feibiao/feibiao_volley/lightning_lunge/wind_blade_orb，stage/demo.js:58-65 SHOWS），其余 25 个调用 renderDemo 抛 'No demo staging for: <id>'（实测）。**最小入口（去舞台）**：直接用 src/core/renderer.js 的 makeJob(preset, MODULES) + src/modules/*.js + src/presets/*.js，不 import src/index.js/stage；实测 4 样本与 index.js 路径逐帧 SHA-256 完全一致，且这些文件均不 import stage（全仓仅 src/index.js:13 一处 stage import）。**素材/字体/许可（NOTICE.md）**：代码/预设/文档 MIT（NOTICE.md:5、LICENSE:1-21）；dragon_claw 像素图由维护者原画描出、MIT（NOTICE.md:7）；演示人物 hero_atlas.js 为代码绘制原创角色、CC0 1.0（NOTICE.md:13）；稻草人 straw_target.js 为代码绘制、MIT（NOTICE.md:14）；效果技法参考 pixelfx（MIT）与 Sprite Fusion pixel-art VFX（MIT），未复制文件（NOTICE.md:20-25）；Godot 1.x 分支的第三方演示素材不属于该 JS 库（NOTICE.md:29）。文字烟花用 core/pixel_font.js 代码内 5×7 像素字体（无外部字体文件）；展示页只用系统字体（site/style.css:10），不依赖 webfont；effect 本体不含图片/音频素材，唯一二进制图文素材是 docs/readme 预览动画与社区二维码（不影响独立播放）。**构成分类**：27 项为 layered（preset 显式多 layer，2–16 层，共用 makeJob 入口、无独立子件入口）；4 个重火力为 overall（单 layer preset，模块内部阶段硬编码在同一 render/Buffer，无独立可调度图层或发射器）；0 项 choreographed（preset 为纯数据、无跨 preset import/子件入口，不臆造子件）；0 项 unverified。**features 口径**：form 全部 sim（preset+modules 的 prepare/render）；drawPasses=preset layer 数（Job.frame 每层一次 module.render）；emitters=module 为 particles/burst/light 的 layer 实例数（模块内部程序化绘制的火星/烟不入此数）；additiveLight=true 表示使用 Buffer.glow 加色光通道（buffer.js:5-6）；actor=false（preset 无 actor 字段）；act=true 仅表示该 id 有舞台演示 renderDemo（stage/demo.js:58-65，共 6 项），preset 本体不含 act；options=[]（Jeff 无上游 meta.options）。**seed/主色板**：全部支持 globals.seed 与 palette_main/palette_accent/palette_smoke/theme 覆写（GLOBAL_DEFS src/core/globals.js:33-43；palette.js:7-27、79-92）；重火力显式 seed 14/18/35/137，其余默认 seed=1；4 样本 seed+7 均改变输出帧、palette_main 覆写为同长红色渐变后红主导像素大幅上升。**RGBA/导出**：job.frame().pixels 为 RGBA8888 Uint8ClampedArray；官方 tools/render.mjs 可导出精灵表 PNG + Aseprite JSON（含 fps/pivot，flying_dragon --seed 3 验证通过：2592×2240、72 帧、pivot 144/166.04）。**固定版本**：共享检出 work/reference/jeff-fx-forge（主工作区 G:\\personal ai project\\code-fx\\work\\reference\\jeff-fx-forge）HEAD = 固定 SHA，浅克隆、工作区干净。",
+  "remaining": "1) 重火力 4 项 overall 与 layered 的边界存在口径差异：preset 仅 1 层，但模块内部有可辨识阶段与加色光层注释（见各条 reason/evidence）；本记录按 preset 层边界判 overall，若报告采用模块内部阶段口径可改判 layered。2) 未做逐像素美术质量/可用性评估（超出构成调查范围）。3) 未在浏览器运行 site/ 展示页与浏览器端调参（本次零浏览器；renderDemo 6/6 已在 Node 验证）。4) 未覆盖 GitHub godot 分支 1.x 的 129 个 Godot 特效（NOTICE.md:29 明确其第三方演示素材不属于本 JS 库，且不在 2.0 枚举内）。5) firework_text 仅用默认文字验证出帧，未穷举自定义 text 字符串/字形集。6) 未逐项对比 docs/readme/*.webp 预览动画与本机出帧的像素一致性（预览 webp 为上游构建产物，仅作展示链接）。"
+}
