@@ -10,6 +10,7 @@ import {
   detectCapabilities,
   createRenderTarget,
   deleteRenderTarget,
+  deleteQuietly,
   isLost,
   getOptionalExtension,
 } from "./gl.js";
@@ -77,9 +78,16 @@ export class Engine {
     this.presentTarget = null;
     this.scene = null;
     this._passes = [];
+    // Every GPU object this instance owns, in acquisition order. Build rollback and dispose() both walk this
+    // list in reverse order; a resource is registered only after its constructor has returned successfully
+    // (constructors are self-cleaning on partial failure, see base/gl.js, lines.js, particles.js, post.js).
+    this._owned = [];
+    this._buildState = "idle";
     this._ramps = new Map();
+    this._paletteLinear = null;
     this._currentTime = 0;
     this._frame = null;
+    this._timerFailure = null;
 
     this._onContextLost = (event) => {
       if (event && event.preventDefault) event.preventDefault();
@@ -109,42 +117,29 @@ export class Engine {
     try {
       this._build();
     } catch (err) {
+      // _build() has already rolled back every resource it acquired; only the listeners and the half-built
+      // instance state remain. The original host-readable error is rethrown unchanged.
       canvas.removeEventListener("webglcontextlost", this._onContextLost, false);
       canvas.removeEventListener("webglcontextrestored", this._onContextRestored, false);
+      this._disposed = true;
       throw err;
     }
   }
 
   // ---------------------------------------------------------------- build / rebuild
 
-  _build() {
-    const gl = this.gl;
-    gl.disable(gl.DEPTH_TEST);
-    gl.disable(gl.CULL_FACE);
-    gl.disable(gl.BLEND);
-    gl.colorMask(true, true, true, true);
-    this.fullscreen = new FullscreenState(gl);
-    this.lines = new LineRenderer(gl);
-    this.linesAlpha = new LineRenderer(gl, 2048, "alpha");
-    this.particles = new ParticleRenderer(gl);
-    this.post = new PostChain(gl, this.fullscreen, this.caps);
-    this._passes = [];
-    this._ramps = new Map();
-    this.scene = this.def.build(this);
-    this.width = 0;
-    this.height = 0;
-    this.sceneTarget = null;
-    this.presentTarget = null;
-    this._gpuSamples = [];
-    this._gpuTotal = 0;
-    this._gpuDisjoint = 0;
-    this._pendingQueries = [];
-    this._activeQuery = null;
-    this._timerExt = getOptionalExtension(gl, "EXT_disjoint_timer_query_webgl2");
+  /** Register a successfully created resource for reverse-order rollback/dispose. */
+  _own(resource) {
+    if (resource) this._owned.push(resource);
   }
 
-  /** Drop references to GL objects after a context loss (the objects themselves are already invalid). */
-  _dropStale() {
+  _build() {
+    const gl = this.gl;
+    this._buildState = "building";
+    this._owned = [];
+    this._passes = [];
+    this._ramps = new Map();
+    this._paletteLinear = null;
     this.scene = null;
     this.lines = null;
     this.linesAlpha = null;
@@ -153,11 +148,92 @@ export class Engine {
     this.fullscreen = null;
     this.sceneTarget = null;
     this.presentTarget = null;
+    this.width = 0;
+    this.height = 0;
+    this._gpuSamples = [];
+    this._gpuTotal = 0;
+    this._gpuDisjoint = 0;
+    this._pendingQueries = [];
+    this._activeQuery = null;
+    this._timerExt = null;
+    this._timerFailure = null;
+    try {
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      gl.colorMask(true, true, true, true);
+
+      const fullscreen = new FullscreenState(gl);
+      this._own(fullscreen);
+      this.fullscreen = fullscreen;
+
+      const lines = new LineRenderer(gl);
+      this._own(lines);
+      this.lines = lines;
+
+      const linesAlpha = new LineRenderer(gl, 2048, "alpha");
+      this._own(linesAlpha);
+      this.linesAlpha = linesAlpha;
+
+      const particles = new ParticleRenderer(gl);
+      this._own(particles);
+      this.particles = particles;
+
+      const post = new PostChain(gl, fullscreen, this.caps);
+      this._own(post);
+      this.post = post;
+
+      // Effect passes register through createPass() and therefore participate in the same rollback list.
+      this.scene = this.def.build(this);
+      this._timerExt = getOptionalExtension(gl, "EXT_disjoint_timer_query_webgl2");
+      this._buildState = "ready";
+    } catch (err) {
+      this._rollbackBuild();
+      throw err;
+    }
+  }
+
+  /** Delete everything acquired by a failed build, in reverse acquisition order. */
+  _rollbackBuild() {
+    this._buildState = "failed";
+    this._releaseOwned();
+    this._clearBuildRefs();
+  }
+
+  _releaseOwned() {
+    const owned = this._owned || [];
+    this._owned = [];
+    for (let i = owned.length - 1; i >= 0; i--) {
+      const resource = owned[i];
+      try {
+        if (resource && typeof resource.dispose === "function") resource.dispose();
+      } catch {
+        /* keep tearing down the remaining resources; the original build error is rethrown by the caller */
+      }
+    }
+  }
+
+  _clearBuildRefs() {
+    this.scene = null;
+    this.fullscreen = null;
+    this.lines = null;
+    this.linesAlpha = null;
+    this.particles = null;
+    this.post = null;
     this._passes = [];
+    this.sceneTarget = null;
+    this.presentTarget = null;
     this._pendingQueries = [];
     this._activeQuery = null;
     this.width = 0;
     this.height = 0;
+  }
+
+  /** Drop references to GL objects after a context loss (the objects themselves are already invalid). */
+  _dropStale() {
+    this._owned = [];
+    this._buildState = "stale";
+    this._clearBuildRefs();
   }
 
   // ---------------------------------------------------------------- helpers for effects
@@ -166,6 +242,7 @@ export class Engine {
   createPass(fragBody, label = "effect-pass") {
     const p = new FullscreenPass(this.gl, fragBody, label);
     this._passes.push(p);
+    this._own(p);
     return p;
   }
 
@@ -242,13 +319,21 @@ export class Engine {
 
   _ensureSize(cw, ch) {
     if (cw === this.width && ch === this.height && this.sceneTarget && this.post.targets) return;
+    // post.resize() is transactional; build the new scene target before deleting the old one so a failed
+    // allocation does not leave the instance without its previous usable target.
+    this.post.resize(cw, ch);
+    const sceneTarget = createRenderTarget(this.gl, cw, ch, this.post.hdrSupported);
+    this._deleteSceneTarget();
+    this.sceneTarget = sceneTarget;
     this.width = cw;
     this.height = ch;
-    this.post.resize(cw, ch);
-    if (this.sceneTarget) deleteRenderTarget(this.gl, this.sceneTarget);
-    this.sceneTarget = createRenderTarget(this.gl, cw, ch, this.post.hdrSupported);
     this.presentTarget = null;
     this._view = this._computeView();
+  }
+
+  _deleteSceneTarget() {
+    if (this.sceneTarget) deleteRenderTarget(this.gl, this.sceneTarget);
+    this.sceneTarget = null;
   }
 
   _clearTransparent() {
@@ -308,12 +393,18 @@ export class Engine {
     };
 
     this._beginTimer();
-    this.beginScene();
-    this.scene.draw(t, this._view, this._frame);
-    const present = this.post.process(this.sceneTarget.tex, this._frame, t);
-    this.post.presentToCanvas(present);
-    this.presentTarget = present;
-    this._endTimer();
+    try {
+      this.beginScene();
+      this.scene.draw(t, this._view, this._frame);
+      const present = this.post.process(this.sceneTarget.tex, this._frame, t);
+      this.post.presentToCanvas(present);
+      this.presentTarget = present;
+      this._endTimer();
+    } catch (err) {
+      // Render-time errors are the caller's problem, but an in-flight timer query must not leak.
+      this._abortTimer();
+      throw err;
+    }
     this.frames++;
     this.lastDrawMs = now() - t0;
     return true;
@@ -324,20 +415,54 @@ export class Engine {
   _beginTimer() {
     const ext = this._timerExt;
     if (!ext) return;
-    const q = this.gl.createQuery();
-    this.gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
-    this._activeQuery = q;
+    let q = null;
+    try {
+      q = this.gl.createQuery();
+      if (!q) return;
+      this.gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+      this._activeQuery = q;
+    } catch (err) {
+      if (q) deleteQuietly(this.gl, "deleteQuery", q);
+      this._activeQuery = null;
+      // Timer sampling is optional; never let it break playback.
+      this._timerExt = null;
+      this._timerFailure = String(err?.message ?? err);
+    }
   }
 
   _endTimer() {
     const ext = this._timerExt;
     const q = this._activeQuery;
     if (!ext || !q) return;
-    this.gl.endQuery(ext.TIME_ELAPSED_EXT);
     this._activeQuery = null;
-    this._pendingQueries.push(q);
-    this._gpuTotal++;
-    this._pollTimers(ext);
+    try {
+      this.gl.endQuery(ext.TIME_ELAPSED_EXT);
+      this._pendingQueries.push(q);
+      this._gpuTotal++;
+      this._pollTimers(ext);
+    } catch (err) {
+      deleteQuietly(this.gl, "deleteQuery", q);
+      this._timerExt = null;
+      this._timerFailure = String(err?.message ?? err);
+    }
+  }
+
+  /** Drop an in-flight timer query after a render-time exception. */
+  _abortTimer() {
+    if (this._activeQuery) {
+      deleteQuietly(this.gl, "deleteQuery", this._activeQuery);
+      this._activeQuery = null;
+      this._timerExt = null;
+    }
+  }
+
+  _releaseQueries() {
+    if (this._activeQuery) {
+      deleteQuietly(this.gl, "deleteQuery", this._activeQuery);
+      this._activeQuery = null;
+    }
+    for (const q of this._pendingQueries || []) deleteQuietly(this.gl, "deleteQuery", q);
+    this._pendingQueries = [];
   }
 
   _pollTimers(ext) {
@@ -353,8 +478,13 @@ export class Engine {
       }
       if (!available) break;
       this._pendingQueries.shift();
-      const ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
-      gl.deleteQuery(q);
+      let ns = 0;
+      try {
+        ns = gl.getQueryParameter(q, gl.QUERY_RESULT);
+      } catch {
+        ns = 0;
+      }
+      deleteQuietly(gl, "deleteQuery", q);
       results.push(ns);
     }
     if (results.length === 0) return;
@@ -379,7 +509,7 @@ export class Engine {
     if (!this._timerExt) {
       return {
         available: false,
-        reason: "ext-disjoint-timer-query-missing",
+        reason: this._timerFailure ? `timer-query-failed: ${this._timerFailure}` : "ext-disjoint-timer-query-missing",
         samples: 0,
         totalSamples: this._gpuTotal || 0,
         disjointSamples: this._gpuDisjoint || 0,
@@ -481,39 +611,26 @@ export class Engine {
       canvas.removeEventListener("webglcontextlost", this._onContextLost, false);
       canvas.removeEventListener("webglcontextrestored", this._onContextRestored, false);
     }
+    // A lost context has already invalidated every GL object; there is nothing left to delete.
     if (this.lost || isLost(this.gl)) {
       this._dropStale();
+      this._buildState = "disposed";
       return;
     }
-    const gl = this.gl;
-    try {
-      if (this.scene && typeof this.scene.dispose === "function") this.scene.dispose();
-      for (const p of this._passes) if (p && p.dispose) p.dispose();
-      this._passes = [];
-      if (this.particles) this.particles.dispose();
-      if (this.lines) this.lines.dispose();
-      if (this.linesAlpha) this.linesAlpha.dispose();
-      if (this.post) this.post.dispose();
-      if (this.fullscreen) this.fullscreen.dispose();
-      if (this.sceneTarget) deleteRenderTarget(gl, this.sceneTarget);
-      for (const q of this._pendingQueries || []) {
-        try {
-          gl.deleteQuery(q);
-        } catch {
-          /* context may already be gone */
-        }
+    // Release in reverse acquisition order: resources created during render() first, then the scene object,
+    // then the build-time resources (effect passes last-in-first-out, post, particles, line renderers, fullscreen).
+    this._releaseQueries();
+    this._deleteSceneTarget();
+    if (this.scene && typeof this.scene.dispose === "function") {
+      try {
+        this.scene.dispose();
+      } catch {
+        /* host should still get a fully released instance */
       }
-    } finally {
-      this.scene = null;
-      this.lines = null;
-      this.linesAlpha = null;
-      this.particles = null;
-      this.post = null;
-      this.fullscreen = null;
-      this.sceneTarget = null;
-      this.presentTarget = null;
-      this._pendingQueries = [];
     }
+    this._releaseOwned();
+    this._clearBuildRefs();
+    this._buildState = "disposed";
   }
 }
 

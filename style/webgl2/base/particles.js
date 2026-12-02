@@ -5,7 +5,7 @@
 // soft, non-elliptical edges without any sprite assets. Per-instance data carries everything the shader needs;
 // motion is closed form on the CPU side (see effects/fireball-throw.js), so seeking to any t is exact.
 
-import { Program } from "./gl.js";
+import { Program, deleteQuietly } from "./gl.js";
 import { DESIGN_VS_HELPERS, GLSL_HASH, GLSL_NOISE, GLSL_UTIL } from "./glsl.js";
 
 const FLOATS_PER_PARTICLE = 12;
@@ -113,19 +113,34 @@ class ParticleBuffer {
     this.capacity = capacity;
     this.count = 0;
     this.data = new Float32Array(capacity * FLOATS_PER_PARTICLE);
-    this.vao = gl.createVertexArray();
-    gl.bindVertexArray(this.vao);
-    // shared quad: positions live in a buffer owned by ParticleRenderer
-    gl.bindBuffer(gl.ARRAY_BUFFER, sharedQuad.buffer);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
+    this.vao = null;
+    this.instVbo = null;
+    try {
+      this.vao = gl.createVertexArray();
+      if (!this.vao) throw new Error("gl.createVertexArray() returned null");
+      gl.bindVertexArray(this.vao);
+      // shared quad: positions live in a buffer owned by ParticleRenderer
+      gl.bindBuffer(gl.ARRAY_BUFFER, sharedQuad.buffer);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
 
-    this.instVbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.instVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
-    this._bindAttribs();
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      this.instVbo = gl.createBuffer();
+      if (!this.instVbo) throw new Error("gl.createBuffer() returned null");
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.instVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
+      this._bindAttribs();
+    } catch (err) {
+      this.dispose();
+      throw err;
+    } finally {
+      try {
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      } catch {
+        /* context lost */
+      }
+    }
   }
   _bindAttribs() {
     const gl = this.gl;
@@ -181,22 +196,39 @@ class ParticleBuffer {
   }
   dispose() {
     const gl = this.gl;
-    if (this.vao) gl.deleteVertexArray(this.vao);
-    if (this.instVbo) gl.deleteBuffer(this.instVbo);
+    if (this.vao) deleteQuietly(gl, "deleteVertexArray", this.vao);
+    if (this.instVbo) deleteQuietly(gl, "deleteBuffer", this.instVbo);
     this.vao = this.instVbo = null;
+    this.count = 0;
   }
 }
 
 export class ParticleRenderer {
   constructor(gl, capacity = 1536) {
     this.gl = gl;
-    this.program = new Program(gl, PARTICLE_VS, PARTICLE_FS, "particles");
-    this.quadBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
-    this.additive = new ParticleBuffer(gl, { buffer: this.quadBuffer }, capacity);
-    this.smoke = new ParticleBuffer(gl, { buffer: this.quadBuffer }, Math.max(256, capacity >> 2));
+    this.program = null;
+    this.quadBuffer = null;
+    this.additive = null;
+    this.smoke = null;
+    try {
+      this.program = new Program(gl, PARTICLE_VS, PARTICLE_FS, "particles");
+      this.quadBuffer = gl.createBuffer();
+      if (!this.quadBuffer) throw new Error("gl.createBuffer() returned null");
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      this.additive = new ParticleBuffer(gl, { buffer: this.quadBuffer }, capacity);
+      this.smoke = new ParticleBuffer(gl, { buffer: this.quadBuffer }, Math.max(256, capacity >> 2));
+    } catch (err) {
+      this.dispose();
+      throw err;
+    } finally {
+      try {
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      } catch {
+        /* context lost */
+      }
+    }
   }
 
   begin() {
@@ -263,10 +295,12 @@ export class ParticleRenderer {
   dispose() {
     const gl = this.gl;
     if (this.program) this.program.dispose();
-    this.additive.dispose();
-    this.smoke.dispose();
-    if (this.quadBuffer) gl.deleteBuffer(this.quadBuffer);
+    if (this.additive) this.additive.dispose();
+    if (this.smoke) this.smoke.dispose();
+    if (this.quadBuffer) deleteQuietly(gl, "deleteBuffer", this.quadBuffer);
     this.program = null;
+    this.additive = null;
+    this.smoke = null;
     this.quadBuffer = null;
   }
 }

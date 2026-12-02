@@ -1,4 +1,4 @@
-﻿// HDR post chain shared by both effects: bright pass -> two blur mips (half + quarter res) -> filmic composite
+// HDR post chain shared by both effects: bright pass -> two blur mips (half + quarter res) -> filmic composite
 // -> copy to the canvas. The composite also owns the frame-wide controls (flash, exposure, vignette, grain,
 // alpha envelope) so effects only describe their scene.
 //
@@ -99,50 +99,75 @@ export class PostChain {
     this.gl = gl;
     this.fullscreen = fullscreen;
     this.hdr = caps.hdr;
-    this.bright = new FullscreenPass(gl, BRIGHT_FS, "post/bright");
-    this.blur = new FullscreenPass(gl, BLUR_FS, "post/blur");
-    this.composite = new FullscreenPass(gl, COMPOSITE_FS, "post/composite");
-    this.copy = new FullscreenPass(gl, COPY_FS, "post/copy");
+    this.bright = null;
+    this.blur = null;
+    this.composite = null;
+    this.copy = null;
     this.targets = null;
     this.width = 0;
     this.height = 0;
     this.hdrSupported = caps.hdr;
+    try {
+      this.bright = new FullscreenPass(gl, BRIGHT_FS, "post/bright");
+      this.blur = new FullscreenPass(gl, BLUR_FS, "post/blur");
+      this.composite = new FullscreenPass(gl, COMPOSITE_FS, "post/composite");
+      this.copy = new FullscreenPass(gl, COPY_FS, "post/copy");
+    } catch (err) {
+      this.dispose();
+      throw err;
+    }
+  }
+
+  /** Create one full set of targets transactionally: a failure deletes everything allocated in this attempt. */
+  _createTargetSet(width, height, hw, hh, qw, qh, hdr) {
+    const out = {};
+    try {
+      out.brightA = createRenderTarget(this.gl, hw, hh, hdr);
+      out.blurB = createRenderTarget(this.gl, hw, hh, hdr);
+      out.smallA = createRenderTarget(this.gl, qw, qh, hdr);
+      out.smallB = createRenderTarget(this.gl, qw, qh, hdr);
+      out.present = createRenderTarget(this.gl, width, height, false);
+      return out;
+    } catch (err) {
+      for (const target of Object.values(out)) deleteRenderTarget(this.gl, target);
+      throw err;
+    }
   }
 
   resize(width, height) {
-    const gl = this.gl;
     const w = Math.max(1, width | 0);
     const h = Math.max(1, height | 0);
     if (this.targets && this.width === w && this.height === h) return;
-    this.width = w;
-    this.height = h;
     this._deleteTargets();
     const hw = Math.max(1, w >> 1);
     const hh = Math.max(1, h >> 1);
     const qw = Math.max(1, w >> 2);
     const qh = Math.max(1, h >> 2);
     try {
-      this.targets = {
-        brightA: createRenderTarget(gl, hw, hh, this.hdrSupported),
-        blurB: createRenderTarget(gl, hw, hh, this.hdrSupported),
-        smallA: createRenderTarget(gl, qw, qh, this.hdrSupported),
-        smallB: createRenderTarget(gl, qw, qh, this.hdrSupported),
-        present: createRenderTarget(gl, w, h, false),
-      };
+      this.targets = this._createTargetSet(w, h, hw, hh, qw, qh, this.hdrSupported);
     } catch (err) {
       // Extremely defensive: a driver that advertises float render targets but cannot allocate them still
-      // gets a playable LDR path.
-      this.hdrSupported = false;
-      this._deleteTargets();
-      this.targets = {
-        brightA: createRenderTarget(gl, hw, hh, false),
-        blurB: createRenderTarget(gl, hw, hh, false),
-        smallA: createRenderTarget(gl, qw, qh, false),
-        smallB: createRenderTarget(gl, qw, qh, false),
-        present: createRenderTarget(gl, w, h, false),
-      };
-      if (typeof console !== "undefined" && console.warn) console.warn("[webgl2] HDR render target unavailable, falling back to LDR", err);
+      // gets a playable LDR path. The failed HDR set has already been rolled back by _createTargetSet.
+      if (this.hdrSupported) {
+        this.hdrSupported = false;
+        try {
+          this.targets = this._createTargetSet(w, h, hw, hh, qw, qh, false);
+          if (typeof console !== "undefined" && console.warn) console.warn("[webgl2] HDR render target unavailable, falling back to LDR", err);
+        } catch (err2) {
+          this.targets = null;
+          this.width = 0;
+          this.height = 0;
+          throw err2;
+        }
+      } else {
+        this.targets = null;
+        this.width = 0;
+        this.height = 0;
+        throw err;
+      }
     }
+    this.width = w;
+    this.height = h;
   }
 
   _deleteTargets() {

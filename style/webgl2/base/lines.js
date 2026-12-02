@@ -7,7 +7,7 @@
 //
 // One draw call, additive blending: order does not matter, so no sorting and no state thrash.
 
-import { Program } from "./gl.js";
+import { Program, deleteQuietly } from "./gl.js";
 import { DESIGN_VS_HELPERS } from "./glsl.js";
 
 const FLOATS_PER_SEGMENT = 12;
@@ -71,27 +71,45 @@ export class LineRenderer {
     this.capacity = capacity;
     this.count = 0;
     this.data = new Float32Array(capacity * FLOATS_PER_SEGMENT);
-    this.program = new Program(gl, LINE_VS, LINE_FS, mode === "alpha" ? "lines-alpha" : "lines");
+    this.program = null;
+    this.vao = null;
+    this.quadVbo = null;
+    this.instVbo = null;
+    try {
+      this.program = new Program(gl, LINE_VS, LINE_FS, mode === "alpha" ? "lines-alpha" : "lines");
 
-    this.vao = gl.createVertexArray();
-    this.quadVbo = gl.createBuffer();
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.quadVbo);
-    // two triangles, x = along the segment, y = across
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]),
-      gl.STATIC_DRAW
-    );
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
+      this.vao = gl.createVertexArray();
+      this.quadVbo = gl.createBuffer();
+      if (!this.vao) throw new Error("gl.createVertexArray() returned null");
+      if (!this.quadVbo) throw new Error("gl.createBuffer() returned null");
+      gl.bindVertexArray(this.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.quadVbo);
+      // two triangles, x = along the segment, y = across
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]),
+        gl.STATIC_DRAW
+      );
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
 
-    this.instVbo = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.instVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
-    this._bindInstanceAttribs();
-    gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      this.instVbo = gl.createBuffer();
+      if (!this.instVbo) throw new Error("gl.createBuffer() returned null");
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.instVbo);
+      gl.bufferData(gl.ARRAY_BUFFER, this.data.byteLength, gl.DYNAMIC_DRAW);
+      this._bindInstanceAttribs();
+    } catch (err) {
+      this.dispose();
+      throw err;
+    } finally {
+      try {
+        gl.bindVertexArray(null);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+      } catch {
+        /* context lost */
+      }
+    }
   }
 
   _bindInstanceAttribs() {
@@ -178,9 +196,10 @@ export class LineRenderer {
   dispose() {
     const gl = this.gl;
     if (this.program) this.program.dispose();
-    if (this.vao) gl.deleteVertexArray(this.vao);
-    if (this.quadVbo) gl.deleteBuffer(this.quadVbo);
-    if (this.instVbo) gl.deleteBuffer(this.instVbo);
+    if (this.vao) deleteQuietly(gl, "deleteVertexArray", this.vao);
+    if (this.quadVbo) deleteQuietly(gl, "deleteBuffer", this.quadVbo);
+    if (this.instVbo) deleteQuietly(gl, "deleteBuffer", this.instVbo);
     this.program = this.vao = this.quadVbo = this.instVbo = null;
+    this.count = 0;
   }
 }
