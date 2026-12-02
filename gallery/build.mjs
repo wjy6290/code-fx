@@ -773,7 +773,7 @@ const manifest = {
 };
 // deterministic-ish byte accounting for the handover
 manifest.files = {
-  "gallery/index.html": { bytes: html.length },
+  "gallery/index.html": { bytes: Buffer.byteLength(html, "utf8") },
   "gallery/manifest.json": { bytes: 0 },
 };
 writeFileSync(join(OUT, "manifest.json"), JSON.stringify(manifest, null, 1) + "\n");
