@@ -1400,6 +1400,141 @@ async function suiteInitFailure(H, entries) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// native Program lifecycle: successful render -> dispose actually deletes the last-bound copy Program,
+// while a host-owned bound Program must survive the effect's dispose.
+// ---------------------------------------------------------------------------------------------
+async function suiteProgramDisposal(H, entries) {
+  section("Program 实际释放（native WebGL 状态）");
+  try {
+    for (const entry of entries) {
+      const short = shortName(entry.id);
+      const t = entry.id.includes("lightning") ? 0.8 : 1.43;
+      const canvasKey = `program-${short}`;
+      const width = CANVAS.width;
+      const height = CANVAS.height;
+
+      // ---- (1) 特效自己持有并绑定的 copy Program：dispose 后必须实际释放、当前绑定清除、重复 dispose 幂等 ----
+      const setup = await H.call(
+        "programProbeSetup",
+        { id: entry.id, canvasKey, width, height, t, freshCanvas: true },
+        { timeoutMs: 120000 }
+      );
+      const disposeRes = setup?.ok ? await H.call("programProbeDispose", { canvasKey }, { timeoutMs: 120000 }) : null;
+      {
+        const problems = [];
+        const sb = setup?.stateBefore ?? null;
+        if (!setup?.ok) problems.push(`setup 失败：${errText(setup)}`);
+        if (setup?.rendered !== true) problems.push(`render()=${setup?.rendered}（期望 true）`);
+        if (!setup?.frame?.ok) problems.push("readPixels 不可用");
+        else if (setup.frame.fullyTransparent) problems.push("渲染帧全透明（期望非空帧）");
+        if (!sb?.copyProgramPresent) problems.push("未捕获到 copy Program 句柄");
+        if (sb?.currentIsCopyProgram !== true) problems.push(`释放前 CURRENT_PROGRAM 不是实例 copy Program（${JSON.stringify(sb)}）`);
+        if (sb?.copyProgramIsProgram !== true) problems.push("释放前 copy Program 不存在");
+        if (sb?.copyProgramDeleteStatus !== false) problems.push("释放前 DELETE_STATUS 应为 false");
+        if (!disposeRes?.ok) problems.push(`dispose 探测失败：${errText(disposeRes)}`);
+        if (disposeRes?.before?.currentIsCopyProgram !== true) problems.push("dispose 前 native CURRENT_PROGRAM 不是 copy Program");
+        if (disposeRes?.firstError) problems.push(`首次 dispose 抛错：${disposeRes.firstError.message}`);
+        if (disposeRes?.afterFirst?.currentProgramIsNull !== true) problems.push("首次 dispose 后当前绑定未清除");
+        if (disposeRes?.afterFirst?.currentProgramIsCopyProgram === true) problems.push("首次 dispose 后仍绑定 copy Program");
+        if (disposeRes?.afterFirst?.copyProgramIsProgram !== false) problems.push("首次 dispose 后 gl.isProgram(copyProgram) 仍为 true（未实际释放）");
+        if (disposeRes?.secondError) problems.push(`重复 dispose 抛错：${disposeRes.secondError.message}`);
+        if (disposeRes?.afterSecond?.currentProgramIsNull !== true) problems.push("重复 dispose 后当前绑定未清除");
+        if (disposeRes?.afterSecond?.copyProgramIsProgram !== false) problems.push("重复 dispose 后 copy Program 仍未释放");
+        const pr = disposeRes?.programResource ?? null;
+        if (!pr) problems.push("缺少 Program create/delete 计数");
+        else {
+          if (pr.createdDuring < 8) problems.push(`本次创建 Program 数=${pr.createdDuring}（期望 ≥8）`);
+          if (pr.deletedDuring !== pr.createdDuring) problems.push(`Program create=${pr.createdDuring} / delete=${pr.deletedDuring}（应相等）`);
+          if (pr.liveDelta !== 0) problems.push(`Program live 差值=${pr.liveDelta}（期望 0）`);
+        }
+        if (disposeRes?.contextLost) problems.push("dispose 后上下文丢失");
+        addResult(
+          "Program 释放",
+          `program.dispose.${short}`,
+          `${short}：渲染后 dispose 实际释放最后绑定的 copy Program 并清除 CURRENT_PROGRAM（重复 dispose 幂等）`,
+          problems.length ? "FAIL" : "PASS",
+          {
+            expected:
+              "释放前 native CURRENT_PROGRAM 为该实例 copy Program；dispose 后 gl.isProgram(copyProgram)===false 且 CURRENT_PROGRAM===null；重复 dispose 相同且不抛错；Program create/delete 配平",
+            actual: problems.length
+              ? problems.join("; ")
+              : `渲染 hash=${setup.hash}；释放前 currentIsCopyProgram=true / DELETE_STATUS=false；dispose 后 isProgram=false / CURRENT_PROGRAM=null；重复 dispose 同；Program create=${pr.createdDuring} delete=${pr.deletedDuring} liveΔ=0`,
+            detail: {
+              setup: { entryId: setup?.entryId, t, rendered: setup?.rendered, frame: setup?.frame, stateBefore: setup?.stateBefore, status: setup?.status?.status ?? null },
+              before: disposeRes?.before ?? null,
+              afterFirst: disposeRes?.afterFirst ?? null,
+              afterSecond: disposeRes?.afterSecond ?? null,
+              firstError: disposeRes?.firstError ?? null,
+              secondError: disposeRes?.secondError ?? null,
+              programResource: pr,
+              contextLost: disposeRes?.contextLost ?? null,
+            },
+          }
+        );
+      }
+      await H.call("releaseCanvas", { key: canvasKey });
+
+      // ---- (2) 宿主自己创建并绑定的 Program：特效 dispose 后必须保持 CURRENT_PROGRAM / 存活 / DELETE_STATUS=false ----
+      const hostSetup = await H.call(
+        "programProbeSetup",
+        { id: entry.id, canvasKey, width, height, t, freshCanvas: true },
+        { timeoutMs: 120000 }
+      );
+      const hostDispose = hostSetup?.ok ? await H.call("programProbeHostDispose", { canvasKey }, { timeoutMs: 120000 }) : null;
+      {
+        const problems = [];
+        if (!hostSetup?.ok) problems.push(`setup 失败：${errText(hostSetup)}`);
+        if (hostSetup?.stateBefore?.currentIsCopyProgram !== true) problems.push("宿主对照前 native CURRENT_PROGRAM 不是实例 copy Program");
+        if (!hostDispose?.ok) problems.push(`宿主 Program 探测失败：${errText(hostDispose)}`);
+        if (hostDispose?.before?.boundBefore !== true) problems.push("测试未能把宿主 Program 绑定为当前（前置失败）");
+        if (hostDispose?.disposeError) problems.push(`dispose 抛错：${hostDispose.disposeError.message}`);
+        if (hostDispose?.currentProgramIsHost !== true) problems.push("释放特效后 CURRENT_PROGRAM 不是宿主 Program");
+        if (hostDispose?.currentProgramIsNull === true) problems.push("释放特效后 CURRENT_PROGRAM 被清空（不应影响宿主绑定）");
+        if (hostDispose?.currentProgramIsCopyProgram === true) problems.push("释放特效后仍绑定特效 copy Program");
+        if (hostDispose?.hostIsProgram !== true) problems.push("宿主 Program 被误删（gl.isProgram=false）");
+        if (hostDispose?.hostDeleteStatus !== false) problems.push("宿主 Program DELETE_STATUS 应为 false");
+        if (hostDispose?.hostLinkStatus !== true) problems.push("宿主 Program LINK_STATUS 应为 true");
+        if (hostDispose?.copyProgramReleased !== true) problems.push("特效 copy Program 未实际释放");
+        if (hostDispose?.contextLost) problems.push("上下文丢失");
+        addResult(
+          "Program 释放",
+          `program.hostBound.${short}`,
+          `${short}：宿主绑定独立 Program 后释放特效，宿主 Program 保持当前且存活，特效 copy Program 已释放`,
+          problems.length ? "FAIL" : "PASS",
+          {
+            expected:
+              "释放后 CURRENT_PROGRAM===hostProgram、gl.isProgram(hostProgram)===true、DELETE_STATUS=false、LINK_STATUS=true；特效 copy Program isProgram=false",
+            actual: problems.length
+              ? problems.join("; ")
+              : `host bound before; 释放后 currentIsHost=true、hostIsProgram=true、DELETE_STATUS=false、LINK_STATUS=true；copyProgramReleased=true`,
+            detail: {
+              setupStateBefore: hostSetup?.stateBefore ?? null,
+              before: hostDispose?.before ?? null,
+              disposeError: hostDispose?.disposeError ?? null,
+              currentProgramIsHost: hostDispose?.currentProgramIsHost ?? null,
+              currentProgramIsNull: hostDispose?.currentProgramIsNull ?? null,
+              currentProgramIsCopyProgram: hostDispose?.currentProgramIsCopyProgram ?? null,
+              hostIsProgram: hostDispose?.hostIsProgram ?? null,
+              hostDeleteStatus: hostDispose?.hostDeleteStatus ?? null,
+              hostLinkStatus: hostDispose?.hostLinkStatus ?? null,
+              copyProgramReleased: hostDispose?.copyProgramReleased ?? null,
+              contextLost: hostDispose?.contextLost ?? null,
+            },
+          }
+        );
+      }
+      await H.call("releaseCanvas", { key: canvasKey });
+    }
+  } finally {
+    try {
+      await H.call("restoreResourceTracker");
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // screenshots (harness page) + raw pixels for cross-renderer comparison
 // ---------------------------------------------------------------------------------------------
 async function captureCriticalFrames(H, { prefix, includeResults = false } = {}) {
@@ -2390,6 +2525,17 @@ async function main() {
     } catch (e) {
       addResult("内部", "internal.initFailure", "初始化失败回滚测试执行异常", "FAIL", {
         expected: "故障注入 / 资源计数测试正常执行",
+        actual: String(e?.message ?? e).slice(0, 500),
+        detail: { stack: String(e?.stack ?? "").split("\n").slice(0, 8) },
+      });
+    }
+
+    // ---- native Program actual release (successful render -> dispose) ----
+    try {
+      await suiteProgramDisposal(H, catalogInfo.entries);
+    } catch (e) {
+      addResult("内部", "internal.programDisposal", "Program 实际释放测试执行异常", "FAIL", {
+        expected: "native Program 生命周期测试正常执行",
         actual: String(e?.message ?? e).slice(0, 500),
         detail: { stack: String(e?.stack ?? "").split("\n").slice(0, 8) },
       });

@@ -881,6 +881,10 @@ const fault = {
 
 const hostResources = new Map(); // canvasKey -> { canvas, gl, handles, baseline }
 
+// Native WebGL program-lifecycle probes: the object handles must stay in the page (they cannot be serialized),
+// so setup/release happen in one round-trip each and only booleans/numbers cross CDP.
+const programProbes = new Map(); // canvasKey -> { inst, gl, canvas, copyProgram, trackerBaseline }
+
 const EMPTY_GLSL = `#version 300 es
 precision highp float;
 void main() {
@@ -1339,6 +1343,270 @@ function faultRelease(opts) {
   return { ok: true, released };
 }
 
+// ---------------------------------------------------------------------------------------------
+// Native Program lifecycle probes (successful render -> dispose -> actual delete + binding state)
+// ---------------------------------------------------------------------------------------------
+
+function programProbeCanvas(canvasKey, width, height, freshCanvas) {
+  const canvas = getCanvas(canvasKey, width, height, freshCanvas === true);
+  attachContextListeners(canvas);
+  const gl = canvas.getContext("webgl2");
+  return { canvas, gl };
+}
+
+/** Create + render an instance, then capture the copy Program handle while it is the native CURRENT_PROGRAM. */
+function programProbeSetup(opts) {
+  const key = opts?.canvasKey ?? "program";
+  const entry = state.entryById[opts?.id];
+  if (!entry) return { ok: false, reason: `未知 entry id: ${String(opts?.id)}` };
+  installResourceTracker();
+  const previous = programProbes.get(key);
+  if (previous) {
+    try {
+      previous.inst?.dispose?.();
+    } catch {
+      /* previous probe cleanup is best effort */
+    }
+    programProbes.delete(key);
+  }
+  const { canvas, gl } = programProbeCanvas(key, opts?.width ?? 960, opts?.height ?? 540, opts?.freshCanvas !== false);
+  if (!gl) return { ok: false, reason: "canvas.getContext('webgl2') 返回 null" };
+  const trackerBaseline = snapshotGl(gl);
+  const t = Number.isFinite(opts?.t) ? opts.t : 0.8;
+  let inst = null;
+  try {
+    inst = entry.create({ canvas, seed: opts?.seed, palette: opts?.palette });
+  } catch (e) {
+    return { ok: false, stage: "create", error: errInfo(e) };
+  }
+  let rendered = false;
+  let frame = null;
+  let hash = null;
+  try {
+    rendered = inst.render(t);
+    hash = inst.hashFrame();
+    frame = pixelSummary(inst.readPixels());
+  } catch (e) {
+    try {
+      inst.dispose();
+    } catch {
+      /* ignore */
+    }
+    return { ok: false, stage: "render", error: errInfo(e) };
+  }
+  // Capture native state AFTER the last render: the engine's composite pass binds its copy Program last.
+  let currentProgram = null;
+  try {
+    currentProgram = gl.getParameter(gl.CURRENT_PROGRAM);
+  } catch {
+    currentProgram = null;
+  }
+  const copyProgram = inst?.post?.copy?.program?.program ?? null;
+  const stateBefore = {
+    copyProgramPresent: Boolean(copyProgram),
+    currentIsCopyProgram: Boolean(copyProgram) && currentProgram === copyProgram,
+    copyProgramIsProgram: copyProgram ? gl.isProgram(copyProgram) : null,
+    copyProgramDeleteStatus: copyProgram ? gl.getProgramParameter(copyProgram, gl.DELETE_STATUS) : null,
+    currentProgramIsNull: currentProgram === null,
+  };
+  programProbes.set(key, { inst, gl, canvas, copyProgram, trackerBaseline });
+  return {
+    ok: true,
+    canvasKey: key,
+    entryId: entry.id,
+    t,
+    rendered,
+    hash,
+    frame,
+    stateBefore,
+    status: safeStatus(inst),
+    contextLost: gl.isContextLost(),
+  };
+}
+
+/** Dispose once (no manual unbind!) and inspect native state; then dispose again for idempotency. */
+function programProbeDispose(opts) {
+  const key = opts?.canvasKey ?? "program";
+  const probe = programProbes.get(key);
+  if (!probe) return { ok: false, reason: `没有待释放的 program probe: ${String(key)}` };
+  const { inst, gl, copyProgram, trackerBaseline } = probe;
+  let currentBefore = null;
+  try {
+    currentBefore = gl.getParameter(gl.CURRENT_PROGRAM);
+  } catch {
+    currentBefore = null;
+  }
+  const before = {
+    currentIsCopyProgram: Boolean(copyProgram) && currentBefore === copyProgram,
+    copyProgramIsProgram: copyProgram ? gl.isProgram(copyProgram) : null,
+    copyProgramDeleteStatus: copyProgram ? gl.getProgramParameter(copyProgram, gl.DELETE_STATUS) : null,
+  };
+  let firstError = null;
+  try {
+    inst.dispose();
+  } catch (e) {
+    firstError = errInfo(e);
+  }
+  const afterFirst = {
+    currentProgramIsNull: (() => {
+      try {
+        return gl.getParameter(gl.CURRENT_PROGRAM) === null;
+      } catch {
+        return null;
+      }
+    })(),
+    currentProgramIsCopyProgram: (() => {
+      try {
+        return gl.getParameter(gl.CURRENT_PROGRAM) === copyProgram;
+      } catch {
+        return null;
+      }
+    })(),
+    // After a real delete, isProgram() must be false; DELETE_STATUS is no longer queried (object is gone).
+    copyProgramIsProgram: copyProgram ? gl.isProgram(copyProgram) : null,
+  };
+  let secondError = null;
+  try {
+    inst.dispose();
+  } catch (e) {
+    secondError = errInfo(e);
+  }
+  const afterSecond = {
+    currentProgramIsNull: (() => {
+      try {
+        return gl.getParameter(gl.CURRENT_PROGRAM) === null;
+      } catch {
+        return null;
+      }
+    })(),
+    copyProgramIsProgram: copyProgram ? gl.isProgram(copyProgram) : null,
+  };
+  const trackerAfter = snapshotGl(gl);
+  const trackInstalled = installResourceTracker();
+  programProbes.delete(key);
+  return {
+    ok: true,
+    canvasKey: key,
+    before,
+    firstError,
+    afterFirst,
+    secondError,
+    afterSecond,
+    contextLost: gl.isContextLost(),
+    programResource: {
+      createdDuring: (trackerAfter.created.program ?? 0) - (trackerBaseline.created.program ?? 0),
+      deletedDuring: (trackerAfter.deleted.program ?? 0) - (trackerBaseline.deleted.program ?? 0),
+      liveDelta: (trackerAfter.live.program ?? 0) - (trackerBaseline.live.program ?? 0),
+      liveAfter: trackerAfter.live.program ?? 0,
+    },
+    trackerInstalled: trackInstalled.ok === true,
+  };
+}
+
+function createHostProgram(gl) {
+  const vsSource = `#version 300 es
+precision highp float;
+layout(location = 0) in vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
+  const fsSource = `#version 300 es
+precision highp float;
+out vec4 outColor;
+void main() { outColor = vec4(0.25, 0.5, 0.75, 1.0); }
+`;
+  const vs = gl.createShader(gl.VERTEX_SHADER);
+  const fs = gl.createShader(gl.FRAGMENT_SHADER);
+  const program = gl.createProgram();
+  try {
+    gl.shaderSource(vs, vsSource);
+    gl.compileShader(vs);
+    gl.shaderSource(fs, fsSource);
+    gl.compileShader(fs);
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+    if (!linked) {
+      gl.deleteProgram(program);
+      return { ok: false, error: "host program link failed" };
+    }
+    return { ok: true, program };
+  } catch (e) {
+    try {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.deleteProgram(program);
+    } catch {
+      /* ignore */
+    }
+    return { ok: false, error: errInfo(e) };
+  }
+}
+
+/** Bind a host-owned program AFTER the effect render, then dispose the effect and check the host program survives. */
+function programProbeHostDispose(opts) {
+  const key = opts?.canvasKey ?? "program";
+  const probe = programProbes.get(key);
+  if (!probe) return { ok: false, reason: `没有待释放的 program probe: ${String(key)}` };
+  const { inst, gl, copyProgram } = probe;
+  const host = createHostProgram(gl);
+  if (!host.ok) return { ok: false, reason: "host program create/link failed", host };
+  let boundBefore = false;
+  try {
+    gl.useProgram(host.program);
+    boundBefore = gl.getParameter(gl.CURRENT_PROGRAM) === host.program;
+  } catch {
+    boundBefore = false;
+  }
+  const before = {
+    boundBefore,
+    copyProgramIsProgram: copyProgram ? gl.isProgram(copyProgram) : null,
+  };
+  let disposeError = null;
+  try {
+    inst.dispose();
+  } catch (e) {
+    disposeError = errInfo(e);
+  }
+  let currentAfter = null;
+  try {
+    currentAfter = gl.getParameter(gl.CURRENT_PROGRAM);
+  } catch {
+    currentAfter = null;
+  }
+  const hostIsProgram = gl.isProgram(host.program);
+  const hostDeleteStatus = hostIsProgram ? gl.getProgramParameter(host.program, gl.DELETE_STATUS) : null;
+  const hostLinkStatus = hostIsProgram ? gl.getProgramParameter(host.program, gl.LINK_STATUS) : null;
+  const copyProgramReleased = copyProgram ? gl.isProgram(copyProgram) === false : null;
+  const currentProgramIsHost = currentAfter === host.program;
+  const currentProgramIsNull = currentAfter === null;
+  const currentProgramIsCopyProgram = copyProgram ? currentAfter === copyProgram : null;
+  // Test-side cleanup happens AFTER all assertions (deleting host program also unbinds it).
+  try {
+    gl.useProgram(null);
+    gl.deleteProgram(host.program);
+  } catch {
+    /* ignore */
+  }
+  programProbes.delete(key);
+  return {
+    ok: true,
+    canvasKey: key,
+    before,
+    disposeError,
+    currentProgramIsHost,
+    currentProgramIsNull,
+    currentProgramIsCopyProgram,
+    hostIsProgram,
+    hostDeleteStatus,
+    hostLinkStatus,
+    copyProgramReleased,
+    contextLost: gl.isContextLost(),
+  };
+}
+
 async function waitGpuStats(opts) {
   const { expected = 0, timeoutMs = 6000, settleMs = 900 } = opts ?? {};
   if (!state.inst) return { ok: false, reason: "没有实例", stats: null };
@@ -1559,6 +1827,9 @@ window.__VERIFY__ = {
   faultRelease,
   faultSnapshot,
   restoreFault,
+  programProbeSetup,
+  programProbeDispose,
+  programProbeHostDispose,
   waitGpuStats,
   perfTight,
   perfRaf,
