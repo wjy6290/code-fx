@@ -2,6 +2,15 @@
 
 把对应文件全文复制到独立的 DeepSeek Harness 会话。各会话在独立工作树开发，完成后推送表中的分支。Codex 核对交付证据、运行验收并统一集成到 `main`。集成完成后，两台设备通过 `origin/main` 同步。
 
+## 画廊预览扩充
+
+将两份提示词先后发给原 **04 多来源画廊**会话。19 修复预览状态，Codex 复验并合入后，20 从最新 `origin/main` 扩充可站内播放的动画。
+
+| 顺序 | 提示词 | 新任务分支 |
+|---|---|---|
+| 19 | [修复外链误标](19-fix-gallery-preview-labels.md) | `codex/fx-gallery-preview-labels` |
+| 20 | [补齐可展示的特效动画](20-add-gallery-animations.md) | `codex/fx-gallery-animation-coverage` |
+
 ## 03 最终返修
 
 [18 上游取源的锁定文件与子集 URL 校验](18-rework-reference-final-guards.md) · 继续 `codex/fx-reference-intake`。画廊、WebGL2 和拆层研究已通过本轮复验。
