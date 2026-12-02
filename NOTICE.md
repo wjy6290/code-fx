@@ -74,8 +74,9 @@
 - [888wing/pixel-vfx-codex](https://github.com/888wing/pixel-vfx-codex) —— **MIT License,
   Copyright (c) 2026 Pixel VFX Codex contributors**；固定版本
   `7636ee640563ecdb018e3afb6e8a92f260e4f4bc`。
-- 画廊为**全部 138 条**条目发布离线动画帧条（`gallery/media/pixel-vfx-codex/*.png`，由该版本源码的软件渲染器在
-  Node 中生成，约 4.3 MiB / 5,181 帧），不内联其引擎/特效源码；媒体索引记录每帧哈希、源文件 SHA256 与采样参数。
+- 画廊为**原 8 条代表预览**内嵌 data URL 帧条（单文件 HTML 可独立播放），其余 **130 条**以相对路径发布
+  `gallery/media/pixel-vfx-codex/*.png`（130 条约 4.3 MiB / 5,181 帧，由该版本源码的软件渲染器在 Node 中生成）；
+  不内联其引擎/特效源码；媒体索引记录每帧哈希、源文件 SHA256 与采样参数。
 - 上游 `LICENSE` 的第三方声明随画廊保留：`fx/` 中 64 个效果是
   [00GameDevs](https://00gamedevs.com/) VFX 库的像素重制，原始导出特效代码为 **MIT License,
   Copyright (c) 2026 00GameDevs (@00vchannel)**（00GameDevs 网站 UI、品牌与宣传图不在许可范围，未使用）；
@@ -86,20 +87,29 @@
 
 - [skulitom/Pixelbolt](https://github.com/skulitom/Pixelbolt) —— **MIT License, Copyright (c) 2026 PixelForge
   contributors**；固定版本 `d0c6c810c60f096e781593a2367b703e79162a01`。
-- 画廊把固定版本 `showcase/**` 中仓库自带的 49 条演示 GIF 转换为离线帧条 PNG（`gallery/media/pixelbolt/`），
-  只发布帧条，不复制 GIF/recipe 源码；媒体索引保留源文件 SHA256、帧哈希与完整 MIT 正文。其余 27 条 recipe
-  没有发布动画素材，保留目录索引。
+- 画廊发布 **76/76** 条离线帧条：49 条来自固定版本 `showcase/**` 仓库自带演示 GIF，27 条由固定版本原生
+  Node CLI（`bin/pixelbolt.js compile/render`）从 `examples/*.fx.json` 离线编译渲染；只发布帧条，不复制
+  GIF/recipe/编译器源码；媒体索引保留源文件 SHA256、帧哈希、生成命令与完整 MIT 正文。
 - [SpriteFX](https://github.com/LongNguyenDev/spritefx) —— **MIT License, Copyright (c) 2026 Long Nguyen**；
   固定版本 `e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a`。28 条来自 `docs/gallery/*.gif`，6 条由仓库自带
   Python pipeline 从 `examples/*.json` 渲染；发布帧条于 `gallery/media/spritefx/`。
 - [BeanFX](https://github.com/baenv/beanfx) —— **MIT License, Copyright (c) 2026 bien**；固定版本
-  `b5b98c6255dcc04c361815e1b6b5070bd44500e5`。3 条 README 演示 GIF 转为离线帧条（`gallery/media/beanfx/`）；
-  2 条原生 recipe / 3 条 prompt brief 保留官方链接或索引。
+  `b5b98c6255dcc04c361815e1b6b5070bd44500e5`。5 条离线帧条：3 条 README 演示 GIF，2 条由固定版本
+  `docs/beanfx.js` + `docs/demo/*.json` + color/light 图集在 headless Chrome 中按固定 dt 采样；3 条 prompt brief
+  保留源码索引。
 - [Canvas Confetti](https://github.com/catdad/canvas-confetti) —— **ISC License, Copyright (c) 2020 Kiril
   Vatev**；固定版本 `20eebad51dde793070c373d594099a7ed8d96e22`。10 个官方 demo 模式由 headless Chrome
   在固定随机种子/虚拟时钟下确定性烘焙为离线帧条（`gallery/media/canvas-confetti/`），每个模式的固定参数与
   `index.html` 行号记录在媒体索引；paths 形状来自上游注释标注的 thenounproject 图标，emoji 使用系统字体光栅化，
   均未打包上游源码或字体。
+- Canvas Confetti `paths` 模式的三个形状来自 [The Noun Project](https://thenounproject.com/)：pumpkin 由
+  [Saepul Nahwan](https://thenounproject.com/creator/saepulnahwan23/) 创作，pine tree 由
+  [Melisa Kurnia](https://thenounproject.com/creator/melisa78/) 创作，Heart 由
+  [kenzie_kun](https://thenounproject.com/creator/kenziehendra5/) 创作；三者分别来自
+  <https://thenounproject.com/icon/pumpkin-5253388/>、<https://thenounproject.com/icon/pine-tree-1471679/>、
+  <https://thenounproject.com/icon/heart-1545381/>。经图标页与 Noun Project 图标许可条款核实为
+  **Creative Commons Attribution 3.0（CC BY 3.0）**，允许在署名条件下免费使用/改编；本仓库只发布包含这些形状的
+  确定性烘焙帧条，并在媒体索引、本 NOTICE 和 `gallery/index.html` 的「许可与署名」区保留上述署名与许可链接。
 - 上述媒体许可全文、固定 SHA 与署名随 `gallery/sources/media-*.json` 索引，并在 `gallery/index.html` 的
   「许可与署名」区完整展示。
 
