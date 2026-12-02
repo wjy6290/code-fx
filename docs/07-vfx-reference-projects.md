@@ -434,7 +434,12 @@ node tools/fetch-references.mjs --only jeff-fx-forge --pinned --out work/referen
    `git status --porcelain=v1`、`git diff --cached --binary`、`git diff --binary` 与所有用户文件（含 ignored）的 SHA-256。
    若目标其实仍会覆盖内容、或无法确认用户原始状态/目标改动路径，则在切换前或切换后安全回滚，并报告当前 HEAD、
    用户改动是否核对为保留、是否有恢复记录。
-4. 新检出：`git init + fetch --depth 1 <sha> + checkout --detach`，只含该 commit。
+4. **读不到本地文件时禁止切换**：快照对每个已枚举路径做 `lstat` + 读取/`readlink`；`EBUSY`、`EACCES`、`EPERM`、
+   枚举为存在的文件意外消失（`ENOENT` 且不在 Git 的暂存/未暂存删除集合中）都会让快照失败并带上相对路径与错误码，
+   `--pinned` 在执行任何工作树切换前退出非零。Git 状态中预期的已暂存/未暂存删除允许缺失；符号链接按 `readlink`
+   校验链接自身（不跟随目标）。失败输出区分 `original HEAD verified: yes/no` 与 `user changes verified preserved`，
+   只有字节与 Git 状态都核对时才报告验证成功。
+5. 新检出：`git init + fetch --depth 1 <sha> + checkout --detach`，只含该 commit。
 
 校验（在仓库根目录复制运行，支持指定共享参考根路径；无需 npm 依赖、不联网、不写源文件）：
 
@@ -456,9 +461,11 @@ node tools/verify-reference-catalog.mjs --root work/reference --upstream-root wo
   --only pixelfx jeff-fx-forge pixel-vfx-codex --no-samples --json-out <已忽略目录>/verify.json
 ```
 
-全量 vs 子集：完整模式缺任一检出/SHA 不符即报错；子集模式只对 `--only` 项目要求检出与 SHA，
+全量 vs 子集：完整模式缺任一检出/SHA 不符即报错；子集模式只对 `--only` 项目要求本地检出（origin/HEAD/sourcePath），
 但**目录数据始终全量校验**，并输出 `checkouts: N required / M skipped` 与 skipped 列表。
-指定项目未检出、SHA 不符、样本记录缺失或任何一帧像素数/哈希不符都会非零退出。
+条目的静态 `sourceUrl` 校验**不受子集影响**：始终按各项目官方 `repo` + 固定 `commit` + 条目 `sourcePath` 核对；
+`canonicalUrl`（仅重复条目，指向 Pixelfx 规范条目）独立校验。指定项目未检出、SHA 不符、`sourceUrl`/`canonicalUrl`
+不符、样本记录缺失或任何一帧像素数/哈希不符都会非零退出。
 
 样本记录格式（目录内已有，无需联网）：Jeff `samples[].early/mid/late = {frame, opaque, rgbaSha}`；
 Codex `samples[].frames = [{t, changedPixels, sha256}]`。验证器按这些 recorded 帧号/采样时刻重渲染并逐帧比对。
@@ -486,7 +493,10 @@ node tools/apply-patches.mjs --check
 | 三项目子集校验 | 临时目录只放 pixelfx/jeff/codex 固定检出：`node tools/verify-reference-catalog.mjs --root <临时根> --upstream-root <临时根>/pixelfx --only pixelfx jeff-fx-forge pixel-vfx-codex` | **114 checks、0 错误、0 警告**；`4 required / 43 skipped` 并列出 skipped 项目；两个项目样本仍逐帧比对通过 |
 | 子集缺检出 | 移走 `pixel-vfx-codex` 目录后跑上条命令 | 退出 1，报 `required checkout missing` 与该项目的 sourcePath 缺失 |
 | 子集错误 SHA | 临时 catalog 把 codex commit 改为错误 SHA 后跑子集 | 退出 1，报 `checkout HEAD ... != catalog commit ...` |
-| 代表帧改错哈希 | 临时 catalog 把 Jeff `flying_dragon.mid.rgbaSha` 改错后跑 `--only jeff-fx-forge` | 退出 1，报 `jeff flying_dragon mid frame 36 ... expected ... deadbeefdeadbeef`；其余样本帧仍通过 |
+| 代表帧改错哈希 | 临时 catalog 把 Jeff `flying_dragon.mid.rgbaSha` 或 Codex `fireball.frames[0].sha256` 改错后跑对应项目 | 均退出 1，错误定位到 `mid frame 36` / `frame[0] t=0.714s`，其余帧仍通过 |
+| 伪造 sourceUrl（未选项目） | 临时 catalog 把 `pixel-composer.effects[0].sourceUrl` 改为 `https://example.test/invalid`，跑三项目子集（pixel-composer 被 skipped） | 退出 1，恰好 1 条错误：`pixel-composer:generator-explosion: sourceUrl is not its own pinned blob (https://example.test/invalid)`；不要求该项目的本地检出 |
+| `--pinned` 锁定 ignored 文件（EBUSY） | fixture：base 忽略 `ignored-locked.bin`，target 只改无关跟踪文件；用 `[System.IO.File]::Open(..., 'None')` 独占锁，单独 Node 进程确认 `readFileSync` 返回 `EBUSY`，锁持有期间跑 `--pinned` | 退出 1，HEAD 保持 base；输出 `ignored-locked.bin: read failed (EBUSY)`、`read blocker`、`original HEAD verified: yes`、`user changes verified preserved: no`；解锁后字节哈希、`status --porcelain=v1`、暂存/未暂存 diff、stash 与锁前一致；套件 **12/12 断言通过** |
+| `--pinned` 暂存 + 未暂存删除保留 | fixture：`git rm b.txt`（暂存删除）+ 删除 `c.txt`（未暂存），target 只改 `a.txt` | 退出 0，切到目标 SHA；`status` 仍为 `D  b.txt` / ` D c.txt`，diff 字节、stash 前后一致 |
 | `--pinned` ignored 文件保护 | 3 个一次性 fixture：ignored 目录/文件/Windows 大小写 与目标文件/目录冲突；另先直接执行 `git checkout --detach --no-overwrite-ignore` | 3/3 退出非 0，HEAD 保持 base，`status`/`diff`/未跟踪/ignored 字节全部不变；直接 Git 命令同样拒绝；消息含冲突类型、`user changes verified preserved: yes`、`recovery record created: none` 与空目录复现命令；fixture 套件 **37/37 断言通过** |
 | `--pinned` 正常混合切换 | base/target 本地 fixture：`AM` 文件 + 独立未暂存 + 未跟踪 + 无冲突 ignored 文件 | 退出 0，切到目标 SHA；`status`、暂存/未暂存 diff 字节、未跟踪/ignored 字节、`git stash list` 前后一致，`AM` 仍为 `AM` |
 | `--pinned` 同路径冲突回归 | 本地修改目标也会改的 `a.md` | 退出非 0，HEAD/字节不变，消息含 conflict 与“无恢复记录” |
