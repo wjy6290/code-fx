@@ -8,6 +8,7 @@
 import { createPixelfxPlayer } from "./players/pixelfx.js";
 import { createOfflinePlayer } from "./players/offline.js";
 import { createCanvas2dPlayer, createWebglPool, detectWebgl2 } from "./players/style.js";
+import { validHttpUrl } from "../lib/model.mjs";
 
 const PALETTES = {
   default: { label: "默认调色板", palette: null },
@@ -492,7 +493,10 @@ export function start(runtime) {
     const project = data.projects.find((p) => p.id === e.projectId);
     if (project && project.repo) links.appendChild(linkButton("项目仓库", project.repo));
     if (e.sourceUrl) links.appendChild(linkButton("固定版本源码", e.sourceUrl));
-    if (e.preview === "link" && e.previewUrl) links.appendChild(linkButton("官方预览", e.previewUrl));
+    // Supplemental official-preview link: independent of the card/placeholder mode. Live/offline/index
+    // entries may still point at a real HTTP(S) page; only invalid/empty URLs are hidden. The card thumbnail
+    // external jump and the placeholder primary button stay gated by the final `preview` mode.
+    if (validHttpUrl(e.previewUrl)) links.appendChild(linkButton("官方预览", e.previewUrl));
     if (project && project.licenseUrl) links.appendChild(linkButton("许可证", project.licenseUrl));
     else if (project && project.repo) links.appendChild(linkButton("许可证", project.repo));
     // seed / replay / compare
