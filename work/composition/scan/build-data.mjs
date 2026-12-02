@@ -128,22 +128,26 @@ const isFullSha = (s) => typeof s === "string" && /^[0-9a-f]{40}$/i.test(s);
 // Evidence commands/notes were captured on this machine; normalize the two local worktree prefixes to placeholders
 // so the committed data stays portable (the raw per-session fragments keep the original commands).
 const MAIN_WT = resolve(WT, "..", "..", "code-fx");
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const portable = (value) => {
   if (typeof value !== "string") return value;
-  let out = value;
+  // Evidence commands were captured on a specific machine; normalize any absolute …/code-fx-worktrees/<session> and
+  // …/code-fx prefix first (generic, so a different checkout path normalizes identically), then the exact local
+  // prefixes with a boundary so a shorter prefix can never eat a longer sibling path (…/code-fx vs …/code-fx-worktrees).
+  let out = value
+    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx-worktrees[\\/][^\\/"'\s]+/g, "<WT>")
+    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx(?=[\\/"'\s]|$)/g, "<MAIN_WT>");
   for (const [prefix, token] of [
     [WT, "<WT>"],
     [WT.replaceAll("\\", "/"), "<WT>"],
     [MAIN_WT, "<MAIN_WT>"],
     [MAIN_WT.replaceAll("\\", "/"), "<MAIN_WT>"],
   ]) {
-    if (prefix) out = out.split(prefix).join(token);
+    if (!prefix) continue;
+    const re = new RegExp(escapeRe(prefix) + (token === "<WT>" ? "(?=[\\\\/\\s\"']|$)" : "(?![-\\w])"), "g");
+    out = out.replace(re, token);
   }
-  // Evidence commands were captured on a specific machine; normalize any absolute …/code-fx-worktrees/<session> and
-  // …/code-fx prefix so the committed JSON is identical whichever worktree/checkout it is regenerated from.
-  return out
-    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx-worktrees[\\/][^\\/"'\s]+/g, "<WT>")
-    .replace(/[A-Za-z]:[\\/][^"'\s]*?[\\/]code-fx(?=[\\/"'\s]|$)/g, "<MAIN_WT>");
+  return out;
 };
 
 const loadFragments = () => {
