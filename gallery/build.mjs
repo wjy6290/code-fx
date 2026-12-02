@@ -167,6 +167,36 @@ const codexSource = await loadSourceAdapter("pixel-vfx-codex");
 log(`jeff-fx-forge @ ${jeffSource.commit}: ${jeffSource.entries.length} presets` + (jeffSource.runtimeModule ? " (live)" : " (no runtime module!)"));
 log(`pixel-vfx-codex @ ${codexSource.commit}: ${codexSource.entries.length} entries · offline ${codexSource.entries.filter((e) => e.offline).length}`);
 
+// The original 8 Codex previews stay embedded as data URLs so a lone index.html copied into an empty
+// directory still plays them. All newer batch media stays external (relative media/...).
+const embeddedCodex = new Map();
+{
+  const legacyIndexPath = join(OUT, "previews", "pixel-vfx-codex", "index.json");
+  if (existsSync(legacyIndexPath)) {
+    const legacy = JSON.parse(readFileSync(legacyIndexPath, "utf8"));
+    for (const a of legacy.assets || []) {
+      const abs = resolve(ROOT, a.file);
+      if (!existsSync(abs)) die(`内嵌离线预览缺失: ${a.file}（运行 node gallery/tools/bake-codex-previews.mjs）`);
+      const buf = readFileSync(abs);
+      if (buf.readUInt32BE(16) !== a.frames * a.width || buf.readUInt32BE(20) !== a.height) die(`内嵌离线预览尺寸不符: ${a.file}`);
+      embeddedCodex.set("pixel-vfx-codex:" + a.id, {
+        src: "data:image/png;base64," + buf.toString("base64"),
+        embedded: true,
+        width: a.width,
+        height: a.height,
+        frames: a.frames,
+        fps: a.fps,
+        duration: a.duration,
+        loop: false,
+        bytes: buf.length,
+        cameraMode: "2d",
+        sourcePath: a.sourcePath || null,
+      });
+    }
+    log(`embedded offline previews (single-file safe): ${embeddedCodex.size} · ${( [...embeddedCodex.values()].reduce((n, a) => n + a.bytes, 0) / 1024).toFixed(0)} KB`);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 0b. published animation media (relative files loaded lazily by the page)
 // ---------------------------------------------------------------------------
@@ -194,6 +224,7 @@ if (existsSync(SOURCES_DIR)) {
     if (!idx.projectId || !idx.project || !Array.isArray(idx.assets)) die(`${relative(ROOT, abs)} 缺少 projectId/project/assets`);
     const assets = [];
     for (const a of idx.assets) {
+      if (embeddedCodex.has(a.uid)) continue; // the original 8 remain embedded for single-file playback
       if (!a.uid || !a.file || !a.width || !a.height || !a.frames || !a.fps) die(`${relative(ROOT, abs)} 的资产字段不完整: ${JSON.stringify(a).slice(0, 120)}`);
       const absFile = resolve(ROOT, a.file);
       if (!existsSync(absFile)) die(`动画媒体文件缺失: ${a.file}（运行 ${idx.generator || "对应烘焙脚本"} 重新生成，或删除该 media index）`);
@@ -452,8 +483,10 @@ jeffSource.entries.forEach((entry, index) => {
 // 3d. Pixel VFX Codex: every entry ships a baked offline animation strip when media is available.
 const offlineAssets = {};
 for (const entry of codexSource.entries) {
-  const media = mediaByUid.get(entry.id);
-  const preview = media ? "offline" : decidePreviewMode({ recommendedUse: "adapt", previewUrl: entry.previewUrl });
+  const embedded = embeddedCodex.get(entry.id) || null;
+  const media = embedded ? null : mediaByUid.get(entry.id);
+  const offlineSpec = embedded || media;
+  const preview = offlineSpec ? "offline" : decidePreviewMode({ recommendedUse: "adapt", previewUrl: entry.previewUrl });
   const e = normalizeEffect({
     projectId: "pixel-vfx-codex",
     sourceId: entry.sourceId,
@@ -468,20 +501,20 @@ for (const entry of codexSource.entries) {
     tags: entry.tags || [],
     preview,
     form: preview === "offline" ? "offline" : "index",
-    loop: media ? !!media.loop : false,
-    duration: media ? media.duration : entry.duration,
-    fps: media ? media.fps : entry.fps,
-    size: media ? [media.width, media.height] : entry.size,
-    origin: media ? [Math.floor(media.width / 2), Math.floor(media.height / 2)] : entry.origin,
+    loop: offlineSpec ? !!offlineSpec.loop : false,
+    duration: offlineSpec ? offlineSpec.duration : entry.duration,
+    fps: offlineSpec ? offlineSpec.fps : entry.fps,
+    size: offlineSpec ? [offlineSpec.width, offlineSpec.height] : entry.size,
+    origin: offlineSpec ? [Math.floor(offlineSpec.width / 2), Math.floor(offlineSpec.height / 2)] : entry.origin,
     capabilities: { seed: false, palette: false },
     previewUrl: entry.previewUrl || null,
     sourcePath: entry.sourcePath || null,
-    offline: media
-      ? { src: media.src, width: media.width, height: media.height, frames: media.frames, fps: media.fps, duration: media.duration, loop: !!media.loop, cameraMode: "2d", projectId: media.projectId }
+    offline: offlineSpec
+      ? { src: offlineSpec.src, embedded: !!offlineSpec.embedded, width: offlineSpec.width, height: offlineSpec.height, frames: offlineSpec.frames, fps: offlineSpec.fps, duration: offlineSpec.duration, loop: !!offlineSpec.loop, cameraMode: "2d", projectId: "pixel-vfx-codex" }
       : null,
     license: { id: "MIT", project: "pixel-vfx-codex" },
   });
-  if (media) offlineAssets[e.uid] = media;
+  if (offlineSpec) offlineAssets[e.uid] = offlineSpec;
   effects.push(applyCatalog(e));
 }
 
@@ -641,7 +674,15 @@ function reasonFor(e) {
   const projectOverride = !override && reasonOverrides.projects ? reasonOverrides.projects[e.projectId] : null;
   if (override || projectOverride) {
     const r = override || projectOverride;
-    return { code: r.code, detail: r.detail, evidence: r.evidence || `catalog/references.json#projects[${e.projectId}]`, sourcePath: e.sourcePath || null, projectCommit: project.commit || null, previewUrl: e.previewUrl || null };
+    return {
+      code: r.code,
+      detail: r.detail,
+      evidence: r.evidence || `catalog/references.json#projects[${e.projectId}]`,
+      checkedInputs: r.checkedInputs || null,
+      sourcePath: e.sourcePath || null,
+      projectCommit: project.commit || null,
+      previewUrl: e.previewUrl || null,
+    };
   }
   const raw = project.catalogRaw || {};
   const notAdopted = raw.notAdoptedReasons || {};
@@ -665,7 +706,7 @@ const coverageSummary = {
   finalCounts: { live: 0, offline: 0, reuse: 0, link: 0, index: 0 },
   dispositions: {},
   bySource: {},
-  media: { assets: mediaInputs.reduce((n, m) => n + m.assets, 0), frames: mediaInputs.reduce((n, m) => n + m.frames, 0), bytes: mediaInputs.reduce((n, m) => n + m.bytes, 0) },
+  media: { assets: mediaInputs.reduce((n, m) => n + m.assets, 0), frames: mediaInputs.reduce((n, m) => n + m.frames, 0), bytes: mediaInputs.reduce((n, m) => n + m.bytes, 0), embeddedAssets: embeddedCodex.size, embeddedBytes: [...embeddedCodex.values()].reduce((n, a) => n + (a.bytes || 0), 0) },
   reasonCodes: {},
 };
 const coverageRecords = [];
@@ -679,9 +720,12 @@ for (const cur of effects) {
   if (cur.preview === "reuse" && !findPlayable(cur.reuseOf)) die(`复用条目目标不可播放: ${cur.uid} → ${cur.reuseOf}`);
   const reason = cur.preview === "link" || cur.preview === "index" ? reasonFor(cur) : null;
   if ((cur.preview === "link" || cur.preview === "index") && !reason) die(`外链/索引条目缺少处置原因: ${cur.uid}`);
+  if ((cur.preview === "link" || cur.preview === "index") && reason && !reason.checkedInputs && !reasonOverrides.entries[cur.uid]) {
+    warn(`逐项审计记录缺少 checkedInputs，仍需补齐: ${cur.uid}`);
+  }
   let evidence;
   if (cur.preview === "live") evidence = { kind: "live-player", runtime: cur.live ? cur.live.kind + (cur.live.source ? ":" + cur.live.source : "") : null, duration: cur.duration, loop: !!cur.loop };
-  else if (cur.preview === "offline") evidence = { kind: "offline-media", src: cur.offline && cur.offline.src, frames: cur.offline && cur.offline.frames, fps: cur.offline && cur.offline.fps, mediaProject: cur.offline && cur.offline.projectId };
+  else if (cur.preview === "offline") evidence = { kind: "offline-media", embedded: !!cur.offline.embedded, src: cur.offline && !cur.offline.embedded ? cur.offline.src : null, frames: cur.offline && cur.offline.frames, fps: cur.offline && cur.offline.fps, mediaProject: cur.offline && cur.offline.projectId };
   else if (cur.preview === "reuse") evidence = { kind: "reuse-canonical", canonicalUid: cur.reuseOf };
   else if (cur.preview === "link") evidence = { kind: "official-preview", url: cur.previewUrl };
   else evidence = { kind: "source-index", sourcePath: cur.sourcePath };
@@ -697,7 +741,7 @@ for (const cur of effects) {
     previewUrl: cur.previewUrl || null,
     projectCommit: (projectMap.get(cur.projectId) || {}).commit || null,
     license: (projectMap.get(cur.projectId) || {}).license || null,
-    media: cur.offline ? { src: cur.offline.src, width: cur.offline.width, height: cur.offline.height, frames: cur.offline.frames, fps: cur.offline.fps, duration: cur.offline.duration, loop: !!cur.offline.loop } : null,
+    media: cur.offline ? { embedded: !!cur.offline.embedded, src: cur.offline.embedded ? null : cur.offline.src, width: cur.offline.width, height: cur.offline.height, frames: cur.offline.frames, fps: cur.offline.fps, duration: cur.offline.duration, loop: !!cur.offline.loop } : null,
     reuseOf: cur.reuseOf || null,
     evidence,
     reason,
@@ -750,6 +794,7 @@ for (const [key, asset] of Object.entries(offlineAssets)) {
   if (!asset.src) die(`离线媒体缺少相对 URL: ${key}`);
   offlineData[key] = {
     src: asset.src,
+    embedded: !!asset.embedded,
     width: asset.width,
     height: asset.height,
     frames: asset.frames,
@@ -808,7 +853,7 @@ const data = {
       reuseOf: e.reuseOf || null,
       offline: e.offline
         ? {
-            src: e.offline.src,
+            embedded: !!e.offline.embedded,
             width: e.offline.width, height: e.offline.height, frames: e.offline.frames,
             fps: e.offline.fps, duration: e.offline.duration, loop: !!e.offline.loop,
             cameraMode: e.offline.cameraMode || null,
@@ -842,7 +887,7 @@ const data = {
     catalog: { path: relative(ROOT, catalog.path).split("\\").join("/"), fixture: catalog.fixture, sha256: catalog.sha256, note: catalog.note },
     styles: styleInputs.map((s) => ({ id: s.key, path: relative(ROOT, s.file).split("\\").join("/"), fixture: s.fixtureUsed, entries: s.count })),
     jeff: { commit: jeffSource.commit, entries: jeffSource.entries.length },
-    codex: { commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length },
+    codex: { commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length, embedded: embeddedCodex.size },
   },
 };
 // licence notices: full texts from the source adapters (kept verbatim), plus the licences of the code that
@@ -972,7 +1017,7 @@ const manifest = {
     media: mediaInputs,
     sources: {
       "jeff-fx-forge": { checkout: relative(ROOT, jeffSource.checkoutDir).split("\\").join("/"), commit: jeffSource.commit, entries: jeffSource.entries.length, live: jeffSource.entries.length, warnings: jeffSource.warnings || [] },
-      "pixel-vfx-codex": { checkout: relative(ROOT, codexSource.checkoutDir).split("\\").join("/"), commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length, warnings: codexSource.warnings || [] },
+      "pixel-vfx-codex": { checkout: relative(ROOT, codexSource.checkoutDir).split("\\").join("/"), commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length, embedded: embeddedCodex.size, warnings: codexSource.warnings || [] },
     },
   },
   baseline: {

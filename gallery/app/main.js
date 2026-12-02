@@ -8,6 +8,7 @@
 import { createPixelfxPlayer } from "./players/pixelfx.js";
 import { createOfflinePlayer } from "./players/offline.js";
 import { createCanvas2dPlayer, createWebglPool, detectWebgl2 } from "./players/style.js";
+import { getAtlasCacheStats } from "./players/offline.js";
 import { validHttpUrl } from "../lib/model.mjs";
 
 const PALETTES = {
@@ -269,18 +270,18 @@ export function start(runtime) {
     card.statusEl.classList.toggle("on", !!text);
   }
 
-  function createPlayerFor(e, canvas, { seed = 1, priority = 5, onError } = {}) {
+  function createPlayerFor(e, canvas, { seed = 1, priority = 5, onStatus } = {}) {
     // Duplicate catalogue records reuse the canonical entry's player/media; the card keeps its own identity.
     if (e.preview === "reuse") {
       const canonical = byUid.get(e.reuseOf);
       if (!canonical) throw new Error("复用目标不存在: " + e.reuseOf);
-      return createPlayerFor(canonical, canvas, { seed, priority, onError });
+      return createPlayerFor(canonical, canvas, { seed, priority, onStatus });
     }
     const palette = (e.capabilities && e.capabilities.palette) ? paletteArg() : null;
     if (e.preview === "offline") {
       const asset = runtime.offline[e.uid];
       if (!asset) throw new Error("离线媒体未发布: " + e.uid);
-      return createOfflinePlayer(asset, e, { canvas, onError });
+      return createOfflinePlayer(asset, e, { canvas, onStatus });
     }
     if (e.preview !== "live") return null;
     const live = e.live || {};
@@ -305,12 +306,18 @@ export function start(runtime) {
       card.player = createPlayerFor(e, card.canvas, {
         seed: card.seed ?? 1,
         priority: 5,
-        onError: (info) => setCardStatus(card, "预览媒体缺失：" + info.src + "（保留出处链接）"),
+        onStatus: (ev) => {
+          card.mediaState = ev.state;
+          if (ev.state === "loading") setCardStatus(card, "加载离线预览媒体…");
+          else if (ev.state === "error") setCardStatus(card, "预览媒体缺失：" + ev.src + "（保留出处链接）");
+          else if (ev.state === "ready" && card.mediaState !== "error") {
+            if (/^加载离线预览/.test(card.statusEl.textContent || "")) setCardStatus(card, "");
+          }
+        },
       });
       card.clock = 0;
       card.ended = false;
       if (card.player && card.player.render) card.player.render(0);
-      if (card.player && card.player.ready === false && e.preview === "offline") setCardStatus(card, "加载离线预览帧…");
     } catch (err) {
       card.error = String(err);
       setCardStatus(card, "播放初始化失败：" + (err.message || err));
@@ -431,7 +438,7 @@ export function start(runtime) {
       card.player.render(card.clock);
       prog = card.clock / dur;
     }
-    if (e.preview === "offline" && card.player.ready && card.statusEl && card.statusEl.textContent) setCardStatus(card, "");
+    if (e.preview === "offline" && card.player && card.mediaState === "ready" && /^加载离线预览/.test(card.statusEl.textContent || "")) setCardStatus(card, "");
     card.prog.style.width = clamp(prog, 0, 1) * 100 + "%";
     card.el.classList.toggle("ended", card.ended);
   }
@@ -548,7 +555,7 @@ export function start(runtime) {
     canvas.style.display = playable ? "" : "none";
     canvas.style.imageRendering = e.style === "pixel" ? "pixelated" : "auto";
     placeholder.style.display = playable ? "none" : "";
-    $("#detailStatus").textContent = "";
+    $("#detailStatus").textContent = e.preview === "offline" ? "加载离线预览媒体…" : "";
     $("#detailReplay").style.display = playable ? "" : "none";
     if (!playable) {
       placeholder.innerHTML = "";
@@ -598,14 +605,32 @@ export function start(runtime) {
       d.player = createPlayerFor(e, canvas, {
         seed: d.seed,
         priority,
-        onError: (info) => { $("#detailStatus").textContent = "预览媒体缺失：" + info.src + "（保留出处/外链）"; },
+        onStatus: (ev) => {
+          if (state.detail !== d) return;
+          d.mediaState = ev.state;
+          if (ev.state === "loading") {
+            $("#detailStatus").textContent = "加载离线预览媒体…";
+          } else if (ev.state === "error") {
+            d.mediaFailed = true;
+            $("#detailStatus").textContent = "预览媒体缺失：" + ev.src + "（保留出处/外链入口，其他条目继续播放）";
+          } else if (ev.state === "ready" && !d.mediaFailed) {
+            if (/^加载离线预览/.test($("#detailStatus").textContent || "")) {
+              $("#detailStatus").textContent = e.loop ? "循环播放" : "一次性 " + Number(e.duration).toFixed(2) + "s";
+            }
+          }
+        },
       });
     }
     d.time = 0;
     d.ended = false;
     $("#detailCanvas").style.display = "";
-    if (d.player && d.player.ready === false) $("#detailStatus").textContent = "加载离线预览帧…";
-    else $("#detailStatus").textContent = e.loop ? "循环播放" : "一次性 " + Number(e.duration).toFixed(2) + "s";
+    if (d.mediaFailed) {
+      // keep the persistent error message
+    } else if (d.player && d.player.ready === false) {
+      $("#detailStatus").textContent = "加载离线预览媒体…";
+    } else {
+      $("#detailStatus").textContent = e.loop ? "循环播放" : "一次性 " + Number(e.duration).toFixed(2) + "s";
+    }
   }
 
   function disposeDetail() {
@@ -622,7 +647,12 @@ export function start(runtime) {
     const e = d.e;
     const dur = Math.max(0.0001, Number(e.duration) || 1);
     if (state.playing && !d.ended) d.time += dt;
+    if (d.mediaFailed) return; // persistent missing-media message, never overwritten by frame ticks
     if (!force && !state.playing) return;
+    if (d.player.ready === false) {
+      $("#detailStatus").textContent = "加载离线预览媒体…";
+      return;
+    }
     if (d.time >= dur && !e.loop) {
       if (!d.ended) {
         d.player.render(dur - 1e-4);
@@ -1088,11 +1118,39 @@ export function start(runtime) {
         return { w: canvas.width, h: canvas.height, opaque, hash };
       },
       webglStats: () => (state.pool ? state.pool.stats() : null),
+      atlasStats: () => getAtlasCacheStats(),
+      cardState: (key) => {
+        const e = byAnyId.get(key);
+        const card = e ? cards.get(e.uid) : null;
+        if (!card) return null;
+        const p = card.player;
+        return {
+          active: !!card.active,
+          preview: e.preview,
+          mediaState: card.mediaState || null,
+          status: card.statusEl ? card.statusEl.textContent : "",
+          ready: p && typeof p.ready === "boolean" ? p.ready : null,
+          failed: p && typeof p.failed === "boolean" ? p.failed : null,
+          frameIndex: p && typeof p.frameIndex === "number" ? p.frameIndex : null,
+          frameCount: p && typeof p.frameCount === "number" ? p.frameCount : null,
+          embedded: p && typeof p.embedded === "boolean" ? p.embedded : null,
+          src: p && p.src ? p.src : null,
+        };
+      },
       compareState: () => state.compare && {
         T: state.compare.T,
         panels: state.compare.panels.map((p) => ({ uid: p.e.uid, status: p.status.textContent, w: p.canvas.width, h: p.canvas.height })),
       },
-      detailState: () => state.detail && { uid: state.detail.e.uid, time: state.detail.time, ended: state.detail.ended, status: $("#detailStatus").textContent },
+      detailState: () => state.detail && {
+        uid: state.detail.e.uid, time: state.detail.time, ended: state.detail.ended,
+        status: $("#detailStatus").textContent,
+        mediaState: state.detail.mediaState || null,
+        mediaFailed: !!state.detail.mediaFailed,
+        ready: state.detail.player && typeof state.detail.player.ready === "boolean" ? state.detail.player.ready : null,
+        frameIndex: state.detail.player && typeof state.detail.player.frameIndex === "number" ? state.detail.player.frameIndex : null,
+        frameCount: state.detail.player && typeof state.detail.player.frameCount === "number" ? state.detail.player.frameCount : null,
+        embedded: state.detail.player && typeof state.detail.player.embedded === "boolean" ? state.detail.player.embedded : null,
+      },
     },
   };
   // Surface uncaught client errors to the acceptance test without hiding them.

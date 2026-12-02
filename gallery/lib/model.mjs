@@ -301,7 +301,7 @@ export function manifestEffect(e) {
     duplicateOf: e.duplicateOf || undefined,
     reuseOf: e.reuseOf || undefined,
     media: e.offline
-      ? { src: e.offline.src, width: e.offline.width, height: e.offline.height, frames: e.offline.frames, fps: e.offline.fps, duration: e.offline.duration, loop: !!e.offline.loop }
+      ? { embedded: !!e.offline.embedded, src: e.offline.embedded ? undefined : e.offline.src, width: e.offline.width, height: e.offline.height, frames: e.offline.frames, fps: e.offline.fps, duration: e.offline.duration, loop: !!e.offline.loop }
       : undefined,
     act: e.tags.includes("feat:act"),
     actor: e.tags.includes("feat:actor"),
