@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>code-fx · 固定镜头 2D 斜俯视原型</title>
+  <link rel="stylesheet" href="./preview.css">
+  <!-- 让 23 的 samples 里「直接 import 仓库 fx/ 原版」的模块也能在预览页加载（与 runtime/demo.html 同一套约定） -->
+  <script type="importmap">
+    {
+      "imports": {
+        "/core/index.js": "/runtime/core/index.js",
+        "/fx/weather/_lib.js": "/runtime/compat/weather-lib.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">
+      <h1>固定镜头 2D 斜俯视 · 像素特效原型</h1>
+      <p class="sub">设计分辨率 320×180 · 整数倍最近邻放大 · 横版原版与斜俯版本并排、同一秒数</p>
+    </div>
+    <div class="badges">
+      <span id="source-badge" class="badge">数据源：独立夹具</span>
+      <span id="errors-badge" class="badge ok" data-preview-errors="0">JS errors: 0</span>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="预览控制">
+    <label class="control">
+      <span>样板</span>
+      <select id="sample-select"></select>
+    </label>
+
+    <div class="control facing-control">
+      <span>八方向</span>
+      <div id="facing-grid" class="facing-grid" role="group" aria-label="八方向切换"></div>
+    </div>
+
+    <div class="control buttons">
+      <button id="play-btn" type="button">播放</button>
+      <button id="replay-btn" type="button">重播</button>
+      <button id="selftest-btn" type="button" title="在浏览器里跑确定性/跳帧/遮挡/方向自检">自检</button>
+    </div>
+
+    <label class="control">
+      <span>seed</span>
+      <input id="seed-input" type="number" min="1" max="999999" step="1" value="1">
+    </label>
+
+    <label class="control checkbox">
+      <input id="debug-toggle" type="checkbox">
+      <span>调试叠层</span>
+    </label>
+
+    <label class="control">
+      <span>缩放</span>
+      <select id="scale-select">
+        <option value="auto">自动</option>
+        <option value="1">1×</option>
+        <option value="2">2×</option>
+        <option value="3">3×</option>
+      </select>
+    </label>
+  </section>
+
+  <section class="timeline" aria-label="时间轴">
+    <span id="time-label" class="time-label">0.00s / 0.00s</span>
+    <input id="time-slider" type="range" min="0" max="1" step="0.001" value="0" aria-label="时间轴">
+    <span id="sample-meta" class="sample-meta"></span>
+  </section>
+
+  <main class="stage">
+    <figure class="panel">
+      <figcaption>
+        <span class="panel-tag">横版原版</span>
+        <span id="ref-caption" class="panel-caption"></span>
+        <span class="panel-note">（同一秒数；原版不随八方向旋转）</span>
+      </figcaption>
+      <div id="ref-box" class="canvas-box">
+        <canvas id="reference-canvas"></canvas>
+      </div>
+    </figure>
+    <figure class="panel">
+      <figcaption>
+        <span class="panel-tag">斜俯视</span>
+        <span class="panel-caption">地面 x→右 / y→下（压缩 0.55）/ z→上（0.85）</span>
+        <span id="oblique-scale" class="panel-note"></span>
+      </figcaption>
+      <div id="oblique-box" class="canvas-box">
+        <canvas id="oblique-canvas"></canvas>
+      </div>
+    </figure>
+  </main>
+
+  <section id="debug-panel" class="debug-panel" hidden aria-label="调试信息">
+    <div class="debug-col legend-col">
+      <h2>调试图例</h2>
+      <ul id="debug-legend" class="legend"></ul>
+    </div>
+    <div class="debug-col">
+      <h2>排序（远 → 近）</h2>
+      <ol id="order-list" class="order-list"></ol>
+    </div>
+    <div class="debug-col">
+      <h2>当前时间挂点</h2>
+      <pre id="anchor-list" class="mono"></pre>
+    </div>
+    <div class="debug-col">
+      <h2>投影参数</h2>
+      <pre id="projection-list" class="mono"></pre>
+    </div>
+  </section>
+
+  <section id="selftest-panel" class="selftest-panel" hidden aria-label="浏览器自检结果">
+    <h2>浏览器自检</h2>
+    <ul id="selftest-list" class="selftest-list"></ul>
+  </section>
+
+  <footer class="foot">
+    <p>场景入口：<code>work/oblique/scene/index.mjs</code> · 独立夹具：<code>fixtureSamples</code>（3 个样板）·
+      23 的 samples 分支合入后会自动出现在「样板」下拉里（<code>../samples/index.mjs</code>）。</p>
+    <p>URL 参数：<code>?sample=fixture-fireball&amp;facing=se&amp;t=1.1&amp;paused=1&amp;debug=1&amp;seed=7&amp;scale=2</code>；
+      验证命令见 <code>work/oblique/scene/README.md</code>。</p>
+  </footer>
+
+  <pre id="state-json" hidden aria-hidden="true"></pre>
+  <pre id="error-panel" class="error-panel" hidden></pre>
+
+  <script type="module" src="./preview.mjs"></script>
+</body>
+</html>
