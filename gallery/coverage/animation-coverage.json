@@ -512,18 +512,18 @@
   },
   "finalCounts": {
    "live": 286,
-   "offline": 389,
+   "offline": 392,
    "reuse": 244,
-   "link": 653,
-   "index": 179
+   "link": 651,
+   "index": 178
   },
   "dispositions": {
    "retained-live": 286,
    "retained-offline": 8,
-   "new-offline": 381,
-   "source-index": 179,
+   "new-offline": 384,
+   "source-index": 178,
    "reuse-canonical": 244,
-   "official-link": 653
+   "official-link": 651
   },
   "bySource": {
    "pixelfx": {
@@ -741,13 +741,13 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 41,
+    "offline": 43,
     "reuse": 0,
-    "link": 5,
+    "link": 3,
     "index": 0,
     "dispositions": {
-     "new-offline": 41,
-     "official-link": 5
+     "new-offline": 43,
+     "official-link": 3
     }
    },
    "babylon": {
@@ -843,13 +843,12 @@
    "shader-particle-engine": {
     "total": 14,
     "live": 0,
-    "offline": 13,
+    "offline": 14,
     "reuse": 0,
     "link": 0,
-    "index": 1,
+    "index": 0,
     "dispositions": {
-     "new-offline": 13,
-     "source-index": 1
+     "new-offline": 14
     }
    },
    "effekseer": {
@@ -1000,9 +999,9 @@
    }
   },
   "media": {
-   "assets": 381,
-   "frames": 10924,
-   "bytes": 28554999,
+   "assets": 384,
+   "frames": 10972,
+   "bytes": 29587998,
    "embeddedAssets": 8,
    "embeddedBytes": 392283
   },
@@ -1010,8 +1009,8 @@
    "blocked-by-binary-runtime": 130,
    "static-documentation": 24,
    "blocked-by-missing-license": 158,
-   "blocked-by-engine-runtime": 505,
-   "blocked": 5,
+   "blocked-by-engine-runtime": 504,
+   "blocked": 3,
    "framework-feature": 10
   }
  },
@@ -26023,9 +26022,9 @@
     "src": "media/proton/bg-particle.png",
     "width": 200,
     "height": 112,
-    "frames": 20,
+    "frames": 16,
     "fps": 12,
-    "duration": 1.6666666666666667,
+    "duration": 1.3333333333333333,
     "loop": true
    },
    "reuseOf": null,
@@ -26033,7 +26032,7 @@
     "kind": "offline-media",
     "embedded": false,
     "src": "media/proton/bg-particle.png",
-    "frames": 20,
+    "frames": 16,
     "fps": 12
    },
    "reason": null
@@ -28912,7 +28911,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；画面主体 DamagedHelmet 仅有 CC BY-NC 许可，禁止商业再分发（examples/models/gltf/DamagedHelmet/README.md），故不由本仓库分发该图集",
+    "detail": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；素材许可：Battle Damaged Sci-fi Helmet：CC BY-NC (non-commercial)（examples/models/gltf/DamagedHelmet/README.md）",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -29009,40 +29008,31 @@
    "name": "Post-processing backgrounds",
    "sourceId": "webgl_postprocessing_backgrounds",
    "baselineMode": "link",
-   "finalMode": "link",
-   "disposition": "official-link",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "examples/webgl_postprocessing_backgrounds.html",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html",
    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_backgrounds.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "official-preview",
-    "url": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_backgrounds.png",
+    "frames": 16,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked",
-    "detail": "webgl_postprocessing_backgrounds: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；示例没有时间维动画，画面随原有 Orbit/GUI 交互变化而非自动播放",
-    "evidence": "gallery/coverage/candidates-three.json",
-    "checkedInputs": [
-     {
-      "path": "examples/webgl_postprocessing_backgrounds.html",
-      "exists": true,
-      "bytes": 7148,
-      "sha256": "ee4a517c8ef485eaefdab8ddc2df85fbdd1016fb427e08ca751de1a3c9dfb602"
-     },
-     {
-      "path": "LICENSE",
-      "exists": true,
-      "bytes": 1102,
-      "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-     }
-    ],
-    "sourcePath": "examples/webgl_postprocessing_backgrounds.html",
-    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html"
-   }
+   "reason": null
   },
   {
    "uid": "three:webgl_postprocessing_dof",
@@ -29178,40 +29168,31 @@
    "name": "God rays",
    "sourceId": "webgl_postprocessing_godrays",
    "baselineMode": "link",
-   "finalMode": "link",
-   "disposition": "official-link",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "examples/webgl_postprocessing_godrays.html",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html",
    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_godrays.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "official-preview",
-    "url": "https://threejs.org/examples/webgl_postprocessing_godrays.html"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_godrays.png",
+    "frames": 16,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked",
-    "detail": "webgl_postprocessing_godrays: 页面尝试第三方网络请求（离线 DNS 被 --host-resolver-rules 阻断）：https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js, https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js；缺少 jsDelivr 上的 postprocessing 模块，离线无法加载",
-    "evidence": "gallery/coverage/candidates-three.json",
-    "checkedInputs": [
-     {
-      "path": "examples/webgl_postprocessing_godrays.html",
-      "exists": true,
-      "bytes": 6612,
-      "sha256": "409cefc16be361662b2ecae7e658cf03af5a944d47de6d8213a6f52c8915b426"
-     },
-     {
-      "path": "LICENSE",
-      "exists": true,
-      "bytes": 1102,
-      "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-     }
-    ],
-    "sourcePath": "examples/webgl_postprocessing_godrays.html",
-    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html"
-   }
+   "reason": null
   },
   {
    "uid": "three:webgl_postprocessing_gtao",
@@ -29361,7 +29342,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；示例没有时间维动画，画面为静态噪声对比",
+    "detail": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -30202,7 +30183,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；ROME lensflare 贴图许可为 CC BY-NC-SA（README.txt），故不由本仓库分发该图集",
+    "detail": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；素材许可：ROME lensflare textures：CC BY-NC-SA 3.0 Unported（examples/textures/lensflare/LICENSE.txt）",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -36919,46 +36900,31 @@
    "name": "WheresTheFloor emitter preset",
    "sourceId": "presets/wheres-the-floor",
    "baselineMode": "index",
-   "finalMode": "index",
-   "disposition": "source-index",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "presets/WheresTheFloor.js",
    "previewUrl": null,
    "projectCommit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/wheres-the-floor.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "source-index",
-    "sourcePath": "presets/WheresTheFloor.js"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/shader-particle-engine/wheres-the-floor.png",
+    "frames": 20,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked-by-engine-runtime",
-    "detail": "WheresTheFloor emitter preset（shader-particle-engine:presets/wheres-the-floor）：固定版本 05c3cbfdb44d 的 presets/WheresTheFloor.js 是 JavaScript 源码（512 B，32 行，无外部 import）；该文件为 SPE 的 emitter 预设脚本（由示例页引用），本身无独立可播入口。目录未提供 previewUrl（无官方逐条预览，保留源码索引）。许可证 MIT 允许离线烘焙/再分发。",
-    "evidence": "固定 05c3cbfdb44dff33b7b597452f81c0216da96e59 的 presets/WheresTheFloor.js 存在（JavaScript 源码，512 B，sha256 2feb431082925e7d…）；同时核查 build/SPE.min.js；previewUrl=null；License=MIT（LICENSE）；catalog/references.json#projects[shader-particle-engine].effects[presets/wheres-the-floor]；复核 node gallery/tools/audit-coverage.mjs --check",
-    "checkedInputs": [
-     {
-      "projectId": "shader-particle-engine",
-      "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-      "path": "presets/WheresTheFloor.js",
-      "exists": true,
-      "kind": "code",
-      "bytes": 512,
-      "sha256": "2feb431082925e7d08911a4be6410155c580296431410677e24b83f62b734be7"
-     },
-     {
-      "projectId": "shader-particle-engine",
-      "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-      "path": "build/SPE.min.js",
-      "exists": true,
-      "kind": "code",
-      "bytes": 44083,
-      "sha256": "1414abc7f65037b8f5c7b48dee5659bc74b6fce3f06508f6be48d603f9a59e8a"
-     }
-    ],
-    "sourcePath": "presets/WheresTheFloor.js",
-    "projectCommit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-    "previewUrl": null
-   }
+   "reason": null
   },
   {
    "uid": "effekseer:01_AndrewFM01/actionLines_halo",

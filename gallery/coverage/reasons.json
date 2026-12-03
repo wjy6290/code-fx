@@ -7825,33 +7825,6 @@
    "sourcePath": "example/stencil-transition.js",
    "previewUrl": "https://regl-project.github.io/regl/www/gallery/stencil-transition.js.html"
   },
-  "shader-particle-engine:presets/wheres-the-floor": {
-   "code": "blocked-by-engine-runtime",
-   "detail": "WheresTheFloor emitter preset（shader-particle-engine:presets/wheres-the-floor）：固定版本 05c3cbfdb44d 的 presets/WheresTheFloor.js 是 JavaScript 源码（512 B，32 行，无外部 import）；该文件为 SPE 的 emitter 预设脚本（由示例页引用），本身无独立可播入口。目录未提供 previewUrl（无官方逐条预览，保留源码索引）。许可证 MIT 允许离线烘焙/再分发。",
-   "evidence": "固定 05c3cbfdb44dff33b7b597452f81c0216da96e59 的 presets/WheresTheFloor.js 存在（JavaScript 源码，512 B，sha256 2feb431082925e7d…）；同时核查 build/SPE.min.js；previewUrl=null；License=MIT（LICENSE）；catalog/references.json#projects[shader-particle-engine].effects[presets/wheres-the-floor]；复核 node gallery/tools/audit-coverage.mjs --check",
-   "checkedInputs": [
-    {
-     "projectId": "shader-particle-engine",
-     "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-     "path": "presets/WheresTheFloor.js",
-     "exists": true,
-     "kind": "code",
-     "bytes": 512,
-     "sha256": "2feb431082925e7d08911a4be6410155c580296431410677e24b83f62b734be7"
-    },
-    {
-     "projectId": "shader-particle-engine",
-     "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
-     "path": "build/SPE.min.js",
-     "exists": true,
-     "kind": "code",
-     "bytes": 44083,
-     "sha256": "1414abc7f65037b8f5c7b48dee5659bc74b6fce3f06508f6be48d603f9a59e8a"
-    }
-   ],
-   "sourcePath": "presets/WheresTheFloor.js",
-   "previewUrl": null
-  },
   "shaders:AngularBlur": {
    "code": "blocked-by-engine-runtime",
    "detail": "AngularBlur（shaders:AngularBlur）：固定版本 a5a5a33ea70d 的 packages/core/src/shaders/AngularBlur/index.ts 是 TypeScript 源码（3.6 KB，93 行，import @coreroot/std / @coreroot/std/effects/blurs / @coreroot/utilities/transformations）；该文件为 WebGPU 组件源码（TS，import @coreroot/* 运行时模块），需 @shaders/core 运行时与 WebGPU/WGSL 编译；画廊未内置该运行时，也未把组件烘焙成离线帧条。官方预览页 https://shaders.com/docs/components/AngularBlur 为外链页面，非本仓可分发媒体。许可证 MIT 允许离线烘焙/再分发。",
@@ -16023,60 +15996,6 @@
    ],
    "sourcePath": "examples/webgl_postprocessing_3dlut.html",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_3dlut.html"
-  },
-  "three:webgl_postprocessing_backgrounds": {
-   "code": "blocked-by-engine-runtime",
-   "detail": "Post-processing backgrounds（three:webgl_postprocessing_backgrounds）：固定版本 8c808ac855be 的 examples/webgl_postprocessing_backgrounds.html 是 HTML 页面（7.0 KB，256 行，本地 import map，import three / three/addons/libs/stats.module.js）；该文件为 three.js 官方示例页（HTML + 本地 import map 指向 build/three.module.js 与 examples/jsm），需 three.js 运行时与 WebGL2 宿主；画廊未内置 three 运行时、也未烘焙该示例帧。官方预览页 https://threejs.org/examples/webgl_postprocessing_backgrounds.html 为外链页面，非本仓可分发媒体。许可证 MIT 允许离线烘焙/再分发。",
-   "evidence": "固定 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/webgl_postprocessing_backgrounds.html 存在（HTML 页面，7148 B，sha256 ee4a517c8ef485ea…）；同时核查 build/three.module.js；catalog/references.json#projects[three].notAdoptedReasons.adapt；候选本地入口 examples/webgl_postprocessing_backgrounds.html 可离线运行（见 work/tmp/coverage-audit/candidates.json）；previewUrl=https://threejs.org/examples/webgl_postprocessing_backgrounds.html；License=MIT（LICENSE）；catalog/references.json#projects[three].effects[webgl_postprocessing_backgrounds]；复核 node gallery/tools/audit-coverage.mjs --check",
-   "checkedInputs": [
-    {
-     "projectId": "three",
-     "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-     "path": "examples/webgl_postprocessing_backgrounds.html",
-     "exists": true,
-     "kind": "page",
-     "bytes": 7148,
-     "sha256": "ee4a517c8ef485eaefdab8ddc2df85fbdd1016fb427e08ca751de1a3c9dfb602"
-    },
-    {
-     "projectId": "three",
-     "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-     "path": "build/three.module.js",
-     "exists": true,
-     "kind": "code",
-     "bytes": 678219,
-     "sha256": "16e32a12eefffcdd05b83a8e7996a56d10a0c008d3126a3c20ebaef3c86cba1e"
-    }
-   ],
-   "sourcePath": "examples/webgl_postprocessing_backgrounds.html",
-   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html"
-  },
-  "three:webgl_postprocessing_godrays": {
-   "code": "blocked-by-engine-runtime",
-   "detail": "God rays（three:webgl_postprocessing_godrays）：固定版本 8c808ac855be 的 examples/webgl_postprocessing_godrays.html 是 HTML 页面（6.5 KB，226 行，本地 import map，import three / three/addons/libs/stats.module.js）；该文件为 three.js 官方示例页（HTML + 本地 import map 指向 build/three.module.js 与 examples/jsm），需 three.js 运行时与 WebGL2 宿主；画廊未内置 three 运行时、也未烘焙该示例帧。官方预览页 https://threejs.org/examples/webgl_postprocessing_godrays.html 为外链页面，非本仓可分发媒体。许可证 MIT 允许离线烘焙/再分发。",
-   "evidence": "固定 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/webgl_postprocessing_godrays.html 存在（HTML 页面，6612 B，sha256 409cefc16be36166…）；同时核查 build/three.module.js；catalog/references.json#projects[three].notAdoptedReasons.adapt；候选本地入口 examples/webgl_postprocessing_godrays.html 可离线运行（见 work/tmp/coverage-audit/candidates.json）；previewUrl=https://threejs.org/examples/webgl_postprocessing_godrays.html；License=MIT（LICENSE）；catalog/references.json#projects[three].effects[webgl_postprocessing_godrays]；复核 node gallery/tools/audit-coverage.mjs --check",
-   "checkedInputs": [
-    {
-     "projectId": "three",
-     "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-     "path": "examples/webgl_postprocessing_godrays.html",
-     "exists": true,
-     "kind": "page",
-     "bytes": 6612,
-     "sha256": "409cefc16be361662b2ecae7e658cf03af5a944d47de6d8213a6f52c8915b426"
-    },
-    {
-     "projectId": "three",
-     "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-     "path": "build/three.module.js",
-     "exists": true,
-     "kind": "code",
-     "bytes": 678219,
-     "sha256": "16e32a12eefffcdd05b83a8e7996a56d10a0c008d3126a3c20ebaef3c86cba1e"
-    }
-   ],
-   "sourcePath": "examples/webgl_postprocessing_godrays.html",
-   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html"
   },
   "three:webgl_postprocessing_procedural": {
    "code": "blocked-by-engine-runtime",

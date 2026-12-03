@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T08:46:34.718Z",
+ "generated": "2026-12-03T11:11:53.463Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -9,14 +9,14 @@
   "ours": 11,
   "simulated": 136,
   "pure": 115,
-  "loop": 429,
+  "loop": 432,
   "act": 73,
   "categories": 28,
   "live": 286,
-  "offline": 389,
+  "offline": 392,
   "reuse": 244,
-  "link": 653,
-  "index": 179,
+  "link": 651,
+  "index": 178,
   "projects": 47,
   "variantGroups": 2,
   "styles": {
@@ -256,9 +256,9 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 41,
+    "offline": 43,
     "reuse": 0,
-    "link": 5,
+    "link": 3,
     "index": 0,
     "styles": {
      "realistic": 24,
@@ -374,10 +374,10 @@
    "shader-particle-engine": {
     "total": 14,
     "live": 0,
-    "offline": 13,
+    "offline": 14,
     "reuse": 0,
     "link": 0,
-    "index": 1,
+    "index": 0,
     "styles": {
      "realistic": 6,
      "other": 8
@@ -588,7 +588,7 @@
   {
    "id": "offline",
    "label": "离线预览",
-   "count": 389
+   "count": 392
   },
   {
    "id": "reuse",
@@ -598,12 +598,12 @@
   {
    "id": "link",
    "label": "官方链接",
-   "count": 653
+   "count": 651
   },
   {
    "id": "index",
    "label": "仅索引",
-   "count": 179
+   "count": 178
   }
  ],
  "inputs": {
@@ -702,7 +702,7 @@
     "generator": "gallery/tools/bake-ogl-media.mjs",
     "assets": 8,
     "frames": 192,
-    "bytes": 472532
+    "bytes": 476221
    },
    {
     "projectId": "particle-editor",
@@ -755,12 +755,13 @@
     "licenseText": "MIT License\n\nCopyright (c) Proton authors.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "attribution": "Proton © drawcall / Proton authors (https://github.com/drawcall/Proton), MIT License。帧条由 gallery/tools/bake-proton-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 example/**/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；页面写死的 //localhost:3001 运行时路径仅在内存中改写为同源静态路径；无任何第三方网络请求）；上游源码不复制进本仓库，仅提交预渲染帧。需要鼠标交互的示例（attraction/force/linebug/eightDiagrams/repulsion/rotate/fireflies/collisionBall/followEmitter/mouseDown/drugs/fireball/sun/imagezone/bg-particle）使用 CDP Input.dispatchMouseEvent 合成指针事件，具体轨迹记录在 media index 各资产的 input 字段。testDestroy 的 Firefox/Safari/Chrome 浏览器图标没有可核实许可/商标授权，已用本仓库生成的三个中性图标（CC0-1.0）在内存中替换后烘焙，原始图标未发布；替换记录见 assetCredits。",
     "credits": [
-     "Generated browser-icon discs (replace Firefox/Safari/Chrome logos) — 作者/提供者 code-fx generated replacement — CC0-1.0 · gallery/tools/generated-assets.mjs · 固定版本 testDestroy 使用 Firefox/Safari/Chrome 浏览器图标图片，仓库没有图标许可或商标授权；用本仓库生成的三个中性圆盘图标替换，Proton ImageEmitter 的粒子/销毁逻辑不变。原图标未发布。 · 原素材未发布：example/emitter/destroy/image/{fox,safari,chrome}.png (browser logos, no licence)"
+     "Generated browser-icon discs (replace Firefox/Safari/Chrome logos) — 作者/提供者 code-fx generated replacement — CC0-1.0 · gallery/tools/generated-assets.mjs · 固定版本 testDestroy 使用 Firefox/Safari/Chrome 浏览器图标图片，仓库没有图标许可或商标授权；用本仓库生成的三个中性圆盘图标替换，Proton ImageEmitter 的粒子/销毁逻辑不变。原图标未发布。 · 原素材未发布：example/emitter/destroy/image/{fox,safari,chrome}.png (browser logos, no licence)",
+     "Generated forest-night background (replaces fireflies bg.jpg) — 作者/提供者 code-fx generated replacement — CC0-1.0 · gallery/tools/generated-assets.mjs · 固定版本 fireflies 示例加载 image/bg.jpg 林地照片，仓库没有作者/来源/许可记录，无法确认再分发依据；用本仓库生成的林地夜景 PNG 替换，fireflies 粒子/鼠标交互逻辑不变。原照片未发布。 · 原素材未发布：example/behaviour/repulsion/image/bg.jpg (untraceable forest photo)"
     ],
     "generator": "gallery/tools/bake-proton-media.mjs",
     "assets": 36,
-    "frames": 850,
-    "bytes": 5457201
+    "frames": 846,
+    "bytes": 5434151
    },
    {
     "projectId": "shader-particle-engine",
@@ -769,12 +770,12 @@
     "repo": "https://github.com/squarefeet/ShaderParticleEngine",
     "license": "MIT",
     "licenseText": "Copyright (C) 2015 Luke Moody\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
-    "attribution": "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中加载固定版本 examples/*.html 示例页离线烘焙：Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval 由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；示例页由本地回环静态服务器提供，Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。",
+    "attribution": "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中离线烘焙：13 条加载固定版本 examples/*.html 示例页，presets/WheresTheFloor.js 则按固定参数生成宿主页（scene/PerspectiveCamera/WebGLRenderer/SPE.Group/Emitter + examples/img/smokeparticle.png 纹理，虚拟路径 /__host/wheres-the-floor.html）并把预设对象原样传给 SPE.Emitter；Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval 由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；页面由本地回环静态服务器提供，Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。",
     "credits": [],
     "generator": "gallery/tools/bake-spe-media.mjs",
-    "assets": 13,
-    "frames": 260,
-    "bytes": 2035455
+    "assets": 14,
+    "frames": 280,
+    "bytes": 2602728
    },
    {
     "projectId": "spritefx",
@@ -797,16 +798,22 @@
     "repo": "https://github.com/mrdoob/three.js",
     "license": "MIT",
     "licenseText": "The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
-    "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（硬件 ANGLE + WebGPU）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。",
+    "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（硬件 ANGLE + WebGPU）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。检出内无作者/来源/许可声明的示例素材（examples/textures/hardwood2_diffuse.jpg、examples/textures/cube/pisa/*.png、examples/models/gltf/godrays_demo.glb、Reallusion iClone male02/female02）未发布，改用 gallery/tools/three-generated-assets.mjs 生成的 CC0-1.0 替代素材在烘焙服务器内存替换，示例逻辑不变；替换清单与 SHA256 见 generation.assetOverrides，替换依据/replacedOriginal 见 project.assetCredits。webgl_postprocessing_godrays 的 jsDelivr CDN 依赖（postprocessing@6.39.1、three-good-godrays@0.12.0，均 Zlib 许可）固定为 gallery/vendor 下的本地副本，烘焙时把示例 import map 的 CDN URL 改写为本地 /vendor 路径，版本/许可全文/SHA256 记录在 project.vendorPackages 与每条 asset 的 generation.vendorModules。",
     "credits": [
      "webgl_postprocessing_advanced: Lee Perry-Smith head scan — 作者 Lee Perry-Smith / Infinite — CC BY 3.0 Unported（https://creativecommons.org/licenses/by/3.0/） · https://www.triplegangers.com/",
      "webgl_postprocessing_advanced: Swedish Royal Castle cube map / Bridge2 cube map — 作者 Emil Persson (Humus) — free use with attribution, commercial distribution requires written approval · http://www.humus.name",
      "webgl_postprocessing_advanced: - webgl postprocessing example head — three.js <https://threejs.org>, Lee Perry-Smith <https://casual-effects.com/data/>",
+     "webgl_postprocessing_backgrounds: Generated hardwood texture + Pisa-style cube map (replace three.js example textures) — 作者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs",
+     "webgl_postprocessing_backgrounds: - Backgrounds: ClearPass, TexturePass and CubeTexturePass by — three.js <https://threejs.org>, Ben Houston <https://ben3d.ca/>",
+     "webgl_postprocessing_backgrounds: 原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：examples/textures/hardwood2_diffuse.jpg; examples/textures/cube/pisa/{px,nx,py,ny,pz,nz}.png（固定版本 three.js 检出内无作者/来源/许可声明或 README）（依据见 project.assetCredits）",
      "webgl_postprocessing_dof: - webgl depth-of-field with bokeh example shader by — three.js <https://threejs.org>, Martins Upitis <http://artmartinsh.blogspot.com/2010/02/glsl-lens-blur-filter-with-bokeh.html>",
      "webgl_postprocessing_dof2: Swedish Royal Castle cube map / Bridge2 cube map — 作者 Emil Persson (Humus) — free use with attribution, commercial distribution requires written approval · http://www.humus.name",
      "webgl_postprocessing_dof2: - webgl realistic depth-of-field bokeh example shader ported from — three.js <https://threejs.org>, Martins Upitis <https://blenderartists.org/forum/showthread.php?237488-GLSL-depth-of-field-with-bokeh-v2-4-(update)>",
      "webgl_postprocessing_fxaa: - postprocessing - FXAA Left: No FXAA, Right: FXAA — three.js <https://threejs.org>",
      "webgl_postprocessing_glitch: Glitch me wild:",
+     "webgl_postprocessing_godrays: Generated godrays demo scene GLB (replace examples/models/gltf/godrays_demo.glb) — 作者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs",
+     "webgl_postprocessing_godrays: - webgl god-rays example - — three.js <https://threejs.org>, three-good-godrays extension <https://github.com/Ameobea/three-good-godrays>",
+     "webgl_postprocessing_godrays: 原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：examples/models/gltf/godrays_demo.glb（固定版本 three.js 检出内无 README/许可声明）（依据见 project.assetCredits）",
      "webgl_postprocessing_gtao: - Ground Truth Ambient Occlusion (GTAO) by — three.js <https://threejs.org>, Rabbid76 <https://github.com/Rabbid76>",
      "webgl_postprocessing_outline: - Outline Pass by and — three.js <https://threejs.org>, Prashant Sharma <https://github.com/spidersharma03>, Ben Houston <https://ben3d.ca/>",
      "webgl_postprocessing_pixel: - Pixelation pass with optional single pixel outlines by — three.js <https://threejs.org>, Kody King <https://github.com/KodyJKing>",
@@ -818,12 +825,13 @@
      "webgl_postprocessing_ssao: - screen space ambient occlusion — three.js <https://threejs.org>",
      "webgl_postprocessing_ssr: - SSRPass demo by . — three.js <https://threejs.org>, Vis <https://github.com/gonnavis>",
      "webgl_postprocessing_taa: - Temporal Anti-Aliasing (TAA) pass by When there is no motion in the scene, the TAA render pass accumulates jittered camera samples across frames to create a high quality anti-aliased result. Texture interpolation, mipmapping and anisotropic sampling is disabled to emphasize the effect SSAA levels  — three.js <https://threejs.org>, Ben Houston <https://ben3d.ca/>",
-     "webgl_postprocessing_unreal_bloom_selective: Click on a sphere to toggle bloom By — three.js <https://threejs.org>, Temdog007 <https://github.com/Temdog007>",
      "webgl_postprocessing_transition: webgl scene transitions by - — three.js <https://threejs.org>, fernandojsg <https://twitter.com/fernandojsg>, github <https://github.com/kile/three.js-demos>",
      "webgl_postprocessing_unreal_bloom: - Bloom pass by and Model: by , CC Attribution. — three.js <https://threejs.org>, Prashant Sharma <https://github.com/spidersharma03>, Ben Houston <https://ben3d.ca/>, Primary Ion Drive <https://blog.sketchfab.com/art-spotlight-primary-ion-drive/>, Mike Murdock <https://mjmurdock.com/>",
+     "webgl_postprocessing_unreal_bloom_selective: Click on a sphere to toggle bloom By — three.js <https://threejs.org>, Temdog007 <https://github.com/Temdog007>",
      "webgl_points_billboards: - webgl particle billboards example — three.js <https://threejs.org>",
-     "webgl_points_dynamic: male02 / female02 models — 作者 Reallusion iClone via Google 3D Warehouse — 来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件） · https://3dwarehouse.sketchup.com/",
+     "webgl_points_dynamic: Generated male/female humanoid OBJ (replace Reallusion iClone male02/female02) — 作者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs",
      "webgl_points_dynamic: - webgl dynamic particles + postprocessing models by — three.js <https://threejs.org>, Reallusion <https://3dwarehouse.sketchup.com/model/2c6fd128fca34052adc5f5b98d513da1>, iClone <https://3dwarehouse.sketchup.com/model/f526cc4abf7cb68d76cab47c765b7255>",
+     "webgl_points_dynamic: 原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：examples/models/obj/male02/male02.obj + examples/models/obj/female02/female02.obj（原 readme.txt 只写 “Model by Reallusion iClone from Google 3d Warehouse” 并给出 3D Warehouse 链接，没有可核实/可再分发的许可条款）（依据见 project.assetCredits）",
      "webgl_points_sprites: - webgl particle sprites example snowflakes by — three.js <https://threejs.org>, Ren&eacute;  Descartes <https://en.wikipedia.org/wiki/File:Sketch_of_snow_crystal_by_Ren%C3%A9_Descartes.jpg>",
      "webgl_points_waves: - webgl particles waves example — three.js <https://threejs.org>",
      "webgl_buffergeometry_custom_attributes_particles: webgl - buffergeometry custom attributes - particles — three.js <https://threejs.org>",
@@ -839,13 +847,18 @@
      "webgl_effects_ascii: - effects - ascii — three.js <https://threejs.org>",
      "webgpu_volume_fire: Volumetric Fire Simulation —  <https://threejs.org/>, three.js <https://threejs.org/>",
      "webgpu_tsl_vfx_flames: VFX Flames —  <https://threejs.org/>, three.js <https://threejs.org/>",
+     "webgpu_tsl_vfx_linkedparticles: webgpu-tsl-linkedparticles — original WebGPU/TSL linked-particle experiment — 作者 Christophe Choffel — MIT（https://opensource.org/license/mit） · https://github.com/ULuIQ12/webgpu-tsl-linkedparticles",
      "webgpu_tsl_vfx_linkedparticles: VFX Linked Particles —  <https://threejs.org/>, three.js <https://threejs.org/>",
-     "webgpu_tsl_vfx_tornado: VFX Tornado —  <https://threejs.org/>, three.js <https://threejs.org/>"
+     "webgpu_tsl_vfx_linkedparticles: 原作者 Christophe Choffel — 原实验 “webgpu-tsl-linkedparticles”（MIT）；依据：three.js 示例页 #info 注释 “Based on this experiment by Christophe Choffel.” — Christophe Choffel — webgpu-tsl-linkedparticles <https://github.com/ULuIQ12/webgpu-tsl-linkedparticles>",
+     "webgpu_tsl_vfx_tornado: VFX Tornado —  <https://threejs.org/>, three.js <https://threejs.org/>",
+     "Generated hardwood texture + Pisa-style cube map (replace three.js example textures) — 作者/提供者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs · 固定版本 three.js 检出里 examples/textures/hardwood2_diffuse.jpg 与 examples/textures/cube/pisa/*.png 旁没有 README/许可文件，仓库 LICENSE 也未逐项声明这些示例素材可再分发，无法确认许可；改用本仓库生成的 CC0 木纹与庭院 cube map 在烘焙服务器内存替换，ClearPass/TexturePass/CubeTexturePass 与 OrbitControls 逻辑不变，原素材未发布。 · 原素材未发布：examples/textures/hardwood2_diffuse.jpg; examples/textures/cube/pisa/{px,nx,py,ny,pz,nz}.png（固定版本 three.js 检出内无作者/来源/许可声明或 README）",
+     "Generated godrays demo scene GLB (replace examples/models/gltf/godrays_demo.glb) — 作者/提供者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs · godrays_demo.glb 在 examples/models/gltf 下没有随附 README/许可文件，无法确认再分发依据；用本仓库生成的 glTF 2.0 模型（名为 concrete 的 2×2 开孔遮光墙 + 名为 base 的 400×400 地面，示例按 getObjectByName 取用）在烘焙服务器内存替换，GodraysPass 的 raymarch/阴影逻辑不变，原模型未发布。 · 原素材未发布：examples/models/gltf/godrays_demo.glb（固定版本 three.js 检出内无 README/许可声明）",
+     "Generated male/female humanoid OBJ (replace Reallusion iClone male02/female02) — 作者/提供者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs · male02/female02 的 readme.txt 只标注原作者与 Google 3D Warehouse 链接，没有明确许可或再分发授权；改用本仓库生成的简化人形 OBJ（椭球拼装，male/female 两种比例）在烘焙服务器内存替换，webgl_points_dynamic 的顶点采样、下落/回升动态与 Bloom/Film/Focus 后处理链不变，原模型未发布。 · 原素材未发布：examples/models/obj/male02/male02.obj + examples/models/obj/female02/female02.obj（原 readme.txt 只写 “Model by Reallusion iClone from Google 3d Warehouse” 并给出 3D Warehouse 链接，没有可核实/可再分发的许可条款）"
     ],
     "generator": "gallery/tools/bake-three-media.mjs",
-    "assets": 41,
-    "frames": 804,
-    "bytes": 9498296
+    "assets": 43,
+    "frames": 836,
+    "bytes": 9983383
    }
   ],
   "sources": {
@@ -884,10 +897,10 @@
  "coverage": {
   "total": 1743,
   "live": 278,
-  "offline": 389,
+  "offline": 392,
   "reuse": 244,
-  "link": 653,
-  "index": 179,
+  "link": 651,
+  "index": 178,
   "missing": []
  },
  "sources": [
@@ -2171,10 +2184,10 @@
    "counts": {
     "total": 14,
     "live": 0,
-    "offline": 13,
+    "offline": 14,
     "reuse": 0,
     "link": 0,
-    "index": 1,
+    "index": 0,
     "effects": 14
    },
    "effects": 14
@@ -2423,9 +2436,9 @@
    "counts": {
     "total": 46,
     "live": 0,
-    "offline": 41,
+    "offline": 43,
     "reuse": 0,
-    "link": 5,
+    "link": 3,
     "index": 0,
     "effects": 46
    },
@@ -3139,18 +3152,18 @@
   },
   "finalCounts": {
    "live": 286,
-   "offline": 389,
+   "offline": 392,
    "reuse": 244,
-   "link": 653,
-   "index": 179
+   "link": 651,
+   "index": 178
   },
   "dispositions": {
    "retained-live": 286,
    "retained-offline": 8,
-   "new-offline": 381,
-   "source-index": 179,
+   "new-offline": 384,
+   "source-index": 178,
    "reuse-canonical": 244,
-   "official-link": 653
+   "official-link": 651
   },
   "bySource": {
    "pixelfx": {
@@ -3368,13 +3381,13 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 41,
+    "offline": 43,
     "reuse": 0,
-    "link": 5,
+    "link": 3,
     "index": 0,
     "dispositions": {
-     "new-offline": 41,
-     "official-link": 5
+     "new-offline": 43,
+     "official-link": 3
     }
    },
    "babylon": {
@@ -3470,13 +3483,12 @@
    "shader-particle-engine": {
     "total": 14,
     "live": 0,
-    "offline": 13,
+    "offline": 14,
     "reuse": 0,
     "link": 0,
-    "index": 1,
+    "index": 0,
     "dispositions": {
-     "new-offline": 13,
-     "source-index": 1
+     "new-offline": 14
     }
    },
    "effekseer": {
@@ -3627,9 +3639,9 @@
    }
   },
   "media": {
-   "assets": 381,
-   "frames": 10924,
-   "bytes": 28554999,
+   "assets": 384,
+   "frames": 10972,
+   "bytes": 29587998,
    "embeddedAssets": 8,
    "embeddedBytes": 392283
   },
@@ -3637,15 +3649,15 @@
    "blocked-by-binary-runtime": 130,
    "static-documentation": 24,
    "blocked-by-missing-license": 158,
-   "blocked-by-engine-runtime": 505,
-   "blocked": 5,
+   "blocked-by-engine-runtime": 504,
+   "blocked": 3,
    "framework-feature": 10
   }
  },
  "candidateCoverage": {
   "total": 131,
-  "newOffline": 126,
-  "blocked": 5,
+  "newOffline": 128,
+  "blocked": 3,
   "byProject": {
    "lottie": {
     "total": 8,
@@ -3655,8 +3667,8 @@
    },
    "three": {
     "total": 46,
-    "newOffline": 41,
-    "blocked": 5,
+    "newOffline": 43,
+    "blocked": 3,
     "dispositioned": 46
    },
    "ogl": {
@@ -4260,11 +4272,11 @@
   },
   {
    "title": "proton —— MIT（动画媒体来源）",
-   "chars": 2104
+   "chars": 2445
   },
   {
    "title": "shader-particle-engine —— MIT（动画媒体来源）",
-   "chars": 1607
+   "chars": 1799
   },
   {
    "title": "spritefx —— MIT（动画媒体来源）",
@@ -4272,7 +4284,7 @@
   },
   {
    "title": "three —— MIT（动画媒体来源）",
-   "chars": 8244
+   "chars": 12687
   },
   {
    "title": "3d-shaders —— BSD-3-Clause（仅索引/外链，未打包代码或帧）",
@@ -53132,9 +53144,9 @@
     "src": "media/proton/bg-particle.png",
     "width": 200,
     "height": 112,
-    "frames": 20,
+    "frames": 16,
     "fps": 12,
-    "duration": 1.6666666666666667,
+    "duration": 1.3333333333333333,
     "loop": true
    },
    "act": false,
@@ -53147,7 +53159,7 @@
     100,
     56
    ],
-   "duration": 1.6666666666666667,
+   "duration": 1.3333333333333333,
    "fps": 12,
    "capabilities": {
     "seed": false,
@@ -56527,19 +56539,37 @@
     "postprocessing",
     "background"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html",
    "sourcePath": "examples/webgl_postprocessing_backgrounds.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_backgrounds.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56790,19 +56820,37 @@
     "god-rays",
     "light-shafts"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html",
    "sourcePath": "examples/webgl_postprocessing_godrays.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_godrays.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -65974,18 +66022,36 @@
     "emitter-config",
     "wiggle"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "presets/WheresTheFloor.js",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/wheres-the-floor.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -86865,10 +86931,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5717654
+   "bytes": 5731694
   },
   "gallery/manifest.json": {
-   "bytes": 2244753
+   "bytes": 2252215
   }
  }
 }
