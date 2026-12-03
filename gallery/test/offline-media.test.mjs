@@ -146,6 +146,11 @@ function headerOnlyPng(png) {
   return Buffer.concat(parts);
 }
 
+/** 在 IHDR 后插入一个 CRC 正确但未知的 PNG 关键块（Chrome 会拒绝解码）。 */
+function unknownCriticalPng(png) {
+  return Buffer.concat([png.subarray(0, 33), pngChunk("ZZZZ", Buffer.from([40])), png.subarray(33)]);
+}
+
 function prepareFixture() {
   const png = makeTwoFramePng();
   mkdirSync(join(TMP, "gallery", "fixtures", "offline-media"), { recursive: true });
@@ -310,7 +315,20 @@ function browserProbe() {
     assert(/离线媒体解码校验失败/.test(externalOutput) && /缺少 IDAT/.test(externalOutput), "坏图集构建失败信息不明确：" + externalOutput.slice(-500));
     ok("文件头坏图集构建被拦截：缺少 IDAT 图像数据");
 
-    // 反例 2：内嵌 PNG（原 8 条 Codex 预览之一）保持文件长度/索引一致，但把 IDAT 图像数据清零：
+    // 反例 2：IHDR 后插入 CRC 正确但未知的关键块：PNG 头/尺寸/图像数据都正常，Chrome 详情实际解码失败。
+    writeFileSync(join(TMP, PROBE_MEDIA), png.png);
+    const indexBefore = readFileSync(join(TMP, "gallery", "index.html"));
+    const manifestBefore = readFileSync(join(TMP, "gallery", "manifest.json"));
+    writeFileSync(join(TMP, PROBE_MEDIA), unknownCriticalPng(png.png));
+    const badCritical = build();
+    assert(badCritical.status !== 0, "未知 PNG 关键块图集竟然构建成功（exit 0）");
+    const criticalOutput = String(badCritical.stdout || "") + String(badCritical.stderr || "");
+    assert(/未知 PNG 关键块/.test(criticalOutput), "未知关键块构建失败信息不明确：" + criticalOutput.slice(-500));
+    assert(readFileSync(join(TMP, "gallery", "index.html")).equals(indexBefore), "坏图集失败前不应写 gallery/index.html");
+    assert(readFileSync(join(TMP, "gallery", "manifest.json")).equals(manifestBefore), "坏图集失败前不应写 gallery/manifest.json");
+    ok("未知 PNG 关键块构建被拦截，且失败发生在生成画廊产物之前");
+
+    // 反例 3：内嵌 PNG（原 8 条 Codex 预览之一）保持文件长度/索引一致，但把 IDAT 图像数据清零：
 // 文件头像正常、大小也匹配，只有真正解压才发现不可解码（Chrome 同样会解码失败）。
     writeFileSync(join(TMP, PROBE_MEDIA), png.png);
     const previewFile = join(TMP, "gallery", "previews", "pixel-vfx-codex", "fireball.png");

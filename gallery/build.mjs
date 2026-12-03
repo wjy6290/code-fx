@@ -353,6 +353,24 @@ if (existsSync(SOURCES_DIR)) {
 if (!mediaByUid.size) warn("没有加载到任何 media-*.json 动画媒体索引（仅外链/索引构建）");
 
 // ---------------------------------------------------------------------------
+// 0b2. 早期离线媒体解码（在生成任何画廊产物之前）
+// ---------------------------------------------------------------------------
+// 读取 media-*.json / 内嵌预览后立即真正解码全部 PNG：未知关键块、IDAT 截断/损坏、帧布局不符
+// 都在写 gallery/coverage、index.html、manifest.json 之前失败，避免产出 Chrome 无法解码的画廊。
+const publishedOfflineAssets = {};
+for (const [key, asset] of mediaByUid) publishedOfflineAssets[key] = { ...asset, embedded: false };
+for (const [key, asset] of embeddedCodex) publishedOfflineAssets[key] = { ...asset, embedded: true };
+const earlyOfflineErrors = validatePublishedOfflineData(publishedOfflineAssets, { root: ROOT });
+if (earlyOfflineErrors.length) {
+  die(
+    "离线媒体解码校验失败（在生成画廊产物之前，PNG 必须可真正解码且帧布局=frames×width×height）：\n" +
+      earlyOfflineErrors.slice(0, 30).map((item) => `  - [${item.code}] ${item.message}`).join("\n") +
+      (earlyOfflineErrors.length > 30 ? `\n  …共 ${earlyOfflineErrors.length} 项` : "")
+  );
+}
+log(`offline media early decode: ${Object.keys(publishedOfflineAssets).length} assets decoded (before any gallery artifact)`);
+
+// ---------------------------------------------------------------------------
 // 1. pixelfx scan (legacy path, untouched IDs)
 // ---------------------------------------------------------------------------
 const cats = readdirSync(FX_DIR)

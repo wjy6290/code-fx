@@ -281,13 +281,21 @@ export function decodePng(buf, label = "PNG") {
   if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error(`${label}: PNG 签名无效`);
   let offset = 8;
   let ihdr = null;
-  let hasPlte = false;
+  let plte = null;
+  let trns = null;
   let sawIend = false;
+  const knownCriticalChunks = new Set(["IHDR", "PLTE", "IDAT", "IEND"]);
   const idat = [];
   while (offset + 12 <= buf.length) {
     const length = buf.readUInt32BE(offset);
     if (offset + 12 + length > buf.length) throw new Error(`${label}: PNG chunk 截断（偏移 ${offset}）`);
     const type = buf.toString("latin1", offset + 4, offset + 8);
+    if (!/^[A-Za-z]{4}$/.test(type)) throw new Error(`${label}: 非法 PNG chunk 类型 ${JSON.stringify(type)}`);
+    // PNG 规范：chunk 名第 3 个字母保留位必须大写；首字母大写 = 关键块，未知关键块解码器必须报错。
+    if (!/[A-Z]/.test(type[2])) throw new Error(`${label}: PNG chunk ${type} 保留位必须大写`);
+    if (type[0] === type[0].toUpperCase() && !knownCriticalChunks.has(type)) {
+      throw new Error(`${label}: 未知 PNG 关键块 ${type}（关键块不可安全忽略，Chrome 会解码失败）`);
+    }
     const data = buf.subarray(offset + 8, offset + 8 + length);
     const expectedCrc = buf.readUInt32BE(offset + 8 + length);
     const actualCrc = crc32(buf.subarray(offset + 4, offset + 8 + length));
@@ -307,7 +315,10 @@ export function decodePng(buf, label = "PNG") {
       };
     } else if (type === "PLTE") {
       if (!(length > 0 && length % 3 === 0 && length / 3 <= 256)) throw new Error(`${label}: PLTE 长度非法`);
-      hasPlte = true;
+      if (idat.length) throw new Error(`${label}: PLTE 必须出现在 IDAT 之前（Chrome 会按透明调色板解码）`);
+      plte = Buffer.from(data);
+    } else if (type === "tRNS") {
+      trns = Buffer.from(data);
     } else if (type === "IDAT") {
       if (!ihdr) throw new Error(`${label}: IDAT 出现在 IHDR 之前`);
       idat.push(data);
@@ -327,7 +338,7 @@ export function decodePng(buf, label = "PNG") {
   }
   if (ihdr.compression !== 0 || ihdr.filter !== 0) throw new Error(`${label}: 不支持的压缩/过滤方法`);
   if (ihdr.interlace !== 0 && ihdr.interlace !== 1) throw new Error(`${label}: 不支持的 interlace ${ihdr.interlace}`);
-  if (ihdr.colorType === 3 && !hasPlte) throw new Error(`${label}: 调色板 PNG 缺少 PLTE`);
+  if (ihdr.colorType === 3 && !plte) throw new Error(`${label}: 调色板 PNG 缺少 PLTE`);
   const channels = PNG_CHANNELS[ihdr.colorType];
   const layout = pngScanlineLayout(ihdr.width, ihdr.height, channels * ihdr.bitDepth, ihdr.interlace);
   let raw;
@@ -347,6 +358,17 @@ export function decodePng(buf, label = "PNG") {
       cursor += 1 + row.rowBytes;
     }
   }
+  // 实际解码像素身份：IHDR + PLTE/tRNS + 解压后的扫描线共同决定像素值。
+  // 只哈希扫描线会把「索引相同、调色板不同」的两张图误判为同一资产。
+  const pixelHash = createHash("sha256")
+    .update(`png:${ihdr.width}x${ihdr.height}:${ihdr.bitDepth}:${ihdr.colorType}:${ihdr.interlace}`)
+    .update("\0")
+    .update(plte || Buffer.alloc(0))
+    .update("\0")
+    .update(trns || Buffer.alloc(0))
+    .update("\0")
+    .update(raw)
+    .digest("hex");
   return {
     width: ihdr.width,
     height: ihdr.height,
@@ -355,6 +377,7 @@ export function decodePng(buf, label = "PNG") {
     interlace: ihdr.interlace,
     rawBytes: raw.length,
     rawHash: createHash("sha256").update(raw).digest("hex"),
+    pixelHash,
   };
 }
 
@@ -432,8 +455,8 @@ function inspectOfflineAsset({ effect, root, strict }) {
       } else {
         try {
           asset.png = decodePng(buf, `${effect.uid} 内嵌帧`);
-          asset.identity = `embedded:${asset.png.rawHash}`;
-          asset.payloadHash = asset.png.rawHash;
+          asset.identity = `embedded:${asset.png.pixelHash}`;
+          asset.payloadHash = asset.png.pixelHash;
         } catch (err) {
           errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的内嵌帧无法解码：${err.message}`, where));
         }
@@ -479,6 +502,12 @@ function inspectPublishedOffline(uid, published) {
   if (!(Number(published.fps) > 0 && Number.isFinite(Number(published.fps)))) {
     errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 缺少有效 fps`, uid));
   }
+  if (!(Number(published.duration) > 0 && Number.isFinite(Number(published.duration)))) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 缺少有效 duration`, uid));
+  }
+  if (typeof published.loop !== "boolean") {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 缺少布尔 loop 标记`, uid));
+  }
   const asset = {
     uid,
     embedded: published.embedded === true,
@@ -488,6 +517,7 @@ function inspectPublishedOffline(uid, published) {
     frames: Number(published.frames),
     fps: Number(published.fps),
     duration: Number(published.duration),
+    loop: published.loop === true,
     identity: null,
     payloadHash: null,
     png: null,
@@ -499,7 +529,7 @@ function inspectPublishedOffline(uid, published) {
     } else {
       try {
         asset.png = decodePng(buf, `${uid} 运行时内嵌帧`);
-        asset.payloadHash = asset.png.rawHash;
+        asset.payloadHash = asset.png.pixelHash;
         asset.identity = `embedded:${asset.payloadHash}`;
       } catch (err) {
         errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时内嵌帧无法解码：${err.message}`, uid));
@@ -518,11 +548,16 @@ function inspectPublishedOffline(uid, published) {
 /** 比对构建条目 / 运行时 / 最终清单是否指向同一资产（尺寸、帧数、帧率与资产身份）。 */
 function compareOfflineAssets(reference, candidate, label, errors, { requirePayload = false } = {}) {
   const uid = reference.uid;
-  const fields = ["width", "height", "frames", "fps"];
-  for (const field of fields) {
+  for (const field of ["width", "height", "frames", "fps"]) {
     if (Number(reference[field]) !== Number(candidate[field])) {
       errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label} ${field}=${candidate[field]} 与构建条目 ${reference[field]} 不一致`, uid));
     }
+  }
+  if (Math.abs(Number(reference.duration) - Number(candidate.duration)) > 1e-6) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label} duration=${candidate.duration} 与构建条目 ${reference.duration} 不一致`, uid));
+  }
+  if (!!reference.loop !== !!candidate.loop) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label} loop=${candidate.loop} 与构建条目 ${reference.loop} 不一致`, uid));
   }
   if (reference.embedded !== candidate.embedded) {
     errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label} embedded=${candidate.embedded} 与构建条目 ${reference.embedded} 不一致`, uid));

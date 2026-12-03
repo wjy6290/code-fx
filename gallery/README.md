@@ -169,7 +169,7 @@ node gallery/tools/aggregate-candidates.mjs --check              # 131 候选；
 | `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 绝对或相对路径（相对路径从调用目录解析，与 Node `path.resolve` 一致）；选中目录必须存在且 HEAD 为固定 SHA，测试把同一绝对路径显式传给适配器并核对生成入口确实从该检出导入 `src/core/renderer.js` |
 | `gallery/test/codex.test.mjs` | 环境变量 `CODEX_CHECKOUT` | 同上；离线资产 JSON 比较按 LF 换行契约（Windows CRLF 检出可复验） |
 | `gallery/test/effect-coverage.test.mjs` | 无参数 | 交付覆盖门禁：14 个自研源文件 → 画廊条目 → 播放器引用 → 最终清单互相覆盖；故意漏登记、重复 UID、无可播资产、无效引用、离线资产 UID/尺寸/帧数/帧率不一致必须失败 |
-| `gallery/test/offline-media.test.mjs` | `--keep` | 正式构建回归：隔离仓库加入两帧 PNG 离线条目 → 真实 `gallery/build.mjs` 构建 → headless Chrome 验证 Image 解码与 frameIndex 换帧；文件头坏图集（无 IDAT）与内嵌 PNG 损坏必须构建失败 |
+| `gallery/test/offline-media.test.mjs` | `--keep` | 正式构建回归：隔离仓库加入两帧 PNG 离线条目 → 真实 `gallery/build.mjs` 构建 → headless Chrome 验证 Image 解码与 frameIndex 换帧；文件头坏图集（无 IDAT）、IHDR 后未知关键块、内嵌 PNG 损坏必须构建失败，且失败发生在写画廊产物之前 |
 
 前两个来源测试默认从 `work/reference/<project>` 读取固定版本检出，也可用 `JEFF_FX_CHECKOUT` /
 `CODEX_CHECKOUT` 指向共享只读检出（绝对路径或相对调用目录的路径均可；含空格路径注意引号）。烘焙校验用
@@ -263,12 +263,12 @@ node gallery/build.mjs --no-minify    # 调试：不压缩，报错栈可读
 
 - 构建期：`node gallery/build.mjs` 的 5b 段执行 `validateEffectCoverage()`。源文件漏登记、UID 重复、实时条目没有可播播放器引用、离线没有真实帧、斜俯视缺 `perspective`/`referenceEffectId` 或原版条目不可播、清单未逐条覆盖、研究原型排除项失效，任一情况直接构建失败；
 - 引用完整性：横版关联必须指向**另一条**可播放的非斜俯视横版条目（自引用/指向另一条斜俯视/指向不可播条目失败）；实时引用必须对应当前 UID 自己的播放器（pixelfx 模块 id、风格注册表条目 id、斜俯视 sampleId 必须匹配；串用其他播放器失败）；
-- 离线预览：构建时必须**真正解码**外置 PNG 与内嵌 PNG data URL（签名、chunk/CRC、IDAT zlib 解压、扫描线长度/过滤字节），并验证解码尺寸 == `frames×width × height`；保留签名/IHDR/IEND、删除 IDAT 的「只有文件头」坏图集必须构建失败（不能只查 PNG 头）；
-- UID 一致性：按 UID 核对构建条目 `offline`、最终清单 `media`、运行时 `offlineData` 指向同一资产（外置按相对 src、内嵌按解码图像哈希），`width`/`height`/`frames`/`fps`（及 duration）必须一致；清单/运行时指向另一张合法图集、尺寸/帧率漂移、内嵌换图都失败；
+- 离线预览：构建时必须**真正解码**外置 PNG 与内嵌 PNG data URL（签名、chunk/CRC、关键块白名单、IDAT zlib 解压、扫描线长度/过滤字节），并验证解码尺寸 == `frames×width × height`；保留签名/IHDR/IEND、删除 IDAT 的「只有文件头」坏图集，以及 IHDR 后插入 CRC 正确的未知关键块，都必须构建失败（不能只查 PNG 头）；
+- UID 一致性：按 UID 核对构建条目 `offline`、最终清单 `media`、运行时 `offlineData` 指向同一资产（外置按相对 src、内嵌按完整解码像素身份——含 IHDR/PLTE/tRNS/扫描线，调色板换图不能混过），`width`/`height`/`frames`/`fps`/`duration` 与 `loop` 标记必须一致；清单/运行时指向另一张合法图集、尺寸/帧率/时长/循环漂移、内嵌换图都失败；
 - 构建期会解码全部已发布离线媒体（外置帧条 + 原内嵌预览），任一图集无法解码/布局不符即构建失败；
 - 最终清单行必须与构建期条目一致（不允许只改清单降级 preview、删除/改写横版关联或播放器引用）；
 - 数量由实际输入推导：新增第四斜俯视样板/新增自研像素的验收中，源文件数、斜俯视条目数、筛选结果与清单 additions 均由注册表和 manifest 计算；三个既有 UID 的具体关联作为回归保留；
-- 测试：`node gallery/test/effect-coverage.test.mjs` 固定 10 项检查，其中「故意漏登记 / 重复 UID / 无可播资产 / 无效引用 / 清单不一致 / 离线资产 UID 不一致」均有必须失败的反例，并用真实本地帧条与真实内嵌 PNG 做正例；`node gallery/test/offline-media.test.mjs` 用真实 `gallery/build.mjs` 构建隔离仓库并在 headless Chrome 验证两帧换帧，坏图集/内嵌损坏必须被构建拦截；
+- 测试：`node gallery/test/effect-coverage.test.mjs` 固定 10 项检查，其中「故意漏登记 / 重复 UID / 无可播资产 / 无效引用 / 清单不一致 / 离线资产 UID、时长、循环标记不一致」均有必须失败的反例，并用真实本地帧条与真实内嵌 PNG 做正例；`node gallery/test/offline-media.test.mjs` 用真实 `gallery/build.mjs` 构建隔离仓库并在 headless Chrome 验证两帧换帧，未知关键块/坏图集/内嵌损坏必须被构建拦截；
 - 历史审计：`node gallery/tools/audit-coverage.mjs --check` 按锁定基线 UID 核对 1,751 条历史记录 + 完整清单新增 UID，保留原有逐条理由/来源/哈希校验；漏基线、伪造新增、不可播新增都会失败；
 - 总验收：`node work/gallery-test.mjs` 回归同一批不变量（含 `file://` 与 HTTP 子路径下的斜俯视筛选/详情交互）。
 

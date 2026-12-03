@@ -162,9 +162,47 @@ const runtimeOfflineFor = (asset) => ({
   frames: asset.frames,
   fps: asset.fps,
   duration: asset.duration,
+  loop: asset.loop === true,
 });
 
-// 测试用确定性 PNG：纯色帧条（2 帧，帧宽/帧高可指定），用于同尺寸不同图像的资产身份校验。
+// 测试用索引色 PNG：两帧、扫描线索引完全相同，仅 PLTE 调色板不同（解码像素颜色不同）。
+function makeIndexedPng({ frameWidth = 2, frameHeight = 2, frames = 2, palette = [[255, 0, 0], [0, 0, 255]] } = {}) {
+  const width = frameWidth * frames;
+  const height = frameHeight;
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width);
+    for (let x = 0; x < width; x++) row[1 + x] = (x + y) % frames;
+    rows.push(row);
+  }
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const output = Buffer.alloc(body.length + 8);
+    output.writeUInt32BE(data.length);
+    body.copy(output, 4);
+    let crc = 0xffffffff;
+    for (const byte of body) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+    }
+    output.writeUInt32BE((crc ^ 0xffffffff) >>> 0, body.length + 4);
+    return output;
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 3;
+  const plte = Buffer.from(palette.flat());
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("PLTE", plte),
+    chunk("IDAT", deflateSync(Buffer.concat(rows))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+  return { png, dataUrl: "data:image/png;base64," + png.toString("base64"), width: frameWidth, height: frameHeight, frames, fps: 2, duration: frames / 2 };
+}
 function makeTestPng({ frameWidth = 8, frameHeight = 4, frames = 2, rgb = [200, 30, 30] } = {}) {
   const width = frameWidth * frames;
   const height = frameHeight;
@@ -379,7 +417,44 @@ check("离线媒体按 UID 绑定构建条目/运行时/最终清单，PNG 必�
     { ...embeddedPublished, src: headerOnlyDataUrl }
   );
   expectCode(errorsFor(headerOnlyResult.errors, uid), "missing-media", "header-only embedded PNG without IDAT");
-  return `external ${realMedia.frames}f · embedded ${embeddedA.frames}f · another-atlas / dimension-drift / different-image / header-only all rejected`;
+
+  // 反例：调色板换图——扫描线索引完全相同、仅 PLTE 不同（像素颜色不同），不能当成同一资产。
+  const indexedA = makeIndexedPng({ palette: [[255, 0, 0], [0, 0, 255]] });
+  const indexedB = makeIndexedPng({ palette: [[255, 255, 0], [0, 255, 0]] });
+  const indexedBuild = { embedded: true, src: indexedA.dataUrl, width: indexedA.width, height: indexedA.height, frames: indexedA.frames, fps: indexedA.fps, duration: indexedA.duration, loop: false };
+  const indexedManifest = { embedded: true, width: indexedA.width, height: indexedA.height, frames: indexedA.frames, fps: indexedA.fps, duration: indexedA.duration, loop: false };
+  const indexedPublished = runtimeOfflineFor({ embedded: true, src: indexedA.dataUrl, width: indexedA.width, height: indexedA.height, frames: indexedA.frames, fps: indexedA.fps, duration: indexedA.duration });
+  const indexedOk = validate(buildEffects(indexedBuild), manifestEffectsFor(indexedManifest), indexedPublished);
+  assert(!errorsFor(indexedOk.errors, uid).length, "同资产索引色 PNG 应通过: " + problems(indexedOk));
+  const paletteSwap = validate(
+    buildEffects(indexedBuild),
+    manifestEffectsFor(indexedManifest),
+    runtimeOfflineFor({ embedded: true, src: indexedB.dataUrl, width: indexedB.width, height: indexedB.height, frames: indexedB.frames, fps: indexedB.fps, duration: indexedB.duration })
+  );
+  expectCode(errorsFor(paletteSwap.errors, uid), "runtime-ref", "embedded palette swap decodes to different pixels");
+
+  // 反例：运行时/清单的时长、循环标记与构建条目不一致。
+  expectCode(
+    errorsFor(validate(buildEffects(external), manifestEffectsFor({ ...realMedia }), { ...externalPublished, duration: externalPublished.duration * 3 }).errors, uid),
+    "runtime-ref",
+    "runtime duration mismatch"
+  );
+  expectCode(
+    errorsFor(validate(buildEffects(external), manifestEffectsFor({ ...realMedia, duration: realMedia.duration * 5 }), externalPublished).errors, uid),
+    "runtime-ref",
+    "manifest duration mismatch"
+  );
+  expectCode(
+    errorsFor(validate(buildEffects(external), manifestEffectsFor({ ...realMedia, loop: true }), externalPublished).errors, uid),
+    "runtime-ref",
+    "manifest loop flag mismatch"
+  );
+  expectCode(
+    errorsFor(validate(buildEffects(external), manifestEffectsFor({ ...realMedia }), { ...externalPublished, loop: !externalPublished.loop }).errors, uid),
+    "runtime-ref",
+    "runtime loop flag mismatch"
+  );
+  return `external ${realMedia.frames}f · embedded ${embeddedA.frames}f · another-atlas/dimension-drift/different-image/header-only/palette-swap/duration/loop all rejected`;
 });
 
 check("横版关联必须指向另一条可播放的非斜俯视条目（自引用/指向斜俯视/不可播都失败）", () => {

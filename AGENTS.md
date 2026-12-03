@@ -62,7 +62,7 @@ node tools/apply-patches.mjs --check                      # 补丁完好（任�
 node work/pixelfx-sandbox/tools/check.mjs --strict <id>   # 改动涉及的特效逐个过质量门
 node gallery/build.mjs                                    # 涉及 fx/ 或画廊时必须构建成功（含 5b 交付覆盖门禁）
 node gallery/test/effect-coverage.test.mjs                # 新增特效交付覆盖门禁（10 checks，含故意漏登记/无效引用等失败用例）
-node gallery/test/offline-media.test.mjs                  # 正式构建回归：真实两帧图集可构建并在浏览器换帧；文件头坏图集/内嵌损坏被拦截
+node gallery/test/offline-media.test.mjs                  # 正式构建回归：真实两帧图集可构建并在浏览器换帧；未知关键块/文件头坏图集/内嵌损坏被拦截
 node gallery/tools/audit-coverage.mjs --check             # 历史覆盖审计：锁定 1,751 条基线 UID + 当前完整清单的新增 UID（逐条理由/来源/哈希）
 node work/oblique/samples/test.mjs                        # 斜俯视样板接口/渲染/横版原版播放器（217+ checks，数量随 samples 数组增长）
 node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向（32 checks）
@@ -112,11 +112,11 @@ node work/verify-core-node.mjs                            # 动了 core/ 或补�
 
 - 构建期接在 `node gallery/build.mjs`（5b 段）：源文件漏登记、UID 重复、没有可播资产、斜俯视缺 `perspective`/横版原版关联、清单未逐条覆盖，任一情况**构建直接失败**；
 - 引用完整性：横版关联（`referenceEffectId`）必须指向**另一条**、可播放、**非斜俯视**的横版条目（自引用、指向另一条斜俯视、指向不可播条目都失败）；实时引用必须对应当前 UID 自己的播放器（pixelfx 模块/风格注册表条目/斜俯视样板 id 必须匹配，串用其他播放器失败）；
-- 离线预览：构建时必须**真正解码**外置 PNG（`gallery/media/**`/fixtures 下的绝对文件）与内嵌 PNG data URL：检查签名、chunk/CRC、IDAT zlib 解压、扫描线长度与过滤字节，并验证解码尺寸 == `frames×width × height`；保留签名/IHDR/IEND、删除 IDAT 的「只有文件头」坏图集必须构建失败（不能只查 PNG 头）；
-- UID 一致性：按 UID 核对构建条目 `offline`/清单 `media`/运行时 `offlineData` 指向同一资产——外置按相对 src 身份、内嵌按解码图像哈希；帧 `width`/`height`、`frames`、`fps`（及 duration）必须一致；清单/运行时指向另一张合法图集、尺寸/帧率漂移、内嵌换图都失败；
+- 离线预览：构建时必须**真正解码**外置 PNG（`gallery/media/**`/fixtures 下的绝对文件）与内嵌 PNG data URL：检查签名、chunk/CRC、关键块白名单（IHDR/PLTE/IDAT/IEND；未知关键块直接失败）、IDAT zlib 解压、扫描线长度与过滤字节，并验证解码尺寸 == `frames×width × height`；保留签名/IHDR/IEND、删除 IDAT 的「只有文件头」坏图集和 IHDR 后插入 CRC 正确的未知关键块都必须构建失败（不能只查 PNG 头）；
+- UID 一致性：按 UID 核对构建条目 `offline`/清单 `media`/运行时 `offlineData` 指向同一资产——外置按相对 src 身份、内嵌按**完整解码像素身份**（含 IHDR/PLTE/tRNS/扫描线，调色板换图不能混过）；帧 `width`/`height`、`frames`、`fps`、`duration` 与 `loop` 标记必须三者一致；清单/运行时指向另一张合法图集、尺寸/帧率/时长/循环漂移、内嵌换图都失败；
 - 构建期会解码全部已发布离线媒体（外置帧条 + 原内嵌预览），任一图集无法解码/布局不符即构建失败；
 - 最终清单行必须与构建期条目一致：不允许只改清单降级 preview、删除/改写引用或播放器引用；
-- 测试入口 `node gallery/test/effect-coverage.test.mjs` 固定 10 项检查，覆盖上述正反例（含真实外置帧条/真实内嵌 PNG 正例）；`node gallery/test/offline-media.test.mjs` 用真实 `node gallery/build.mjs` 构建隔离仓库并在 headless Chrome 验证两帧换帧，同时验证坏图集/内嵌损坏被拦截；`node work/gallery-test.mjs` 也回归同一批不变量；
+- 测试入口 `node gallery/test/effect-coverage.test.mjs` 固定 10 项检查，覆盖上述正反例（含真实外置帧条/真实内嵌 PNG 正例）；`node gallery/test/offline-media.test.mjs` 用真实 `node gallery/build.mjs` 构建隔离仓库并在 headless Chrome 验证两帧换帧，同时验证未知关键块/坏图集/内嵌损坏被拦截且失败发生在写画廊产物前；`node work/gallery-test.mjs` 也回归同一批不变量；
 - 历史审计 `node gallery/tools/audit-coverage.mjs --check`：按锁定基线 UID 核对原 1,751 条记录，并核对完整清单中基线之外的新增 UID（`additions`，必须可播）；原有逐条 reasons/来源/哈希校验保持不变。归档账本的解释见 §3；
 - 新增视角时，在 `gallery/lib/model.mjs` 增加 `PERSPECTIVES` / `PERSPECTIVE_CN`，并在注册表、构建与门禁中接线；视角与风格正交，不并入风格变体组。
 

@@ -134,7 +134,7 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误），含斜俯视卡片、视角筛选、详情控件与 HTTP 子路径 |
 | `gallery/build.mjs` | 构建单文件画廊；3f2 段执行「新增特效交付覆盖」门禁，漏登记/重复 UID/无可播资产直接失败 |
 | `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：14 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，10 项检查（含故意漏登记/重复 UID/无可播资产/无效引用/离线资产 UID 不一致等必须失败的反例） |
-| `gallery/test/offline-media.test.mjs` | 正式构建回归：真实两帧 PNG 离线条目可构建并在 headless Chrome 换帧；只有文件头的坏图集、损坏内嵌 PNG 必须构建失败 |
+| `gallery/test/offline-media.test.mjs` | 正式构建回归：真实两帧 PNG 离线条目可构建并在 headless Chrome 换帧；只有文件头的坏图集、未知 PNG 关键块、损坏内嵌 PNG 必须构建失败（且失败在写画廊产物前） |
 | `gallery/tools/audit-coverage.mjs --check` | 历史覆盖审计：锁定 1,751 条基线 UID 与完整清单新增 UID 逐条核对（理由/来源/校验和），漏基线/伪造新增/不可播新增失败 |
 | `work/oblique/samples/test.mjs` | 3 个斜俯视像素样板的接口/渲染/横版原版播放器验收（217 checks） |
 | `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具（32 checks） |
