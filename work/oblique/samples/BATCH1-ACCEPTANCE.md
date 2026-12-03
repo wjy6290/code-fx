@@ -74,8 +74,11 @@ G:\personal ai project\code-fx-worktrees\fx-oblique-first-batch     # 独立 wor
 | 项 | SHA |
 |---|---|
 | code-fx 任务分支基线 | `4bb2ab7ad8ab3af6391e8f449957a1c2cb0c3ed5` |
+| 首批交付提交（构建与全部验收运行的代码状态） | `04dc7405f965aff6a11898b2eaf2dba29f59634c` |
 | 上游 pixelfx（vendor / 原版对照） | `5294518ce7c72e48b6100a744596e0acf57f2826` |
-| 分支交付提交 | 见最终任务回复（本文件随分支提交） |
+
+远端：`origin/codex/fx-oblique-first-batch`（推送后 `git rev-parse origin/codex/fx-oblique-first-batch` =
+`04dc7405f965aff6a11898b2eaf2dba29f59634c`；本文件的 SHA 记录修订提交在该提交之上）。
 
 ## 2. 21 行验收表
 
