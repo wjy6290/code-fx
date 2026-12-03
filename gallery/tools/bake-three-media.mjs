@@ -581,6 +581,11 @@ export class CdpClient {
     return JSON.parse(value);
   }
 
+  /** 异步页面求值（本类的 evaluateJson 已启用 awaitPromise；保留与共享 CdpClient 一致的命名）。 */
+  async evaluateAwaitJson(expression, timeoutMs = 180000) {
+    return this.evaluateJson(expression, timeoutMs);
+  }
+
   resetEvents() {
     this.events.length = 0;
   }

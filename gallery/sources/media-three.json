@@ -5737,11 +5737,15 @@
     "interactionDrag": null,
     "interactionEvents": [],
     "preAction": null,
-    "renderer": "WebGL2 (hardware ANGLE)",
+    "renderer": "WebGPU (hardware adapter)",
     "webgpuAdapter": {
-     "available": null,
-     "adapter": null,
-     "error": "cdp.evaluateAwaitJson is not a function"
+     "available": true,
+     "adapter": {
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "device": ""
+     },
+     "note": "recorded from headless Chrome 158 on this build host; no --use-angle=swiftshader"
     },
     "capturedVia": "in-page canvas.toDataURL after scale to frame size",
     "assetOverrides": null,
