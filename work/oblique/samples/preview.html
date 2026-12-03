@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>code-fx · 固定镜头 2D 斜俯视像素样板（独立预览）</title>
+<meta name="description" content="code-fx work/oblique/samples — fixed-camera 2D oblique pixel FX samples: heal-aoe, fireball-throw, afterimage-recall, with side-view original reference players." />
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d0b12;
+    --panel: #15121d;
+    --panel2: #1c1727;
+    --line: #2e2740;
+    --text: #e8e2f4;
+    --dim: #9b90b5;
+    --accent: #9fd0ff;
+    --accent2: #ffcf6b;
+    --bad: #ff6b6b;
+    --good: #7fe0a8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1200px 700px at 30% -10%, #1b1630 0%, var(--bg) 60%) fixed, var(--bg);
+    color: var(--text);
+    font: 12px/1.5 "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px;
+    padding: 12px 18px 10px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(21,17,30,.92), rgba(13,11,18,.7));
+  }
+  header h1 { margin: 0; font-size: 15px; letter-spacing: .04em; }
+  header .sub { color: var(--dim); }
+  header .sha { color: var(--accent); }
+  header .spacer { flex: 1; }
+  .badge {
+    border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--dim);
+  }
+  .badge.good { color: var(--good); border-color: #2c5a42; }
+  .badge.bad { color: var(--bad); border-color: #6a2c2c; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 14px; padding: 14px 18px 8px; }
+  @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .card h2 {
+    margin: 0; padding: 7px 12px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    color: var(--dim); border-bottom: 1px solid var(--line); background: var(--panel2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .tag { color: var(--accent); font-weight: 400; }
+
+  .stage-wrap { position: relative; background: #09070e; display: flex; justify-content: center; }
+  #stage {
+    display: block; width: 100%; max-width: 960px; height: auto; image-rendering: pixelated;
+    background: #09070e;
+  }
+  .stage-hud {
+    position: absolute; top: 8px; right: max(8px, calc((100% - 960px) / 2 + 8px)); text-align: right; color: var(--dim);
+    background: rgba(9,7,14,.72); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 9px; pointer-events: none; white-space: pre;
+  }
+  .stage-hud b { color: var(--text); font-weight: 600; }
+
+  .controls { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; border-top: 1px solid var(--line); background: var(--panel); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .row > label { color: var(--dim); min-width: 62px; }
+  button {
+    font: inherit; color: var(--text); background: #221c31; border: 1px solid #342b48;
+    border-radius: 6px; padding: 3px 9px; cursor: pointer; line-height: 1.5;
+  }
+  button:hover { border-color: #4b3e66; background: #2a223c; }
+  button.active { background: #2f4b6e; border-color: #4f7fa8; color: #eaf5ff; }
+  button.face { min-width: 30px; text-align: center; }
+  button:disabled { opacity: .4; cursor: default; }
+  input[type="number"] {
+    width: 74px; font: inherit; color: var(--text); background: #100d18; border: 1px solid #342b48;
+    border-radius: 6px; padding: 2px 7px;
+  }
+  input[type="range"] { flex: 1; min-width: 140px; accent-color: #6f9fd8; }
+  .checkbox { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); cursor: pointer; }
+  .checkbox input { accent-color: #6f9fd8; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips button { padding: 2px 7px; color: var(--dim); }
+  .chips button:hover { color: var(--text); }
+  .chips .chip-t { color: var(--accent2); }
+  .timebar { display: flex; align-items: center; gap: 8px; }
+  .timebar .tval { color: var(--text); min-width: 128px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .ref-wrap { padding: 10px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #0b0910; }
+  #reference { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); background: #000; }
+  .ref-note { color: var(--dim); text-align: center; }
+  .ref-note code { color: var(--accent); }
+  .kf { padding: 8px 12px 12px; }
+  .kf table { width: 100%; border-collapse: collapse; }
+  .kf td { padding: 2px 0; vertical-align: top; }
+  .kf td.t { color: var(--accent2); white-space: nowrap; padding-right: 10px; font-variant-numeric: tabular-nums; }
+  .kf td.d { color: var(--dim); }
+  .notes { padding: 8px 12px 12px; color: var(--dim); }
+  .notes b { color: var(--text); font-weight: 600; }
+  .errors {
+    margin: 0 18px 12px; border: 1px solid #6a2c2c; border-radius: 8px; background: #241114;
+    color: #ffb3b3; padding: 8px 12px; white-space: pre-wrap; display: none;
+  }
+  footer { padding: 0 18px 16px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  footer code { color: var(--accent); }
+  #state-json { display: none; }
+  .hint { color: #6f6787; }
+  kbd { border: 1px solid #342b48; border-radius: 4px; padding: 0 4px; color: var(--dim); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "/core/index.js": "/runtime/core/index.js"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>固定镜头 2D 斜俯视像素特效原型</h1>
+  <span class="sub">独立预览 · 三样板 · 横版原版对照</span>
+  <span class="badge">baseline <span class="sha" id="baseline-sha">4f497a7477c94f4fc7ede890dcda1f58461c1a0a</span></span>
+  <span class="badge">branch codex/fx-oblique-pixel-samples</span>
+  <span class="spacer"></span>
+  <span class="badge" id="err-badge">JS errors: 0</span>
+  <span class="badge" id="ready-badge">booting…</span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>斜俯视样板 <span class="tag" id="sample-title"></span></h2>
+    <div class="stage-wrap">
+      <canvas id="stage" width="960" height="540"></canvas>
+      <div class="stage-hud" id="stage-hud"></div>
+    </div>
+    <div class="controls">
+      <div class="row" id="sample-buttons"></div>
+      <div class="row" id="facing-buttons">
+        <label>朝向</label>
+      </div>
+      <div class="row">
+        <label>seed</label>
+        <input id="seed" type="number" min="0" max="9999" step="1" value="6" />
+        <label class="checkbox"><input id="drift" type="checkbox" /> 施法后移动</label>
+        <label class="checkbox"><input id="overlay" type="checkbox" /> 挂点/朝向</label>
+        <label class="checkbox"><input id="show-ref" type="checkbox" checked /> 横版原版</label>
+        <label class="checkbox"><input id="loop" type="checkbox" /> 循环</label>
+      </div>
+      <div class="row">
+        <label>时间</label>
+        <div class="timebar" style="flex:1">
+          <button id="btn-reset" title="回到 0s">⏮</button>
+          <button id="btn-prev" title="后退一帧">◀</button>
+          <button id="btn-play" title="播放/暂停" style="min-width:66px">播放</button>
+          <button id="btn-next" title="前进一帧">▶</button>
+          <input id="time" type="range" min="0" max="2.9" step="0.005" value="0" />
+          <span class="tval" id="time-label">0.000 / 2.900 s</span>
+        </div>
+      </div>
+      <div class="chips" id="keyframes"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <h2>横版原版对照 <span class="tag" id="ref-title">—</span></h2>
+      <div class="ref-wrap">
+        <canvas id="reference" width="512" height="272"></canvas>
+        <div class="ref-note" id="ref-note">加载中…</div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>关键时点</h2>
+      <div class="kf"><table id="keyframe-table"></table></div>
+    </section>
+    <section class="card">
+      <h2>说明</h2>
+      <div class="notes">
+        <p><b>世界点</b> <code>{x,y,z}</code>：x/y 为地面坐标，z 为离地高度（向上为正）。贴地形状全部按世界点投影，
+        火球核心、火星、月牙条带等屏幕朝向图元在投影位置直接绘制。设计分辨率 480×270，整数倍最近邻放大。</p>
+        <p><b>接口</b> <code>frameAt(t,{seed,facing,resolveAnchor})</code> → 绘制项数组（<code>layer</code> +
+        <code>groundPoint</code> + <code>draw(ctx,project)</code>；贴身项带 <code>actor</code> +
+        <code>relativeOrder</code>）。宿主负责清屏、按投影后的 groundPoint.y 排序、角色前后层插入与 Canvas 状态隔离。</p>
+        <p><b>层语义</b> <code>relativeOrder: -1</code> = 在角色绘制之前（角色后层，被角色遮挡）；
+        <code>+1</code> = 在角色绘制之后（角色前层，覆盖角色）。</p>
+        <p class="hint">URL 参数：<code>?sample=heal-aoe&amp;facing=3&amp;seed=6&amp;t=0.66&amp;paused=1&amp;drift=1&amp;ref=0&amp;overlay=1</code>；
+        直接带 <code>t</code> 会暂停在该帧，便于截图/复现。</p>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<div class="errors" id="errors"></div>
+
+<footer>
+  <span>runner: <code>node runtime/serve.mjs 8123</code> → <code>/work/oblique/samples/preview.html</code></span>
+  <span>tests: <code>node work/oblique/samples/test.mjs</code></span>
+  <span>参考版本 <code>pixelfx@5294518c</code>（MIT，见 vendor/pixelfx/PROVENANCE.md）</span>
+  <span class="spacer"></span>
+  <span class="hint">空格 播放/暂停 · ←/→ 单帧 · 1-3 切换样板 · F 切换朝向</span>
+</footer>
+<pre id="state-json"></pre>
+
+<script type="module">
+import { samples, sampleById } from "./index.mjs";
+import { createCanvasHost } from "./lib/host.mjs";
+import { createMockScene, createProjection, DESIGN } from "./lib/scene.mjs";
+import { FACING_8 } from "./lib/math.mjs";
+import { actorEntries, drawAnchorOverlay, drawFloor } from "./lib/actors.mjs";
+
+const BASELINE = "4f497a7477c94f4fc7ede890dcda1f58461c1a0a";
+const FACE_LABELS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
+const FACE_NAMES = ["东", "东南", "南", "西南", "西", "西北", "北", "东北"];
+const REF_SCALE = { "heal-aoe": 2, "fireball-throw": 1, "afterimage-recall": 2 };
+const REF_SOURCE = {
+  "heal-aoe": "pixelfx src/fx/holy/heal-aoe.js",
+  "fireball-throw": "pixelfx src/fx/moves/fireball-throw.js",
+  "afterimage-recall": "code-fx fx/melee/afterimage-recall.js",
+};
+const DRIFT_DELAY = { "heal-aoe": 0.62, "fireball-throw": 0.95, "afterimage-recall": 0.35 };
+const FRAME = 1 / 30;
+
+const errors = [];
+const params = new URLSearchParams(location.search);
+const state = {
+  sampleId: samples.some((s) => s.id === params.get("sample")) ? params.get("sample") : samples[0].id,
+  facingIndex: clampInt(Number(params.get("facing") ?? 0), 0, 7),
+  seed: Number.isFinite(Number(params.get("seed"))) ? Number(params.get("seed")) : 6,
+  t: Number.isFinite(Number(params.get("t"))) ? Number(params.get("t")) : 0,
+  paused: params.has("t") || params.get("paused") === "1" || params.get("play") === "0",
+  drift: params.has("drift") ? params.get("drift") === "1" : null,
+  overlay: params.get("overlay") === "1",
+  showRef: params.get("ref") !== "0",
+  loop: params.get("loop") === "1",
+  playing: false,
+};
+
+const stage = document.querySelector("#stage");
+const stageHost = createCanvasHost({ canvas: stage, scale: 2, width: DESIGN.width, height: DESIGN.height, project: createProjection(), background: drawFloor });
+const refCanvas = document.querySelector("#reference");
+const errBadge = document.querySelector("#err-badge");
+const readyBadge = document.querySelector("#ready-badge");
+const errorsBox = document.querySelector("#errors");
+const hud = document.querySelector("#stage-hud");
+const stateJson = document.querySelector("#state-json");
+const timeInput = document.querySelector("#time");
+const timeLabel = document.querySelector("#time-label");
+const seedInput = document.querySelector("#seed");
+const driftBox = document.querySelector("#drift");
+const overlayBox = document.querySelector("#overlay");
+const refBox = document.querySelector("#show-ref");
+const loopBox = document.querySelector("#loop");
+const playBtn = document.querySelector("#btn-play");
+const sampleButtons = document.querySelector("#sample-buttons");
+const facingButtons = document.querySelector("#facing-buttons");
+const keyframesBox = document.querySelector("#keyframes");
+const keyframeTable = document.querySelector("#keyframe-table");
+
+let sample = sampleById(state.sampleId);
+let reference = null;
+let lastPlan = null;
+let raf = 0;
+let lastFrameAt = 0;
+let drift = false;
+
+function clampInt(v, lo, hi) {
+  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : lo;
+}
+
+// ---- scene -------------------------------------------------------------------------------------
+function buildScene(facing, driftOn) {
+  const delay = DRIFT_DELAY[state.sampleId] ?? 0.5;
+  const casterBase = { x: -40, y: -20 };
+  const perp = { x: -facing.y, y: facing.x };
+  const caster = {
+    x: casterBase.x,
+    y: casterBase.y,
+    facing,
+    moveAt(t) {
+      if (!driftOn) return casterBase;
+      const k = t > delay ? Math.min(1, (t - delay) * 0.85) : 0;
+      return { x: casterBase.x + perp.x * 58 * k, y: casterBase.y + perp.y * 58 * k };
+    },
+  };
+  const targetBase = { x: casterBase.x + facing.x * 118, y: casterBase.y + facing.y * 118 };
+  const target = { x: targetBase.x, y: targetBase.y, facing: { x: -facing.x, y: -facing.y } };
+  return createMockScene({ caster, target, projection: createProjection() });
+}
+
+// ---- rendering ---------------------------------------------------------------------------------
+function render() {
+  const facing = FACING_8[state.facingIndex];
+  const scene = buildScene(facing, drift);
+  const duration = sample.duration;
+  state.t = Math.min(duration, Math.max(0, state.t));
+  const items = sample.frameAt(state.t, { seed: state.seed, facing, resolveAnchor: scene.resolveAnchor });
+  const actors = actorEntries(scene, state.t, { facing });
+  const overlay = state.overlay ? (ctx, project) => drawAnchorOverlay(ctx, project, scene, state.t) : null;
+  lastPlan = stageHost.render({ items, actors, overlay });
+
+  if (reference) reference.render(state.t);
+
+  hud.textContent =
+    `t ${state.t.toFixed(3)}s / ${duration.toFixed(3)}s\n` +
+    `items ${items.length}  ground ${lastPlan.ground}  world ${lastPlan.world}\n` +
+    `attached ${lastPlan.attached}  actors ${lastPlan.actors}\n` +
+    `seed ${state.seed}  facing ${FACE_LABELS[state.facingIndex]} (${FACE_NAMES[state.facingIndex]})${drift ? "\ndrift on" : ""}`;
+  timeInput.value = String(state.t);
+  timeLabel.textContent = `${state.t.toFixed(3)} / ${duration.toFixed(3)} s`;
+  playBtn.textContent = state.playing ? "暂停" : "播放";
+
+  const summary = {
+    ready: true,
+    baseline: BASELINE,
+    branch: "codex/fx-oblique-pixel-samples",
+    sample: sample.id,
+    referenceEffectId: sample.referenceEffectId,
+    t: round3(state.t),
+    duration,
+    facingIndex: state.facingIndex,
+    facing: { x: round3(facing.x), y: round3(facing.y) },
+    seed: state.seed,
+    drift,
+    overlay: state.overlay,
+    showRef: state.showRef,
+    items: items.length,
+    layers: { ground: lastPlan.ground, world: lastPlan.world, attached: lastPlan.attached, actors: lastPlan.actors },
+    refReady: !!(reference && reference.player),
+    refScale: REF_SCALE[sample.id] ?? 1,
+    errors: errors.length,
+    url: location.href,
+  };
+  stateJson.textContent = JSON.stringify(summary, null, 2);
+  if (window.__OBLIQUE__) window.__OBLIQUE__.state = summary;
+}
+
+const round3 = (v) => Math.round(v * 1000) / 1000;
+
+// ---- reference player --------------------------------------------------------------------------
+async function rebuildReference() {
+  if (reference) {
+    reference.dispose();
+    reference = null;
+  }
+  if (!state.showRef) {
+    document.querySelector("#ref-note").textContent = "已关闭（?ref=0）";
+    refCanvas.style.display = "none";
+    return;
+  }
+  refCanvas.style.display = "";
+  document.querySelector("#ref-note").textContent = "加载原版…";
+  try {
+    reference = sample.createReferencePlayer({
+      canvas: refCanvas,
+      seed: state.seed,
+      scale: REF_SCALE[sample.id] ?? 1,
+    });
+    await reference.ready;
+    const meta = reference.meta;
+    document.querySelector("#ref-title").textContent = meta.name;
+    const longer = meta.duration > sample.duration + 0.01 ? `<br><span class="hint">原版完整时长 ${meta.duration.toFixed(2)}s；本页与斜俯样板共用 0–${sample.duration.toFixed(2)}s 时间轴，更长尾部可在 runtime/demo.html 查看。</span>` : "";
+    document.querySelector("#ref-note").innerHTML =
+      `<code>${sample.referenceEffectId}</code><br>${REF_SOURCE[sample.id]} · ${meta.size[0]}×${meta.size[1]} · ` +
+      `${meta.duration.toFixed(2)}s · ${meta.loop ? "loop" : "one-shot"} · 原版横向构图${longer}`;
+    reference.render(state.t);
+  } catch (error) {
+    recordError(`reference player failed: ${error && error.message ? error.message : error}`);
+    document.querySelector("#ref-note").textContent = "原版加载失败（见错误面板）";
+  }
+}
+
+// ---- UI ----------------------------------------------------------------------------------------
+function buildSampleButtons() {
+  sampleButtons.innerHTML = "";
+  for (const s of samples) {
+    const b = document.createElement("button");
+    b.textContent = `${s.name}（${s.id}）`;
+    b.className = s.id === state.sampleId ? "active" : "";
+    b.addEventListener("click", () => selectSample(s.id));
+    sampleButtons.append(b);
+  }
+}
+
+function buildFacingButtons() {
+  facingButtons.querySelectorAll("button.face").forEach((b) => b.remove());
+  FACE_LABELS.forEach((label, i) => {
+    const b = document.createElement("button");
+    b.className = `face ${i === state.facingIndex ? "active" : ""}`;
+    b.title = `${FACE_NAMES[i]} 地面朝向 (${FACING_8[i].x.toFixed(2)}, ${FACING_8[i].y.toFixed(2)})`;
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      state.facingIndex = i;
+      syncUrl();
+      buildFacingButtons();
+      render();
+    });
+    facingButtons.append(b);
+  });
+}
+
+function buildKeyframes() {
+  keyframesBox.innerHTML = "";
+  keyframeTable.innerHTML = "";
+  for (const k of sample.keyframes) {
+    if (k.t >= sample.duration) continue;
+    const chip = document.createElement("button");
+    chip.innerHTML = `<span class="chip-t">${k.t.toFixed(2)}s</span> ${k.label}`;
+    chip.title = `跳转到 ${k.t.toFixed(3)}s`;
+    chip.addEventListener("click", () => {
+      pause();
+      state.t = k.t;
+      syncUrl();
+      render();
+    });
+    keyframesBox.append(chip);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="t">${k.t.toFixed(2)}s</td><td class="d">${k.label}</td>`;
+    keyframeTable.append(tr);
+  }
+}
+
+function syncUrl() {
+  const p = new URLSearchParams();
+  if (sample.id !== samples[0].id) p.set("sample", sample.id);
+  if (state.facingIndex) p.set("facing", String(state.facingIndex));
+  if (state.seed !== 6) p.set("seed", String(state.seed));
+  p.set("t", state.t.toFixed(3));
+  p.set("paused", "1");
+  if (drift) p.set("drift", "1");
+  if (state.overlay) p.set("overlay", "1");
+  if (!state.showRef) p.set("ref", "0");
+  if (state.loop) p.set("loop", "1");
+  history.replaceState(null, "", `${location.pathname}?${p.toString()}`);
+}
+
+async function selectSample(id) {
+  pause();
+  sample = sampleById(id);
+  state.sampleId = id;
+  if (state.drift === null) drift = id === "fireball-throw";
+  else drift = state.drift;
+  driftBox.checked = drift;
+  state.t = Math.min(state.t, sample.duration);
+  document.querySelector("#sample-title").textContent = `${sample.name} · ${sample.referenceEffectId}`;
+  timeInput.max = String(sample.duration);
+  timeInput.step = String(FRAME);
+  buildSampleButtons();
+  buildFacingButtons();
+  buildKeyframes();
+  await rebuildReference();
+  syncUrl();
+  render();
+}
+
+// ---- playback ----------------------------------------------------------------------------------
+function pause() {
+  state.playing = false;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  playBtn.textContent = "播放";
+}
+
+function play() {
+  if (state.playing) return;
+  if (state.t >= sample.duration) state.t = 0;
+  state.playing = true;
+  lastFrameAt = 0;
+  playBtn.textContent = "暂停";
+  raf = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  if (!state.playing) return;
+  if (!lastFrameAt) lastFrameAt = now;
+  const dt = Math.min(0.05, (now - lastFrameAt) / 1000);
+  lastFrameAt = now;
+  state.t += dt;
+  if (state.t >= sample.duration) {
+    if (state.loop) {
+      state.t = 0;
+    } else {
+      state.t = sample.duration;
+      pause();
+    }
+  }
+  render();
+  if (state.playing) raf = requestAnimationFrame(tick);
+}
+
+// ---- errors ------------------------------------------------------------------------------------
+function recordError(message) {
+  errors.push(String(message));
+  errBadge.textContent = `JS errors: ${errors.length}`;
+  errBadge.className = "badge bad";
+  errorsBox.style.display = "block";
+  errorsBox.textContent = errors.join("\n");
+}
+window.addEventListener("error", (event) => recordError(event.message || event.error));
+window.addEventListener("unhandledrejection", (event) => recordError(event.reason && event.reason.message ? event.reason.message : event.reason));
+
+// ---- controls ----------------------------------------------------------------------------------
+function bindControls() {
+  seedInput.value = String(state.seed);
+  driftBox.checked = drift;
+  overlayBox.checked = state.overlay;
+  refBox.checked = state.showRef;
+  loopBox.checked = state.loop;
+
+  document.querySelector("#btn-reset").addEventListener("click", () => {
+    pause();
+    state.t = 0;
+    syncUrl();
+    render();
+  });
+  document.querySelector("#btn-prev").addEventListener("click", () => {
+    pause();
+    state.t = Math.max(0, Math.round(state.t / FRAME) * FRAME - FRAME);
+    syncUrl();
+    render();
+  });
+  document.querySelector("#btn-next").addEventListener("click", () => {
+    pause();
+    state.t = Math.min(sample.duration, Math.round(state.t / FRAME) * FRAME + FRAME);
+    syncUrl();
+    render();
+  });
+  playBtn.addEventListener("click", () => (state.playing ? pause() : play()));
+  timeInput.addEventListener("input", () => {
+    pause();
+    state.t = Number(timeInput.value);
+    syncUrl();
+    render();
+  });
+  seedInput.addEventListener("change", async () => {
+    state.seed = clampInt(Number(seedInput.value), 0, 9999);
+    seedInput.value = String(state.seed);
+    await rebuildReference();
+    syncUrl();
+    render();
+  });
+  driftBox.addEventListener("change", () => {
+    drift = driftBox.checked;
+    state.drift = drift;
+    syncUrl();
+    render();
+  });
+  overlayBox.addEventListener("change", () => {
+    state.overlay = overlayBox.checked;
+    syncUrl();
+    render();
+  });
+  loopBox.addEventListener("change", () => {
+    state.loop = loopBox.checked;
+    syncUrl();
+    render();
+  });
+  refBox.addEventListener("change", async () => {
+    state.showRef = refBox.checked;
+    await rebuildReference();
+    syncUrl();
+    render();
+  });
+  window.addEventListener("keydown", (event) => {
+    if (event.target && /input|button|textarea/i.test(event.target.tagName)) return;
+    if (event.code === "Space") {
+      event.preventDefault();
+      state.playing ? pause() : play();
+    } else if (event.code === "ArrowLeft") {
+      pause();
+      state.t = Math.max(0, Math.round(state.t / FRAME) * FRAME - FRAME);
+      syncUrl();
+      render();
+    } else if (event.code === "ArrowRight") {
+      pause();
+      state.t = Math.min(sample.duration, Math.round(state.t / FRAME) * FRAME + FRAME);
+      syncUrl();
+      render();
+    } else if (event.code === "KeyF") {
+      state.facingIndex = (state.facingIndex + 1) % 8;
+      buildFacingButtons();
+      syncUrl();
+      render();
+    } else if (event.key >= "1" && event.key <= "3") {
+      selectSample(samples[Number(event.key) - 1].id);
+    }
+  });
+}
+
+// ---- boot --------------------------------------------------------------------------------------
+async function boot() {
+  state.t = Math.max(0, Math.min(state.t, sampleById(state.sampleId).duration));
+  drift = state.drift === null ? state.sampleId === "fireball-throw" : state.drift;
+  await selectSample(state.sampleId);
+  bindControls();
+  if (!state.paused) play();
+  readyBadge.textContent = "ready";
+  readyBadge.className = "badge good";
+  document.body.dataset.ready = "1";
+  window.__OBLIQUE__ = {
+    ready: true,
+    errors,
+    sample: sample.id,
+    get state() {
+      return JSON.parse(stateJson.textContent || "{}");
+    },
+    render,
+    selectSample,
+    setTime(t) {
+      pause();
+      state.t = Number(t);
+      syncUrl();
+      render();
+    },
+  };
+}
+
+boot().catch((error) => {
+  recordError(`boot failed: ${error && error.stack ? error.stack : error}`);
+  readyBadge.textContent = "failed";
+  readyBadge.className = "badge bad";
+  document.body.dataset.ready = "0";
+  window.__OBLIQUE__ = { ready: false, errors, bootError: String(error) };
+});
+
+window.__OBLIQUE_ERRORS__ = errors;
+</script>
+</body>
+</html>
