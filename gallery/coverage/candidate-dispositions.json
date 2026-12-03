@@ -1,0 +1,6733 @@
+{
+ "summary": {
+  "total": 131,
+  "newOffline": 122,
+  "blocked": 9,
+  "byProject": {
+   "lottie": {
+    "total": 8,
+    "newOffline": 8,
+    "blocked": 0,
+    "dispositioned": 8
+   },
+   "three": {
+    "total": 46,
+    "newOffline": 37,
+    "blocked": 9,
+    "dispositioned": 46
+   },
+   "ogl": {
+    "total": 8,
+    "newOffline": 8,
+    "blocked": 0,
+    "dispositioned": 8
+   },
+   "shader-particle-engine": {
+    "total": 13,
+    "newOffline": 13,
+    "blocked": 0,
+    "dispositioned": 13
+   },
+   "proton": {
+    "total": 36,
+    "newOffline": 36,
+    "blocked": 0,
+    "dispositioned": 36
+   },
+   "particle-editor": {
+    "total": 20,
+    "newOffline": 20,
+    "blocked": 0,
+    "dispositioned": 20
+   }
+  },
+  "source": "gallery/coverage/candidates-131.json"
+ },
+ "records": [
+  {
+   "uid": "lottie:adrock",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/adrock/data.json",
+   "media": {
+    "file": "gallery/media/lottie/adrock.png",
+    "width": 160,
+    "height": 212,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 42698,
+    "frameHashes": [
+     "cc647bb05a722e31",
+     "fd7d845ac74934c5",
+     "faa903ab914d2470",
+     "bc9cd9a505a723e4",
+     "bc9cd9a505a723e4",
+     "7318850a46c6ee54",
+     "46ddc09052ef64e6",
+     "46ddc09052ef64e6",
+     "46ddc09052ef64e6",
+     "5947155a52bf3812",
+     "a3851f2186a76aaf",
+     "715b0579dafd89c9",
+     "60151d7d992ea62b",
+     "07b7f1871eb7675b",
+     "da802f91c99e622a",
+     "977f9b4a042d4fa6",
+     "1feb0f7ee2868853",
+     "9de5ba98c478cb5a",
+     "dac6eb81ad4f5db4",
+     "dac6eb81ad4f5db4"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:banner",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/banner/data.js",
+   "media": {
+    "file": "gallery/media/lottie/banner.png",
+    "width": 160,
+    "height": 41,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 26491,
+    "frameHashes": [
+     "c3d7003d71c3977b",
+     "0aba6e504cd8ca5b",
+     "fc453d247043fc8f",
+     "7aa0f118cba1fb52",
+     "d4b3413b58dbae96",
+     "a0ec997c13473629",
+     "1db7b446331f76fd",
+     "d61ac3e525579c61",
+     "f1b65eafea6492be",
+     "b5164ede5ade8bdf",
+     "d1dc7582501d32db",
+     "e85ae91dce6363ca",
+     "bdcaf9f6d89997e1",
+     "6a40ed10489005cf",
+     "8b18ffe022695f47",
+     "78c88489532558c8",
+     "4ccd5e0f71c1467c",
+     "d0656575bc401fa2",
+     "d0656575bc401fa2",
+     "d0656575bc401fa2"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:bodymovin",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/bodymovin/data.json",
+   "media": {
+    "file": "gallery/media/lottie/bodymovin.png",
+    "width": 160,
+    "height": 24,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 29615,
+    "frameHashes": [
+     "98c528243b070d93",
+     "1efc19525a304681",
+     "49a3fdfbc5eaf876",
+     "be61139f9255238e",
+     "1dcc04323a683e1c",
+     "2f8ffaf1c6bc1c74",
+     "bd831b6c7919c651",
+     "f853c84dc3360282",
+     "889f96e0459d22f5",
+     "34ff7f303f6dab99",
+     "2fd6c27f56deb139",
+     "85de8f595e6051a8",
+     "2fed50a2d42bb203",
+     "1e5868ebee450eac",
+     "8e94d900be83bae4",
+     "1f4751d332aca6b4",
+     "6d0e0b7c820c2926",
+     "ae8f2f6ef08c6a1d",
+     "942b8ef869b0f76c",
+     "942b8ef869b0f76c"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:catrim",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/catrim/data.js",
+   "media": {
+    "file": "gallery/media/lottie/catrim.png",
+    "width": 160,
+    "height": 107,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 24435,
+    "frameHashes": [
+     "b270c212378168f7",
+     "b270c212378168f7",
+     "b270c212378168f7",
+     "53c800e0e3a91fb5",
+     "86cf5d542d2586df",
+     "6796347dcf148636",
+     "c9babc9f5e2c9ef1",
+     "e34e1b09681c9087",
+     "2a32b394a6c5bdc0",
+     "f4bf86dbcdc47a3b",
+     "ff37efd3aa5038bf",
+     "46ddc01b5611a6da",
+     "5c4ea1efd495e208",
+     "66c4e39b970231bd",
+     "200d859d3d91ff1c",
+     "0b0b0657a4442952",
+     "24d43a80b0f7fac5",
+     "141a27f96338ec8d",
+     "82a9d1c1116b1aca",
+     "46a6883d3b458a70"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:gatin",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/gatin/data.json",
+   "media": {
+    "file": "gallery/media/lottie/gatin.png",
+    "width": 160,
+    "height": 160,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 19305,
+    "frameHashes": [
+     "80501017d093a600",
+     "5509a491eb054a43",
+     "ae112a7fad0f3707",
+     "0eabd42c5fbc8617",
+     "68cf666d78ac7f3c",
+     "4ed813d11f721a25",
+     "10464acd06cebfad",
+     "3315f7203fff5b09",
+     "2dd0387b8420bb2a",
+     "9f422b441f082eb3",
+     "ace33b71bd256ab4",
+     "239eb5906939a020",
+     "4ea39abbdb7f7e57",
+     "1e455cd98683279d",
+     "2d995fcbc0187c05",
+     "4ffc14ce75ca3635",
+     "e7f29317c59733e3",
+     "bebb688ad12638bd",
+     "63b51c1c52d5d2f5",
+     "80501017d093a600"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:grunt",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/grunt/data.js",
+   "media": {
+    "file": "gallery/media/lottie/grunt.png",
+    "width": 160,
+    "height": 90,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 62054,
+    "frameHashes": [
+     "6f93c96c77fb5741",
+     "558c1c1f4dd70781",
+     "7519df52fdf4d28c",
+     "9cea1af6d1becc44",
+     "d410183ed4e435b5",
+     "379bb0f7e2bdbb51",
+     "c6549abe4e314329",
+     "28affdc9032eb13f",
+     "b78ef8679db9a027",
+     "cbabb16979e02a7d",
+     "9ec3fd13b2402bb0",
+     "48b9b6eb121d5c50",
+     "1f5676a85ee18584",
+     "c968da37e88db1dd",
+     "34c555c4af5709f3",
+     "34c555c4af5709f3",
+     "e40c03b66e7d40fd",
+     "eb0ae0e5f31e1c19",
+     "7e06d5a5b5845a7a",
+     "8dc321a460ecd603"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:happy2016",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/happy2016/data.json",
+   "media": {
+    "file": "gallery/media/lottie/happy2016.png",
+    "width": 160,
+    "height": 90,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 19472,
+    "frameHashes": [
+     "9309a2373388d3d8",
+     "9309a2373388d3d8",
+     "9309a2373388d3d8",
+     "9309a2373388d3d8",
+     "930344891169535d",
+     "480e128c68b1375e",
+     "e04202473edd57d3",
+     "93ac5c61e9e6aa93",
+     "93656e42b98193e1",
+     "2c38dd880597a2c1",
+     "9466fc662980c2b0",
+     "88104a1021c7fbc6",
+     "3b95a886c33f6b16",
+     "6759770f53a9dfe9",
+     "6759770f53a9dfe9",
+     "6759770f53a9dfe9",
+     "6759770f53a9dfe9",
+     "6759770f53a9dfe9",
+     "6759770f53a9dfe9",
+     "6759770f53a9dfe9"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "lottie:navidad",
+   "projectId": "lottie",
+   "outcome": "new-offline",
+   "sourcePath": "demo/navidad/data.json",
+   "media": {
+    "file": "gallery/media/lottie/navidad.png",
+    "width": 160,
+    "height": 90,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 50099,
+    "frameHashes": [
+     "b81b044a064b3a67",
+     "f3fefd4b8c61f1c9",
+     "35e0f3a3afae30e7",
+     "10a7bad7fb9da9b2",
+     "5e2b477d2a8134d5",
+     "4fb80ae1942939d6",
+     "a8d25829b4192e9c",
+     "1680edc7b07fc4ab",
+     "772b3f6c75580f23",
+     "3069e9f2678af339",
+     "443b318ad426d652",
+     "5bb8c8311af538e3",
+     "5673f59a8c0db262",
+     "c7a207372a4b5596",
+     "d45472365faef769",
+     "27bcb3c8620e11c7",
+     "0a30b45fca6202b2",
+     "1d8ed4a015d897d4",
+     "092a84bf2a5b7640",
+     "7f8bbccc96b7c705"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb"
+   }
+  },
+  {
+   "uid": "ogl:fresnel",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/fresnel.html",
+   "media": {
+    "file": "gallery/media/ogl/fresnel.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 35922,
+    "frameHashes": [
+     "feffd19431decbc6",
+     "237e993226792ab2",
+     "b4942a67986897a2",
+     "4ae4ccddbf2d6c49",
+     "fecab04bbfdd1aa5",
+     "5f6409bed776bfe4",
+     "405b708ea6eb8247",
+     "72ce15b5ffde9666",
+     "bb0a37c071c1cb23",
+     "913583739a70ec7b",
+     "f986022745e6b740",
+     "f12a1baea9d9b698",
+     "b792670efc6fef01",
+     "eedb450243b516c8",
+     "836548b56fd40aea",
+     "422f0efcfab1e4b8",
+     "ef80387c0a90abb0",
+     "f5bdee45fd9804b0",
+     "0be5afd3a5368075",
+     "e9d289623ceb9871",
+     "36af67ee4894f526",
+     "e5352892ffb344a8",
+     "9101001157e34be1",
+     "5f1fcd59da906472"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:gpgpu-particles",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/gpgpu-particles.html",
+   "media": {
+    "file": "gallery/media/ogl/gpgpu-particles.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 144570,
+    "frameHashes": [
+     "b386145d13efc8f7",
+     "86895b42f9126fae",
+     "3850d44a7f763790",
+     "fa00f33e8ba080a5",
+     "5f252136ed061fe9",
+     "246ce6d455d1dca2",
+     "164503c9699ca48c",
+     "aa98b3ababd6b66b",
+     "c08053328e0be4c2",
+     "10894c01d80451f7",
+     "db680f3d36cfd8fc",
+     "7bc08a351b4babd1",
+     "99bc70394596b6ca",
+     "059e4cd8a3c56c89",
+     "3bb7fe3c73e71b60",
+     "5f0f328a239cc98c",
+     "73fc376cf8f49b70",
+     "16f819355833d559",
+     "cfcd7c1e7b4e05ff",
+     "c8c61839ba99cfbc",
+     "a480d04f7466fc9a",
+     "1ac88d855989d9a3",
+     "ef1f2d010d01e76f",
+     "6c568dbf9a2ba0c6"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:mouse-flowmap",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/mouse-flowmap.html",
+   "media": {
+    "file": "gallery/media/ogl/mouse-flowmap.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 105617,
+    "frameHashes": [
+     "1a4d0cd8677589ea",
+     "3d28493b51609e64",
+     "1c3e4a9dbd20cb28",
+     "33ee96953d829e64",
+     "541eb59f68059637",
+     "1a0797ea1a86c328",
+     "2d7446fa2463ef16",
+     "7d189e08d2af5a92",
+     "0372c3c452893a22",
+     "2c7c6c6dada7f3df",
+     "46e9734e32620bb3",
+     "8e8f30059b4641e1",
+     "c8dc689653d05ba2",
+     "c64192fcde111cce",
+     "3dcf69b8ad1c2adc",
+     "e53c6437b4033eff",
+     "b8a164d3e7f34e3e",
+     "5a2343b7c4b8eee2",
+     "4cba4b3dcdb2ffdb",
+     "c8ade64708cf6918",
+     "5947a18c7d6a9dfb",
+     "3be911656bd87a55",
+     "6f7fbd1e16b60398",
+     "2441b96668cc1b37"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:particles",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/particles.html",
+   "media": {
+    "file": "gallery/media/ogl/particles.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 70051,
+    "frameHashes": [
+     "e23258629c0af485",
+     "af77e47d911d174b",
+     "1b1fc0ac0d7aaccc",
+     "20de9026435444a6",
+     "67c673917fbb578b",
+     "9c50c197458c58e9",
+     "bca7ad6ece2e4cb8",
+     "baffb29089c2f237",
+     "f94d3d759b70293b",
+     "342e274cafebbb5a",
+     "85b92547da337bbc",
+     "7247bec96bd97759",
+     "36b7bd52a4d774ed",
+     "7a38dfb7342d380a",
+     "c31bae86e61a44fa",
+     "2379e575c535a8c5",
+     "00a255619b8a0474",
+     "8929db7b20080012",
+     "9b4dcb462de57d61",
+     "7476b9e41cecb296",
+     "4cda45825d457c3d",
+     "d9b4c657c1b835fa",
+     "9c034f63c583447a",
+     "83ca4bf45b69551a"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:post-bloom",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/post-bloom.html",
+   "media": {
+    "file": "gallery/media/ogl/post-bloom.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 35429,
+    "frameHashes": [
+     "9e75f590d919327e",
+     "3ad14c959822719f",
+     "9c46efc6842b209a",
+     "c80b2794d607a69f",
+     "b9a04caa3ca9f63d",
+     "ec647d8fa3c01dc0",
+     "da32366a1d99f4de",
+     "64fa1f680c0ba566",
+     "45191fdaebfb84dd",
+     "0abe1629cea303d1",
+     "5d4296be2ea24a39",
+     "a39d204db5fbbc24",
+     "18aec9d1f5f464a8",
+     "2606c9b97cc80ed8",
+     "96a7247fc77529a3",
+     "d2d9ec7f483010a1",
+     "3d660bae87e2e120",
+     "6515527662fd9423",
+     "234fc12d83991845",
+     "6d1cbbf17e3978d5",
+     "26407f39c3774302",
+     "7f4e0acf637c679e",
+     "0c2ea30dec8e9a79",
+     "e8b8ab89524a6011"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:post-fluid-distortion",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/post-fluid-distortion.html",
+   "media": {
+    "file": "gallery/media/ogl/post-fluid-distortion.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 36980,
+    "frameHashes": [
+     "b0147314d30ae09a",
+     "783d06e05786387d",
+     "d2ed8ee388ba274e",
+     "720efb2a331b286f",
+     "8198ae6df96bdcd9",
+     "8ed74114a95e0a7a",
+     "3d6f3efbb1873b67",
+     "276250f87ae7c6cc",
+     "2e32f960075c4618",
+     "c4ee71052a99340b",
+     "4e0bb90fa3497c18",
+     "12b96f262ca2b2fb",
+     "6a6d0234c67d6c98",
+     "15e006fbf8813246",
+     "f4d208059f3a3bc9",
+     "f6ecf1f6c4557f0b",
+     "156e74209b7cfe86",
+     "3c6cfe1cd7108f53",
+     "79018c29bd3a447a",
+     "02e44a17b990a66d",
+     "a88d430f6799e99d",
+     "3fd6a9ac53cb567a",
+     "99a72d3b74d6eb00",
+     "44f8591cd47f5373"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:post-fxaa",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/post-fxaa.html",
+   "media": {
+    "file": "gallery/media/ogl/post-fxaa.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 11482,
+    "frameHashes": [
+     "a45725bf3a549977",
+     "d16f87f2cfbcac6f",
+     "9ec97b2bf2099632",
+     "f43c23d02e16a91d",
+     "3293751a505cb6cb",
+     "597e705ba387f1e3",
+     "3fc431c7197da988",
+     "084eba982a7ff000",
+     "157a472b21a110c1",
+     "a5acc61ae08d02a4",
+     "5a2d5b8186415a37",
+     "9f68c3cf1e041e3e",
+     "5178dce7ccf1a9f2",
+     "27fea787d3f306f8",
+     "754056f7eb899519",
+     "beb2fda9a8bf0b88",
+     "106cfd5425f9865d",
+     "834af4b3de6b8416",
+     "474a19f8a245020c",
+     "72e6dd36f72f70db",
+     "ef032e924c15bf83",
+     "08f561876cce9b6a",
+     "dc814d536446ae81",
+     "b77c02b45b1d5ef9"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "ogl:wireframe-shader",
+   "projectId": "ogl",
+   "outcome": "new-offline",
+   "sourcePath": "examples/wireframe-shader.html",
+   "media": {
+    "file": "gallery/media/ogl/wireframe-shader.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 49164,
+    "frameHashes": [
+     "9d78162d2cb8a5fd",
+     "de68f161962c34a2",
+     "c0ed114b42b16733",
+     "b618183d4dbfbec3",
+     "fa910ee3629b2fcb",
+     "79626c9c3c4a27dc",
+     "a303bb49c619735f",
+     "d936e5ecd0018d78",
+     "29e66407c219037e",
+     "53938e0ed1b29705",
+     "5adef1b5ecfdbe9f",
+     "06168ad29badd577",
+     "3f777921208c07f5",
+     "c794141ee78c74fa",
+     "0db6f49c24c1bbde",
+     "dc4047be48dd1559",
+     "c3a061a36221e95e",
+     "d2b9bd7606c4e765",
+     "91b4be5d782ac97e",
+     "289e303add5a3969",
+     "87009c810311fc4b",
+     "b53d10ac8bf907c9",
+     "d6168e760269c6f3",
+     "4af6f5d7d17a6203"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b"
+   }
+  },
+  {
+   "uid": "particle-editor:bubbleSpray",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/bubbleSpray.json",
+   "media": {
+    "file": "gallery/media/particle-editor/bubbleSpray.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false,
+    "bytes": 4976,
+    "frameHashes": [
+     "3a17b5620a97e8a1",
+     "d9ff29b69df64268",
+     "67a924e12fbee8ad",
+     "f6e8dc34ed78156e",
+     "58f4dffe19c577bb",
+     "45439d7d10b39b48",
+     "f75fea4d93ead0e1",
+     "676e25664bf20411",
+     "c0e511f2354b23af",
+     "3db2bd6263e2cd12",
+     "75e82be9e8218207"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:bubbleStream",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/bubbleStream.json",
+   "media": {
+    "file": "gallery/media/particle-editor/bubbleStream.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 8463,
+    "frameHashes": [
+     "5ad4a0e2fb6b0b86",
+     "ae424d89115e972c",
+     "41e111e1c9b031ef",
+     "358cebee69b9ac11",
+     "89870f8e63687738",
+     "983c611999fd98d3",
+     "91e37baa1a60f392",
+     "0ab64429d165992c",
+     "05c0ffd026e18207",
+     "afa2cf873819286a",
+     "e8f977244d6d19d6",
+     "958769c1a2392f39",
+     "5037de72dbc1805a",
+     "7a600f2c20b14fd4",
+     "a498d84a01574123",
+     "8b542d405159bae1",
+     "59064658270e9279",
+     "8cdcb556c5c412fd",
+     "15e5c4a54686975b",
+     "ea915b5fa83078b3",
+     "5ad6fcdcd1e008dd",
+     "02461db6c8fb4cc5",
+     "71cb7ede9870afa4",
+     "958565e2d522fbfe"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:bubbles",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/bubbles.json",
+   "media": {
+    "file": "gallery/media/particle-editor/bubbles.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 203840,
+    "frameHashes": [
+     "720f795689176dea",
+     "88a1fa01c5109a84",
+     "dfd234e471277d58",
+     "2a0125a89776a46b",
+     "badaaf39d85652fa",
+     "6a9814eb7f9b05dc",
+     "4336cfe2c7aa7c3e",
+     "5509a9d04f6dc620",
+     "f55eb25d62b28c79",
+     "053054108b6a5515",
+     "bbb983c648b66cdb",
+     "d9ddc796c9a6c15a",
+     "79e6c153cd447854",
+     "d1119cd47105b8dc",
+     "e288a094bb57248a",
+     "49d973d9608c9a29",
+     "fe9549bded7c00b9",
+     "513dc7972c0b6193",
+     "252d611de0facb88",
+     "c86c32c1fd3f102a",
+     "46fbb945c88f64c0",
+     "1adfdd54da9c2d32",
+     "23cc771b87a32688",
+     "ed595b0d01c4c18e"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:bubblesVertical",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/bubblesVertical.json",
+   "media": {
+    "file": "gallery/media/particle-editor/bubblesVertical.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 134405,
+    "frameHashes": [
+     "7d20971a1f66e89c",
+     "b1fe05e3ed584636",
+     "63d78ad1d822cf57",
+     "8061edb26cbe5907",
+     "8252513e85445582",
+     "04cfe459f8062219",
+     "28bd75001a328fd3",
+     "c28053d940fb3d66",
+     "b23cd0359eec8ad4",
+     "60adb790ec883ada",
+     "33ccd090192505ff",
+     "f9ca20d0f97c5927",
+     "9a68645f1b643749",
+     "03c0dc4f5246fc01",
+     "d36272e18108eb64",
+     "ce7f34d825c450cf",
+     "d256e67f401dbc70",
+     "997d1060ea4e18d3",
+     "d920e72b749c98ae",
+     "1d53a6398697aa24",
+     "6e91fc8221c9ae43",
+     "fa39eaec59b2eed5",
+     "f08de0b7d1cbbc1b",
+     "5536f638cb1ab524"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:cartoonSmoke",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/cartoonSmoke.json",
+   "media": {
+    "file": "gallery/media/particle-editor/cartoonSmoke.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false,
+    "bytes": 122103,
+    "frameHashes": [
+     "89bd579627d4e68a",
+     "13d1bad086600ff9",
+     "60df774e08d505df",
+     "b0bf8e480ea8a98d",
+     "53d3e4d13ab80728",
+     "ff98fa32a3b740ab",
+     "07018597445fe113",
+     "ab118a0287a69a27",
+     "c51668a313d19393",
+     "8da475dfcd980e53",
+     "1300ba1b0bc0d6dc"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:cartoonSmokeBlast",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/cartoonSmokeBlast.json",
+   "media": {
+    "file": "gallery/media/particle-editor/cartoonSmokeBlast.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false,
+    "bytes": 24213,
+    "frameHashes": [
+     "924b6f190672e0ee",
+     "59dffaca68de8cbf",
+     "eb481c5ba1f3d351",
+     "6e008ea34f995c4e",
+     "5fff80066c7a6bd4",
+     "e8f27103da42ec00",
+     "9001d7f8b6efac45",
+     "4f5416ae197be12c",
+     "a68030f5bd4eb8f6",
+     "323f677a3c113c79",
+     "f0e626d5c5bac3f5"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:explosion",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/explosion.json",
+   "media": {
+    "file": "gallery/media/particle-editor/explosion.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false,
+    "bytes": 15284,
+    "frameHashes": [
+     "841d5faa415bfb7a",
+     "38e91a1c6f8d3ec7",
+     "d162b83d48baacf2",
+     "4c1b94b0037b0862",
+     "81985f69fc18de97",
+     "8524acd5ffa464b4",
+     "3cc9e817e10cb6ca",
+     "b4295b827d1e8952",
+     "bd6d371e0cbe1ae3",
+     "2bc55d119962a6be",
+     "4d4387276c349e17"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:explosion2",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/explosion2.json",
+   "media": {
+    "file": "gallery/media/particle-editor/explosion2.png",
+    "width": 200,
+    "height": 125,
+    "frames": 10,
+    "fps": 15,
+    "duration": 0.6666666666666666,
+    "loop": false,
+    "bytes": 14877,
+    "frameHashes": [
+     "5ea51e4d03b739b1",
+     "53efcad060191c73",
+     "7c8e374ffa2cfeff",
+     "960d7a00b0f4e45f",
+     "1b4e85bb86ef4069",
+     "023a3bc6f363e0f2",
+     "b1ba46d0136fb104",
+     "8f21ae4977746d32",
+     "ee01e39a98366556",
+     "d1a6bb49ded7b9e8"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:explosion3",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/explosion3.json",
+   "media": {
+    "file": "gallery/media/particle-editor/explosion3.png",
+    "width": 200,
+    "height": 125,
+    "frames": 15,
+    "fps": 15,
+    "duration": 1,
+    "loop": false,
+    "bytes": 145921,
+    "frameHashes": [
+     "35a85432681e7edd",
+     "899edd87900c2d0b",
+     "76a0f97c7f2a18b4",
+     "896941223f6ef23f",
+     "2a8a377511b9f4f8",
+     "88c7a44e4bc11c9a",
+     "4340d45c1a026a93",
+     "deee1509cb4d3940",
+     "78889be66ce989c9",
+     "8cc9650375550fcc",
+     "8429ff38aae37335",
+     "c7529f4843ee794b",
+     "16ccac52f5f0095d",
+     "036cc679449b552e",
+     "9be010d6a3adb819"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:flame",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/flame.json",
+   "media": {
+    "file": "gallery/media/particle-editor/flame.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 66946,
+    "frameHashes": [
+     "5660f589b8e61dc1",
+     "dc125a588e4467a4",
+     "b724d84ec878e602",
+     "6c152af7c68f89b9",
+     "f29ba2446a9e01bc",
+     "388501800a03c714",
+     "789871d8b1656f5c",
+     "10cdb0f8088851fc",
+     "865654453bf83e78",
+     "c725372bfc965a5e",
+     "bbbc3247f920b64e",
+     "399f7663d1301172",
+     "20362bd056ad99a7",
+     "ced11d9f14abe66e",
+     "36bcbdfed897d34b",
+     "fe9ba757c3e221f9",
+     "498a0860c70fc6ea",
+     "51cadc70ab9f4e7c",
+     "79cb23ed5c5d7a48",
+     "c273cd49f1ac11b5",
+     "384367d35331ebc2",
+     "a15e7d94d8b2ec57",
+     "5c208a7033827137",
+     "f9cb2d4a5191adf6"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:fountain",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/fountain.json",
+   "media": {
+    "file": "gallery/media/particle-editor/fountain.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 24285,
+    "frameHashes": [
+     "a73d30bbd6fdbf55",
+     "eb2cb9d9e4f607ed",
+     "2a7a4a5e89960e88",
+     "09f8a96a4db2e222",
+     "5f16904d80c03dcb",
+     "eac24e193333afac",
+     "c82f562712de82c4",
+     "965da42fa8cce9f0",
+     "ba73f9b4c64b065c",
+     "97b6d7ebab31a844",
+     "715b904f8a3bfaa8",
+     "53e1ae7d3b682346",
+     "a649ce1f4fd70488",
+     "f25f6fac4933611d",
+     "9deed5c043cc4921",
+     "5465e8bcbe434ec8",
+     "fad63eed39c60326",
+     "73e423c44ca99b16",
+     "ff456c4d482259a7",
+     "0c7e34d73630d6a6",
+     "677aeebc12f36caf",
+     "ee107924a67e4e05",
+     "ef7e6636182ba4e2",
+     "4d752879fb771004"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:gas",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/gas.json",
+   "media": {
+    "file": "gallery/media/particle-editor/gas.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 564152,
+    "frameHashes": [
+     "690f6fbcaa9c60dd",
+     "8cc31d2f262e7bda",
+     "293a961ece739e00",
+     "04335847135ec68d",
+     "e7abbca7dded2f55",
+     "9dc4472735b302a2",
+     "b1a12f2b5e99c54c",
+     "1eb8c0958e2fd529",
+     "8dcc6964d269d5b5",
+     "fdceae8d473b80e0",
+     "e071ff5bb17752c9",
+     "00fe1bcac369831d",
+     "729fdbebbf493b94",
+     "236ade5ace03904c",
+     "4f5d3565b59d2baf",
+     "308a3348f9ddbe7e",
+     "3dfad947589e4c39",
+     "f82796621bfd56f8",
+     "9be1a1182b80cc91",
+     "333f2308c9898bec",
+     "2a4128b7b6a6c933",
+     "00c11102c057a04b",
+     "14c427fff6e7b807",
+     "ae9a4958c8e76008"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:megamanDeath",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/megamanDeath.json",
+   "media": {
+    "file": "gallery/media/particle-editor/megamanDeath.png",
+    "width": 200,
+    "height": 125,
+    "frames": 14,
+    "fps": 15,
+    "duration": 0.9333333333333333,
+    "loop": false,
+    "bytes": 14239,
+    "frameHashes": [
+     "5b529bd48a28955a",
+     "11660e3706f7dd80",
+     "110d55f3d0324b9e",
+     "7c41c00c7c21fbc7",
+     "728f773e214a5438",
+     "1cd35c910616ad80",
+     "57dc8ffdff5e3089",
+     "5284bc34e8f62fc5",
+     "7d8050d5a87c11cf",
+     "a8e9052c24e4b599",
+     "39df099298783532",
+     "1932246d42869a6d",
+     "78949c08c7f677b1",
+     "d09de5358506e73a"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:pixelTrail",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/pixelTrail.json",
+   "media": {
+    "file": "gallery/media/particle-editor/pixelTrail.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 64988,
+    "frameHashes": [
+     "6a83d15f64dd0bde",
+     "42271df7e134b136",
+     "3502e4ebf7d766ac",
+     "01264c9d88cb5eb7",
+     "de1ffd9f3393d27f",
+     "48addfe755dc409a",
+     "36f8497453d2e4bc",
+     "651ff53fcaa86ff4",
+     "737e4a1031a724dc",
+     "e544329bd5a3fc04",
+     "f5f41ac8ffe15d16",
+     "aabbc86163b8e858",
+     "e557e10e5216bcc7",
+     "0770f90af8889b14",
+     "65a25aaaa21446b6",
+     "a37916675a23267d",
+     "f9ff0abc792204ec",
+     "b849023f6da7acdc",
+     "cb6b82013944ba25",
+     "fec5e09f41c35045",
+     "ec089ca4934ece56",
+     "c8f894ed3d55b762",
+     "50819e02d05fe9c8",
+     "2cc01884f05f644c"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:pixieDust",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/pixieDust.json",
+   "media": {
+    "file": "gallery/media/particle-editor/pixieDust.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 31813,
+    "frameHashes": [
+     "fc063783fc5c352f",
+     "226f8f8d3ed801c8",
+     "312f9c7ce20642d9",
+     "5762700143d72cd6",
+     "d7f77746603a83a7",
+     "ef92e3a14613d683",
+     "51661971fa6b94e4",
+     "642966883ca9c091",
+     "f586e12f61089e68",
+     "1655c94cf5af4578",
+     "39f2fffd9508f79f",
+     "1821b4b70028861e",
+     "3ec4299ae2274873",
+     "82082bd7df2ba858",
+     "d2669cd2ac7777c9",
+     "34fd889b04e87144",
+     "fffb74da0ea1a858",
+     "5e68ae1eda0f2a53",
+     "ce01ca5de25b1ca1",
+     "fbe034bd5c36c12e",
+     "2aa4a2701d904a95",
+     "e46df3152e8fad52",
+     "89a6c285f748898e",
+     "5dd40d5b9e43a12b"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:rain",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/rain.json",
+   "media": {
+    "file": "gallery/media/particle-editor/rain.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 107229,
+    "frameHashes": [
+     "bfd2933eaac2c619",
+     "20603059e92b54a2",
+     "5db349f7aded4a43",
+     "8bd7334659b73b79",
+     "bbaaef6f15006e40",
+     "6f7c0dcbb3386729",
+     "c16321c95deb67ae",
+     "6b191899af568820",
+     "206e2a6fdf074fa3",
+     "655e4a137ed3fb1f",
+     "3b402d775b72e88e",
+     "24a5bba6cb3fbe84",
+     "ef70f3bfb86d165e",
+     "6898ea1fcc09bfde",
+     "d16aaab16812c87c",
+     "6237baf4cef48a59",
+     "7253cd2e8bed9890",
+     "8b46ed9a8108c2a8",
+     "928bad9178404488",
+     "456d7dbe0af934e0",
+     "edc479917e2b590d",
+     "726b2f785f869e01",
+     "556044937c099dc1",
+     "0d4059c6c0198d36"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:smoke",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/smoke.json",
+   "media": {
+    "file": "gallery/media/particle-editor/smoke.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 102883,
+    "frameHashes": [
+     "5606dabc3162a929",
+     "0a14465b9059152b",
+     "ea865058f323692e",
+     "4dfe0d5b650a4a82",
+     "03b9f18e9a41ed2c",
+     "6989ad4b045fcd94",
+     "94969c88ded4de10",
+     "e4f7c1c8e6314de3",
+     "37c0dc9d10203f00",
+     "8d23a2f2f6becdd4",
+     "cd588f090cdfae61",
+     "5a539e256fdd352a",
+     "43fe27472af1aa33",
+     "ff8e3d3a7e1cc0d3",
+     "b41dbddc243b69c7",
+     "7bebdd3f80c28944",
+     "4202dc5d93c9016b",
+     "2aa2e14da2b95839",
+     "f11a02f58cc225de",
+     "094d95451e04269f",
+     "224a530a59cdc9bb",
+     "56db38efb0de5f05",
+     "523fe1d83d49a830",
+     "5fddd83f9d5b8926"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:snow",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/snow.json",
+   "media": {
+    "file": "gallery/media/particle-editor/snow.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 182910,
+    "frameHashes": [
+     "535d9a5f06cb6403",
+     "59bc39fac9af7844",
+     "bd47f9c2306a7a87",
+     "461cef5f87558a89",
+     "b1e33c6ffa6ced08",
+     "12c329a8f5594681",
+     "ab3653a9374a437f",
+     "58d9564f2357b9e3",
+     "f3ecbd5c041970c1",
+     "475e3fecd19d3f2c",
+     "16e97e52a5dfcaaa",
+     "2f211d1892486495",
+     "e481bc605b905907",
+     "9b48867971ada564",
+     "73cde26ca6cfefc5",
+     "ac5838fc330fc96e",
+     "af0ef5f69d55bd9c",
+     "e6a2a3422061ef51",
+     "c25c08c5213bd8bd",
+     "f039d09527512387",
+     "fc3b6b540eeaebc8",
+     "ec666d1568b03413",
+     "4879eb0727234394",
+     "0a48ef0d28b01f89"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:sparks",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/sparks.json",
+   "media": {
+    "file": "gallery/media/particle-editor/sparks.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 138707,
+    "frameHashes": [
+     "f3310ec74bbf32b6",
+     "13c258f24ebc2dda",
+     "5b1d582aeca2eca9",
+     "9b476bb50d84c57e",
+     "4386b9d2833ebbf4",
+     "3fed59249e6e7878",
+     "da44c323f3f60387",
+     "b87ecc2edc447613",
+     "ba84c1f92651cdc7",
+     "e026cdb3103fce20",
+     "be88c61f93c62d24",
+     "dea9f48bc751fa3b",
+     "53141cfe6108ba69",
+     "fa42e6bd0922dfb7",
+     "899ce04f4deafe92",
+     "cb3e2f6eeab7615d",
+     "4929af729d1956a3",
+     "1dca28ad787cb44f",
+     "dc9c057161c0f7a6",
+     "51a41e911edd58ef",
+     "f3868fc0e0080a1e",
+     "3455c8d28fd5960e",
+     "77c6852c5567c46a",
+     "49dacaadfed927a5"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "particle-editor:trail",
+   "projectId": "particle-editor",
+   "outcome": "new-offline",
+   "sourcePath": "deploy/assets/config/trail.json",
+   "media": {
+    "file": "gallery/media/particle-editor/trail.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 6482,
+    "frameHashes": [
+     "c9bf680a824e3b3a",
+     "cc117f07fc72822d",
+     "0f203b52667de814",
+     "37936dd6d097df7e",
+     "5296922762eb6def",
+     "1008d7c98cad4505",
+     "3a4b28c53df3a433",
+     "a41ce91734a527e7",
+     "31f9e7f54ac502b1",
+     "16da63d8b9fdc42f",
+     "8e232e7071d30d5b",
+     "89a99c7fae8358ac",
+     "c9bf680a824e3b3a",
+     "cc117f07fc72822d",
+     "0f203b52667de814",
+     "37936dd6d097df7e",
+     "5296922762eb6def",
+     "1008d7c98cad4505",
+     "3a4b28c53df3a433",
+     "a41ce91734a527e7",
+     "31f9e7f54ac502b1",
+     "16da63d8b9fdc42f",
+     "8e232e7071d30d5b",
+     "89a99c7fae8358ac"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e"
+   }
+  },
+  {
+   "uid": "proton:Spitfire",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/initialize/imagetarget/Spitfire.html",
+   "media": {
+    "file": "gallery/media/proton/Spitfire.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 199406,
+    "frameHashes": [
+     "de71d1d5e609bc33",
+     "3d174e8aab0bda9b",
+     "d42d4ec7f4142ca3",
+     "a3438903afd2427a",
+     "76ce93a6575f13fd",
+     "cab475c4c7492067",
+     "57c39ff7f31f6552",
+     "b5b64360a52c6345",
+     "8a483f6476f5273b",
+     "dae206bf480c715a",
+     "c777f4c798e91619",
+     "a240f5cd8f080a35",
+     "a8fc243ab5781f26",
+     "295fdbc10f5dbd9c",
+     "3f05a79638fe2ea0",
+     "83894263275834ca",
+     "8cbab87766481432",
+     "dc2be0195f04a067",
+     "cd5b6c08aeb27195",
+     "bdaae0a37099188c",
+     "3232a47d3357477e",
+     "bfd4d0efb5a6ee06",
+     "64d05e62ed8648f7",
+     "1fb02e2f02f057ad"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:attraction1",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/attraction/attraction1.html",
+   "media": {
+    "file": "gallery/media/proton/attraction1.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 95748,
+    "frameHashes": [
+     "69fd83398c2912c0",
+     "dae9e9ae270d88f5",
+     "2d4f474e98c62e03",
+     "854a9a08e0eb5a01",
+     "f453fdc25e49e2a6",
+     "6fc175c294ee5500",
+     "43f964fd4eb6c4f7",
+     "0aa5fca0ac1d3aca",
+     "175841fa587c754f",
+     "51b5fe871531f436",
+     "6d5094e668890099",
+     "c238f3f426890e3a",
+     "e7d5f6385c13e789",
+     "ba8c7f938146833d",
+     "d241ab8b96dc2df8",
+     "be3d2a2323d46ab2",
+     "ec412dbf9f4caed3",
+     "43b2763773df30a2",
+     "9eb92822efd741ca",
+     "f469171712e154dd",
+     "b6939eb8ef828a02",
+     "65aafc17395e2fe1",
+     "4da244c787454664",
+     "798fa5a9ec19e100"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:attraction2",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/attraction/attraction2.html",
+   "media": {
+    "file": "gallery/media/proton/attraction2.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 251993,
+    "frameHashes": [
+     "7074fbacea2752c1",
+     "cbf60443ab7407a9",
+     "f934a6e639a8c259",
+     "8c0bf6553e42688d",
+     "7b07be0d3f6cc5ac",
+     "9ed50404f8662352",
+     "bcdd337410565854",
+     "b49522ed792816e2",
+     "2593266f86fdf9aa",
+     "a8a356bcf9fe1d79",
+     "431527aec96fa5e2",
+     "9bec84bdfd1d9da2",
+     "7852ed06adc78c5c",
+     "4a37323db06deed7",
+     "0527e6f48336f082",
+     "d85a8e9a2681f804",
+     "e5c3742f06aa604b",
+     "33fb8061a696f662",
+     "67660e3925db2ac0",
+     "599df13823a01d00",
+     "1c7c28eac645a20c",
+     "ef8c2ba1b043cca2",
+     "88cf65d0ee6e8f83",
+     "ef973a1b9bfd2776"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:bg-particle",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/initialize/position/bg-particle.html",
+   "media": {
+    "file": "gallery/media/proton/bg-particle.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 271887,
+    "frameHashes": [
+     "55ba313982c2f9b3",
+     "1b335610e7a417a7",
+     "152d262096867314",
+     "964c848a472b40db",
+     "8fe5096953ad0263",
+     "b16d87c512b8dc69",
+     "b063ac4455f37de1",
+     "c2ea87acf0b93747",
+     "86165dcf440f489c",
+     "f69563a59e39979a",
+     "053c21ae4f28bd1e",
+     "8fa8cac74b70baad",
+     "7a7d0bbdd915f25a",
+     "3144b4c770122083",
+     "2f1aecd5f7761f4a",
+     "bea1e2eb80058e18",
+     "78e65b09bd3919c6",
+     "b6fe3cc2bccd842c",
+     "2a372040fed184a9",
+     "3fa64691b1e24ebf",
+     "5deb187657409974",
+     "d11f6d593a9caa56",
+     "5c24216e9514f29c",
+     "5770cf3df35cf926"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:bigfire",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/bigfire/bigfire.html",
+   "media": {
+    "file": "gallery/media/proton/bigfire.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 263816,
+    "frameHashes": [
+     "e9add473f79b8f2b",
+     "ea6d78073c476b91",
+     "a70490643857b5c3",
+     "625bf5df57fe9dc2",
+     "cfc3dc31283acbf7",
+     "13020e5cb3bc3ad2",
+     "c891085d48386b4f",
+     "9b47531a53b6299d",
+     "a9b62d0e43243ba1",
+     "29fd2c1c2306fd32",
+     "5c6cc4d16ef291b2",
+     "65c6bca6254b4222",
+     "6f47a11956a23cb8",
+     "dbc9435d2725e1a7",
+     "942a9452e27b07fb",
+     "1da199ee85f2d6ba",
+     "7f34d0b0ec873bbd",
+     "51b5d213cfd502e9",
+     "ca60b09f3d60b221",
+     "b6f2eab2a1e4283a",
+     "55ca9ed776b0bd4b",
+     "92593593f6f68fb7",
+     "83e46554aeeb2fc3",
+     "149f801cc637182a"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:bomb",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/bomb/bomb.html",
+   "media": {
+    "file": "gallery/media/proton/bomb.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 325689,
+    "frameHashes": [
+     "3055e43091e22133",
+     "7d7624b597f49ae3",
+     "8cc0042e56670fa3",
+     "a1f4dca71cbd8526",
+     "56673939b5c74086",
+     "fa0e9ff7e3c70b96",
+     "b7c7efa27f43114d",
+     "232a280222e18899",
+     "9324e1149af1c325",
+     "a3eac2102b33f078",
+     "7a65b04682808453",
+     "5c2aa0d865a5bc54",
+     "68fc791b97de37f1",
+     "337e6109c0a15637",
+     "0d86e09be7e80c91",
+     "1015deb75945ae10",
+     "16f0d0790293ccae",
+     "d9930e417f9c92b1",
+     "0e29b7131a6b9a0b",
+     "46dc73c603e08133",
+     "6e545196bda0bc36",
+     "dd25dccc923dc73e",
+     "ba0bf1c7706c49d5",
+     "00555e71917e256a"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:bound",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/zone/linezone/bound.html",
+   "media": {
+    "file": "gallery/media/proton/bound.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 48125,
+    "frameHashes": [
+     "3dee388a8db60daf",
+     "c03d1bf9ee1a35c0",
+     "6b6ed6c6430aaa2e",
+     "1b67b1814fc44c0d",
+     "77cac02bc9fd4328",
+     "fef1f3f6ad3814d1",
+     "4555fec7b902f047",
+     "581c72d8703dd673",
+     "0a948572ba857521",
+     "d29972c41be82d0a",
+     "673296140df56a96",
+     "eff6eb0d5348016e",
+     "21000f3fef00204b",
+     "212b3c78e930685d",
+     "d1d8e619cd5e5778",
+     "f234bd274eb4ac3d",
+     "981ab420e626528c",
+     "0a72eac40e1f79e9",
+     "b24606bf0e375f9f",
+     "49e6096832d041b6",
+     "6689724f62dea452",
+     "cfdd9796e4c6d4b1",
+     "422e542c5ab56f23",
+     "6cca5acb76717cdb"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:circle",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/custom/circle.html",
+   "media": {
+    "file": "gallery/media/proton/circle.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 133730,
+    "frameHashes": [
+     "c8435dee650c0fe6",
+     "f87077323cdc9327",
+     "acee7f726808367d",
+     "83a5896eec00cbad",
+     "2bf9dffacec526f9",
+     "7ffe16df9f743b46",
+     "857565a9ac33a62b",
+     "ef938ddc0e3ec80b",
+     "6674d56f0e0d8765",
+     "8ceefb9885d575e5",
+     "d965e10259e15d2b",
+     "93c766d51cd95b78",
+     "514e882d594c2e0e",
+     "f18f07e22168f358",
+     "a99d57a31ff2beb7",
+     "a7244c278f84a1b4",
+     "be8a80f8a8eb0a49",
+     "55192989938bf694",
+     "36f642f213da8049",
+     "5728b79465fe9f32",
+     "69dcd3acd0e65951",
+     "9445f9935828c0b3",
+     "668452063123782f",
+     "13fd84a9ffcb743a"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:circlezone",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/zone/circlezone/circlezone.html",
+   "media": {
+    "file": "gallery/media/proton/circlezone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 115030,
+    "frameHashes": [
+     "2bb86810b0ed27bf",
+     "fdde72920532bb0c",
+     "0e01e626033a677c",
+     "c16853be335e4ceb",
+     "6a75491f9f653d2d",
+     "859ebaa4e93de59e",
+     "29846cbc626e936b",
+     "888b32deffd043a2",
+     "335824f81292d213",
+     "13cc7d000fb341b6",
+     "1361380092f38653",
+     "3ea5d643e834a080",
+     "c004dcf732761052",
+     "cfc87831d6485895",
+     "f5f20249c03d5a45",
+     "d676b4f0b8c391db",
+     "5ffe7de263ad67c7",
+     "76e001c4b4dced69",
+     "932a77a6f3893e6c",
+     "2970a52aa1306d91",
+     "0d9c6c3872a03ff1",
+     "b05bf14b46ec1462",
+     "668765f7cc0bc528",
+     "76ba7a6353b79f36"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:collision",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/collision/collision.html",
+   "media": {
+    "file": "gallery/media/proton/collision.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 103795,
+    "frameHashes": [
+     "c6e1c42dcc445aae",
+     "7221c21ae5ebe084",
+     "8ff1d99b6a8386a5",
+     "5a5e4ef08418abcd",
+     "386fd776f1a42abf",
+     "75e744d0227a1e3b",
+     "0561ed95d98f1413",
+     "bfa1c1a835ff44bd",
+     "5b4b539829efc8a0",
+     "835678c8a9c0516e",
+     "6f937101658a4e96",
+     "d0ff74d383d69ae4",
+     "c18c7e5d6038d9e9",
+     "4722330d549bcbbb",
+     "ae0feba0f4c98a12",
+     "ea07b550941fda68",
+     "40f215aa68d9381a",
+     "97d595695886c70e",
+     "7178308e8632f5ad",
+     "2eed442b3993b924",
+     "245a14400b15c401",
+     "b8ecd982be84f3c4",
+     "00544c8051f2e903",
+     "f447484062b1aa0d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:collisionBall",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/collision/collisionBall.html",
+   "media": {
+    "file": "gallery/media/proton/collisionBall.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 155417,
+    "frameHashes": [
+     "dd45fdbf12e8b098",
+     "f03978578c297020",
+     "67825e4fc2ce940b",
+     "674b47561e7edaba",
+     "3bb91aa175217b2c",
+     "ef2932259c6594d1",
+     "df45aeeb9d80ec49",
+     "f74c273f22d2f9c9",
+     "27dda93edb65410c",
+     "7884f7a958e6c1df",
+     "56b58f74049db9c4",
+     "5ff3fa899dfd6b09",
+     "47865766f02ebba0",
+     "4113bd9c9afb2bf6",
+     "b072933255f50cb7",
+     "7c1df3e785b6fc6d",
+     "c72e1de360109e74",
+     "6d3a7075abebead5",
+     "3515bd1629da758a",
+     "2ab866319a57299d",
+     "84b7b389e1289594",
+     "29f974143b7548f9",
+     "3436f888ca2fba31",
+     "5a06edc3612a1182"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:color",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/color/color.html",
+   "media": {
+    "file": "gallery/media/proton/color.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 148627,
+    "frameHashes": [
+     "5853b18d0c932d55",
+     "fd0f6a05b004ab14",
+     "0e23742789940bc3",
+     "2853f1786f826d0a",
+     "cff6dc15de22b57f",
+     "aec72870b12ee7da",
+     "97880495447299b2",
+     "475cb5fb09c3b68c",
+     "5317ef11818bff20",
+     "832160d1ca6925b5",
+     "9e80f6c2aead5477",
+     "df5540bbb1a9ce39",
+     "0f31c1ef0a56c34b",
+     "40799610a489bb55",
+     "c253d1cb68e3fbab",
+     "759e965e129a3a2e",
+     "e6b9e4be73da824e",
+     "a30370c8e4740519",
+     "3cbb4dba9675821b",
+     "d74b5c41bf66102d",
+     "97b4847ed182436a",
+     "12dab9c8bddac857",
+     "7f0a59291fe17681",
+     "6792c9f5b53a47c2"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:cyclone",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/cyclone/cyclone.html",
+   "media": {
+    "file": "gallery/media/proton/cyclone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 44026,
+    "frameHashes": [
+     "1ea43d4494feac5e",
+     "45f5b8ce10f95726",
+     "3972320f360b3b74",
+     "a72f0fd6dc261fd1",
+     "25508b58eddf4ca7",
+     "0e78d50ded8c36e1",
+     "015e7b38ca07682a",
+     "ef99ca26eaf5e162",
+     "e20e9e97ae6cf0c3",
+     "4036b24084ca14c2",
+     "a83610a9a789e63f",
+     "5fc2c6f0f00b522f",
+     "fab4951b0eb0b1e4",
+     "679a91d2e58e848b",
+     "db0d907bfefb94c3",
+     "67589007c59869fa",
+     "a57a63eff414cfbb",
+     "a2708064c2fd7a6e",
+     "d3c6632c5fa34c23",
+     "2d207b4dfe532cd8",
+     "13c6095b03fcbc4c",
+     "4fe3f034c5c798f5",
+     "d56fd67f55655062",
+     "02ddec98eceb401e"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:drugs",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/drugs/drugs.html",
+   "media": {
+    "file": "gallery/media/proton/drugs.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 39549,
+    "frameHashes": [
+     "8d437bbb4957029e",
+     "4a41fc55c4084e12",
+     "c470686bed768923",
+     "a1f8944a1ac4dc0d",
+     "225dab5958b16e9b",
+     "6942342d999a2f28",
+     "e4b6dea7ad66bfe4",
+     "730d85ba7eb1d408",
+     "767610a9abb79757",
+     "fdacb61a7e677ab6",
+     "7cd6a8a46606899e",
+     "9cd5f4405b84272f",
+     "af68b34a6d57a50d",
+     "46ddd82ee13def61",
+     "8c8a632194cd53bd",
+     "ac10c68a2c7972dc",
+     "c239b66beed97edb",
+     "2ff03d8b667edac6",
+     "d9e81bea4377c906",
+     "f9e4f8fae3814796",
+     "4aba372f1f19b344",
+     "00aca8772bc84aa3",
+     "8779f942b287301f",
+     "3547f388862d5b1d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:eightDiagrams",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/eightDiagrams/eightDiagrams.html",
+   "media": {
+    "file": "gallery/media/proton/eightDiagrams.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 155443,
+    "frameHashes": [
+     "f6ddd4e79bd71045",
+     "8906f48062162d7a",
+     "0fd599b5a0259014",
+     "5f55f8c8432d9837",
+     "f8427f719bc0efc9",
+     "9f3abc1bf30400e6",
+     "e9d720ebe0096984",
+     "71b1f6f2deeec498",
+     "9260d7246f7aa1d4",
+     "fea084f56b333d1c",
+     "438d7db2680dfa60",
+     "bba87bd405560261",
+     "063ca7ab72018595",
+     "770d9a0224f5c659",
+     "7fe9e3cc10d7fdc9",
+     "386f89a5b1460a17",
+     "569ae44f1650748e",
+     "e953575093dd63a2",
+     "840a05ecb8a6a69b",
+     "dd63408e41208844",
+     "512d1dc9249c47c2",
+     "420dcd0cfe14f8f9",
+     "603509de20f06456",
+     "d3d7c51b8259e26f"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:emitter",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/helloworld/emitter/emitter.html",
+   "media": {
+    "file": "gallery/media/proton/emitter.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 68471,
+    "frameHashes": [
+     "8f6d3917d44a5352",
+     "bd6c945ef6c50a18",
+     "f147199324b36c1a",
+     "41d0775233a890fa",
+     "b4d3564be2a1dce7",
+     "7679f81252a613ab",
+     "9e874f1efe05827b",
+     "4c8bab55424b2b9f",
+     "fe97fba4be41a200",
+     "7fd058dbc9978555",
+     "6843059216af0207",
+     "a37fc1041303a0d9",
+     "476c02b4205d2fed",
+     "b48eb5893aa4a1d5",
+     "5eacb31b58dd808a",
+     "db3ec82d13ce4448",
+     "9b363582bf2e7c4b",
+     "d6b489db17237ac1",
+     "83af5947b1a30ea6",
+     "9518307abedfaecb",
+     "f3f19bfd7579d0f6",
+     "a6c91675a3c9db6f",
+     "a4d8ccf4da0a386d",
+     "968aa53894f18fe1"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:fire2",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/initialize/imagetarget/fire2.html",
+   "media": {
+    "file": "gallery/media/proton/fire2.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 23754,
+    "frameHashes": [
+     "2b00f7d9a2443fe3",
+     "d8748485b6849902",
+     "75571c96b09de142",
+     "3ce3d253ed567e51",
+     "5b2d6bf3bee45e32",
+     "748eb241d3292c47",
+     "8e0dcb12a713e9c9",
+     "a51c531c00790b93",
+     "c63bd7dd2abf3979",
+     "72bde6efe17482cc",
+     "7158a5cb76bd4644",
+     "24d810ad4719fd99",
+     "cdb5ebdba568a7b3",
+     "e934cd4c97ba607b",
+     "fb87df2d9aa7dddb",
+     "8dbdb17f88e87b65",
+     "b089640e30df9c0b",
+     "61afd128c0e0cdc6",
+     "638a3c1c067eb4bd",
+     "9f546903c26fe764",
+     "6d77500ae0193148",
+     "02e85088970474f7",
+     "df9bed33b3eecd6f",
+     "9a6d88787797871d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:fireball",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/sun/fireball.html",
+   "media": {
+    "file": "gallery/media/proton/fireball.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 104624,
+    "frameHashes": [
+     "5213dc5501095eab",
+     "5b1ba8bc2eb601f8",
+     "9289677275118660",
+     "31c4a26abe67cc10",
+     "994724fd6d9af6ae",
+     "05aea4ef1cbbf9d7",
+     "2c3440e1e154ef09",
+     "904878a30958bef3",
+     "a487099206da3fab",
+     "92476057a197e1e8",
+     "0f15239da6d72918",
+     "5f45e050341f443c",
+     "bf9e7b948a6cd4fe",
+     "4a87b5ed7c2c84c9",
+     "a15cbaa7df7f5a2f",
+     "22a3c2edba9b0f26",
+     "2dd3c17055bcdb33",
+     "b3d96a55684a3b26",
+     "c877cfcf09e0b73c",
+     "132a6bd8dabb3c83",
+     "abe8fca17e4975c9",
+     "050d0c748ecb53da",
+     "0ceda7e8c58a5a3d",
+     "9a2502708eaaba8f"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:fireflies",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/repulsion/fireflies.html",
+   "media": {
+    "file": "gallery/media/proton/fireflies.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 50048,
+    "frameHashes": [
+     "85675024fb62efe8",
+     "81d9b7777594a9d3",
+     "9ecd92b9ee4ccca5",
+     "42256dbf67e42db2",
+     "da97ba395d9d0998",
+     "d3ef84ae7f411692",
+     "7bd5afebb353f8af",
+     "95766a61a6531761",
+     "2fb8e0594b0006d7",
+     "7ee1662ff94684c4",
+     "04f5d131ce1c8df1",
+     "45266097451c6c07",
+     "7d19a7f9f0bbd82d",
+     "23bac4d11e310d20",
+     "720550a3ba9b360f",
+     "aa3e6b9fa6d7bf01",
+     "c928e65c3d6f59c3",
+     "ed512c63378b20a4",
+     "5a7911e96d0a85a3",
+     "35d58d491eb19b4f",
+     "03d8727cebbcb6e0",
+     "55a636f336ff8d76",
+     "bab8a2478b641df5",
+     "65cd61cdff75e03b"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:fireworks",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/firework/fireworks.html",
+   "media": {
+    "file": "gallery/media/proton/fireworks.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 80542,
+    "frameHashes": [
+     "7d6940bcde690266",
+     "ea1c86cd1b11f95a",
+     "8342d6d35e822239",
+     "fbdd8a73ffa326e6",
+     "36e3479c6089ce49",
+     "f5fd6527cb74ec4c",
+     "334c830d96c6004a",
+     "97b1210a46a5ebd5",
+     "fee2cd56274d0ad9",
+     "dab7c2b351d07e84",
+     "01f561280b4cbb95",
+     "e3cce455b0ebaa12",
+     "9e2c4cdd12bccc6d",
+     "7b711121a9173aad",
+     "04dfeb83e2d6e836",
+     "3f4319a22a748edc",
+     "d3918f4ee1594235",
+     "c0a99a231ab0bcbe",
+     "925549346b72495d",
+     "fccd31f3bb67b679",
+     "10f302532be95e6f",
+     "c1f48f8b50703675",
+     "c967e2d0c523ee37",
+     "ab2815ee59eaa48a"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:followEmitter",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/emitter/followEmitter/followEmitter.html",
+   "media": {
+    "file": "gallery/media/proton/followEmitter.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 26268,
+    "frameHashes": [
+     "4be00c84d04b1824",
+     "7edee129dc3c2839",
+     "b8eea62d20165b74",
+     "dab2f2d42f5ee8e1",
+     "8a3a6a13f1697276",
+     "4641b014fbd5ad49",
+     "83caae561abba1e2",
+     "dae0ffc8a71dc01b",
+     "2f0418eb44def20c",
+     "b7d38695cb7ef8ca",
+     "fea36113a2a10e13",
+     "bfd0d816d834ca4c",
+     "29de58aa79626c82",
+     "4667d8b74783129a",
+     "15e9fe0500ccb147",
+     "9cc7605f52458331",
+     "a7b6f75c82aed132",
+     "2cfdd5c9841d4c47",
+     "e285f737ea413d04",
+     "b20c17a7a6f1b543",
+     "ef31d007a86f2d8a",
+     "9f5e571f6a7d0a4d",
+     "0dfd33bb310cf449",
+     "f2fa9d9bfad28272"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:force",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/force/force.html",
+   "media": {
+    "file": "gallery/media/proton/force.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 159301,
+    "frameHashes": [
+     "3f7d7b2bf2d1ae39",
+     "41b22b4e57a5030a",
+     "6a1894cbad97323e",
+     "e55d0c60e121eb99",
+     "3048cc2f862e2321",
+     "0a0508bdf6544213",
+     "10627c5e91b1f791",
+     "09c769337914087c",
+     "de2a140de3baaf09",
+     "0addf66a77ea8383",
+     "0a5fc1ca2cc9adae",
+     "b0bea790a0949e13",
+     "d8a85ec998ae2410",
+     "e96cadc3bd6de5b6",
+     "195197ab5195b599",
+     "6e97240d3bd10469",
+     "2f4dca9cd8061606",
+     "368fc47db4bf4701",
+     "2fedbc62b073524e",
+     "4f94adc61510c718",
+     "e1684bda0c1a629a",
+     "127099249a64fb1b",
+     "953a04a8e0f9aa74",
+     "11b28e81d6f5090f"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:imagetarget",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/initialize/imagetarget/imagetarget.html",
+   "media": {
+    "file": "gallery/media/proton/imagetarget.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 217164,
+    "frameHashes": [
+     "f877cb8e230569c6",
+     "30c3d6e7745a5ec2",
+     "40fcd7694e5dfc38",
+     "ba93fcac5396468d",
+     "12d4f2b1af1f8e4e",
+     "bfc4709b0985e851",
+     "5eab94f3b97bf6d2",
+     "3afd75dc3dcd82dc",
+     "5fbe8d77977c8244",
+     "3e3ccbfee3162687",
+     "8fb4e7ea66af4a03",
+     "95a3e5c0ff90bc65",
+     "f3cc8f9e19c0bc35",
+     "c5ac9d3d522a500a",
+     "7688a29488728435",
+     "e5ec09b35a4e3bfd",
+     "d32309aaa01ad107",
+     "11e86008f50cd687",
+     "e2999f3707fe306a",
+     "a93cc0464eaf1723",
+     "3bd7e13a36d7c6f8",
+     "bb0a60c45c41d0d3",
+     "072f4c7d2fe38af7",
+     "0511ca82a0b66bff"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:imagezone",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/zone/imagezone/imagezone.html",
+   "media": {
+    "file": "gallery/media/proton/imagezone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 149371,
+    "frameHashes": [
+     "f160df29999d3f48",
+     "cd0540d53b47d697",
+     "a30542a5b2560473",
+     "60c319701e9d3a26",
+     "b492ceccdc32c0a6",
+     "3decb0ea49a8a0c0",
+     "b85ec330d9f50509",
+     "00fbdf172751a9df",
+     "82f96aa3531fe946",
+     "de4ceaa29e4332c9",
+     "7f57c560f55a8ca2",
+     "35ba91463ecd055a",
+     "677735d05958b051",
+     "23168822bafc4910",
+     "c7673d2824d056ac",
+     "6bab403df66df635",
+     "729d9ff5acbc4dea",
+     "9c655fe5ebef2ecd",
+     "7b1ea4ecf77e6dc4",
+     "37a75c04d595a931",
+     "0ed5db6d0186da54",
+     "00005ac4156f7fb6",
+     "f7b7c5c43b5a70ca",
+     "223591a2b01c500b"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:linebug",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/gravitywell/linebug.html",
+   "media": {
+    "file": "gallery/media/proton/linebug.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 136352,
+    "frameHashes": [
+     "12acf5d1d0ee436a",
+     "d585ea584d80dcb0",
+     "e6637d9f0e95acef",
+     "94f849d7655c42df",
+     "28a43ce0897ccbdb",
+     "5ead814b485be4b0",
+     "9c3aca768cedf2b4",
+     "597468ab44d07ab6",
+     "8fd89c40f3be28e5",
+     "83439d94cfb499a7",
+     "44e1939f62100d97",
+     "6f75c549e125801e",
+     "35df5c9e52209af0",
+     "ebb87b2bcf3ae190",
+     "1470f79770f479f0",
+     "67ba903356946578",
+     "84ad459126b11a2a",
+     "edb9e1db344d031c",
+     "d39e0bb28faabb09",
+     "f2d0735034e9d561",
+     "880cc360d60b181e",
+     "025f28488dda1782",
+     "adb23f829f7bb006",
+     "d550cd00765d9e0c"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:mouseDown",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/emitter/followEmitter/mouseDown.html",
+   "media": {
+    "file": "gallery/media/proton/mouseDown.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 67792,
+    "frameHashes": [
+     "6a66846b8d3cc6bd",
+     "910c9d0ba2a95632",
+     "185d706fa16e5d5c",
+     "e836c068573de55b",
+     "95660a968af64eb3",
+     "88816b188596418f",
+     "f7020a1dcab81a39",
+     "ab6e1cb92e4f6060",
+     "8dc9b6b21e5020a9",
+     "134178f95bd3a86c",
+     "4d2444a4de671a02",
+     "e64dc64e823680b2",
+     "be6ddd9f867fa3a0",
+     "2b0f769aae9809e3",
+     "c246886d97baa4fb",
+     "dc0df4a8bd991d12",
+     "bd4ff10ed6f13a87",
+     "0b45f2113aa16ea4",
+     "9458da4c0ee08a15",
+     "94f9ae00eae862a4",
+     "72e6f640b00f66e5",
+     "001644c37fc8b372",
+     "1b4b827356ace2e3",
+     "22094948fcab7659"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:pointzone",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/zone/pointzone/pointzone.html",
+   "media": {
+    "file": "gallery/media/proton/pointzone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 88358,
+    "frameHashes": [
+     "906531686c1a27ca",
+     "29f6cfc1649cf8fc",
+     "e8d2556f9ebe2ef1",
+     "85bddc761107b746",
+     "5ba0c01102557e94",
+     "f09b6099ae19a6f1",
+     "396350bb5e92add1",
+     "351dfe40b4383495",
+     "28fc479994948dc8",
+     "7271e3931f7ad8b3",
+     "417b0b92bc364479",
+     "43c7802f4d6d3d45",
+     "d74b586b9c51bde6",
+     "32581002f576ba1c",
+     "19fd7cac52f8a08d",
+     "b08276d4aa135f77",
+     "822a353658abfe49",
+     "73876c193706cefe",
+     "21cc2fc5ba52351b",
+     "02a064699ab8ea03",
+     "23e43e191bfee593",
+     "8a5787f975f25a4e",
+     "02c83fa3c0b2fba3",
+     "86413de08b895320"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:randomdirft1",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/randomDirft/randomdirft1.html",
+   "media": {
+    "file": "gallery/media/proton/randomdirft1.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 43873,
+    "frameHashes": [
+     "b21c2db7e85a621e",
+     "3f4c140267ed9df8",
+     "7aff486a25869f2f",
+     "8843266712e4d47f",
+     "d10cb0892a6d7076",
+     "84b192c7749a4aea",
+     "86d6fda7ea687c95",
+     "4aa6e9c96dc98f0a",
+     "a4e6fa820ab3a54f",
+     "4ede323c41a887f1",
+     "04f33566ddd71a35",
+     "8c546b5de02d05b2",
+     "747d45a5ab7f5e0f",
+     "9591e4918fb9885e",
+     "068c28f2252c7435",
+     "02ac803a9ab75099",
+     "324676d27b209d6e",
+     "f6082b25f650363b",
+     "7ff49fea34583ed9",
+     "74551ea4ec3168c7",
+     "b14659253e453d46",
+     "3766218d8d6bfb8c",
+     "1cca7d15f559942d",
+     "26b9ecd897e6345e"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:randomdirft2",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/randomDirft/randomdirft2.html",
+   "media": {
+    "file": "gallery/media/proton/randomdirft2.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 18325,
+    "frameHashes": [
+     "cafb1ac433182105",
+     "68d6faf779744d38",
+     "29451d5e6a1a656e",
+     "89bf58cd425fdc2e",
+     "1835da132d6b94e0",
+     "286c48eca505e0e3",
+     "3c3c56872e9f9be5",
+     "517738dc03518a72",
+     "597793b3950d8acb",
+     "6b667f91f0f36f63",
+     "f7975b44087dd0a6",
+     "babf9249a8cf198f",
+     "c37cf4f474c947da",
+     "93238d2ecb4665cd",
+     "2ad2358d3d98fb8e",
+     "522355943d75c807",
+     "1b2e1fa5c39973be",
+     "1203570297095bc7",
+     "11a292bcad399cba",
+     "13f83a9187983f35",
+     "7af72a51227dadcd",
+     "0764afa833352666",
+     "dd418ce2c4b9f5b4",
+     "d9cff0ebe188a061"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:randomdirft3",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/randomDirft/randomdirft3.html",
+   "media": {
+    "file": "gallery/media/proton/randomdirft3.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 19149,
+    "frameHashes": [
+     "379fb383e2de6565",
+     "c1ddae83a436053d",
+     "3b8a1e7419316665",
+     "d95747d06359a415",
+     "c42ce67d7f3f2074",
+     "92017e4a5001be87",
+     "c6a21b440101cd3a",
+     "d36d3b05fa38b913",
+     "44d8b27d79d3bb5f",
+     "b3b64c4a1ea209bf",
+     "5621e33dd5136a05",
+     "893c349512280553",
+     "aedaf213bb032158",
+     "29b4de5b7c2b37a9",
+     "7e2877ee38202ade",
+     "65810fdac9018a66",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa",
+     "17d116e4c30530fa"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:repulsion",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/repulsion/repulsion.html",
+   "media": {
+    "file": "gallery/media/proton/repulsion.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 114345,
+    "frameHashes": [
+     "170f3ec48c1513a7",
+     "66e70de70282c319",
+     "17e9cee64067a3f5",
+     "5b05fde963339720",
+     "c73abe1185daac88",
+     "386f9820d80ba7f2",
+     "71e0aaedb4925a84",
+     "d167a43deb323472",
+     "1415b22cbfe192b4",
+     "69ff559e357a4bc5",
+     "c678e3ff44de6e1d",
+     "e77a9854deac50ab",
+     "1a5bfc493b82e5bc",
+     "27b82e7a7e1227b6",
+     "10343be9a64dc7b2",
+     "574aa249a95f99f9",
+     "251956604bb8a89b",
+     "ccdc572f5af3913b",
+     "28cdc96af9afdb4d",
+     "3c950c6d7568b4bc",
+     "43baaf3d707e272a",
+     "68093677d913c40e",
+     "a9ecdf8dc79fe6ab",
+     "d10c250d2b0a4746"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:rotate",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/rotate/rotate.html",
+   "media": {
+    "file": "gallery/media/proton/rotate.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 496018,
+    "frameHashes": [
+     "fe795b6e372855c9",
+     "43522c77bf51c07a",
+     "49656c2b0824024c",
+     "fced13b17161a5d1",
+     "8c5319c36dd389a3",
+     "ec4b47f206e79620",
+     "56368dd18cc1281d",
+     "4a06deb06590960f",
+     "18a16d659d11d184",
+     "213b396f4258e793",
+     "b91808c0931796f3",
+     "657932bb59546cad",
+     "c61723b81015212d",
+     "a990a99dbde8bdd9",
+     "62dafaa9c9434da9",
+     "48ba71a675afe76e",
+     "68320ee477a19c0f",
+     "79e78a1c754b653c",
+     "3abf55fd44700ee4",
+     "51103407017b80ea",
+     "57389d82720e5962",
+     "f21099bb74a6aef1",
+     "d46de375e88eda3a",
+     "daed6f805dbd602d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:spitfires",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/initialize/imagetarget/spitfires.html",
+   "media": {
+    "file": "gallery/media/proton/spitfires.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 217741,
+    "frameHashes": [
+     "e4e4f121f90844a0",
+     "a81c1ec6fbb19c6c",
+     "65ddbbd9070b5711",
+     "347e61daa111a5dd",
+     "13c76b50d03133d9",
+     "146e69759bb197c8",
+     "ba943858f857ce82",
+     "3a811e9e19e6b916",
+     "94c7da8a3333d5f0",
+     "92fe1afa599b325d",
+     "304927feac46f2f3",
+     "d958994fb895e964",
+     "09a2979cd5f593be",
+     "5f74ae64fec5cf10",
+     "dc19c5ca5e829f9d",
+     "85163db831bc5c26",
+     "5f01a579180863e1",
+     "40ea8a74c0be5f85",
+     "1c79f485a161331b",
+     "b11c2c13ecf6e274",
+     "69409d73f07cbc11",
+     "ffa58851a8059aba",
+     "a5bf9b4b62cb34eb",
+     "d773c3f8c4b6fb9c"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:star",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/behaviour/force/star.html",
+   "media": {
+    "file": "gallery/media/proton/star.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 131239,
+    "frameHashes": [
+     "7282f319bbbd5543",
+     "c967c2f74f479187",
+     "2e7ebadf18bef400",
+     "2b5ecd3c6fad5e59",
+     "d076b3e5f2d304b5",
+     "2944a3037417e4e2",
+     "6dddd1750620f4d9",
+     "faf0b0fb3b40c433",
+     "bdaf39f47e3eda64",
+     "e0127faddf5ea16f",
+     "2ff48b6e6985ed10",
+     "746e62de9b83ad4c",
+     "4dbb8032afa2d13a",
+     "fe9ec1cc34fa1864",
+     "34e877d16b5df9da",
+     "c6671f4b83611a07",
+     "e862f58e9b784c8e",
+     "89eb014277c58b2c",
+     "6b6c01c114424857",
+     "e039188b4f70e27a",
+     "8fc264b94630f49f",
+     "89efc56a16c478ce",
+     "17a189fa4012373a",
+     "a089cf08e5afaa7f"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:sun",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/sparks/sun/sun.html",
+   "media": {
+    "file": "gallery/media/proton/sun.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 267355,
+    "frameHashes": [
+     "6b8f97b77d9eedab",
+     "7db041276b11dd19",
+     "1eb1094d4f17dae8",
+     "1300a0fb6a77a45c",
+     "d5836d96b0e61e8d",
+     "782e1866c44be1c5",
+     "451e48441b6ff97e",
+     "f564f04a50ec1aef",
+     "05ac49b0b96a5b1e",
+     "770c0ce9a43908ee",
+     "a0d738a06c5c77a6",
+     "0945d0d51f842818",
+     "9a15eacd2b5361e4",
+     "de3a1f0526d5996f",
+     "683ce91607a98879",
+     "a9e15a3c8329cf74",
+     "d7340ea5dcf3b8d1",
+     "403fa4208012215b",
+     "718006aab1cdb590",
+     "bc8490199cced590",
+     "26643a5733430a37",
+     "dc9c849f29f8acb7",
+     "17c179dc43f65e6c",
+     "f97dcb7f99d80ff0"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "proton:testDestroy",
+   "projectId": "proton",
+   "outcome": "new-offline",
+   "sourcePath": "example/emitter/destroy/testDestroy.html",
+   "media": {
+    "file": "gallery/media/proton/testDestroy.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true,
+    "bytes": 135404,
+    "frameHashes": [
+     "04d6250f98477c3e",
+     "602a5726b9ddc41a",
+     "e2eaf92f3823e9d8",
+     "59173bcd07053620",
+     "f3920002b8f4c0b0",
+     "77b0b53bcc199fbb",
+     "1ee4c8f74330c41a",
+     "f47d3a88460e08f5",
+     "268a728d09a1b253",
+     "1b627178de1eddc6",
+     "1dc954b03f741527",
+     "cb1d18fc4a6ae832",
+     "fca99e102ee86a11",
+     "ad5ed1790d4037e2",
+     "e55c14c7d8d58119",
+     "bdb39d0f1a7134c8",
+     "5312435d11782983",
+     "24645639000fb796",
+     "53cf1dec0cc2633f",
+     "ab5df1d187ed3f6f",
+     "890a105c9d9aa631",
+     "ad0bfc2a3ff8191a",
+     "b38a24bec36b1a1c",
+     "00a16e36d99c43d7"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:activeMultiplier",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/activeMultiplier.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/activeMultiplier.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 154896,
+    "frameHashes": [
+     "4c667a46f2fb1da4",
+     "f38a34af6cebb1e6",
+     "d7b1203df435c073",
+     "2fea55cf9377e58d",
+     "1d89ebac5f0e5911",
+     "28f483a81be73552",
+     "c121e0a30f29d4cd",
+     "f6221400b5139bfa",
+     "372e758c54442d80",
+     "c60efc2efb676b7f",
+     "43641bc47d2a484d",
+     "a8fc9483d43ea432",
+     "4a6f6c372f9dab72",
+     "b33d8aa58218bc72",
+     "1424a4a162322efb",
+     "212d6e375b771499",
+     "0d4a5f938eff603f",
+     "e7d415615094e218",
+     "4484d46d9fbc4db9",
+     "d3567517729e4001"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:basic",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/basic.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/basic.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 144546,
+    "frameHashes": [
+     "b0b939743ea5d96f",
+     "528b719c7a022951",
+     "83fbd51f1eef5b50",
+     "43be8e6ea0af592c",
+     "d4f3ba91444a9ae9",
+     "7217cf47b0d139ae",
+     "ede61c1dea65d92c",
+     "bc2aab6edf3d370f",
+     "0de3a9752b90ee01",
+     "dbe73f5afcbb4fcd",
+     "3bbd50b93e8709dd",
+     "97847ab9e7351657",
+     "74b1070523980fd5",
+     "39e34243454fcd76",
+     "3e7bf47d75e33580",
+     "ef0b6a8ffd47b2ae",
+     "d7691023864a8eb1",
+     "51e1737836244ae1",
+     "32df62eb43088c42",
+     "c61b5241211ae527"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:clock",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/clock.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/clock.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 10361,
+    "frameHashes": [
+     "fd7233aa61a50c72",
+     "87c86f6885d4bc93",
+     "61605151dea98df6",
+     "628bcdfe4f7d36c9",
+     "c4b137919cbd963f",
+     "67fda36b31e9de30",
+     "d4246e768fff81bb",
+     "e94808576da16a28",
+     "73833ed3bffe9630",
+     "cf87ca3592875b28",
+     "b46f4b4074e48c36",
+     "8174174298c82e59",
+     "21a40878ffaba34a",
+     "2b4245b133cdd582",
+     "82d78dc1649d2971",
+     "99c96f1aff4f64ae",
+     "e8cab8b49cbbe57c",
+     "ffdca110915d492e",
+     "20bd9924c6e02069",
+     "422f3955f6fa10ed"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:clouds",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/clouds.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/clouds.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 667408,
+    "frameHashes": [
+     "fb61ef41af104c56",
+     "6cb92bf0c0a1c2b7",
+     "a26c65fd04da36b1",
+     "c4cbc720c4b96655",
+     "5b4f074354521f3a",
+     "8dff923c9dc8f038",
+     "c1ea01741847306b",
+     "c3fca6acc5e137d5",
+     "e4d7003e2f7059fc",
+     "ac43855e3067394a",
+     "836ab5d7d2720130",
+     "8fa3342b0cb210ee",
+     "2752db6ba363573a",
+     "2d53999e076e32d0",
+     "1f2451fcc4cfc3e0",
+     "97c30aa4549f5edf",
+     "0491dc5beca2ae76",
+     "7a1f19ad4b0661a4",
+     "8ebe98567505a8c7",
+     "fc0c084f3eeb837e"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:distributions",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/distributions.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/distributions.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 183806,
+    "frameHashes": [
+     "aa86e78d0f6609cd",
+     "d8fdc3d1bd10d987",
+     "d3edd7e51ffa5ee1",
+     "7f8a1801432d37f6",
+     "e1daf3224c17eb3e",
+     "142daa40354efd3a",
+     "aa2c9b014d07876d",
+     "d718da79c05f83cc",
+     "6ee7f49c78442d2e",
+     "a2b7663978e8591a",
+     "8408de4d45267fb4",
+     "a5d366f3b5ad7260",
+     "59fa2e587589a932",
+     "869b0f6957e244f4",
+     "4a8a370f30208d77",
+     "61e76807fec9ceef",
+     "9059b9c4f619311c",
+     "639de7deff7a049d",
+     "fafc157c2c08b49b",
+     "15ad2b7dbf5c0f4c"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:explosion",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/explosion.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/explosion.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 293586,
+    "frameHashes": [
+     "af32bfc76862fdb0",
+     "ade45fc82520c7f1",
+     "b02204fa2663cf3e",
+     "daebbd00ba69b73e",
+     "ceae85385526f31c",
+     "48606692f1ad15d2",
+     "98a3faa98a1de385",
+     "573e832ba242c15e",
+     "3667c6c6eafdc3c7",
+     "034fc0d6af1d59dc",
+     "6939caa661164e31",
+     "3fd2be7caa8848a3",
+     "6f97b401f2c6b6ec",
+     "42f5fa6a4caf541b",
+     "989cf3db28dc8d68",
+     "93a5699830ee3ecf",
+     "7694d50360164a20",
+     "e5b8e7c65ea24f54",
+     "a50c8686eec47261",
+     "6a25f2b24195f355"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:fog",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/fog.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/fog.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 79241,
+    "frameHashes": [
+     "ad64341a330693ec",
+     "2d7253f746967df2",
+     "a8b6c2f4f6c55147",
+     "b1bc5a61e79a3341",
+     "5e49f262508cd14d",
+     "9d5a2dc7c729374e",
+     "7892ca780ec9783c",
+     "232b3938515dce16",
+     "e293745b92255c68",
+     "e3190b79b672f028",
+     "20f0d423bb795a4e",
+     "f0b8cf95f3191433",
+     "b7c396fe1c86e6d2",
+     "620a7679476e8f0f",
+     "b08d740314e564f9",
+     "0a012d2bc75136a9",
+     "4a53a1d463dcaad2",
+     "2c920839ff375895",
+     "9330ce6ec47801b1",
+     "c09086d24fddbd7f"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:mouseFollow",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/mouseFollow.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/mouseFollow.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 18529,
+    "frameHashes": [
+     "f1967258e4747ddc",
+     "ea0aa9f8374ba738",
+     "308d182e55aed0da",
+     "197f33a2218b1326",
+     "ac72fbd15e35a12c",
+     "14a1a25a4ad15912",
+     "8bd072b1d8a87ddf",
+     "045d6910f444b4c7",
+     "040df09aa82af1f7",
+     "0c0633a01f448a41",
+     "01f36212e3b30808",
+     "bff56105610a0642",
+     "346d296b1fb227bf",
+     "1f8a6d98809a6a8c",
+     "f60de3551f5c7fb8",
+     "802ba478f3cad98d",
+     "f7d1c486f97464c0",
+     "cf01dbc628931ea1",
+     "755f70be80854127",
+     "8d82de0c050ca404"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:multipleEmitters",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/multipleEmitters.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/multipleEmitters.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 159141,
+    "frameHashes": [
+     "f43bca8e305cd035",
+     "be1b75b0c1fa6950",
+     "2aa2dc9e81ce0d40",
+     "0bb79ec62009377d",
+     "f7048e30a2a875c8",
+     "fed318e477694b45",
+     "d9cea86bbe9c08ae",
+     "f896b94ebe9b2073",
+     "ab0f1a60ba6e6f04",
+     "cf82a6bbfaf996b4",
+     "c97e3b55446bc9a7",
+     "459607f8161643b8",
+     "5067b830a5a48880",
+     "e8ddbf1ddd1d2cf8",
+     "fb40888fe49314d9",
+     "00ac907150f67250",
+     "c4c2a6179638cd2b",
+     "753309d7c04a459f",
+     "b9ce4ed388444bc6",
+     "5b6fd659372ef0e6"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:orbit",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/orbit.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/orbit.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 47498,
+    "frameHashes": [
+     "f06dcbfed6d11d24",
+     "cd8eec497bc0a0f1",
+     "5f7311a6fc16d567",
+     "18b918fbb0f7b2bf",
+     "f1d00fab90df6259",
+     "74214744f5d7e5f5",
+     "ca2daca9d328febe",
+     "392fa6a91f6eb7a7",
+     "c6122e37df66a378",
+     "950da567cad2567b",
+     "fcacf2e802fa543b",
+     "3144e09cb5cc5afb",
+     "f3cfdc78a856676e",
+     "da646415ff69b41d",
+     "21445a2204ec9e91",
+     "61534dd0dcc51934",
+     "5bbc6310909db842",
+     "6f8630f11c354d5f",
+     "66b06934c09b5af6",
+     "8c7884d1590c28e2"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:pool",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/pool.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/pool.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 24848,
+    "frameHashes": [
+     "9205ac894cb992d0",
+     "ad1b7759618091e9",
+     "dfe95d98382041dd",
+     "9734aceaa0f80d28",
+     "d0230bb6858db32f",
+     "6d1c447a140c4786",
+     "e791058a2a28f6c6",
+     "0b9c6dd36b81411e",
+     "a679462aa0647f49",
+     "14bc993e225e0a50",
+     "7edbd65915f7b727",
+     "c327e2f394399fab",
+     "938a82fd307e1e92",
+     "adb47112aea80c7b",
+     "416f0f2f87d2f578",
+     "59eab1dd30531c2e",
+     "5aa41ffcef43ca89",
+     "be73bb76cda1c229",
+     "f6c196922ffe9ad8",
+     "63cc2fd31467cede"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:rotation",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/rotation.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/rotation.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 203432,
+    "frameHashes": [
+     "7f3e49f8e37615e5",
+     "63a0d1de2eb7a704",
+     "e214a26b1aaf4d5b",
+     "2c32feb14f3b5490",
+     "840b737b8673db65",
+     "22d244de07a25982",
+     "51009e73101cdd9a",
+     "568c8c7854753c74",
+     "c267dbb7b011577d",
+     "2619cc8a2fce45f2",
+     "4754a67c7f1aa8de",
+     "b022b26e5e9487ee",
+     "1e5d4ee3fdc62dfd",
+     "75d20714cf7d20c9",
+     "fec93c91e0df30f5",
+     "50eafaf71df9e96f",
+     "32ae7c3d0a5c72da",
+     "11697d4cb6d76281",
+     "f53470e3eccf82ea",
+     "95591006d88007bf"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:runtimeChanging",
+   "projectId": "shader-particle-engine",
+   "outcome": "new-offline",
+   "sourcePath": "examples/runtimeChanging.html",
+   "media": {
+    "file": "gallery/media/shader-particle-engine/runtimeChanging.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 48163,
+    "frameHashes": [
+     "d0bf383b94276322",
+     "065587c36138f5a0",
+     "f2fd40ac48dbcdcc",
+     "64e0815515b3f4a8",
+     "5008187359042224",
+     "7aac2d4e9ea743e2",
+     "7a4f57040c5c9c16",
+     "7c73816d93a778df",
+     "441b9586e070d499",
+     "7f1b546af682ff22",
+     "59cbfcb7d3911650",
+     "ed9fb5e7c139f1ec",
+     "f3a9307f8c5bb9df",
+     "abc635cb92af49bf",
+     "d89bce8eec5a5c2d",
+     "66fb0cfc3ca1620a",
+     "df2148bcc3a95ca4",
+     "b513d0cfa1df4143",
+     "56a1b36c6a0ff3d2",
+     "8d847364f884dd9b"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59"
+   }
+  },
+  {
+   "uid": "three:webgl_buffergeometry_custom_attributes_particles",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_buffergeometry_custom_attributes_particles.html",
+   "media": {
+    "file": "gallery/media/three/webgl_buffergeometry_custom_attributes_particles.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 70597,
+    "frameHashes": [
+     "9ae9fccd21d01d66",
+     "5a76e16335d71906",
+     "b82f5d227253dd9f",
+     "474e85e6c16f39d9",
+     "303b632c4c85f60b",
+     "00871679e8e1f5e1",
+     "36006b634dfaf70b",
+     "b4a95c2f314cf565",
+     "1e0598099a37f213",
+     "d9d33c129838b7b6",
+     "29f1d8f25f3524dc",
+     "44d10ed9df46b5d8",
+     "76a0d632041f0857",
+     "e07758e9bda9c684",
+     "708b84dafcc73d2b",
+     "9b76a8ee3399cdd2",
+     "9010372d80ba4c5c",
+     "261b0b023288c46c",
+     "65234e59550e5a4d",
+     "717606053cd6fcd1"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_effects_ascii",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_effects_ascii.html",
+   "media": {
+    "file": "gallery/media/three/webgl_effects_ascii.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 6199,
+    "frameHashes": [
+     "198c6bfb0f2fe83f",
+     "822c16af68b14669",
+     "1b4fd81b2361be93",
+     "037a35cce5fbd41e",
+     "0bef82aa91e94632",
+     "100dc00b21aa002f",
+     "2a8e3b7831037a38",
+     "1fa613f491b9baef",
+     "b37620f38000454c",
+     "3e0196a72a19912a",
+     "e1902970463a27a5",
+     "4230e35d50cf072d",
+     "7fb6b7887c97ef65",
+     "c7dacc8f3d74e7fa",
+     "36f929231c2bfe30",
+     "34f3831ef57175f1",
+     "70952b60324a55a6",
+     "bbfbe1a21818f5f8",
+     "6808d667dd3e32aa",
+     "81bbbd5247a25097"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_gpgpu_protoplanet",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_gpgpu_protoplanet.html",
+   "media": {
+    "file": "gallery/media/three/webgl_gpgpu_protoplanet.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 35041,
+    "frameHashes": [
+     "d69147382d8891a6",
+     "6848ce43ed2e0e52",
+     "9504249e0e1ad336",
+     "c48372e8f5d5c85e",
+     "b1b989eb3a9015a4",
+     "985cdef0fa05425b",
+     "327fddbac950120c",
+     "a361d9357b176fec",
+     "bf8b55862410d908",
+     "ae6ac50e30425343",
+     "b596e55301c4a47b",
+     "e0cc2f36b1af937d",
+     "6a72acef48ae2643",
+     "7e51daf1f3e1490b",
+     "fc2fcf56ba30860a",
+     "999b2270a164e428",
+     "c13d03bc0069dd3f",
+     "ea0e2c2631206815",
+     "02b91c79d76c1b83",
+     "9089788b120912da"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_gpgpu_water",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_gpgpu_water.html",
+   "media": {
+    "file": "gallery/media/three/webgl_gpgpu_water.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 342828,
+    "frameHashes": [
+     "82ca5607f459a5cd",
+     "ea3d497cf3b97fe3",
+     "0e30c61e1c1dbe1e",
+     "38a83dc44e8cea18",
+     "788ab5cfde1205ee",
+     "ac2d808dac19facf",
+     "f18906ca2f54202e",
+     "59f51c6c49c38706",
+     "cd4e0444d8674d25",
+     "29e5d94dda59125d",
+     "c5fe9e09c879e4e4",
+     "ac97f9a21486b107",
+     "dd48fc28fb489045",
+     "25b52a21d334fe25",
+     "e61b3acf5ac3ecba",
+     "133ca24de5f69eee",
+     "22fc4e938103cb29",
+     "7f70ef837c51ffab",
+     "462fc071673dc856",
+     "117a8954c7d4ff30"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_lensflares",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_lensflares.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_lensflares.html",
+     "exists": true,
+     "bytes": 5246,
+     "sha256": "fe9f8e13e0b94989e8cf785e9bd9bda9213a6c2bbc40a3f10b49b9fcdc94c71f"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    },
+    {
+     "path": "examples/textures/lensflare/LICENSE.txt",
+     "exists": true,
+     "bytes": 297,
+     "sha256": "cf207d0806e95421051a63db16aaae86cbacd897584dd4ff3e51ce6ca066dbb0"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_lensflares",
+     "url": "http://127.0.0.1:2386/examples/webgl_lensflares.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 580,
+     "readyState": "complete",
+     "animationLoop": true,
+     "canvases": [
+      {
+       "width": 384,
+       "height": 216,
+       "clientWidth": 384,
+       "clientHeight": 216
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 80,
+       "clientHeight": 48
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 0,
+       "clientHeight": 0
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 0,
+       "clientHeight": 0
+      }
+     ],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "captureMs": 633,
+     "capture": {
+      "srcSize": {
+       "width": 384,
+       "height": 216
+      },
+      "mode": "canvas",
+      "frames": 20,
+      "interactionEvents": []
+     },
+     "samples": {
+      "frames": 20,
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 1,
+      "contentRatio": [
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847,
+       0.9847
+      ],
+      "uniqueColors": [
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730,
+       6730
+      ],
+      "frameHashes": [
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd",
+       "47646cce03a2a4cd"
+      ]
+     },
+     "credits": [
+      {
+       "text": "- lensflares textures from fly with WASD/RF/QE + mouse",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        },
+        {
+         "text": "ro.me",
+         "url": "https://rome.mrdoob.com"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgl_points_billboards",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_points_billboards.html",
+   "media": {
+    "file": "gallery/media/three/webgl_points_billboards.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 236817,
+    "frameHashes": [
+     "059951a8df444d03",
+     "0fd55cc98e7362ee",
+     "b0ec4e5373cc0c9f",
+     "c574c28b90782e71",
+     "f65d97320d3e9a12",
+     "8aeeac89e5f14ab5",
+     "7c624422b9f2670d",
+     "afca09a60502b05d",
+     "79662fe616c31a4f",
+     "9c5e76230fb7c36e",
+     "1c9a9d41c0489597",
+     "2495e7410e471633",
+     "c478fa9ebec2f847",
+     "1442f1908e2ebcc3",
+     "fee940213af80bcb",
+     "21005c4f42d980af",
+     "525f6823be45d617",
+     "7de50fda088a678f",
+     "4c4898d2e39ec9c3",
+     "2223a5b458bd7802"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_points_dynamic",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_points_dynamic.html",
+   "media": {
+    "file": "gallery/media/three/webgl_points_dynamic.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 524059,
+    "frameHashes": [
+     "79fd6447d6f70512",
+     "4872430217af141a",
+     "a82ce27656a4bbf4",
+     "89f7532df5ef91d7",
+     "6c72cdf2520ee9e4",
+     "eef0bb09f1bb2ea4",
+     "1e26aab40ae06474",
+     "82feac95390f4817",
+     "bb0adea756cbc225",
+     "90c8bf41ffd8f8cf",
+     "cb77b7ceedaeccf3",
+     "1e0027e05c0eba4c",
+     "b0c5d930856aec91",
+     "29515a11bb662b34",
+     "e1f18e83f1370384",
+     "04238239980284e1",
+     "585a635cdb5f5add",
+     "d9e10a9cb4d7f876",
+     "0ca57ac459891aba",
+     "4ded42dea6d9c8b5"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_points_sprites",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_points_sprites.html",
+   "media": {
+    "file": "gallery/media/three/webgl_points_sprites.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 460324,
+    "frameHashes": [
+     "252846dc11c7130f",
+     "f7a7baf48c4dce84",
+     "f370915c52c86040",
+     "1754673c5413d676",
+     "bcaef136d145a0e2",
+     "85804dad2587cbfa",
+     "170485fc2b1be5aa",
+     "c7611ff0eb124658",
+     "7f901bbd84c42b49",
+     "102192036d000dcd",
+     "99a598abb9bc508a",
+     "3bd287a8c57ae750",
+     "f170a98658554072",
+     "d5bbaded728596f3",
+     "c5904ccf42a553d7",
+     "32fed9c803564f1f",
+     "a2c204fcc4698f9d",
+     "d0cbdf60bb72dde2",
+     "a9e95a958ff01f50",
+     "fd3beb6d28ff51ae"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_points_waves",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_points_waves.html",
+   "media": {
+    "file": "gallery/media/three/webgl_points_waves.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 8025,
+    "frameHashes": [
+     "dfa64a69fc0255f7",
+     "cf1b09361b5be86a",
+     "7c4a5f0b3aa2a0ab",
+     "5afec125364537d8",
+     "cdf7d7afeaad0fc7",
+     "13bb30ac86eba718",
+     "d5ae9db0e12c3ed6",
+     "be0fcea766d36590",
+     "d35fe77ab362436c",
+     "95a8a88231521f66",
+     "3cb23d4c297541a4",
+     "99c6b958e3fca859",
+     "494d7c9520bb7717",
+     "3cd3b054a306e8fd",
+     "50388c154502c73d",
+     "667c019c5efb2617",
+     "4097f4bbd2e2ba01",
+     "005cc2a9bcff398d",
+     "783e8755c977352a",
+     "7a5b16b2164d84f7"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 191509,
+    "frameHashes": [
+     "b285216f5f481de5",
+     "12569bc22e6eada6",
+     "a557fd5afc1b4a59",
+     "6a1f40ee4412fc76",
+     "2230cf1951b94f68",
+     "3fd99bdfd18edd2f",
+     "6c012cb0351fdd00",
+     "564672d9130af448",
+     "073e6916c6098930",
+     "404e04c69a937a54",
+     "5df4df38a6a2019f",
+     "768468514cf461aa",
+     "566246d4c90cd376",
+     "1aea78fa34573ea0",
+     "db52383dc4830386",
+     "012709f630256da4",
+     "23f7d547a20170ad",
+     "329c2f447d108881",
+     "02a89fdcb0deb293",
+     "052c113a63e82668"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_3dlut",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_3dlut.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_3dlut.html",
+     "exists": true,
+     "bytes": 5874,
+     "sha256": "fd750f79724c58f0fbd4e154667120fe2c8283ef74c8214654eaede6a1d98cd4"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    },
+    {
+     "path": "examples/models/gltf/DamagedHelmet/README.md",
+     "exists": true,
+     "bytes": 605,
+     "sha256": "d389d2373d111ef0fb38b7f3807a625db19f02531a898968860254b764df35c3"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_postprocessing_3dlut",
+     "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_3dlut.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 703,
+     "readyState": "complete",
+     "animationLoop": true,
+     "canvases": [
+      {
+       "width": 384,
+       "height": 216,
+       "clientWidth": 384,
+       "clientHeight": 216
+      }
+     ],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "captureMs": 3127,
+     "capture": {
+      "srcSize": {
+       "width": 384,
+       "height": 216
+      },
+      "mode": "canvas",
+      "frames": 20,
+      "interactionEvents": []
+     },
+     "samples": {
+      "frames": 20,
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 1,
+      "contentRatio": [
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983,
+       0.9983
+      ],
+      "uniqueColors": [
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430,
+       16430
+      ],
+      "frameHashes": [
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60",
+       "1988145e35741e60"
+      ]
+     },
+     "credits": [
+      {
+       "text": "- 3D LUTs Battle Damaged Sci-fi Helmet by theblueturtle_ from LUTs from ,",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        },
+        {
+         "text": "Royal Esplanade",
+         "url": "https://hdrihaven.com/hdri/?h=royal_esplanade"
+        },
+        {
+         "text": "HDRI Haven",
+         "url": "https://hdrihaven.com/"
+        },
+        {
+         "text": "RocketStock",
+         "url": "https://www.rocketstock.com/free-after-effects-templates/35-free-luts-for-color-grading-videos/"
+        },
+        {
+         "text": "FreePresets.com",
+         "url": "https://www.freepresets.com/product/free-luts-cinematic/"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_advanced",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_advanced.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_advanced.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 584215,
+    "frameHashes": [
+     "5974da19f604f8f7",
+     "9708b179e89fb2a1",
+     "cdd116e4bfd0da92",
+     "ab34510d22ff65f4",
+     "767af306b75da117",
+     "df9d213859f5d5b2",
+     "1c5f1efab5ece958",
+     "ed5c24dba2c51c68",
+     "8165a4f52961d896",
+     "b0a6a7e4eecd9b59",
+     "bcb3f87549d376e7",
+     "0a0b0f7850226559",
+     "34b4189b6b5f4d84",
+     "000e8cf2d57d0e7c",
+     "eb44c410ada81cb4",
+     "6dee2e4059278a8a",
+     "429bcbb7c064e5ff",
+     "0c6cc88b88be3903",
+     "69b99387dfe2238a",
+     "0ec4b0507ba15165"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_afterimage",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_afterimage.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_afterimage.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 14129,
+    "frameHashes": [
+     "637c8b69eda95c14",
+     "31e7ea156f93388b",
+     "c0d496835ed646e8",
+     "140e188e34fc659f",
+     "2fbddef8aa0ece7f",
+     "a0b386d56dbefe9b",
+     "ec8f9b62aa9b9135",
+     "0cc7f35e37a43f74",
+     "e73905e295768188",
+     "851951e67d82f03a",
+     "f3943cf996a3d1a0",
+     "0897da3d49010a02",
+     "0ff4f191ff0a87c3",
+     "d383a43511a480fb",
+     "2fac9397582e8060",
+     "7708a4c21f696f9b",
+     "2eec6cf7b6b5c904",
+     "00882c7147c9c4d4",
+     "bfb233f111ddf517",
+     "3d67b815ad719a88"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_backgrounds",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_postprocessing_backgrounds: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_backgrounds.html",
+     "exists": true,
+     "bytes": 7148,
+     "sha256": "ee4a517c8ef485eaefdab8ddc2df85fbdd1016fb427e08ca751de1a3c9dfb602"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_postprocessing_backgrounds",
+     "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_backgrounds.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 653,
+     "readyState": "complete",
+     "animationLoop": true,
+     "canvases": [
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 80,
+       "clientHeight": 48
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 0,
+       "clientHeight": 0
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 0,
+       "clientHeight": 0
+      },
+      {
+       "width": 384,
+       "height": 216,
+       "clientWidth": 384,
+       "clientHeight": 216
+      }
+     ],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "captureMs": 601,
+     "capture": {
+      "srcSize": {
+       "width": 384,
+       "height": 216
+      },
+      "mode": "canvas",
+      "frames": 20,
+      "interactionEvents": []
+     },
+     "samples": {
+      "frames": 20,
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 1,
+      "contentRatio": [
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923,
+       0.9923
+      ],
+      "uniqueColors": [
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217,
+       8217
+      ],
+      "frameHashes": [
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f",
+       "ae88582214bd869f"
+      ]
+     },
+     "credits": [
+      {
+       "text": "- Backgrounds: ClearPass, TexturePass and CubeTexturePass by",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        },
+        {
+         "text": "Ben Houston",
+         "url": "https://ben3d.ca/"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_dof",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_dof.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_dof.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 520196,
+    "frameHashes": [
+     "d52d9ebabd545f60",
+     "ad2e32d0a6f06bb9",
+     "294f900217d2830f",
+     "a0beb412d5487d2d",
+     "3f6e39e48cd0ce05",
+     "bf1c02473905e8bd",
+     "2c28251fb76a4834",
+     "a4f55a843e77a89a",
+     "78ca34828f079d9b",
+     "58882129b02a0b59",
+     "71f82c78f88407f2",
+     "6812320450038366",
+     "e1c5ec2ab6af5123",
+     "69678fe495803b40",
+     "98a4273903cf056c",
+     "159782f98aa74954",
+     "dd1412d5b315be36",
+     "55483e6db0c92a76",
+     "0fd42ded7422658c",
+     "0bdcbf0b2445dea0"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_dof2",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_dof2.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_dof2.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 398434,
+    "frameHashes": [
+     "eed17ea1f1581afb",
+     "85d7fe1fa50de8cf",
+     "11c4889285d37207",
+     "974c6365e42cb50a",
+     "9b2b6b7e37236501",
+     "5f70bde5a76c3a16",
+     "97212c5acdd303a4",
+     "558cec3cb9829c84",
+     "616405695834c127",
+     "6a96357d12f7fb52",
+     "b9e2f4b78f2f7862",
+     "0d4ba1fe9afa3c48",
+     "04d9829a15025339",
+     "b2e1a05b80cfc0e7",
+     "a2d8a329ef9c1e6d",
+     "f0d69e0d796c4cf9",
+     "3028bfb04b332ca0",
+     "5f34fa7e39575759",
+     "eab46a2481440b40",
+     "f65be97cb573636d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_fxaa",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_fxaa.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_fxaa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 88018,
+    "frameHashes": [
+     "1b1fdaf604b0bf87",
+     "817589ecf4801703",
+     "d6b73bb7719afb3c",
+     "b52eaef8edcd9a55",
+     "e4c0039d34d7cd5f",
+     "dea008fba750f5ed",
+     "6d3d1bc079cb9dbc",
+     "9a5a2baf0b3747cf",
+     "cb55c451de83ffcd",
+     "d093648d80bb399e",
+     "fdee674f820e4d67",
+     "fbdbfdc25c48f129",
+     "84cec47c2f4bee3d",
+     "41e06f90525a4b7d",
+     "c5606bc69a9942ac",
+     "6497fc611331eb99",
+     "64da655006030905",
+     "7cb9c7cd723227b9",
+     "b63a71a076293487",
+     "988314ff62efd61e"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_glitch",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_glitch.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_glitch.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 475068,
+    "frameHashes": [
+     "e7c0bc119acf57ff",
+     "f69b64d67abac263",
+     "83b112f7e1444db0",
+     "99c8246290743f7b",
+     "12af2216ff7e088b",
+     "23f691721857c3c2",
+     "c3001a1710b067e0",
+     "7d1917f5af359290",
+     "8e47f9fccb9545c6",
+     "406c3634685aa383",
+     "09af5a17b77115c9",
+     "1e46b00f5517784f",
+     "07eb854ca3d2c1e2",
+     "b5bf4cef50672a81",
+     "0ed9ceb99fa0d938",
+     "5d9360de68b23295",
+     "d9fee56c81d7063c",
+     "bc27f95081607f0c",
+     "8aec92f90f5a6075",
+     "b00d62531524dcfd"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_godrays",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_postprocessing_godrays: 页面尝试第三方网络请求（离线 DNS 被 --host-resolver-rules 阻断）：https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js, https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_godrays.html",
+     "exists": true,
+     "bytes": 6612,
+     "sha256": "409cefc16be361662b2ecae7e658cf03af5a944d47de6d8213a6f52c8915b426"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_postprocessing_godrays",
+     "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_godrays.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 1330,
+     "readyState": "complete",
+     "animationLoop": false,
+     "canvases": [],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [
+      "error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+      "error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+     ],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [
+      "https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js",
+      "https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js"
+     ],
+     "localFailures": [
+      {
+       "errorText": "net::ERR_NAME_NOT_RESOLVED",
+       "blockedReason": null
+      },
+      {
+       "errorText": "net::ERR_NAME_NOT_RESOLVED",
+       "blockedReason": null
+      }
+     ],
+     "httpErrors": [],
+     "credits": [
+      {
+       "text": "- webgl god-rays example -",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        },
+        {
+         "text": "three-good-godrays extension",
+         "url": "https://github.com/Ameobea/three-good-godrays"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_gtao",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_gtao.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_gtao.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 10815,
+    "frameHashes": [
+     "d8268b0fb4de1048",
+     "a2c35e3f9a082083",
+     "fb37439b9593fd95",
+     "7d98022e23aec158",
+     "b18410c582aaee21",
+     "342585dd8e2dc99e",
+     "4f72d15b74f3088b",
+     "342a9199181dcdff",
+     "fb62f4a472bcf0a8",
+     "c1365a6b154334d1",
+     "5deda8881086f951",
+     "194fa4fa040c38f2",
+     "1469bc381d49f7e7",
+     "6a68989525dfa8a6",
+     "83069bcc87fcb320",
+     "4984f3c55fbcd8ec",
+     "151ea89c87477b4f",
+     "d4971fd373e5dfce",
+     "28c2a201261931c3",
+     "1c77edd14c43b30d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_masking",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_masking.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_masking.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 63655,
+    "frameHashes": [
+     "cd368ebc6befca04",
+     "3d46a223b6ac3f96",
+     "77a1dde779920bb3",
+     "83a6e3ebd5f9921c",
+     "2d35388300e34f7e",
+     "053f0a36c6bc31b3",
+     "b147562ba9069ed6",
+     "df59789c07beede1",
+     "d5abd6f19dd865de",
+     "0d6e1d51ce854fbc",
+     "19d3c776d9c12f32",
+     "f309df14c2166379",
+     "044e4629b6e6215a",
+     "c337f6ee053ce98a",
+     "04c2117b5acdcb3f",
+     "e924bf813b255dc1",
+     "20a5cdcd04f692ea",
+     "a7e38f831e5d0715",
+     "0c3c18e40480921a",
+     "72001640312fd1cf"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_outline",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_outline.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_outline.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 161794,
+    "frameHashes": [
+     "62d8d775adb975c1",
+     "24255527d8201ff2",
+     "07dec9a5d3a2780b",
+     "765488c8a8a3730a",
+     "6afc5a29864723d9",
+     "e854abcad49ffaa5",
+     "d607f946a55ce1f0",
+     "49697fc69aeebcd4",
+     "0496b49b517f5396",
+     "2d7abd78124c1af9",
+     "b221050168022758",
+     "da328d64701c94a7",
+     "c15ec55c95df5f70",
+     "a27e16978851e5c1",
+     "49a32a7b8e6330cf",
+     "7d7b1e277384429a",
+     "ba8d4d984d07f5b8",
+     "1bb4a48f894fa953",
+     "13718c0e5729d30d",
+     "cab9fafe8aefbcba"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_pixel",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_pixel.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_pixel.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 6994,
+    "frameHashes": [
+     "c57c82f4a6dea725",
+     "e33c7d9a865f685c",
+     "bc2a08c565681ab8",
+     "2ce7851cb74574a2",
+     "2ce7851cb74574a2",
+     "e4df0f7b09a58299",
+     "b8058ffc5631e634",
+     "f0a908a00198df88",
+     "96901173994ddd2c",
+     "9e43a24e9a7fbdf2",
+     "99402b0d40ecb4f4",
+     "9f6027d8e15236ac",
+     "136ecc31e41b5fe5",
+     "c9c49270b978690a",
+     "d64038a4e410666d",
+     "2e910676c29c5e10",
+     "8f76af412c7ec2ac",
+     "5d4c9dddb0117453",
+     "cdeb2e31b2731b50",
+     "cdeb2e31b2731b50"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_procedural",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_procedural.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_procedural.html",
+     "exists": true,
+     "bytes": 4882,
+     "sha256": "375a07f1f101ecc97f9a85d825bbe5042e7a475df0b85eca4dfae4732c8b9ab5"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_postprocessing_procedural",
+     "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_procedural.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 605,
+     "readyState": "complete",
+     "animationLoop": true,
+     "canvases": [
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 80,
+       "clientHeight": 48
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 0,
+       "clientHeight": 0
+      },
+      {
+       "width": 80,
+       "height": 48,
+       "clientWidth": 0,
+       "clientHeight": 0
+      },
+      {
+       "width": 384,
+       "height": 216,
+       "clientWidth": 384,
+       "clientHeight": 216
+      }
+     ],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "captureMs": 386,
+     "capture": {
+      "srcSize": {
+       "width": 384,
+       "height": 216
+      },
+      "mode": "canvas",
+      "frames": 20,
+      "interactionEvents": []
+     },
+     "samples": {
+      "frames": 20,
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 1,
+      "contentRatio": [
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999,
+       0.9999
+      ],
+      "uniqueColors": [
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648,
+       20648
+      ],
+      "frameHashes": [
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af",
+       "a2162b3a839563af"
+      ]
+     },
+     "credits": [
+      {
+       "text": "- Procedural Effects Example by",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        },
+        {
+         "text": "Ben Houston",
+         "url": "https://ben3d.ca/"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_rgb_halftone",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_rgb_halftone.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_rgb_halftone.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 355719,
+    "frameHashes": [
+     "087e482acaa61b6b",
+     "dc78b9f114aa305c",
+     "50dbb67d644e1acd",
+     "c595ee296d98f6a8",
+     "702b5e3165aabd8d",
+     "117e82299e6e996d",
+     "e069a9282f9220f2",
+     "30e7b28fa18fb2e3",
+     "563ed949bbfa787a",
+     "ef2e56c534829f0f",
+     "5f5a6536007b7ffd",
+     "41d9d1aea5d705d4",
+     "1ceffae4bf31989d",
+     "53bbd5742a821150",
+     "18fda36b7f49df91",
+     "7856ba5b837f956d",
+     "bcea81436196710f",
+     "906235d549d60282",
+     "12c0b1185cc0e21b",
+     "dfcd07cefdfd0d68"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_sao",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_sao.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_sao.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 244793,
+    "frameHashes": [
+     "70e26082e7a63d48",
+     "23623934488b3010",
+     "9919ba6e739c4194",
+     "593611c7f57b6254",
+     "8d8e76cc8a1bad39",
+     "9bac4bf7e6080365",
+     "f2a7a6212e9c2eb4",
+     "2d3807a995cadb7b",
+     "5b32c25b2c87ba60",
+     "b8be51ba2a1cab78",
+     "f7f3f5b12798600d",
+     "2f8e4a665abd602c",
+     "6d1f0ae3361dbdd0",
+     "2644cad110aa27fb",
+     "60d70d5e0367d263",
+     "a4eef3ebc4335edb",
+     "c74258f3acd70ac2",
+     "a6383cd964086183",
+     "9b9ab093a48ae1dd",
+     "b9bd70028ab4ae10"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_smaa",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_smaa.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_smaa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 128665,
+    "frameHashes": [
+     "799628d7e8d3bb8d",
+     "e78bc8b49773e498",
+     "3b81b40656aecc63",
+     "28b7716b9865fc3c",
+     "8ddfc0b958f701a4",
+     "fa2dd4adbaabadb5",
+     "8de9a0b8d77724cb",
+     "49c57c1a6fe562c6",
+     "f5378311302919ea",
+     "443774ca6692eb5e",
+     "e9f9437f53af9390",
+     "952078c203371032",
+     "78ce948d73926435",
+     "11dd6a903014c8d4",
+     "ef11f546c6eb0b16",
+     "319f568109eefe0c",
+     "065ee9f7928bcc9d",
+     "4a68bf8eeb36f4eb",
+     "5243e754a57c285c",
+     "26260eb37a13be96"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_sobel",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_sobel.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_postprocessing_sobel: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_sobel.html",
+     "exists": true,
+     "bytes": 4472,
+     "sha256": "26e022fd259c30a20393a2c9ac1f3b40269b8697321fd448a7c08906c7372981"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_postprocessing_sobel",
+     "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_sobel.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 903,
+     "readyState": "complete",
+     "animationLoop": true,
+     "canvases": [
+      {
+       "width": 384,
+       "height": 216,
+       "clientWidth": 384,
+       "clientHeight": 216
+      }
+     ],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "captureMs": 791,
+     "capture": {
+      "srcSize": {
+       "width": 384,
+       "height": 216
+      },
+      "mode": "canvas",
+      "frames": 20,
+      "interactionEvents": []
+     },
+     "samples": {
+      "frames": 20,
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 1,
+      "contentRatio": [
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626,
+       0.2626
+      ],
+      "uniqueColors": [
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254,
+       254
+      ],
+      "frameHashes": [
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315",
+       "4d8c17f866279315"
+      ]
+     },
+     "credits": [
+      {
+       "text": "- webgl - postprocessing sobel (edge detection)",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_ssaa",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_ssaa.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_ssaa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 224645,
+    "frameHashes": [
+     "32997af7c75e3f87",
+     "99cae51af7d6364c",
+     "2fd7cc5b82617c3f",
+     "fd14dce5671437cd",
+     "c4ffdcb9c8bf7a84",
+     "a367c0a295cf9c89",
+     "39de66c8d8f945e5",
+     "ddba79fa0b6bb260",
+     "33b5e80fe68116a7",
+     "7730f80bfbae9514",
+     "64afa6e08c81a656",
+     "320a834cc33e8e1e",
+     "191607c2885112fb",
+     "0bcca8145a518355",
+     "11be93c2b1898f2e",
+     "eaa3254dc4c2af96",
+     "0c1e9f85c4ba1ffa",
+     "5e0f1bc686f40187",
+     "6981fdd75251e829",
+     "36c0dac4a58f5708"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_ssao",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_ssao.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_ssao.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 149174,
+    "frameHashes": [
+     "cafbdf28c26abab0",
+     "4d49de9cd85c334a",
+     "c3ee7b01ff9a2c6c",
+     "9285292e15ddd3e9",
+     "694f5cca87e7f9fa",
+     "8c9fc3bd4fffecda",
+     "75c6dfaaed4724be",
+     "8d95e3f82fc9798e",
+     "9387b03bf4690987",
+     "41b24e233a64e10c",
+     "ee3c5ec4dade0be6",
+     "96e1d9dc76752c36",
+     "944ba2c09880859f",
+     "2f11a354b39d6b07",
+     "1678bba4d036f921",
+     "869bb4069fc7e66e",
+     "2fb1bae7f994849a",
+     "28be2e9f53167b03",
+     "dae10eedebde9e61",
+     "6a4c9267b648f589"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_ssr",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_ssr.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_ssr.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 181022,
+    "frameHashes": [
+     "22a8bc00b0619573",
+     "b8c57552536bce6a",
+     "f95ea5e46cbc2559",
+     "52dfbffa84dce1cd",
+     "b9aaca9a93de14a8",
+     "1de3982f0fdfa425",
+     "f57d816139ae2657",
+     "e343cf7ca80cf2db",
+     "03ef63dde70ff40c",
+     "c96587b349c210ca",
+     "37c07db43860fc5d",
+     "efc154e5f8d1a6ab",
+     "636a3e54e7636e69",
+     "875050251f6729ff",
+     "5422c1e461df3623",
+     "d216b109741ecb68",
+     "90addfd3d825ae61",
+     "6478e58bf85f468d",
+     "dbc72abea7152692",
+     "c04d5b1341fe3c1e"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_taa",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_taa.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_taa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 109184,
+    "frameHashes": [
+     "48564f3ee8372195",
+     "7598b7d896282def",
+     "730f8c3c732c0115",
+     "6d812fdcec8327a3",
+     "fb73d09cbdfe2277",
+     "4b2ca8aff9d52e3f",
+     "7eb8c02855033f65",
+     "b9d6806aafbce463",
+     "bedf29a0a2579447",
+     "0a08f1350fd6d892",
+     "e4db0a92d7faf6bb",
+     "750040286f1f69e9",
+     "691c490a82c7ae35",
+     "c9b5ace7a410fae1",
+     "17f285c67611385b",
+     "baaa1cd2c3ae09db",
+     "7e8250e00a8a2b6e",
+     "a9b2eaf412464ed0",
+     "abf16b7da8e96972",
+     "512eabc169597d45"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_transition",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_transition.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_transition.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 353393,
+    "frameHashes": [
+     "be61dba34401f02f",
+     "bee05048054aa2af",
+     "e98efa6bdaae8151",
+     "86180812c7b1f916",
+     "cb19384bb3fec300",
+     "c22824a360868e3b",
+     "b05619644a57b04d",
+     "9c1b0d77a1406402",
+     "ce455a7ae118baae",
+     "e09ae545c664f8fb",
+     "ec9a382af80dc891",
+     "d8a88ecf3faf00e2",
+     "cace9306ef32f62e",
+     "f55a33fdbc189413",
+     "1cf2db9edd2dd388",
+     "6775e5db03ff46ff",
+     "a8dc9652f063f600",
+     "11afca6c3ea5defb",
+     "5f0464aff2f520dd",
+     "9240ab2bf964fa4f"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_unreal_bloom",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_unreal_bloom.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_unreal_bloom.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 469262,
+    "frameHashes": [
+     "e40fd71416ebdf1d",
+     "3694356ea4b35e23",
+     "41ce18a0a42b08d5",
+     "eb5ea3fc6094fc73",
+     "68cdbdfdc3fd2051",
+     "ccdf0a3c9c295c12",
+     "6ca677bf7e51a0f0",
+     "7e55fad081bdd905",
+     "0dd4c6c9e18cdcde",
+     "ad03382053aacd84",
+     "42053518c9536d6f",
+     "1205793efb3144ca",
+     "b4b7bb6b8926bcd3",
+     "d3808bd48d53f1a5",
+     "5e644ac6d134f7fb",
+     "b6cc97fcc0b78a5c",
+     "8d438962f1887e11",
+     "323abf548c144bfa",
+     "15a9fd78cf74cb7f",
+     "bff76a1d3c079aee"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_unreal_bloom_selective",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_postprocessing_unreal_bloom_selective.html",
+   "media": {
+    "file": "gallery/media/three/webgl_postprocessing_unreal_bloom_selective.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true,
+    "bytes": 340621,
+    "frameHashes": [
+     "2a2a0773acd99d55",
+     "66dd46ab565bfbcd",
+     "04ffb90f736d3444",
+     "7a66f1416750b4b4",
+     "d0fdfb40c8289b18",
+     "4ead300517917b41",
+     "40438fd634126659",
+     "c66ed4bb0d3e9783",
+     "fcad5260d0e1badd",
+     "871183ab1e7a57d3",
+     "2a7c6889c73f6dd2",
+     "3178f520f666df10",
+     "dd8f954489406c2b",
+     "5547892ba3bfae6b",
+     "0c67d98b96e5cce9",
+     "70db48a71de30acd"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_shader",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_shader.html",
+   "media": {
+    "file": "gallery/media/three/webgl_shader.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 763800,
+    "frameHashes": [
+     "fe8a8a41237c6a5f",
+     "18b75a9f9348108d",
+     "012eac7c39d15507",
+     "31033ac6b6ec6f98",
+     "bc5d06fbdb637053",
+     "2f2741f2f75ebdc1",
+     "4c29c7171144c22a",
+     "dd801b454b068beb",
+     "075b94cf39949e0a",
+     "3ff95c99263083f5",
+     "47ed2e7a734c4832",
+     "ff01498a84a2c315",
+     "1f4cbe6aaeed63b5",
+     "4e8060825491bb3f",
+     "2ed6d6a0b3c094b6",
+     "1587b2e17e392923",
+     "ea252dea02e0555c",
+     "f71d2bd7edb10147",
+     "61a71b8c0c641ab3",
+     "7de4a48f6641e2c3"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_shader_lava",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_shader_lava.html",
+   "media": {
+    "file": "gallery/media/three/webgl_shader_lava.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 198117,
+    "frameHashes": [
+     "cfc961d1378ce96a",
+     "e117fff70b1dcb84",
+     "781fd465bdb0297c",
+     "9ffe6d30d4772d13",
+     "06897f2069ba5c84",
+     "b8c8f33d78a867bf",
+     "1ea72ad3e9e93da0",
+     "483bdb011c7ed96f",
+     "142c6ab31124a0d3",
+     "9586d508078fc088",
+     "f346e764ca98c97c",
+     "db4be8267204cbea",
+     "7c7fcad454ab8362",
+     "dad2933d866ba20f",
+     "236e8b68452c5fe8",
+     "a9c17e25573cf29b",
+     "df5f7037e4bdebc3",
+     "af3553af800f8e33",
+     "ce244d2f7b78491c",
+     "2e892aa05d0f6a98"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_shaders_ocean",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_shaders_ocean.html",
+   "media": {
+    "file": "gallery/media/three/webgl_shaders_ocean.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 518539,
+    "frameHashes": [
+     "cb9238759ec4d288",
+     "759393db482206de",
+     "fdbc8d200fbb1f55",
+     "36066965fd68dc38",
+     "cd83dfda9428fbf8",
+     "604d669711af6881",
+     "20696c65b99d8070",
+     "946921cc11f11d79",
+     "b87db70a44aa91df",
+     "bce43ff41a264ff0",
+     "9be29ddedb8f8084",
+     "5825c468af8870ff",
+     "56940946df181486",
+     "0bd7de06d75c8a15",
+     "458b00ed80635a16",
+     "0e582f3c16a5ba05",
+     "a364421b4baafc46",
+     "601e0d87d7173419",
+     "a3a1d3a43c8e7cd0",
+     "4d6814d0341dae78"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_shaders_sky",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_shaders_sky.html",
+   "media": {
+    "file": "gallery/media/three/webgl_shaders_sky.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 104554,
+    "frameHashes": [
+     "4bca35776a42e0de",
+     "44df74ed9a3f35f4",
+     "5665caa89f822a0f",
+     "7db65bf1c2a523ec",
+     "e9f122aab42b592b",
+     "23c0d19bbff10ae2",
+     "ab75f6507870ea51",
+     "b1006b116f613855",
+     "ecd79750aba371a9",
+     "76db31b337b38de5",
+     "2158dcf5e90545d8",
+     "6db706a1b45c67e6",
+     "4be93817bfa6fc59",
+     "b81066d9cbedde69",
+     "976dd3d83931a982",
+     "f72edaac07ed1051",
+     "1fddd0090f9248ba",
+     "6923e2fb87c12ab9",
+     "e1e01f13e1c67d17",
+     "e8ea6a230052a5c9"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_volume_cloud",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_volume_cloud.html",
+   "media": {
+    "file": "gallery/media/three/webgl_volume_cloud.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 112328,
+    "frameHashes": [
+     "64e5b54841b1d1a2",
+     "a6cfaf238824d37a",
+     "e5a97335420a5c81",
+     "a9d899fb2becc613",
+     "3baf6f135c7f7283",
+     "53f8baab1aa69416",
+     "2c3e648b7d3f6672",
+     "e31833116809ba71",
+     "6fe8490c42441add",
+     "cf0cc5dccf3b18ec",
+     "67a69e1cfd371b94",
+     "a1af405420e238a4",
+     "176995ccf121974e",
+     "4b1304a8b2a712bc",
+     "558d10f3e9fc0b23",
+     "429be26576485867",
+     "c1da0340b2552b0e",
+     "57f17d5389127f5f",
+     "f9c4eb5d52d1ca70",
+     "2b6bad71c481179d"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_volume_instancing",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgl_volume_instancing.html",
+   "media": {
+    "file": "gallery/media/three/webgl_volume_instancing.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true,
+    "bytes": 542805,
+    "frameHashes": [
+     "7757a553452e4c80",
+     "0834e3b80391d205",
+     "606aaa3e4830d86b",
+     "9b8d965008c7d83b",
+     "5ce8ebe964ae1344",
+     "96d70e1d16564ebb",
+     "71524d2eb9ec80bf",
+     "b5709dc99248a858",
+     "ba0cb6d8318b695d",
+     "dad83f1a7fad7f80",
+     "f6fbca6c545ac5c8",
+     "23db02cfd1ebe015",
+     "a2d4f9e7fe8cb925",
+     "cd6ad43514c50c18",
+     "989acf9b0783da00",
+     "d8ba27a614f11593"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgl_volume_perlin",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgl_volume_perlin.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgl_volume_perlin: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_volume_perlin.html",
+     "exists": true,
+     "bytes": 7777,
+     "sha256": "3c597a2e3e8735aa2ad47129a82a99a430385591dba7b5ded585f28c6efab5a0"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgl_volume_perlin",
+     "url": "http://127.0.0.1:2386/examples/webgl_volume_perlin.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 805,
+     "readyState": "complete",
+     "animationLoop": true,
+     "canvases": [
+      {
+       "width": 384,
+       "height": 216,
+       "clientWidth": 384,
+       "clientHeight": 216
+      }
+     ],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "captureMs": 550,
+     "capture": {
+      "srcSize": {
+       "width": 384,
+       "height": 216
+      },
+      "mode": "canvas",
+      "frames": 20,
+      "interactionEvents": []
+     },
+     "samples": {
+      "frames": 20,
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 1,
+      "contentRatio": [
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587,
+       0.1587
+      ],
+      "uniqueColors": [
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563,
+       2563
+      ],
+      "frameHashes": [
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a",
+       "84613231f7d8c80a"
+      ]
+     },
+     "credits": [
+      {
+       "text": "webgl2 - volume",
+       "links": [
+        {
+         "text": "three.js",
+         "url": "https://threejs.org"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgpu_tsl_vfx_flames",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgpu_tsl_vfx_flames.html",
+   "media": {
+    "file": "gallery/media/three/webgpu_tsl_vfx_flames.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 45724,
+    "frameHashes": [
+     "aaae48ee9fe7703b",
+     "ba674d851a820cd5",
+     "c81d8198913ed482",
+     "2a33d1a19174d17e",
+     "3ce3724e9930a5d5",
+     "a9910bd5f52e0b03",
+     "ea9c991181eedbc8",
+     "dc8532441cf6459f",
+     "1210993e901855a8",
+     "e18b52c5aa4b5adc",
+     "1fb337309ca6f771",
+     "e027c1eec37ccb4d",
+     "b8fe25bea328ec13",
+     "ce378c936663a294",
+     "e8a4be2fde17ccc7",
+     "8771a93133f8f376",
+     "284af34ad6ee13e8",
+     "1ded17a0a9ea11ad",
+     "6c5a6c5c3171c893",
+     "ebbfbe4e0e872881"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgpu_tsl_vfx_linkedparticles",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_linkedparticles.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgpu_tsl_vfx_linkedparticles: 页面抛未捕获异常：Error: No WebGPU support     at init (http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:91:12)     at http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:83:4",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgpu_tsl_vfx_linkedparticles.html",
+     "exists": true,
+     "bytes": 18454,
+     "sha256": "1782f0079a56e0d2e6e156e989a3d6dc34b7ecfe6ecc0d733729af11c7cb98c2"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgpu_tsl_vfx_linkedparticles",
+     "url": "http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 1380,
+     "readyState": "complete",
+     "animationLoop": false,
+     "canvases": [],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [
+      "Error: No WebGPU support     at init (http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:91:12)     at http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:83:4"
+     ],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: No available adapters.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "webgpuAdapter": {},
+     "credits": [
+      {
+       "text": "VFX Linked Particles",
+       "links": [
+        {
+         "text": "",
+         "url": "https://threejs.org/"
+        },
+        {
+         "text": "three.js",
+         "url": "https://threejs.org/"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "uid": "three:webgpu_tsl_vfx_tornado",
+   "projectId": "three",
+   "outcome": "new-offline",
+   "sourcePath": "examples/webgpu_tsl_vfx_tornado.html",
+   "media": {
+    "file": "gallery/media/three/webgpu_tsl_vfx_tornado.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true,
+    "bytes": 375957,
+    "frameHashes": [
+     "61bba79887f3d5b0",
+     "c99526d2a973e87a",
+     "63e70fd77f85a230",
+     "d105617af52a7c59",
+     "a0f838992a4fadd7",
+     "a9c127f60476a06d",
+     "a497b7c94d311dec",
+     "7ba6751bda4e0801",
+     "72ff3f39e2f01312",
+     "69827d0129e30d57",
+     "07bb0d6ba4391f05",
+     "a4260a0584968b55",
+     "40787fe08d3d5128",
+     "b31df4cc84e9d927",
+     "f3c277b74574d9f8",
+     "5a7b45099923a4a8",
+     "b99fc622750182c2",
+     "5211b41f1fc7e8b7",
+     "b2164dac0c735964",
+     "ff2609580c6d141b"
+    ]
+   },
+   "evidence": {
+    "kind": "offline-media",
+    "mediaIndex": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9"
+   }
+  },
+  {
+   "uid": "three:webgpu_volume_fire",
+   "projectId": "three",
+   "outcome": "blocked",
+   "sourcePath": null,
+   "previewUrl": "https://threejs.org/examples/webgpu_volume_fire.html",
+   "reason": {
+    "code": "blocked",
+    "detail": "webgpu_volume_fire: 页面抛未捕获异常：Error: No WebGPU support     at http://127.0.0.1:2386/examples/webgpu_volume_fire.html:69:11",
+    "evidence": "gallery/coverage/candidates-three.json"
+   },
+   "checkedInputs": [
+    {
+     "path": "examples/webgpu_volume_fire.html",
+     "exists": true,
+     "bytes": 55781,
+     "sha256": "4829318c983e358d582abb7bde10c6419b077ecabbc20d8d61965d4127a42060"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "evidence": {
+    "kind": "runtime-check",
+    "file": "gallery/coverage/candidates-three.json",
+    "observed": {
+     "sourceId": "webgpu_volume_fire",
+     "url": "http://127.0.0.1:2386/examples/webgpu_volume_fire.html",
+     "viewport": {
+      "width": 384,
+      "height": 216
+     },
+     "deviceScaleFactor": 1,
+     "loadMs": 1378,
+     "readyState": "complete",
+     "animationLoop": false,
+     "canvases": [],
+     "webgl2": true,
+     "webgpu": "object",
+     "exceptions": [
+      "Error: No WebGPU support     at http://127.0.0.1:2386/examples/webgpu_volume_fire.html:69:11"
+     ],
+     "consoleErrors": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: No available adapters.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "externalRequests": [],
+     "localFailures": [],
+     "httpErrors": [],
+     "webgpuAdapter": {},
+     "credits": [
+      {
+       "text": "Volumetric Fire Simulation",
+       "links": [
+        {
+         "text": "",
+         "url": "https://threejs.org/"
+        },
+        {
+         "text": "three.js",
+         "url": "https://threejs.org/"
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

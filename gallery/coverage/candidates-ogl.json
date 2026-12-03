@@ -1,0 +1,15 @@
+{
+ "projectId": "ogl",
+ "project": {
+  "repo": "https://github.com/oframe/ogl",
+  "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
+  "license": "Unlicense"
+ },
+ "generator": "gallery/tools/bake-ogl-media.mjs",
+ "summary": {
+  "candidates": 8,
+  "media": 8,
+  "blocked": 0
+ },
+ "candidates": []
+}

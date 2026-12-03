@@ -1,0 +1,1485 @@
+{
+ "projectId": "particle-editor",
+ "generator": "gallery/tools/bake-particle-editor-media.mjs",
+ "candidateSource": "work/tmp/coverage-audit/candidates.json · families.particle-editor（131 候选中的 20 条，tier 2，runnable 20）",
+ "checkout": {
+  "repo": "https://github.com/pixijs-userland/particle-emitter-editor",
+  "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+  "license": "MIT"
+ },
+ "externalRequestsBlocked": [
+  "http://www.google-analytics.com/analytics.js"
+ ],
+ "summary": {
+  "candidates": 20,
+  "media": 20,
+  "blocked": 0
+ },
+ "media": [
+  {
+   "uid": "particle-editor:trail",
+   "sourceId": "trail",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#trail",
+   "localDeepLink": "deploy/index.html#trail",
+   "file": "gallery/media/particle-editor/trail.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 6482,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#trail",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/trail.json",
+     "exists": true,
+     "bytes": 662,
+     "sha256": "ed825b3f41efd1cf20241e00e6216e4f93c647ebc234f182322adefb03da41ea"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:flame",
+   "sourceId": "flame",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#flame",
+   "localDeepLink": "deploy/index.html#flame",
+   "file": "gallery/media/particle-editor/flame.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 66946,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#flame",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/flame.json",
+     "exists": true,
+     "bytes": 605,
+     "sha256": "c71689d3b5b6e24844f986fa448b127c4fac6b57abb1030efec7d2f8441bc6fd"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    },
+    {
+     "path": "deploy/assets/images/Fire.png",
+     "exists": true,
+     "bytes": 466,
+     "sha256": "b7a330148b31ec5c52ba5dbeedc014f1e030b4462935f048f55d4aee46e96e25"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:gas",
+   "sourceId": "gas",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#gas",
+   "localDeepLink": "deploy/index.html#gas",
+   "file": "gallery/media/particle-editor/gas.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 564152,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#gas",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/gas.json",
+     "exists": true,
+     "bytes": 594,
+     "sha256": "324597b188e51415dcb3b5c4d2751689c02cbb82b7660f5eac095f95d91bbbb8"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/smokeparticle.png",
+     "exists": true,
+     "bytes": 7352,
+     "sha256": "cc4a980062f2b509bd2d8cb60a97e493662619a077096ae6cca926433928d340"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:smoke",
+   "sourceId": "smoke",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#smoke",
+   "localDeepLink": "deploy/index.html#smoke",
+   "file": "gallery/media/particle-editor/smoke.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 102883,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#smoke",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/smoke.json",
+     "exists": true,
+     "bytes": 536,
+     "sha256": "add88b7e0c9a070d70f2e5270a018f5c7af1cf1f2645b714a29af241ac46394f"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/smokeparticle.png",
+     "exists": true,
+     "bytes": 7352,
+     "sha256": "cc4a980062f2b509bd2d8cb60a97e493662619a077096ae6cca926433928d340"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:explosion",
+   "sourceId": "explosion",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion",
+   "localDeepLink": "deploy/index.html#explosion",
+   "file": "gallery/media/particle-editor/explosion.png",
+   "frames": 11,
+   "fps": 15,
+   "bytes": 15284,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#explosion",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/explosion.json",
+     "exists": true,
+     "bytes": 575,
+     "sha256": "3c75a274188bffda5d905e50658b1d9653bcf83f5619d4f4ef337b9fbff49a76"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:explosion2",
+   "sourceId": "explosion2",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion2",
+   "localDeepLink": "deploy/index.html#explosion2",
+   "file": "gallery/media/particle-editor/explosion2.png",
+   "frames": 10,
+   "fps": 15,
+   "bytes": 14877,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#explosion2",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/explosion2.json",
+     "exists": true,
+     "bytes": 582,
+     "sha256": "196f84d761758dcfbd6fa437ceedbae14f9b284a5e00208c802b62e9c44210e7"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:explosion3",
+   "sourceId": "explosion3",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion3",
+   "localDeepLink": "deploy/index.html#explosion3",
+   "file": "gallery/media/particle-editor/explosion3.png",
+   "frames": 15,
+   "fps": 15,
+   "bytes": 145921,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#explosion3",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/explosion3.json",
+     "exists": true,
+     "bytes": 721,
+     "sha256": "642e4302c4480ceec192d2436289c618213f19e8f77402f05de85da4c6c4ee1a"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:megamanDeath",
+   "sourceId": "megamanDeath",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#megamanDeath",
+   "localDeepLink": "deploy/index.html#megamanDeath",
+   "file": "gallery/media/particle-editor/megamanDeath.png",
+   "frames": 14,
+   "fps": 15,
+   "bytes": 14239,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#megamanDeath",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/megamanDeath.json",
+     "exists": true,
+     "bytes": 582,
+     "sha256": "6df5f83ce74b3dc23a13fc74f48ccf70f99362323937692e7e77467466341ec2"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:pixieDust",
+   "sourceId": "pixieDust",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#pixieDust",
+   "localDeepLink": "deploy/index.html#pixieDust",
+   "file": "gallery/media/particle-editor/pixieDust.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 31813,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#pixieDust",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/pixieDust.json",
+     "exists": true,
+     "bytes": 569,
+     "sha256": "277b397f0849ac581ad908a6ba80f72662470392baa6c2a52170108023fec511"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/particle.png",
+     "exists": true,
+     "bytes": 629,
+     "sha256": "5e3688f460089cb33b24344ef5d55a4303c46c42c583084c4e26ba6eae1d5754"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:rain",
+   "sourceId": "rain",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#rain",
+   "localDeepLink": "deploy/index.html#rain",
+   "file": "gallery/media/particle-editor/rain.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 107229,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#rain",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/rain.json",
+     "exists": true,
+     "bytes": 614,
+     "sha256": "5e593dc18c4337769da12af6b8db03d740c3f6951cf0532ffb27484fc979b290"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/HardRain.png",
+     "exists": true,
+     "bytes": 212,
+     "sha256": "99178bcde779dc94297c2cedd1f2b8c7b5ad037b8465f6ab39baa3c2853713bd"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:bubbles",
+   "sourceId": "bubbles",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubbles",
+   "localDeepLink": "deploy/index.html#bubbles",
+   "file": "gallery/media/particle-editor/bubbles.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 203840,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#bubbles",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/bubbles.json",
+     "exists": true,
+     "bytes": 571,
+     "sha256": "b410cbab7e75a355490f5a461a41de48ebbb7ab4f7e77c6f5a8515ff39c85a4c"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Bubbles99px.png",
+     "exists": true,
+     "bytes": 5255,
+     "sha256": "6bd45ec057de4c637fcc04fb952cab4a68c63423709264215c8d7209735a3f80"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:bubbleSpray",
+   "sourceId": "bubbleSpray",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubbleSpray",
+   "localDeepLink": "deploy/index.html#bubbleSpray",
+   "file": "gallery/media/particle-editor/bubbleSpray.png",
+   "frames": 11,
+   "fps": 15,
+   "bytes": 4976,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#bubbleSpray",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/bubbleSpray.json",
+     "exists": true,
+     "bytes": 578,
+     "sha256": "c07aa6cf61ed3d01b77719d90be47ab6a6b16931f45ea77e9ff88a0142acea49"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Bubbles99px.png",
+     "exists": true,
+     "bytes": 5255,
+     "sha256": "6bd45ec057de4c637fcc04fb952cab4a68c63423709264215c8d7209735a3f80"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:bubbleStream",
+   "sourceId": "bubbleStream",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubbleStream",
+   "localDeepLink": "deploy/index.html#bubbleStream",
+   "file": "gallery/media/particle-editor/bubbleStream.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 8463,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#bubbleStream",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/bubbleStream.json",
+     "exists": true,
+     "bytes": 572,
+     "sha256": "fdf72d9d4d31346fc7320a0f8a34ffe266fdf62eae936f79f2ac16ef3734c1ab"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Bubbles99px.png",
+     "exists": true,
+     "bytes": 5255,
+     "sha256": "6bd45ec057de4c637fcc04fb952cab4a68c63423709264215c8d7209735a3f80"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:bubblesVertical",
+   "sourceId": "bubblesVertical",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubblesVertical",
+   "localDeepLink": "deploy/index.html#bubblesVertical",
+   "file": "gallery/media/particle-editor/bubblesVertical.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 134405,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#bubblesVertical",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/bubblesVertical.json",
+     "exists": true,
+     "bytes": 646,
+     "sha256": "ed4eb37ed73514d771610085940345aa8e92fdc234fec466e0bf91ea74c3b5cc"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Bubbles99px.png",
+     "exists": true,
+     "bytes": 5255,
+     "sha256": "6bd45ec057de4c637fcc04fb952cab4a68c63423709264215c8d7209735a3f80"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:cartoonSmoke",
+   "sourceId": "cartoonSmoke",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#cartoonSmoke",
+   "localDeepLink": "deploy/index.html#cartoonSmoke",
+   "file": "gallery/media/particle-editor/cartoonSmoke.png",
+   "frames": 11,
+   "fps": 15,
+   "bytes": 122103,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#cartoonSmoke",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/cartoonSmoke.json",
+     "exists": true,
+     "bytes": 541,
+     "sha256": "32199cca6045e7bd50307ee0d9b717697e18176cdb76335bcf8d22402fd192ed"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/CartoonSmoke.png",
+     "exists": true,
+     "bytes": 2474,
+     "sha256": "d99604c6f0054398a5046636542bbfacd47c3ebd0989ed642f5841c3b159c2fc"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:cartoonSmokeBlast",
+   "sourceId": "cartoonSmokeBlast",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#cartoonSmokeBlast",
+   "localDeepLink": "deploy/index.html#cartoonSmokeBlast",
+   "file": "gallery/media/particle-editor/cartoonSmokeBlast.png",
+   "frames": 11,
+   "fps": 15,
+   "bytes": 24213,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#cartoonSmokeBlast",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/cartoonSmokeBlast.json",
+     "exists": true,
+     "bytes": 542,
+     "sha256": "7461716cd1ac0cacd0d706d0345d1726356b2b9874b61ba8b2b7ec0b251e4acc"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/CartoonSmoke.png",
+     "exists": true,
+     "bytes": 2474,
+     "sha256": "d99604c6f0054398a5046636542bbfacd47c3ebd0989ed642f5841c3b159c2fc"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:pixelTrail",
+   "sourceId": "pixelTrail",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#pixelTrail",
+   "localDeepLink": "deploy/index.html#pixelTrail",
+   "file": "gallery/media/particle-editor/pixelTrail.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 64988,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#pixelTrail",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/pixelTrail.json",
+     "exists": true,
+     "bytes": 603,
+     "sha256": "0241fd465fab2c9dd278eec2e5dca9c2bcbe2d86f784c7b144f91b8e9289ac68"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Pixel100px.png",
+     "exists": true,
+     "bytes": 81,
+     "sha256": "5f2d571dc958545acd535c55ab8b0480c4f4d5ff9f0222adc1189fa389a571be"
+    },
+    {
+     "path": "deploy/assets/images/Pixel50px.png",
+     "exists": true,
+     "bytes": 117,
+     "sha256": "dd3fee0477d10db189b3673d33050b36cf96143bdcdabbcd4930a06bef68b6ea"
+    },
+    {
+     "path": "deploy/assets/images/Pixel25px.png",
+     "exists": true,
+     "bytes": 101,
+     "sha256": "bd886d644afdd8f29c7a5f5c48c49846791487d2a8d4a32d5051132538c14ed8"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:snow",
+   "sourceId": "snow",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#snow",
+   "localDeepLink": "deploy/index.html#snow",
+   "file": "gallery/media/particle-editor/snow.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 182910,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#snow",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/snow.json",
+     "exists": true,
+     "bytes": 834,
+     "sha256": "b3ccd7a18d2105d076f484f81e70a9c6b7a8965f8c338177bb8d56301cdc28c2"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Snow100px.png",
+     "exists": true,
+     "bytes": 2468,
+     "sha256": "8ff02eae554039fb22fd786d241335a7b59f288346e8a81e98ee8fba3df26502"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:sparks",
+   "sourceId": "sparks",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": "https://particle-emitter-editor.pixijs.io/#sparks",
+   "localDeepLink": "deploy/index.html#sparks",
+   "file": "gallery/media/particle-editor/sparks.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 138707,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#sparks",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/sparks.json",
+     "exists": true,
+     "bytes": 543,
+     "sha256": "a0984c35fd59085d95c6f39bd979b2026652ba290ffaa5ec4a430841cefc2991"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Sparks.png",
+     "exists": true,
+     "bytes": 121,
+     "sha256": "8c76bf3794bd3ba16d45948581a7693d1d8db263fa295a43b54a2809c06634ce"
+    }
+   ]
+  },
+  {
+   "uid": "particle-editor:fountain",
+   "sourceId": "fountain",
+   "outcome": "media",
+   "reason": null,
+   "previewUrl": null,
+   "localDeepLink": "deploy/index.html#fountain",
+   "file": "gallery/media/particle-editor/fountain.png",
+   "frames": 24,
+   "fps": 12,
+   "bytes": 24285,
+   "observed": {
+    "waitCondition": "body.loading 移除 + window.app.editor/window.emitter 存在 + particleCount>0",
+    "particlesPlayed": true,
+    "canvasRect": {
+     "x": 0,
+     "y": 0,
+     "width": 800,
+     "height": 500
+    },
+    "viewport": [
+     1258,
+     702
+    ],
+    "hash": "#fountain",
+    "activeDisplayIsWebGL": true
+   },
+   "checkedInputs": [
+    {
+     "path": "deploy/index.html",
+     "exists": true,
+     "bytes": 25240,
+     "sha256": "64667903de1e72ea2d63496b72e3491cf89d3a5b7354cdaeaecd0bf3174c5373"
+    },
+    {
+     "path": "deploy/assets/js/libraries.js",
+     "exists": true,
+     "bytes": 595483,
+     "sha256": "642f2a19e55009066b14c2e6588a2fe69088a906ffac238d171ff18538ece267"
+    },
+    {
+     "path": "deploy/assets/js/main.js",
+     "exists": true,
+     "bytes": 21813,
+     "sha256": "65435a2b2fb3eff1ce5705ca2113d7f83a39c5821ee8923409fa826c942bc8ab"
+    },
+    {
+     "path": "deploy/assets/config/config.json",
+     "exists": true,
+     "bytes": 3072,
+     "sha256": "22f4b15cc706d6bea7a575d3235d00bd06700b20172acc604ee407d4d8a052b9"
+    },
+    {
+     "path": "deploy/assets/config/fountain.json",
+     "exists": true,
+     "bytes": 589,
+     "sha256": "c57b3ee16bceaeb6d7bacb1eada32519f72b32d8fcdf56fc9ee87f409863eafe"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1096,
+     "sha256": "6bffbe0463cd71135812198a7760081fe0d35dd8477ec4e48442efa9bb694cb0"
+    },
+    {
+     "path": "deploy/assets/images/Sparks.png",
+     "exists": true,
+     "bytes": 121,
+     "sha256": "8c76bf3794bd3ba16d45948581a7693d1d8db263fa295a43b54a2809c06634ce"
+    }
+   ]
+  }
+ ],
+ "entries": []
+}

@@ -1,0 +1,24 @@
+{
+ "projectId": "lottie",
+ "generator": "gallery/tools/bake-lottie-media.mjs",
+ "scope": "candidates.json 中 lottie 8 条候选 UID",
+ "candidateUids": [
+  "lottie:adrock",
+  "lottie:banner",
+  "lottie:bodymovin",
+  "lottie:catrim",
+  "lottie:gatin",
+  "lottie:grunt",
+  "lottie:happy2016",
+  "lottie:navidad"
+ ],
+ "entries": [],
+ "summary": {
+  "catalogEffects": 8,
+  "candidates": 8,
+  "candidateOfflineMedia": 8,
+  "candidateBlocked": 0,
+  "catalogBlockedNotInCandidates": 0,
+  "blockedUids": []
+ }
+}

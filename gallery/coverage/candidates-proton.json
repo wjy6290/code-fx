@@ -1,0 +1,15 @@
+{
+ "projectId": "proton",
+ "project": {
+  "repo": "https://github.com/drawcall/Proton",
+  "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+  "license": "MIT"
+ },
+ "generator": "gallery/tools/bake-proton-media.mjs",
+ "summary": {
+  "candidates": 36,
+  "media": 36,
+  "blocked": 0
+ },
+ "candidates": []
+}

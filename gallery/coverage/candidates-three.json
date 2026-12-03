@@ -1,0 +1,1226 @@
+{
+ "projectId": "three",
+ "project": "https://github.com/mrdoob/three.js",
+ "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+ "license": "MIT",
+ "generator": "gallery/tools/bake-three-media.mjs",
+ "scope": "three 46 条候选（work/tmp/coverage-audit/candidates.json 的 three family）逐 UID 处置中的 blocked 部分；成功条目见 gallery/sources/media-three.json",
+ "method": "headless Chrome（--headless=new，ANGLE/SwiftShader 软件渲染）+ 本地 node:http 静态服务器（127.0.0.1，只读挂载固定版本检出）；固定步进虚拟时钟驱动 rAF，CDP 合成 pointer 事件处理交互型示例；--host-resolver-rules=MAP * ~NOTFOUND 保证不联网。",
+ "summary": {
+  "candidates": 46,
+  "media": 37,
+  "blocked": 9,
+  "totalBytes": 9417019,
+  "maxAsset": {
+   "uid": "three:webgl_shader",
+   "bytes": 763800
+  },
+  "uids": 46
+ },
+ "entries": [
+  {
+   "uid": "three:webgl_postprocessing_3dlut",
+   "sourceId": "webgl_postprocessing_3dlut",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_3dlut.html",
+     "exists": true,
+     "bytes": 5874,
+     "sha256": "fd750f79724c58f0fbd4e154667120fe2c8283ef74c8214654eaede6a1d98cd4"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    },
+    {
+     "path": "examples/models/gltf/DamagedHelmet/README.md",
+     "exists": true,
+     "bytes": 605,
+     "sha256": "d389d2373d111ef0fb38b7f3807a625db19f02531a898968860254b764df35c3"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_3dlut.html",
+   "observed": {
+    "sourceId": "webgl_postprocessing_3dlut",
+    "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_3dlut.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 703,
+    "readyState": "complete",
+    "animationLoop": true,
+    "canvases": [
+     {
+      "width": 384,
+      "height": 216,
+      "clientWidth": 384,
+      "clientHeight": 216
+     }
+    ],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "captureMs": 3127,
+    "capture": {
+     "srcSize": {
+      "width": 384,
+      "height": 216
+     },
+     "mode": "canvas",
+     "frames": 20,
+     "interactionEvents": []
+    },
+    "samples": {
+     "frames": 20,
+     "nonEmptyFrames": 20,
+     "uniqueFrames": 1,
+     "contentRatio": [
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983,
+      0.9983
+     ],
+     "uniqueColors": [
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430,
+      16430
+     ],
+     "frameHashes": [
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60",
+      "1988145e35741e60"
+     ]
+    },
+    "credits": [
+     {
+      "text": "- 3D LUTs Battle Damaged Sci-fi Helmet by theblueturtle_ from LUTs from ,",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       },
+       {
+        "text": "Royal Esplanade",
+        "url": "https://hdrihaven.com/hdri/?h=royal_esplanade"
+       },
+       {
+        "text": "HDRI Haven",
+        "url": "https://hdrihaven.com/"
+       },
+       {
+        "text": "RocketStock",
+        "url": "https://www.rocketstock.com/free-after-effects-templates/35-free-luts-for-color-grading-videos/"
+       },
+       {
+        "text": "FreePresets.com",
+        "url": "https://www.freepresets.com/product/free-luts-cinematic/"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_backgrounds",
+   "sourceId": "webgl_postprocessing_backgrounds",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_postprocessing_backgrounds: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_backgrounds.html",
+     "exists": true,
+     "bytes": 7148,
+     "sha256": "ee4a517c8ef485eaefdab8ddc2df85fbdd1016fb427e08ca751de1a3c9dfb602"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html",
+   "observed": {
+    "sourceId": "webgl_postprocessing_backgrounds",
+    "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_backgrounds.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 653,
+    "readyState": "complete",
+    "animationLoop": true,
+    "canvases": [
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 80,
+      "clientHeight": 48
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 0,
+      "clientHeight": 0
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 0,
+      "clientHeight": 0
+     },
+     {
+      "width": 384,
+      "height": 216,
+      "clientWidth": 384,
+      "clientHeight": 216
+     }
+    ],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "captureMs": 601,
+    "capture": {
+     "srcSize": {
+      "width": 384,
+      "height": 216
+     },
+     "mode": "canvas",
+     "frames": 20,
+     "interactionEvents": []
+    },
+    "samples": {
+     "frames": 20,
+     "nonEmptyFrames": 20,
+     "uniqueFrames": 1,
+     "contentRatio": [
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923,
+      0.9923
+     ],
+     "uniqueColors": [
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217,
+      8217
+     ],
+     "frameHashes": [
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f",
+      "ae88582214bd869f"
+     ]
+    },
+    "credits": [
+     {
+      "text": "- Backgrounds: ClearPass, TexturePass and CubeTexturePass by",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       },
+       {
+        "text": "Ben Houston",
+        "url": "https://ben3d.ca/"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_godrays",
+   "sourceId": "webgl_postprocessing_godrays",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_postprocessing_godrays: 页面尝试第三方网络请求（离线 DNS 被 --host-resolver-rules 阻断）：https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js, https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_godrays.html",
+     "exists": true,
+     "bytes": 6612,
+     "sha256": "409cefc16be361662b2ecae7e658cf03af5a944d47de6d8213a6f52c8915b426"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html",
+   "observed": {
+    "sourceId": "webgl_postprocessing_godrays",
+    "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_godrays.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 1330,
+    "readyState": "complete",
+    "animationLoop": false,
+    "canvases": [],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [
+     "error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+     "error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
+    ],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [
+     "https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js",
+     "https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js"
+    ],
+    "localFailures": [
+     {
+      "errorText": "net::ERR_NAME_NOT_RESOLVED",
+      "blockedReason": null
+     },
+     {
+      "errorText": "net::ERR_NAME_NOT_RESOLVED",
+      "blockedReason": null
+     }
+    ],
+    "httpErrors": [],
+    "credits": [
+     {
+      "text": "- webgl god-rays example -",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       },
+       {
+        "text": "three-good-godrays extension",
+        "url": "https://github.com/Ameobea/three-good-godrays"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_procedural",
+   "sourceId": "webgl_postprocessing_procedural",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_procedural.html",
+     "exists": true,
+     "bytes": 4882,
+     "sha256": "375a07f1f101ecc97f9a85d825bbe5042e7a475df0b85eca4dfae4732c8b9ab5"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_procedural.html",
+   "observed": {
+    "sourceId": "webgl_postprocessing_procedural",
+    "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_procedural.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 605,
+    "readyState": "complete",
+    "animationLoop": true,
+    "canvases": [
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 80,
+      "clientHeight": 48
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 0,
+      "clientHeight": 0
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 0,
+      "clientHeight": 0
+     },
+     {
+      "width": 384,
+      "height": 216,
+      "clientWidth": 384,
+      "clientHeight": 216
+     }
+    ],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "captureMs": 386,
+    "capture": {
+     "srcSize": {
+      "width": 384,
+      "height": 216
+     },
+     "mode": "canvas",
+     "frames": 20,
+     "interactionEvents": []
+    },
+    "samples": {
+     "frames": 20,
+     "nonEmptyFrames": 20,
+     "uniqueFrames": 1,
+     "contentRatio": [
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999,
+      0.9999
+     ],
+     "uniqueColors": [
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648,
+      20648
+     ],
+     "frameHashes": [
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af",
+      "a2162b3a839563af"
+     ]
+    },
+    "credits": [
+     {
+      "text": "- Procedural Effects Example by",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       },
+       {
+        "text": "Ben Houston",
+        "url": "https://ben3d.ca/"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgl_postprocessing_sobel",
+   "sourceId": "webgl_postprocessing_sobel",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_postprocessing_sobel: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_postprocessing_sobel.html",
+     "exists": true,
+     "bytes": 4472,
+     "sha256": "26e022fd259c30a20393a2c9ac1f3b40269b8697321fd448a7c08906c7372981"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_sobel.html",
+   "observed": {
+    "sourceId": "webgl_postprocessing_sobel",
+    "url": "http://127.0.0.1:2386/examples/webgl_postprocessing_sobel.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 903,
+    "readyState": "complete",
+    "animationLoop": true,
+    "canvases": [
+     {
+      "width": 384,
+      "height": 216,
+      "clientWidth": 384,
+      "clientHeight": 216
+     }
+    ],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "captureMs": 791,
+    "capture": {
+     "srcSize": {
+      "width": 384,
+      "height": 216
+     },
+     "mode": "canvas",
+     "frames": 20,
+     "interactionEvents": []
+    },
+    "samples": {
+     "frames": 20,
+     "nonEmptyFrames": 20,
+     "uniqueFrames": 1,
+     "contentRatio": [
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626,
+      0.2626
+     ],
+     "uniqueColors": [
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254,
+      254
+     ],
+     "frameHashes": [
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315",
+      "4d8c17f866279315"
+     ]
+    },
+    "credits": [
+     {
+      "text": "- webgl - postprocessing sobel (edge detection)",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgl_volume_perlin",
+   "sourceId": "webgl_volume_perlin",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_volume_perlin: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_volume_perlin.html",
+     "exists": true,
+     "bytes": 7777,
+     "sha256": "3c597a2e3e8735aa2ad47129a82a99a430385591dba7b5ded585f28c6efab5a0"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_volume_perlin.html",
+   "observed": {
+    "sourceId": "webgl_volume_perlin",
+    "url": "http://127.0.0.1:2386/examples/webgl_volume_perlin.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 805,
+    "readyState": "complete",
+    "animationLoop": true,
+    "canvases": [
+     {
+      "width": 384,
+      "height": 216,
+      "clientWidth": 384,
+      "clientHeight": 216
+     }
+    ],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "captureMs": 550,
+    "capture": {
+     "srcSize": {
+      "width": 384,
+      "height": 216
+     },
+     "mode": "canvas",
+     "frames": 20,
+     "interactionEvents": []
+    },
+    "samples": {
+     "frames": 20,
+     "nonEmptyFrames": 20,
+     "uniqueFrames": 1,
+     "contentRatio": [
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587,
+      0.1587
+     ],
+     "uniqueColors": [
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563,
+      2563
+     ],
+     "frameHashes": [
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a",
+      "84613231f7d8c80a"
+     ]
+    },
+    "credits": [
+     {
+      "text": "webgl2 - volume",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgl_lensflares",
+   "sourceId": "webgl_lensflares",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "checkedInputs": [
+    {
+     "path": "examples/webgl_lensflares.html",
+     "exists": true,
+     "bytes": 5246,
+     "sha256": "fe9f8e13e0b94989e8cf785e9bd9bda9213a6c2bbc40a3f10b49b9fcdc94c71f"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    },
+    {
+     "path": "examples/textures/lensflare/LICENSE.txt",
+     "exists": true,
+     "bytes": 297,
+     "sha256": "cf207d0806e95421051a63db16aaae86cbacd897584dd4ff3e51ce6ca066dbb0"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgl_lensflares.html",
+   "observed": {
+    "sourceId": "webgl_lensflares",
+    "url": "http://127.0.0.1:2386/examples/webgl_lensflares.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 580,
+    "readyState": "complete",
+    "animationLoop": true,
+    "canvases": [
+     {
+      "width": 384,
+      "height": 216,
+      "clientWidth": 384,
+      "clientHeight": 216
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 80,
+      "clientHeight": 48
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 0,
+      "clientHeight": 0
+     },
+     {
+      "width": 80,
+      "height": 48,
+      "clientWidth": 0,
+      "clientHeight": 0
+     }
+    ],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "captureMs": 633,
+    "capture": {
+     "srcSize": {
+      "width": 384,
+      "height": 216
+     },
+     "mode": "canvas",
+     "frames": 20,
+     "interactionEvents": []
+    },
+    "samples": {
+     "frames": 20,
+     "nonEmptyFrames": 20,
+     "uniqueFrames": 1,
+     "contentRatio": [
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847,
+      0.9847
+     ],
+     "uniqueColors": [
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730,
+      6730
+     ],
+     "frameHashes": [
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd",
+      "47646cce03a2a4cd"
+     ]
+    },
+    "credits": [
+     {
+      "text": "- lensflares textures from fly with WASD/RF/QE + mouse",
+      "links": [
+       {
+        "text": "three.js",
+        "url": "https://threejs.org"
+       },
+       {
+        "text": "ro.me",
+        "url": "https://rome.mrdoob.com"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgpu_volume_fire",
+   "sourceId": "webgpu_volume_fire",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgpu_volume_fire: 页面抛未捕获异常：Error: No WebGPU support     at http://127.0.0.1:2386/examples/webgpu_volume_fire.html:69:11",
+   "checkedInputs": [
+    {
+     "path": "examples/webgpu_volume_fire.html",
+     "exists": true,
+     "bytes": 55781,
+     "sha256": "4829318c983e358d582abb7bde10c6419b077ecabbc20d8d61965d4127a42060"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgpu_volume_fire.html",
+   "observed": {
+    "sourceId": "webgpu_volume_fire",
+    "url": "http://127.0.0.1:2386/examples/webgpu_volume_fire.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 1378,
+    "readyState": "complete",
+    "animationLoop": false,
+    "canvases": [],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [
+     "Error: No WebGPU support     at http://127.0.0.1:2386/examples/webgpu_volume_fire.html:69:11"
+    ],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: No available adapters.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "webgpuAdapter": {},
+    "credits": [
+     {
+      "text": "Volumetric Fire Simulation",
+      "links": [
+       {
+        "text": "",
+        "url": "https://threejs.org/"
+       },
+       {
+        "text": "three.js",
+        "url": "https://threejs.org/"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "uid": "three:webgpu_tsl_vfx_linkedparticles",
+   "sourceId": "webgpu_tsl_vfx_linkedparticles",
+   "projectId": "three",
+   "outcome": "blocked",
+   "reason": "webgpu_tsl_vfx_linkedparticles: 页面抛未捕获异常：Error: No WebGPU support     at init (http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:91:12)     at http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:83:4",
+   "checkedInputs": [
+    {
+     "path": "examples/webgpu_tsl_vfx_linkedparticles.html",
+     "exists": true,
+     "bytes": 18454,
+     "sha256": "1782f0079a56e0d2e6e156e989a3d6dc34b7ecfe6ecc0d733729af11c7cb98c2"
+    },
+    {
+     "path": "LICENSE",
+     "exists": true,
+     "bytes": 1102,
+     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
+    }
+   ],
+   "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_linkedparticles.html",
+   "observed": {
+    "sourceId": "webgpu_tsl_vfx_linkedparticles",
+    "url": "http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html",
+    "viewport": {
+     "width": 384,
+     "height": 216
+    },
+    "deviceScaleFactor": 1,
+    "loadMs": 1380,
+    "readyState": "complete",
+    "animationLoop": false,
+    "canvases": [],
+    "webgl2": true,
+    "webgpu": "object",
+    "exceptions": [
+     "Error: No WebGPU support     at init (http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:91:12)     at http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:83:4"
+    ],
+    "consoleErrors": [],
+    "consoleWarnings": [
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: No available adapters.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+     "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+    ],
+    "externalRequests": [],
+    "localFailures": [],
+    "httpErrors": [],
+    "webgpuAdapter": {},
+    "credits": [
+     {
+      "text": "VFX Linked Particles",
+      "links": [
+       {
+        "text": "",
+        "url": "https://threejs.org/"
+       },
+       {
+        "text": "three.js",
+        "url": "https://threejs.org/"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
