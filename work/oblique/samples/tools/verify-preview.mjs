@@ -51,7 +51,7 @@ const scenarios = [
   { name: "heal-06-fade", sample: "heal-aoe", t: 2.3, seed: 6 },
   { name: "fireball-01-charge", sample: "fireball-throw", t: 0.75, seed: 1 },
   { name: "fireball-02-throw", sample: "fireball-throw", t: 0.98, seed: 1 },
-  { name: "fireball-03-flight", sample: "fireball-throw", t: 1.18, seed: 1 },
+  { name: "fireball-03-flight", sample: "fireball-throw", t: 1.18, seed: 1, drift: 0 },
   { name: "fireball-04-hit", sample: "fireball-throw", t: 1.41, seed: 1 },
   { name: "fireball-05-blast", sample: "fireball-throw", t: 1.62, seed: 1 },
   { name: "fireball-06-drift", sample: "fireball-throw", t: 1.18, seed: 1, drift: 1 },
@@ -144,7 +144,7 @@ const scenarioUrl = (scenario) => {
   params.set("t", String(scenario.t));
   params.set("seed", String(scenario.seed ?? 6));
   if (scenario.facing) params.set("facing", String(scenario.facing));
-  if (scenario.drift) params.set("drift", "1");
+  if (scenario.drift !== undefined) params.set("drift", scenario.drift ? "1" : "0");
   if (scenario.overlay) params.set("overlay", "1");
   if (scenario.ref === false) params.set("ref", "0");
   params.set("paused", "1");
