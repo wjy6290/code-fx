@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// 烘焙 Shader Particle Engine（SPE）13 条画廊离线动画帧（gallery/media/shader-particle-engine/*.png +
-// gallery/sources/media-shader-particle-engine.json），并把该来源里无法出帧的 catalog 条目写进
-// gallery/coverage/candidates-shader-particle-engine.json（当前只有 presets/wheres-the-floor：仓库内没有示例页）。
+// 烘焙 Shader Particle Engine（SPE）14 条画廊离线动画帧（gallery/media/shader-particle-engine/*.png +
+// gallery/sources/media-shader-particle-engine.json），并把该来源全部 14 条 catalog 条目的离线覆盖结论写进
+// gallery/coverage/candidates-shader-particle-engine.json（当前 blocked 为空集：13 条加载固定版本
+// examples/*.html；presets/wheres-the-floor 是裸 SPE.Emitter 选项对象，由烘焙器按固定参数生成宿主页面出帧）。
 //
 //   node gallery/tools/bake-spe-media.mjs                                  # 烘焙并写盘（可重复：同输入同字节，不写时间戳）
 //   node gallery/tools/bake-spe-media.mjs --check                          # 只读重烘焙，与磁盘产物逐字节/逐帧哈希比对；有差异退出 1
@@ -13,13 +14,19 @@
 //   - <checkout>/examples/*.html        —— 13 个官方示例页；页面只引用同检出内的 examples/js/THREE-r84.js、
 //                                          examples/js/Stats.min.js、build/SPE.min.js 与 examples/img/*；核对其
 //                                          SHA256 与 catalog/references.json 的固定 commit 一致；
+//   - <checkout>/presets/WheresTheFloor.js —— 唯一的官方 preset：裸 SPE.Emitter 选项对象（引用 THREE.Vector3/
+//                                          Color，无 <canvas>/无场景/无动画循环，不能单独当页面加载）。烘焙器读取
+//                                          其原文，按固定相机/渲染器/SPE.Group 参数生成宿主页（内存中，虚拟路径
+//                                          /__host/wheres-the-floor.html），把对象字面量原样传给 new SPE.Emitter；
+//                                          纹理用同检出 examples/img/smokeparticle.png（128×128，软烟点精灵）；
 //   - <checkout>/build/SPE.min.js       —— 固定版本运行时，只在烘焙时由本地静态服务器提供，不复制进本仓库；
 //   - <checkout>/LICENSE                —— MIT 全文写进 media index。
 //   核对 HEAD == PINNED_COMMIT（05c3cbfdb44dff33b7b597452f81c0216da96e59）。
 //
 // 渲染：本机 headless Chrome（CHROME_PATH 可覆盖，默认 Windows 安装路径）+ CDP（--remote-debugging-port=0），
-//   示例页由进程内 127.0.0.1 静态服务器提供（只读 checkout；examples/runtimeChanging.html 里指向 cdnjs 的
-//   dat.GUI <script> 在服务时替换为**同一固定版本检出内**的 examples/js/dat.gui.min.js，其余字节不变）。
+//   示例页/宿主页由进程内 127.0.0.1 静态服务器提供（只读 checkout；examples/runtimeChanging.html 里指向 cdnjs 的
+//   dat.GUI <script> 在服务时替换为**同一固定版本检出内**的 examples/js/dat.gui.min.js，其余字节不变；自定义宿主页
+//   由烘焙器在内存里生成，只按固定虚拟路径 /__host/wheres-the-floor.html 提供，不落盘）。
 //   页面加载前用 Page.addScriptToEvaluateOnNewDocument 注入确定性前奏：
 //     1) 固定 Math.random（mulberry32，固定 seed），SPE 的粒子随机参数因此可复现；
 //     2) Date.now / performance.now / requestAnimationFrame / setTimeout / setInterval 全部由虚拟时钟驱动
@@ -37,9 +44,10 @@
 //       画廊深色卡片下透明像素可透出）；逐行 filter 0 + zlib deflate level 9，不写 tEXt/tIME，输出字节稳定。
 //     - 逐帧 sha256（原始 RGBA，取前 16 位）写进 media index 的 frameHashes；--check 重新烘焙后逐字节比对
 //       PNG 与（按 LF 归一化的）JSON 以及 blocked 覆盖文件，不一致退出 1。
-//   blocked 覆盖：presets/WheresTheFloor.js 是裸 SPE.Emitter 配置对象片段，仓库里没有引用它的示例页/HTML，
-//     无法作为页面加载出帧；按任务契约记录 {uid,projectId,outcome:"blocked",reason,checkedInputs,previewUrl,observed}，
-//     理由基于实际文件内容与目录清单，而不是“未烘焙/未内置运行时”。
+//   blocked 覆盖：14 条 catalog 条目当前都有离线媒体（13 个示例页 + 1 个自生成宿主页），因此 candidates 文件的
+//     entries 为空数组、blockedUids 为空；文件仍按 {uid,projectId,outcome,reason,checkedInputs,previewUrl,observed}
+//     契约生成（--check 比对空集与 summary 归账）。若未来出现无法出帧的条目，理由必须基于实际文件内容与目录清单，
+//     而不是“未烘焙/未内置运行时”。
 //
 // 依赖：Node 内置模块（fs/path/os/zlib/crypto/http/url/child_process）+ Node 25 自带的 fetch/WebSocket；
 //   PNG 编解码复用 gallery/tools/bake-canvas-confetti.mjs 导出的纯函数（decodePng/encodeStripPng/...）。
@@ -50,7 +58,7 @@
 //   不同（--check 会如实失败），这是浏览器烘焙类资产的已知边界。
 
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, extname, join, normalize, resolve, sep } from "node:path";
@@ -93,6 +101,8 @@ export const LEAD_STEPS = 90;
 export const DEFAULT_LEAD_STEPS = LEAD_STEPS;
 /** 本来源帧条预算 4 MiB（两个来源合计 ≤5 MiB，另一来源 lottie 预算 1 MiB）。 */
 export const BUDGET_BYTES = 4 * 1024 * 1024;
+/** 单条自定义媒体的字节上限（presets/wheres-the-floor 任务口径：≤2 MB）。 */
+export const CUSTOM_MEDIA_BYTES = 2 * 1024 * 1024;
 
 export const CATALOG_FILE = "catalog/references.json";
 export const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -107,9 +117,56 @@ export const REQUIRED_RUNTIME_FILES = Object.freeze([
 ]);
 
 /**
- * 13 个候选 UID → 示例页。`leadSteps` 是开始抓帧前空跑的虚拟步数（60 Hz）：
- * 连续发射的示例留 1.5 s 让粒子铺开；explosion 是一次性爆发（无 duration），0.5 s 时冲击波最完整。
- * sourcePath 即 catalog 里的固定版本路径（examples/*.html），行号/参数来源在测试里核对。
+ * presets/WheresTheFloor.js 的自定义宿主页参数。该 preset 只是 `SPE.Emitter` 的选项对象（引用 THREE.Vector3/
+ * Color），仓库里没有任何页面加载它；这里用固定版本 examples/js/THREE-r84.js + build/SPE.min.js 在烘焙器内
+ * 生成宿主页（scene/camera/WebGLRenderer/SPE.Group 参数全部写死），把 preset 原文作为对象字面量传给
+ * `new SPE.Emitter(options)`，再用示例页相同的 60 Hz 虚拟时钟驱动 rAF 动画并抓帧。所有参数都写进 media index
+ * 的 capture.entry/host，测试可逐项复核，保证产帧可追溯且可重复。
+ *
+ * 参数依据：
+ *   - 相机取 3/4 视角（[60,45,125] → 原点）：preset 的 position.spread [100,100,20] 是 BOX 分布，斜看时投影成
+ *     一块有厚度的倾斜粒子板（"地板"既视感），比正视更容易在 200×150 缩略帧里辨认体积与运动；
+ *   - SPE.Group.scale=560：480×360 下粒子约 2–4 px，兼顾可辨认与 additive 不过曝成纯白块；
+ *   - leadSteps=60（1.0 s）起帧、20 帧覆盖 1.1–3.0 s：粒子每秒发射 ~3333 个（10000/maxAge3），
+ *     正好展示从 ~1/3 密度涨到满载 10000 的过程；
+ *   - 注意：preset 的 color 键出现两次（先 value: Color(0,1,1)，后 spread: Vector3(2,2,2)），按 JS 对象字面量
+ *     语义后者覆盖前者。宿主不合并/不修补 preset，因此实际生效的是白色基色 + RGB spread 2（随机彩色），
+ *     capture.host.emitter.applied 如实记录这一生效值，而不是源码第一处字面量的青色。
+ */
+export const PRESET_HOST = Object.freeze({
+  uid: "shader-particle-engine:presets/wheres-the-floor",
+  sourceId: "presets/wheres-the-floor",
+  mediaId: "wheres-the-floor",
+  sourcePath: "presets/WheresTheFloor.js",
+  /** 宿主页虚拟 URL 路径（只在烘焙期的本地回环服务器上存在，不落盘、不进仓库）。 */
+  pagePath: "/__host/wheres-the-floor.html",
+  title: "SPE bake: presets/wheres-the-floor",
+  /** 宿主页只加载固定版本检出内的这两个运行时文件（同 13 个示例页的 THREE r84 + SPE.min.js）。 */
+  runtimeFiles: Object.freeze(["examples/js/THREE-r84.js", "build/SPE.min.js"]),
+  texturePath: "examples/img/smokeparticle.png",
+  camera: Object.freeze({ fov: 55, near: 0.1, far: 10000, position: Object.freeze([60, 45, 125]), lookAt: Object.freeze([0, 0, 0]) }),
+  renderer: Object.freeze({ clearColor: 0x000000, clearAlpha: 1, pixelRatio: 1 }),
+  group: Object.freeze({
+    texture: "examples/img/smokeparticle.png",
+    blending: "AdditiveBlending",
+    scale: 560,
+    hasPerspective: true,
+    colorize: true,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+  }),
+  leadSteps: 60,
+  captureNote:
+    "presets/WheresTheFloor.js 是裸 SPE.Emitter 选项对象；宿主页由烘焙器按固定 scene/camera/renderer/SPE.Group 参数生成，加载固定版本 THREE r84 + SPE.min.js 离线播放",
+});
+
+/**
+ * 13 个候选 UID → 示例页 + 1 个自定义宿主页（presets/wheres-the-floor）。`leadSteps` 是开始抓帧前空跑的虚拟
+ * 步数（60 Hz）：连续发射的示例留 1.5 s 让粒子铺开；explosion 是一次性爆发（无 duration），0.5 s 时冲击波最完整。
+ * sourcePath 即 catalog 里的固定版本路径（examples/*.html 或 presets/WheresTheFloor.js）；`page` 为浏览器加载的
+ * URL 路径：示例页是检出相对路径，自定义宿主页是 /__host/... 虚拟路径（kind="custom"）。`mediaId` 是帧条文件名
+ * （默认同 sourceId；preset 的 sourceId 含 "/"，落盘为 wheres-the-floor.png）。
  */
 export const ASSETS = Object.freeze([
   { sourceId: "basic", page: "examples/basic.html", leadSteps: DEFAULT_LEAD_STEPS },
@@ -125,23 +182,53 @@ export const ASSETS = Object.freeze([
   { sourceId: "multipleEmitters", page: "examples/multipleEmitters.html", leadSteps: DEFAULT_LEAD_STEPS },
   { sourceId: "pool", page: "examples/pool.html", leadSteps: DEFAULT_LEAD_STEPS },
   { sourceId: "runtimeChanging", page: "examples/runtimeChanging.html", leadSteps: DEFAULT_LEAD_STEPS, captureNote: "示例页的 dat.GUI CDN 引用由同一固定版本检出内 examples/js/dat.gui.min.js 提供" },
+  {
+    sourceId: PRESET_HOST.sourceId,
+    mediaId: PRESET_HOST.mediaId,
+    sourcePath: PRESET_HOST.sourcePath,
+    page: PRESET_HOST.pagePath,
+    kind: "custom",
+    leadSteps: PRESET_HOST.leadSteps,
+    captureNote: PRESET_HOST.captureNote,
+  },
 ]);
 
-/** 本来源里没有示例页、无法出帧的 catalog 条目（不属于 13 条候选，但按项目完整性一并记录）。 */
-export const BLOCKED_USIDS = Object.freeze(["presets/wheres-the-floor"]);
+/** `sourceId` → 固定版本源文件路径（示例页即页面路径；preset 是 presets/WheresTheFloor.js）。 */
+export function assetSourcePath(asset) {
+  return asset.sourcePath || asset.page;
+}
+
+/** `sourceId` → 帧条文件名（不含目录/扩展名）。 */
+export function assetMediaId(asset) {
+  return asset.mediaId || asset.sourceId;
+}
+
+/** 浏览器加载的 URL 路径：示例页 `/examples/...`；自定义宿主页是虚拟的 `/__host/...`。 */
+export function assetPagePath(asset) {
+  return asset.kind === "custom" ? asset.page : `/${asset.page}`;
+}
+
+/** 本来源里没有示例页、无法出帧的 catalog 条目；14/14 条目都有离线媒体，当前为空集。 */
+export const BLOCKED_USIDS = Object.freeze([]);
 
 const ATTRIBUTION =
   "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。" +
-  "帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中加载固定版本 examples/*.html 示例页离线烘焙：" +
+  "帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中离线烘焙：13 条加载固定版本 examples/*.html 示例页，" +
+  "presets/WheresTheFloor.js 则按固定参数生成宿主页（scene/PerspectiveCamera/WebGLRenderer/SPE.Group/Emitter + " +
+  "examples/img/smokeparticle.png 纹理，虚拟路径 /__host/wheres-the-floor.html）并把预设对象原样传给 SPE.Emitter；" +
   "Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval " +
-  "由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；示例页由本地回环静态服务器提供，" +
+  "由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；页面由本地回环静态服务器提供，" +
   "Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为" +
   "同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在" +
   "烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。";
 
 // ---- 固定版本检出 ---------------------------------------------------------
 
-const REQUIRED_FILES = [...REQUIRED_RUNTIME_FILES, ...ASSETS.map((asset) => asset.page), "presets/WheresTheFloor.js"];
+const REQUIRED_FILES = [
+  ...REQUIRED_RUNTIME_FILES,
+  ...ASSETS.map((asset) => assetSourcePath(asset)),
+  PRESET_HOST.texturePath,
+];
 
 function checkoutCandidates({ root, checkoutDir } = {}) {
   const list = [];
@@ -205,7 +292,8 @@ export function verifyCheckout({ root = MODULE_ROOT, checkoutDir } = {}) {
 
 /**
  * 读取 catalog/references.json 里本项目的 effects，返回 { project, effects, byId, candidateIds, blockedIds }。
- * 13 条候选 + 1 条 blocked 必须与 catalog 条目一一对应；catalog commit 必须等于固定版本。
+ * 14 条候选（13 个示例页 + 1 个自生成宿主页 preset）+ 0 条 blocked 必须与 catalog 条目一一对应；
+ * catalog commit 必须等于固定版本。
  */
 export function readCatalogEffects({ root = MODULE_ROOT } = {}) {
   const file = join(root, CATALOG_FILE);
@@ -228,8 +316,9 @@ export function readCatalogEffects({ root = MODULE_ROOT } = {}) {
   for (const id of candidateIds) {
     const effect = byId.get(id);
     const asset = ASSETS.find((item) => item.sourceId === id);
-    if (effect.sourcePath !== asset.page) {
-      throw new Error(`${PROJECT_ID}:${id}: catalog sourcePath ${effect.sourcePath} 与示例页 ${asset.page} 不一致`);
+    const sourcePath = assetSourcePath(asset);
+    if (effect.sourcePath !== sourcePath) {
+      throw new Error(`${PROJECT_ID}:${id}: catalog sourcePath ${effect.sourcePath} 与固定版本源文件 ${sourcePath} 不一致`);
     }
   }
   return { project, effects, byId, candidateIds, blockedIds };
@@ -255,15 +344,23 @@ const DAT_GUI_CDN = "//cdnjs.cloudflare.com/ajax/libs/dat-gui/0.5/dat.gui.js";
 const DAT_GUI_LOCAL = "./js/dat.gui.min.js";
 
 /**
- * 启动 127.0.0.1 只读静态服务器。只对 runtimeChanging.html 做一次已知的 URL 替换（同版本 dat.GUI 本地副本），
- * 其余文件字节原样返回。返回 { origin, port, close(), rewrites }。
+ * 启动 127.0.0.1 只读静态服务器。文件只在 checkout 内读取，另外允许 `virtualPages`（URL 路径 → 内存 HTML）
+ * 提供烘焙器生成的自定义宿主页；只对 runtimeChanging.html 做一次已知的 URL 替换（同版本 dat.GUI 本地副本），
+ * 其余文件字节原样返回。返回 { origin, port, close(), rewrites, virtual }。
  */
-export async function startStaticServer({ checkoutDir }) {
+export async function startStaticServer({ checkoutDir, virtualPages = new Map() }) {
   const checkoutRoot = resolve(checkoutDir);
   const rewrites = { runtimeChanging: 0 };
+  const virtual = { served: 0 };
   const server = createServer((req, res) => {
     try {
       const urlPath = decodeURIComponent(String(req.url || "/").split("?")[0]);
+      if (virtualPages.has(urlPath)) {
+        virtual.served++;
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        res.end(Buffer.from(virtualPages.get(urlPath), "utf8"));
+        return;
+      }
       const abs = resolve(join(checkoutRoot, normalize(urlPath)));
       if (abs !== checkoutRoot && !abs.startsWith(checkoutRoot + sep)) {
         res.writeHead(403, { "content-type": "text/plain; charset=utf-8" });
@@ -297,8 +394,194 @@ export async function startStaticServer({ checkoutDir }) {
     origin: `http://127.0.0.1:${port}`,
     port,
     rewrites,
+    virtual,
     close: () => new Promise((resolveClose) => server.close(() => resolveClose())),
   };
+}
+
+// ---- 自定义宿主页（presets/WheresTheFloor.js 是裸 SPE.Emitter 选项对象） ----
+
+/** PNG 尺寸/colorType 直接读 IHDR（smokeparticle.png 是 colorType 4，通用解码器只支持 2/3/6）。 */
+function pngIhdr(buffer) {
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20), colorType: buffer[25] };
+}
+
+/**
+ * 宿主页的固定参数（写进 media index 的 capture.host，并原样注入页面，保证记录与页面一致）。
+ * 只描述宿主外壳：preset 的对象字面量原样传给 SPE.Emitter，不在宿主里覆写预设字段。
+ */
+export function presetHostConfig(config = PRESET_HOST) {
+  return {
+    viewport: [VIEWPORT_WIDTH, VIEWPORT_HEIGHT],
+    scene: { type: "THREE.Scene", clearColor: "#000000", clearAlpha: 1 },
+    camera: {
+      type: "THREE.PerspectiveCamera",
+      fov: config.camera.fov,
+      aspect: VIEWPORT_WIDTH / VIEWPORT_HEIGHT,
+      near: config.camera.near,
+      far: config.camera.far,
+      position: [...config.camera.position],
+      lookAt: [...config.camera.lookAt],
+    },
+    renderer: {
+      type: "THREE.WebGLRenderer",
+      antialias: false,
+      preserveDrawingBuffer: false,
+      pixelRatio: config.renderer.pixelRatio,
+      size: [VIEWPORT_WIDTH, VIEWPORT_HEIGHT],
+      clearColor: "#000000",
+      clearAlpha: config.renderer.clearAlpha,
+    },
+    group: {
+      type: "SPE.Group",
+      texturePath: config.texturePath,
+      blending: config.group.blending,
+      scale: config.group.scale,
+      hasPerspective: config.group.hasPerspective,
+      colorize: config.group.colorize,
+      transparent: config.group.transparent,
+      depthWrite: config.group.depthWrite,
+      depthTest: config.group.depthTest,
+    },
+    emitter: {
+      constructor: "SPE.Emitter",
+      optionsSource: config.sourcePath,
+      optionsApplication: "presets/WheresTheFloor.js 原文作为对象字面量求值后直接作为 options 传给 new SPE.Emitter(options)",
+    },
+    animation:
+      "setTimeout(animate, 0) + requestAnimationFrame(animate) 由 60 Hz 虚拟时钟驱动；THREE.Clock.getDelta() 的 dt 传给 SPE.Group.tick(dt)",
+    clock: "THREE.Clock (performance.now 由虚拟时钟接管)",
+    randomness: "Math.random 由 mulberry32 + 固定 seed 接管",
+  };
+}
+
+/**
+ * 生成 presets/WheresTheFloor.js 的宿主页 HTML（不落盘，只由本地回环静态服务器按虚拟路径提供）。
+ * 页面顺序：THREE r84 → SPE.min.js → preset 对象字面量 → 场景/渲染循环。preset 原文不变地嵌入，
+ * 因此 host HTML 的 SHA256 同时覆盖宿主参数与 preset 文本。
+ */
+export function buildPresetHostPage({ presetSource, config = PRESET_HOST }) {
+  const source = normalizeLf(String(presetSource));
+  const trimmed = source.trim();
+  if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
+    throw new Error(`${PROJECT_ID}: ${config.sourcePath} 不是以 { 开头/} 结尾的对象字面量`);
+  }
+  if (source.includes("</script")) throw new Error(`${PROJECT_ID}: ${config.sourcePath} 含有 </script，无法安全嵌入宿主页`);
+  const host = presetHostConfig(config);
+  const escape = (value) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escape(config.title)}</title>
+<style>html, body { margin: 0; padding: 0; background: #000; overflow: hidden; } canvas { display: block; }</style>
+</head>
+<body>
+<script src="../examples/js/THREE-r84.js"></script>
+<script src="../build/SPE.min.js"></script>
+<script>
+/* ${config.sourcePath}（固定版本原文；作为对象字面量求值后原样传给 new SPE.Emitter） */
+var __spePresetOptions = (
+${source}
+);
+</script>
+<script>
+(function () {
+  "use strict";
+  var HOST = ${JSON.stringify(host, null, 2)};
+  var clearColor = parseInt(HOST.scene.clearColor.slice(1), 16);
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(
+    HOST.camera.fov,
+    HOST.camera.aspect,
+    HOST.camera.near,
+    HOST.camera.far
+  );
+  camera.position.set.apply(camera.position, HOST.camera.position);
+  camera.lookAt(new THREE.Vector3().fromArray(HOST.camera.lookAt));
+  var renderer = new THREE.WebGLRenderer({
+    antialias: HOST.renderer.antialias,
+    preserveDrawingBuffer: HOST.renderer.preserveDrawingBuffer
+  });
+  renderer.setPixelRatio(HOST.renderer.pixelRatio);
+  renderer.setSize(HOST.renderer.size[0], HOST.renderer.size[1]);
+  renderer.setClearColor(clearColor, HOST.renderer.clearAlpha);
+  document.body.appendChild(renderer.domElement);
+  var group = new SPE.Group({
+    texture: { value: THREE.ImageUtils.loadTexture("../" + HOST.group.texturePath) },
+    blending: THREE[HOST.group.blending],
+    scale: HOST.group.scale,
+    hasPerspective: HOST.group.hasPerspective,
+    colorize: HOST.group.colorize,
+    transparent: HOST.group.transparent,
+    depthWrite: HOST.group.depthWrite,
+    depthTest: HOST.group.depthTest
+  });
+  var emitter = new SPE.Emitter(__spePresetOptions);
+  group.addEmitter(emitter);
+  scene.add(group.mesh);
+  var clock = new THREE.Clock();
+  function render(dt) {
+    group.tick(dt);
+    renderer.render(scene, camera);
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    render(clock.getDelta());
+  }
+  window.__speHost = {
+    kind: "generated-host-page",
+    sourcePath: HOST.emitter.optionsSource,
+    texturePath: HOST.group.texturePath,
+    scene: scene,
+    camera: camera,
+    renderer: renderer,
+    group: group,
+    emitter: emitter,
+    host: HOST
+  };
+  setTimeout(animate, 0);
+})();
+</script>
+</body>
+</html>
+`;
+}
+
+/**
+ * 读取固定版本 preset 并生成宿主页。返回 { html, bytes, sha256, preset, texture }，全部写进 media index 的
+ * capture.entry（宿主页不落盘；sha256 让媒体索引可被测试/人工按固定版本输入重新计算复核）。
+ */
+export function buildCustomPage({ checkout, asset, config = PRESET_HOST }) {
+  if (!asset || asset.kind !== "custom" || asset.sourceId !== config.sourceId) {
+    throw new Error(`${PROJECT_ID}: ${asset && asset.sourceId}: 未知的自定义宿主页（只支持 ${config.sourceId}）`);
+  }
+  const sourcePath = assetSourcePath(asset);
+  const presetBuffer = readFileSync(join(checkout.dir, sourcePath));
+  const html = buildPresetHostPage({ presetSource: presetBuffer.toString("utf8"), config });
+  const htmlBuffer = Buffer.from(html, "utf8");
+  const textureBuffer = readFileSync(join(checkout.dir, config.texturePath));
+  const texture = pngIhdr(textureBuffer);
+  return {
+    html,
+    bytes: htmlBuffer.length,
+    sha256: sha256Hex(htmlBuffer),
+    preset: { path: sourcePath, bytes: presetBuffer.length, sha256: sha256Hex(presetBuffer) },
+    texture: { path: config.texturePath, bytes: textureBuffer.length, sha256: sha256Hex(textureBuffer), ...texture },
+  };
+}
+
+/** 生成全部自定义宿主页：{ virtualPages: Map<urlPath, html>, built: Map<sourceId, buildCustomPage 结果> }。 */
+export function buildCustomPages({ checkout }) {
+  const virtualPages = new Map();
+  const built = new Map();
+  for (const asset of ASSETS) {
+    if (asset.kind !== "custom") continue;
+    const page = buildCustomPage({ checkout, asset });
+    virtualPages.set(assetPagePath(asset), page.html);
+    built.set(asset.sourceId, page);
+  }
+  return { virtualPages, built };
 }
 
 // ---- headless Chrome + CDP ------------------------------------------------
@@ -696,12 +979,40 @@ async function waitForPage({ cdp, deadlineMs = 30000 }) {
   return { images };
 }
 
+/** 页面里读取已应用 preset 的实际 SPE.Emitter 参数（证明选项对象确实传给了 emitter，而不是只做静态记录）。 */
+const APPLIED_EMITTER_SCRIPT = `(function () {
+  "use strict";
+  var e = window.__speHost && window.__speHost.emitter;
+  if (!e) return { error: "宿主页没有暴露 __speHost.emitter" };
+  function f(x) { return Number(x); }
+  function vec(v) { return v ? [f(v.x), f(v.y), f(v.z)] : null; }
+  function arr(a) { return Array.isArray(a) ? Array.prototype.map.call(a, f) : [f(a)]; }
+  function colors(a) { return Array.prototype.map.call(a, function (c) { return [f(c.r), f(c.g), f(c.b)]; }); }
+  function vecs(a) { return Array.prototype.map.call(a, vec); }
+  return {
+    constructor: "SPE.Emitter",
+    particleCount: f(e.particleCount),
+    maxAge: { value: f(e.maxAge._value), spread: f(e.maxAge._spread) },
+    position: { distribution: f(e.position._distribution), value: vec(e.position._value), spread: vec(e.position._spread) },
+    velocity: { distribution: f(e.velocity._distribution), value: vec(e.velocity._value), spread: vec(e.velocity._spread) },
+    wiggle: { value: f(e.wiggle._value), spread: f(e.wiggle._spread) },
+    rotation: { angle: f(e.rotation._angle), axis: vec(e.rotation._axis), static: !!e.rotation._static },
+    size: { value: arr(e.size._value), spread: arr(e.size._spread) },
+    opacity: { value: arr(e.opacity._value), spread: arr(e.opacity._spread) },
+    color: { value: colors(e.color._value), spread: vecs(e.color._spread) },
+    alive: !!e.alive
+  };
+})()`;
+
 /**
- * 渲染单个示例页 → 返回解码后的逐帧 RGBA（200×150）。
+ * 渲染单个页面（固定版本示例页或烘焙器生成的自定义宿主页）→ 返回解码后的逐帧 RGBA（200×150）。
  * 每页导航 + 等加载 + 等贴图 + 同步虚拟时钟抓帧；页面 JS 异常/非本地请求都会抛错。
+ * 自定义宿主页额外读取 SPE.Emitter 的实际参数（applied）作为 preset 生效证据。
  */
 async function renderAssetInBrowser({ cdp, origin, asset, pageState }) {
-  const url = `${origin}/${asset.page}`;
+  const pagePath = assetPagePath(asset);
+  const url = `${origin}${pagePath}`;
+  const framesCount = asset.frames || FRAMES;
   pageState.resetForPage(asset.sourceId);
   await cdp.send("Page.navigate", { url });
   const { images } = await waitForPage({ cdp });
@@ -709,24 +1020,29 @@ async function renderAssetInBrowser({ cdp, origin, asset, pageState }) {
     "({ title: document.title, canvases: Array.prototype.map.call(document.querySelectorAll('canvas'), function (c) { return { width: c.width, height: c.height }; }) })",
     10000
   );
-  const payload = await cdp.evaluateJson(captureScript({ leadSteps: asset.leadSteps, frames: FRAMES }), 300000);
-  if (payload.error) throw new Error(`示例页 ${asset.page} 抓帧失败：${payload.error}`);
-  if (!Array.isArray(payload.frames) || payload.frames.length !== FRAMES) {
-    throw new Error(`示例页 ${asset.page} 只产出 ${payload.frames && payload.frames.length} 帧，期望 ${FRAMES}`);
+  let applied = null;
+  if (asset.kind === "custom") {
+    applied = await cdp.evaluateJson(APPLIED_EMITTER_SCRIPT, 30000);
+    if (applied && applied.error) throw new Error(`宿主页 ${pagePath} 没有把 preset 传给 SPE.Emitter：${applied.error}`);
+  }
+  const payload = await cdp.evaluateJson(captureScript({ leadSteps: asset.leadSteps, frames: framesCount }), 300000);
+  if (payload.error) throw new Error(`页面 ${pagePath} 抓帧失败：${payload.error}`);
+  if (!Array.isArray(payload.frames) || payload.frames.length !== framesCount) {
+    throw new Error(`页面 ${pagePath} 只产出 ${payload.frames && payload.frames.length} 帧，期望 ${framesCount}`);
   }
   if (payload.canvas.width !== VIEWPORT_WIDTH || payload.canvas.height !== VIEWPORT_HEIGHT) {
-    throw new Error(`示例页 ${asset.page} 渲染画布 ${payload.canvas.width}×${payload.canvas.height}，期望 ${VIEWPORT_WIDTH}×${VIEWPORT_HEIGHT}`);
+    throw new Error(`页面 ${pagePath} 渲染画布 ${payload.canvas.width}×${payload.canvas.height}，期望 ${VIEWPORT_WIDTH}×${VIEWPORT_HEIGHT}`);
   }
   const frames = payload.frames.map((dataUrl, frameIndex) => {
     const comma = dataUrl.indexOf(",");
-    if (comma < 0 || !dataUrl.startsWith("data:image/png;base64,")) throw new Error(`${asset.page}: 第 ${frameIndex} 帧不是 PNG data URL`);
+    if (comma < 0 || !dataUrl.startsWith("data:image/png;base64,")) throw new Error(`${pagePath}: 第 ${frameIndex} 帧不是 PNG data URL`);
     const decoded = decodePng(Buffer.from(dataUrl.slice(comma + 1), "base64"));
-    if (decoded.width !== WIDTH || decoded.height !== HEIGHT) throw new Error(`${asset.page}: 第 ${frameIndex} 帧尺寸 ${decoded.width}×${decoded.height}`);
+    if (decoded.width !== WIDTH || decoded.height !== HEIGHT) throw new Error(`${pagePath}: 第 ${frameIndex} 帧尺寸 ${decoded.width}×${decoded.height}`);
     return decoded.rgba;
   });
   const error = pageState.consumeError(asset.sourceId);
-  if (error) throw new Error(`示例页 ${asset.page} 出现 JS 异常：${error}`);
-  return { frames, pageInfo, images };
+  if (error) throw new Error(`页面 ${pagePath} 出现 JS 异常：${error}`);
+  return { frames, pageInfo, images, applied };
 }
 
 // ---- PNG 帧内容统计（非空/不同帧判定，供烘焙期自检） ----------------------
@@ -755,87 +1071,34 @@ function assertRealAnimation({ sourceId, frames, frameHashes }) {
   return { nonEmpty, distinct, minContent: Math.min(...contents.map((item) => item.content)), maxContent: Math.max(...contents.map((item) => item.content)) };
 }
 
-// ---- blocked 覆盖文件 -----------------------------------------------------
-
-/** checkedInputs 记录：固定版本检出里的实际存在文件（字节数 + SHA256）。 */
-function inputRecord(checkout, relativePath) {
-  const abs = join(checkout.dir, relativePath);
-  const buf = readFileSync(abs);
-  return { path: relativePath, exists: true, bytes: buf.length, sha256: sha256Hex(buf) };
-}
-
-/** checkedInputs 记录：实测缺失的文件（exists:false，bytes 0，无 SHA256）。 */
-function missingRecord(checkout, relativePath) {
-  if (existsSync(join(checkout.dir, relativePath))) {
-    throw new Error(`${PROJECT_ID}: ${relativePath} 实际存在，blocked 证据需要重新评估`);
-  }
-  return { path: relativePath, exists: false, bytes: 0, sha256: null };
-}
+// ---- candidates 覆盖文件（blocked 当前为空集） ------------------------------
 
 /**
- * 生成本来源的 blocked 覆盖条目：catalog 里有、但没有示例页可加载的条目（当前仅 presets/wheres-the-floor）。
- * checkedInputs 逐个记录固定版本检出里的实际字节数/SHA256；理由基于实际文件内容与目录清单。
+ * 生成本来源的 blocked 覆盖条目。14/14 catalog 条目的离线媒体都已产出（13 个 examples 示例页 + 1 个按固定
+ * 参数生成宿主页的 preset），因此 blocked 为空数组。若未来出现无法出帧的条目，需要在 BLOCKED_USIDS 登记并在这里
+ * 补基于实际文件内容/目录清单的 checkedInputs 证据（不允许“未烘焙/未内置运行时”之类的空泛理由）。
  */
-export function buildBlockedEntries({ checkout }) {
-  const entries = [];
-  for (const sourceId of BLOCKED_USIDS) {
-    const uid = `${PROJECT_ID}:${sourceId}`;
-    if (sourceId === "presets/wheres-the-floor") {
-      const sourcePath = "presets/WheresTheFloor.js";
-      const abs = join(checkout.dir, sourcePath);
-      const buf = readFileSync(abs);
-      const text = buf.toString("utf8");
-      const presetDir = join(checkout.dir, "presets");
-      const presetFiles = readdirSync(presetDir).sort();
-      const htmlPages = presetFiles.filter((file) => /\.html?$/i.test(file));
-      if (htmlPages.length) throw new Error(`${PROJECT_ID}: presets/ 里出现了示例页 ${htmlPages.join(",")}，请重新评估 blocked 结论`);
-      if (!/particleCount\s*:\s*\d+/.test(text) || !/maxAge\s*:/.test(text) || !/position\s*:/.test(text)) {
-        throw new Error(`${PROJECT_ID}: ${sourcePath} 不像 SPE.Emitter 预设配置对象`);
-      }
-      entries.push({
-        uid,
-        projectId: PROJECT_ID,
-        outcome: "blocked",
-        reason:
-          `${PROJECT_ID}:${sourceId} 是 catalog 里的 SPE emitter 预设配置，不是可播放页面：固定版本 checkout 的 ` +
-          `${sourcePath}（${buf.length} B）是裸对象字面量片段（只含 particleCount/maxAge/position/velocity/wiggle 等 ` +
-          `SPE.Emitter 选项，无 <canvas>、无 THREE/SPE 引用、无动画循环，语法上也不能单独当脚本执行——它需要宿主页面把 ` +
-          `配置传给 new SPE.Emitter(options)）。checkout 的 presets/ 目录只有 ${presetFiles.join(" / ")}，没有引用该预设的 ` +
-          `HTML 示例页；catalog 条目 previewUrl 为 null，也没有官方逐条预览。仓库内不存在可直接加载出帧的页面/入口，` +
-          `因此无法产出真实播放帧。`,
-        checkedInputs: [
-          inputRecord(checkout, sourcePath),
-          inputRecord(checkout, "presets/README.md"),
-          inputRecord(checkout, "build/SPE.min.js"),
-          // 否定证据：仓库里并不存在该预设的示例页（exists:false 表示已查找且缺失）。
-          missingRecord(checkout, "presets/wheres-the-floor.html"),
-        ],
-        previewUrl: null,
-        observed:
-          `逐个检查 presets/（${presetFiles.length} 个文件，${htmlPages.length} 个 HTML）与 catalog 条目：` +
-          `${sourcePath} 内容以 '{' 开头的 emitter 选项对象，无入口脚本/页面；examples/ 下 13 个示例页均不引用该预设；` +
-          `presets/wheres-the-floor.html 不存在（checkedInputs 里 exists:false 为实测缺失）；catalog sourcePath=presets/WheresTheFloor.js、` +
-          `previewUrl=null。结论基于实际文件内容与目录清单，不依赖“缺少运行环境”之类的推断。`,
-      });
-    } else {
-      throw new Error(`${PROJECT_ID}: 未知的 blocked UID ${uid}，请补 evidence 生成逻辑`);
-    }
+export function buildBlockedEntries() {
+  if (BLOCKED_USIDS.length) {
+    throw new Error(`${PROJECT_ID}: BLOCKED_USIDS 非空（${BLOCKED_USIDS.join(",")}），请补 checkedInputs 证据生成逻辑`);
   }
-  return entries;
+  return [];
 }
 
-/** blocked 覆盖文件 JSON（确定性：无时间戳）。 */
-export function buildBlockedFile({ checkout }) {
-  const entries = buildBlockedEntries({ checkout });
+/** candidates 覆盖文件 JSON（确定性：无时间戳）。 */
+export function buildBlockedFile() {
+  const entries = buildBlockedEntries();
   const covered = new Set(entries.map((entry) => entry.uid));
   return {
     projectId: PROJECT_ID,
     generator: BAKER_REL,
-    scope: "catalog/references.json 中本项目无示例页/无法加载出帧的条目（13 条候选之外的完整性记录）",
+    scope:
+      "catalog/references.json 中本项目全部 14 条条目的离线媒体/blocked 归账（13 个固定版本 examples 示例页 + " +
+      "presets/WheresTheFloor.js 自生成宿主页；当前 blocked 为空集）",
     candidateUids: ASSETS.map((asset) => `${PROJECT_ID}:${asset.sourceId}`),
     entries,
     summary: {
-      catalogEffects: ASSETS.length + entries.length,
+      catalogEffects: ASSETS.length,
       candidates: ASSETS.length,
       candidateOfflineMedia: ASSETS.length,
       candidateBlocked: 0,
@@ -848,7 +1111,7 @@ export function buildBlockedFile({ checkout }) {
 // ---- 烘焙主流程 -----------------------------------------------------------
 
 /**
- * 烘焙全部 13 条 SPE 帧条 + media index + blocked 覆盖文件。
+ * 烘焙全部 14 条 SPE 帧条（13 个固定版本示例页 + 1 个自生成宿主页 preset）+ media index + candidates 覆盖文件。
  * @param {{root?:string, checkoutDir?:string, outDir?:string, write?:boolean, only?:string[], log?:(msg:string)=>void}} options
  */
 export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, write = true, only, log = () => {} } = {}) {
@@ -868,9 +1131,11 @@ export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, wr
   const blockedPath = join(targetRoot, BLOCKED_FILE);
 
   const sourceSha = new Map();
-  for (const asset of selected) sourceSha.set(asset.sourceId, sha256Hex(readFileSync(join(checkout.dir, asset.page))));
+  for (const asset of selected) sourceSha.set(asset.sourceId, sha256Hex(readFileSync(join(checkout.dir, assetSourcePath(asset)))));
+  // 自定义宿主页在内存里生成（preset 原文 + 固定宿主参数），由本地回环服务器按虚拟路径提供，不落盘。
+  const customPages = buildCustomPages({ checkout });
 
-  const server = await startStaticServer({ checkoutDir: checkout.dir });
+  const server = await startStaticServer({ checkoutDir: checkout.dir, virtualPages: customPages.virtualPages });
   const browser = await launchChrome();
   const pageState = {
     assetId: null,
@@ -941,27 +1206,36 @@ export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, wr
     for (const asset of selected) {
       index++;
       const catalogEffect = byId.get(asset.sourceId);
-      const sampleTimes = sampleTimesMs({ leadSteps: asset.leadSteps, frames: FRAMES });
+      const framesCount = asset.frames || FRAMES;
+      const sampleTimes = sampleTimesMs({ leadSteps: asset.leadSteps, frames: framesCount });
+      const pagePath = assetPagePath(asset);
       log(
-        `[${index}/${selected.length}] ${asset.sourceId} ← ${asset.page} · ${FRAMES}f @${FPS}fps · lead ${asset.leadSteps} steps (${(
+        `[${index}/${selected.length}] ${asset.sourceId} ← ${pagePath} · ${framesCount}f @${FPS}fps · lead ${asset.leadSteps} steps (${(
           asset.leadSteps / SIM_HZ
         ).toFixed(2)}s)`
       );
-      const { frames, pageInfo, images } = await renderAssetInBrowser({ cdp: browser.cdp, origin: server.origin, asset, pageState });
+      const { frames, images, applied } = await renderAssetInBrowser({ cdp: browser.cdp, origin: server.origin, asset, pageState });
       const encoded = encodeStripPng(WIDTH, HEIGHT, frames);
       const frameHashes = hashRgbaFrames(frames);
       const metrics = assertRealAnimation({ sourceId: asset.sourceId, frames, frameHashes });
       for (const [i, image] of images.entries()) {
         if (!image.complete || !image.naturalWidth) throw new Error(`${PROJECT_ID}:${asset.sourceId}: 第 ${i} 张贴图加载异常`);
       }
-      const relativeFile = `${MEDIA_DIR}/${asset.sourceId}.png`;
+      if (asset.kind === "custom" && encoded.buffer.length > CUSTOM_MEDIA_BYTES) {
+        throw new Error(
+          `${PROJECT_ID}:${asset.sourceId}: 帧条 ${encoded.buffer.length} 字节超过自定义媒体上限 ${CUSTOM_MEDIA_BYTES}（2 MiB）`
+        );
+      }
+      const customPage = asset.kind === "custom" ? customPages.built.get(asset.sourceId) : null;
+      const hostConfig = customPage ? presetHostConfig() : null;
+      const relativeFile = `${MEDIA_DIR}/${assetMediaId(asset)}.png`;
       pngs.set(asset.sourceId, encoded.buffer);
       totalBytes += encoded.buffer.length;
       const record = {
         uid: `${PROJECT_ID}:${asset.sourceId}`,
         sourceId: asset.sourceId,
         name: catalogEffect.name,
-        sourcePath: asset.page,
+        sourcePath: assetSourcePath(asset),
         sourceSha256: sourceSha.get(asset.sourceId),
         file: relativeFile,
         width: WIDTH,
@@ -974,7 +1248,7 @@ export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, wr
         colorType: encoded.colorType,
         frameHashes,
         capture: {
-          pagePath: asset.page,
+          pagePath: assetSourcePath(asset),
           pageUrl: catalogEffect.previewUrl || null,
           sourceUrl: catalogEffect.sourceUrl || null,
           viewport: [VIEWPORT_WIDTH, VIEWPORT_HEIGHT],
@@ -991,12 +1265,31 @@ export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, wr
           consoleErrors: 0,
           blockedRequests: 0,
           ...(asset.captureNote ? { note: asset.captureNote } : {}),
+          ...(customPage
+            ? {
+                entry: {
+                  kind: "generated-host-page",
+                  pagePath,
+                  virtual: true,
+                  sha256: customPage.sha256,
+                  bytes: customPage.bytes,
+                  runtimeFiles: [...PRESET_HOST.runtimeFiles],
+                  preset: customPage.preset,
+                  texture: customPage.texture,
+                },
+                host: {
+                  ...hostConfig,
+                  emitter: { ...hostConfig.emitter, applied },
+                },
+              }
+            : {}),
         },
       };
       assets.push(record);
       log(
         `      ${String(frames.length).padStart(2)}f · ${(encoded.buffer.length / 1024).toFixed(1)} KB · colorType ${encoded.colorType} · ` +
-          `有内容帧 ${metrics.nonEmpty}/${frames.length} · 不同帧 ${metrics.distinct} · 画布 ${payloadCanvas(record)}`
+          `有内容帧 ${metrics.nonEmpty}/${frames.length} · 不同帧 ${metrics.distinct} · 画布 ${payloadCanvas(record)}` +
+          (customPage ? " · 自生成宿主页" : "")
       );
     }
   } finally {
@@ -1036,6 +1329,11 @@ export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, wr
       network: "local loopback static server only; Fetch domain fails and records every non-local request",
       runtimeFiles: ["build/SPE.min.js", "examples/js/THREE-r84.js", "examples/js/Stats.min.js", "examples/js/dat.gui.min.js"],
       cdnRewrite: "examples/runtimeChanging.html: cdnjs dat.GUI URL served from examples/js/dat.gui.min.js in the same pinned checkout",
+      customHost:
+        "presets/WheresTheFloor.js is a bare SPE.Emitter options object; the baker generates a host page in memory (fixed " +
+        "scene/PerspectiveCamera/WebGLRenderer/SPE.Group parameters, examples/img/smokeparticle.png texture, pinned " +
+        "examples/js/THREE-r84.js + build/SPE.min.js), serves it at the virtual path /__host/wheres-the-floor.html from the " +
+        "local loopback server, and passes the preset literal to new SPE.Emitter(options)",
     },
     coverage: {
       catalogEffects: effects.length,
@@ -1045,7 +1343,7 @@ export async function bakeSpeMedia({ root = MODULE_ROOT, checkoutDir, outDir, wr
     },
     assets,
   };
-  const blockedFile = buildBlockedFile({ checkout });
+  const blockedFile = buildBlockedFile();
   if (index.project.commit !== PINNED_COMMIT) throw new Error(`${PROJECT_ID}: commit 与固定版本不一致`);
   if (project.id !== PROJECT_ID) throw new Error(`${PROJECT_ID}: catalog 项目 id 不一致`);
   if (userAgent && !/HeadlessChrome/.test(userAgent)) log(`[bake-spe-media] 注意：UA 不含 HeadlessChrome：${userAgent}`);
@@ -1186,7 +1484,7 @@ async function main() {
 
   if (!opts.check) {
     console.log(
-      `[bake-spe-media] wrote ${mediaDir}/*.png + ${indexPath} + ${blockedPath} in ${((performance.now() - started) / 1000).toFixed(1)}s`
+      `[bake-spe-media] wrote ${mediaDir}/*.png + ${indexPath} + candidates ${blockedPath} in ${((performance.now() - started) / 1000).toFixed(1)}s`
     );
     return;
   }
@@ -1197,7 +1495,7 @@ async function main() {
     process.exit(1);
   }
   console.log(
-    `[bake-spe-media] check ok：${index.assets.length} 个 PNG + media index + blocked 覆盖文件与磁盘逐字节一致 ` +
+    `[bake-spe-media] check ok：${index.assets.length} 个 PNG + media index + 候选清单（blocked 空集）与磁盘逐字节一致 ` +
       `（${((performance.now() - started) / 1000).toFixed(1)}s；frameHashes 覆盖 ${index.assets.reduce((sum, a) => sum + a.frames, 0)} 帧）`
   );
 }

@@ -1,7 +1,7 @@
 {
  "projectId": "shader-particle-engine",
  "generator": "gallery/tools/bake-spe-media.mjs",
- "scope": "catalog/references.json 中本项目无示例页/无法加载出帧的条目（13 条候选之外的完整性记录）",
+ "scope": "catalog/references.json 中本项目全部 14 条条目的离线媒体/blocked 归账（13 个固定版本 examples 示例页 + presets/WheresTheFloor.js 自生成宿主页；当前 blocked 为空集）",
  "candidateUids": [
   "shader-particle-engine:basic",
   "shader-particle-engine:explosion",
@@ -15,52 +15,16 @@
   "shader-particle-engine:distributions",
   "shader-particle-engine:multipleEmitters",
   "shader-particle-engine:pool",
-  "shader-particle-engine:runtimeChanging"
+  "shader-particle-engine:runtimeChanging",
+  "shader-particle-engine:presets/wheres-the-floor"
  ],
- "entries": [
-  {
-   "uid": "shader-particle-engine:presets/wheres-the-floor",
-   "projectId": "shader-particle-engine",
-   "outcome": "blocked",
-   "reason": "shader-particle-engine:presets/wheres-the-floor 是 catalog 里的 SPE emitter 预设配置，不是可播放页面：固定版本 checkout 的 presets/WheresTheFloor.js（512 B）是裸对象字面量片段（只含 particleCount/maxAge/position/velocity/wiggle 等 SPE.Emitter 选项，无 <canvas>、无 THREE/SPE 引用、无动画循环，语法上也不能单独当脚本执行——它需要宿主页面把 配置传给 new SPE.Emitter(options)）。checkout 的 presets/ 目录只有 README.md / WheresTheFloor.js，没有引用该预设的 HTML 示例页；catalog 条目 previewUrl 为 null，也没有官方逐条预览。仓库内不存在可直接加载出帧的页面/入口，因此无法产出真实播放帧。",
-   "checkedInputs": [
-    {
-     "path": "presets/WheresTheFloor.js",
-     "exists": true,
-     "bytes": 512,
-     "sha256": "2feb431082925e7d08911a4be6410155c580296431410677e24b83f62b734be7"
-    },
-    {
-     "path": "presets/README.md",
-     "exists": true,
-     "bytes": 444,
-     "sha256": "d3512f6132974234b2e5eeced73a0bd4b1ff9a68ebc9c55a37952f655ecbe44d"
-    },
-    {
-     "path": "build/SPE.min.js",
-     "exists": true,
-     "bytes": 44083,
-     "sha256": "1414abc7f65037b8f5c7b48dee5659bc74b6fce3f06508f6be48d603f9a59e8a"
-    },
-    {
-     "path": "presets/wheres-the-floor.html",
-     "exists": false,
-     "bytes": 0,
-     "sha256": null
-    }
-   ],
-   "previewUrl": null,
-   "observed": "逐个检查 presets/（2 个文件，0 个 HTML）与 catalog 条目：presets/WheresTheFloor.js 内容以 '{' 开头的 emitter 选项对象，无入口脚本/页面；examples/ 下 13 个示例页均不引用该预设；presets/wheres-the-floor.html 不存在（checkedInputs 里 exists:false 为实测缺失）；catalog sourcePath=presets/WheresTheFloor.js、previewUrl=null。结论基于实际文件内容与目录清单，不依赖“缺少运行环境”之类的推断。"
-  }
- ],
+ "entries": [],
  "summary": {
   "catalogEffects": 14,
-  "candidates": 13,
-  "candidateOfflineMedia": 13,
+  "candidates": 14,
+  "candidateOfflineMedia": 14,
   "candidateBlocked": 0,
-  "catalogBlockedNotInCandidates": 1,
-  "blockedUids": [
-   "shader-particle-engine:presets/wheres-the-floor"
-  ]
+  "catalogBlockedNotInCandidates": 0,
+  "blockedUids": []
  }
 }

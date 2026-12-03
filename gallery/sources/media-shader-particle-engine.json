@@ -5,7 +5,7 @@
   "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
   "license": "MIT",
   "licenseText": "Copyright (C) 2015 Luke Moody\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
-  "attribution": "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中加载固定版本 examples/*.html 示例页离线烘焙：Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval 由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；示例页由本地回环静态服务器提供，Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。"
+  "attribution": "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中离线烘焙：13 条加载固定版本 examples/*.html 示例页，presets/WheresTheFloor.js 则按固定参数生成宿主页（scene/PerspectiveCamera/WebGLRenderer/SPE.Group/Emitter + examples/img/smokeparticle.png 纹理，虚拟路径 /__host/wheres-the-floor.html）并把预设对象原样传给 SPE.Emitter；Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval 由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；页面由本地回环静态服务器提供，Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。"
  },
  "generator": "gallery/tools/bake-spe-media.mjs",
  "generation": {
@@ -30,13 +30,14 @@
    "examples/js/Stats.min.js",
    "examples/js/dat.gui.min.js"
   ],
-  "cdnRewrite": "examples/runtimeChanging.html: cdnjs dat.GUI URL served from examples/js/dat.gui.min.js in the same pinned checkout"
+  "cdnRewrite": "examples/runtimeChanging.html: cdnjs dat.GUI URL served from examples/js/dat.gui.min.js in the same pinned checkout",
+  "customHost": "presets/WheresTheFloor.js is a bare SPE.Emitter options object; the baker generates a host page in memory (fixed scene/PerspectiveCamera/WebGLRenderer/SPE.Group parameters, examples/img/smokeparticle.png texture, pinned examples/js/THREE-r84.js + build/SPE.min.js), serves it at the virtual path /__host/wheres-the-floor.html from the local loopback server, and passes the preset literal to new SPE.Emitter(options)"
  },
  "coverage": {
   "catalogEffects": 14,
-  "candidates": 13,
-  "offlineMedia": 13,
-  "blocked": 1
+  "candidates": 14,
+  "offlineMedia": 14,
+  "blocked": 0
  },
  "assets": [
   {
@@ -1093,6 +1094,293 @@
     "consoleErrors": 0,
     "blockedRequests": 0,
     "note": "示例页的 dat.GUI CDN 引用由同一固定版本检出内 examples/js/dat.gui.min.js 提供"
+   }
+  },
+  {
+   "uid": "shader-particle-engine:presets/wheres-the-floor",
+   "sourceId": "presets/wheres-the-floor",
+   "name": "WheresTheFloor emitter preset",
+   "sourcePath": "presets/WheresTheFloor.js",
+   "sourceSha256": "2feb431082925e7d08911a4be6410155c580296431410677e24b83f62b734be7",
+   "file": "gallery/media/shader-particle-engine/wheres-the-floor.png",
+   "width": 200,
+   "height": 150,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 567273,
+   "colorType": 6,
+   "frameHashes": [
+    "8fc3e94156a9942e",
+    "7e7bbc21457a08eb",
+    "34589912414e76f9",
+    "29077b63be6ba73f",
+    "e72b89a2cdd6b056",
+    "ff0d0673aab8f93e",
+    "ba99ecdc509c0e93",
+    "6820431823c9d5d5",
+    "d5eb174990ed0b70",
+    "46ba0421946b7ac8",
+    "f231728f7df78b87",
+    "27cebc03002efd26",
+    "24f2a26d054ebafc",
+    "9625d07a0cccc56b",
+    "43515cfcde10a7e5",
+    "8fdc6d8257f172dd",
+    "3bc466ab962558ab",
+    "c47430cb2909f535",
+    "b9651fb0df2f5c89",
+    "7cf713622c16f2f9"
+   ],
+   "capture": {
+    "pagePath": "presets/WheresTheFloor.js",
+    "pageUrl": null,
+    "sourceUrl": "https://github.com/squarefeet/ShaderParticleEngine/blob/05c3cbfdb44dff33b7b597452f81c0216da96e59/presets/WheresTheFloor.js",
+    "viewport": [
+     480,
+     360
+    ],
+    "frameSize": [
+     200,
+     150
+    ],
+    "simHz": 60,
+    "seed": 1592598566,
+    "leadMs": 1000,
+    "captureEverySteps": 6,
+    "sampleTimesMs": [
+     1100,
+     1200,
+     1300,
+     1400,
+     1500,
+     1600,
+     1700,
+     1800,
+     1900,
+     2000,
+     2100,
+     2200,
+     2300,
+     2400,
+     2500,
+     2600,
+     2700,
+     2800,
+     2900,
+     3000
+    ],
+    "sampleNote": "20 个采样点覆盖页面动画 1.10s–3.00s",
+    "images": 1,
+    "consoleErrors": 0,
+    "blockedRequests": 0,
+    "note": "presets/WheresTheFloor.js 是裸 SPE.Emitter 选项对象；宿主页由烘焙器按固定 scene/camera/renderer/SPE.Group 参数生成，加载固定版本 THREE r84 + SPE.min.js 离线播放",
+    "entry": {
+     "kind": "generated-host-page",
+     "pagePath": "/__host/wheres-the-floor.html",
+     "virtual": true,
+     "sha256": "11a14a92ce1ca2976413c141f02a1fad81ed9a581963bd132ae7396913f7f3d1",
+     "bytes": 4246,
+     "runtimeFiles": [
+      "examples/js/THREE-r84.js",
+      "build/SPE.min.js"
+     ],
+     "preset": {
+      "path": "presets/WheresTheFloor.js",
+      "bytes": 512,
+      "sha256": "2feb431082925e7d08911a4be6410155c580296431410677e24b83f62b734be7"
+     },
+     "texture": {
+      "path": "examples/img/smokeparticle.png",
+      "bytes": 15427,
+      "sha256": "e68a4ec53047d154c338bf2897c6d295df2176674e56ed0b41d15f906bdd7f2c",
+      "width": 128,
+      "height": 128,
+      "colorType": 4
+     }
+    },
+    "host": {
+     "viewport": [
+      480,
+      360
+     ],
+     "scene": {
+      "type": "THREE.Scene",
+      "clearColor": "#000000",
+      "clearAlpha": 1
+     },
+     "camera": {
+      "type": "THREE.PerspectiveCamera",
+      "fov": 55,
+      "aspect": 1.3333333333333333,
+      "near": 0.1,
+      "far": 10000,
+      "position": [
+       60,
+       45,
+       125
+      ],
+      "lookAt": [
+       0,
+       0,
+       0
+      ]
+     },
+     "renderer": {
+      "type": "THREE.WebGLRenderer",
+      "antialias": false,
+      "preserveDrawingBuffer": false,
+      "pixelRatio": 1,
+      "size": [
+       480,
+       360
+      ],
+      "clearColor": "#000000",
+      "clearAlpha": 1
+     },
+     "group": {
+      "type": "SPE.Group",
+      "texturePath": "examples/img/smokeparticle.png",
+      "blending": "AdditiveBlending",
+      "scale": 560,
+      "hasPerspective": true,
+      "colorize": true,
+      "transparent": true,
+      "depthWrite": false,
+      "depthTest": true
+     },
+     "emitter": {
+      "constructor": "SPE.Emitter",
+      "optionsSource": "presets/WheresTheFloor.js",
+      "optionsApplication": "presets/WheresTheFloor.js 原文作为对象字面量求值后直接作为 options 传给 new SPE.Emitter(options)",
+      "applied": {
+       "constructor": "SPE.Emitter",
+       "particleCount": 10000,
+       "maxAge": {
+        "value": 3,
+        "spread": 0
+       },
+       "position": {
+        "distribution": 1,
+        "value": [
+         0,
+         0,
+         0
+        ],
+        "spread": [
+         100,
+         100,
+         20
+        ]
+       },
+       "velocity": {
+        "distribution": 1,
+        "value": [
+         0,
+         5,
+         0
+        ],
+        "spread": [
+         0,
+         0,
+         0
+        ]
+       },
+       "wiggle": {
+        "value": 0,
+        "spread": 20
+       },
+       "rotation": {
+        "angle": 0.7853981633974483,
+        "axis": [
+         1,
+         0,
+         0
+        ],
+        "static": false
+       },
+       "size": {
+        "value": [
+         1,
+         1,
+         1,
+         1
+        ],
+        "spread": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "opacity": {
+        "value": [
+         0,
+         1,
+         1,
+         0
+        ],
+        "spread": [
+         0,
+         0,
+         0,
+         0
+        ]
+       },
+       "color": {
+        "value": [
+         [
+          1,
+          1,
+          1
+         ],
+         [
+          1,
+          1,
+          1
+         ],
+         [
+          1,
+          1,
+          1
+         ],
+         [
+          1,
+          1,
+          1
+         ]
+        ],
+        "spread": [
+         [
+          2,
+          2,
+          2
+         ],
+         [
+          2,
+          2,
+          2
+         ],
+         [
+          2,
+          2,
+          2
+         ],
+         [
+          2,
+          2,
+          2
+         ]
+        ]
+       },
+       "alive": true
+      }
+     },
+     "animation": "setTimeout(animate, 0) + requestAnimationFrame(animate) 由 60 Hz 虚拟时钟驱动；THREE.Clock.getDelta() 的 dt 传给 SPE.Group.tick(dt)",
+     "clock": "THREE.Clock (performance.now 由虚拟时钟接管)",
+     "randomness": "Math.random 由 mulberry32 + 固定 seed 接管"
+    }
    }
   }
  ]
