@@ -1,0 +1,3 @@
+# 固定版本 vendor 字节：这些文件是 npm 包的原始构建/许可/元数据，SHA256 被 media index 与
+# bake-three-media --check 记录。Git 的 text/autocrlf 归一化会在 Windows 上改写它们，因此强制按二进制处理。
+gallery/vendor/** -text
