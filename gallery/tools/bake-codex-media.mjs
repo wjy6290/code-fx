@@ -73,6 +73,21 @@ export const MEDIA_MAX_FRAMES = 40;
 /** 总资产预算（15 MiB）；超预算时必须先调整采样参数并重新设计。 */
 export const MEDIA_BUDGET_BYTES = 15 * 1024 * 1024;
 
+// These 8 representative previews stay embedded as data URLs in the single-file HTML. They are maintained by
+// gallery/tools/bake-codex-previews.mjs + gallery/previews/pixel-vfx-codex/ and must NOT be duplicated as
+// external batch media. Re-baking this tool writes exactly the other 130 files and removes stale PNGs.
+export const EMBEDDED_PREVIEW_IDS = Object.freeze([
+  "fireball",
+  "fire-explosion",
+  "continuous-beam",
+  "white-silence",
+  "skyfall",
+  "blade-nova",
+  "map-fold",
+  "endless-blade",
+]);
+const EMBEDDED_ID_SET = new Set(EMBEDDED_PREVIEW_IDS);
+
 /** 上游署名说明（写进 media index 的 project.attribution；画廊许可区直接展示）。 */
 export const ATTRIBUTION =
   "Pixel VFX Codex（" +
@@ -191,14 +206,19 @@ export function bakeCodexMedia({ root = MODULE_ROOT, checkoutDir, outRoot, quiet
     );
   }
 
+  const externalMeta = meta.filter((m) => !EMBEDDED_ID_SET.has(m.id));
+  if (externalMeta.length !== meta.length - EMBEDDED_ID_SET.size) {
+    throw new Error(`[${PROJECT_ID}] 内嵌预览与 meta 不一致：应排除 ${EMBEDDED_ID_SET.size} 条，实际剩余 ${externalMeta.length}/${meta.length}`);
+  }
+
   const assets = [];
   const pngs = new Map();
   const seenUids = new Set();
   let totalBytes = 0;
   let totalFrames = 0;
 
-  for (let i = 0; i < meta.length; i++) {
-    const m = meta[i];
+  for (let i = 0; i < externalMeta.length; i++) {
+    const m = externalMeta[i];
     const id = m.id;
     if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new Error(`[${PROJECT_ID}] 非法 sourceId（不能安全用作文件名）：${JSON.stringify(id)}`);
     const def = PXFX.get(id);
@@ -250,7 +270,7 @@ export function bakeCodexMedia({ root = MODULE_ROOT, checkoutDir, outRoot, quiet
     totalFrames += frames;
     if (!quiet) {
       console.log(
-        `[bake-codex-media] ${String(i + 1).padStart(3)}/${meta.length} ${id.padEnd(26)} ` +
+        `[bake-codex-media] ${String(i + 1).padStart(3)}/${externalMeta.length} ${id.padEnd(26)} ` +
           `${String(frames).padStart(2)}f @${String(fps).padStart(2)}fps ${duration.toFixed(3).padStart(6)}s ` +
           `${(buffer.length / 1024).toFixed(1).padStart(7)} KB colorType=${encoded.colorType}`
       );

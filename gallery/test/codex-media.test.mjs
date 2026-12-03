@@ -1,21 +1,21 @@
 #!/usr/bin/env node
-// Pixel VFX Codex 138 条离线动画媒体（frame strips + 统一 media index）自检，失败退出码非 0。
+// Pixel VFX Codex 130 条外部离线动画媒体（另有 8 条内嵌）（frame strips + 统一 media index）自检，失败退出码非 0。
 //
 //   node gallery/test/codex-media.test.mjs
 //   node gallery/test/codex-media.test.mjs --checkout "D:\\shared\\work\\reference"
 //   CODEX_CHECKOUT="D:\\shared\\work\\reference\\pixel-vfx-codex" node gallery/test/codex-media.test.mjs
 //
 // 覆盖：
-//   1. checkout HEAD == 固定版本 7636ee64…；engine + 138 个 fx 定义全部可加载、与 data/meta.json 一一对应；
+//   1. checkout HEAD == 固定版本 7636ee64…；engine + 138 个 fx 定义全部可加载；外部媒体排除 8 条内嵌后与 meta 对齐；
 //   2. gallery/sources/media-pixel-vfx-codex.json 契约字段：projectId / project（repo、commit、MIT 全文、署名）/
 //      generator / generation（2d、night、160×100、10 fps、maxFrames 40、Node 25）；JSON 无时间戳且 LF 契约；
-//   3. 138/138 assets 与 data/meta.json 一一对应（顺序、uid、sourceId），无多余/缺失；
+//   3. 130/130 外部 assets 与 data/meta.json 去内嵌条目后一一对应（顺序、uid、sourceId），无多余/缺失；
 //   4. 每条资产采样口径：fps ∈ {10, 8}，frames = ceil(timingSeconds × fps)，duration = frames/fps，
 //      loop = false，sourcePath/sourceSha256 指向固定版本源码，file 在 gallery/media/pixel-vfx-codex/；
-//   5. 138 张 PNG 全部存在：尺寸 = frames×160 × 100，字节数与 index 一致，无 tEXt/tIME（只有 IHDR/PLTE/IDAT/IEND），
+//   5. 130 张外部 PNG 全部存在：尺寸 = frames×160 × 100，字节数与 index 一致，无 tEXt/tIME（只有 IHDR/PLTE/IDAT/IEND），
 //      frameHashes 与解码后的逐帧 RGBA 内容逐条一致；
 //   6. 每资产 ≥2 帧非空像素、至少 2 个不同帧哈希；总字节 ≤15 MiB 预算；
-//   7. 抽测 fireball / white-silence / skyfall / endless-blade 的前/中/后帧（哈希、非空像素、帧间差异）；
+//   7. 抽测 plasma-bolt / ice-shard / arcane-missile / pulse-beam 的前/中/后帧（哈希、非空像素、帧间差异）；
 //   8. 可重复烘焙：进程内重烘焙与磁盘逐字节一致（等价 bake-codex-media.mjs --check），--out 写入临时 worktree 后
 //      再 check 通过；负例（JSON 内容漂移 / PNG 字节漂移）必须被拦截，Windows CRLF 文本按 LF 契约仍通过；
 //   9. 证据写 work/tmp/codex-media/（已 gitignore）：codex-media-test-evidence.json + codex-media-test.log。
@@ -43,6 +43,7 @@ import {
   MEDIA_INDEX,
   MEDIA_MAX_FRAMES,
   MEDIA_WIDTH,
+  EMBEDDED_PREVIEW_IDS,
   bakeCodexMedia,
   checkCodexMedia,
   expectedMediaJson,
@@ -55,7 +56,7 @@ import { normalizeLf } from "../tools/bake-codex-previews.mjs";
 const ROOT = MODULE_ROOT;
 const EVIDENCE_DIR = join(ROOT, "work", "tmp", "codex-media");
 const TMP_OUT = join(EVIDENCE_DIR, "tmp-out");
-const SAMPLE_IDS = ["fireball", "white-silence", "skyfall", "endless-blade"];
+const SAMPLE_IDS = ["plasma-bolt", "ice-shard", "arcane-missile", "pulse-beam"];
 const MAX_FRAME_BYTES = MEDIA_WIDTH * MEDIA_HEIGHT * 4;
 
 // ---- 迷你断言与用例框架 ----------------------------------------------------
@@ -334,18 +335,19 @@ await run("media index 无时间戳等非确定性字段（LF 文本契约）", 
   return `${(text.length / 1024).toFixed(0)} KB · 无时间戳 · LF`;
 });
 
-// ---- 3. 138/138 assets 对应 ----------------------------------------------
+// ---- 3. 130/130 外部 assets 对应 ----------------------------------------------
 
-await run("138/138 assets 与 data/meta.json 一一对应（顺序/uid/sourceId）", () => {
+await run("130/130 外部 assets 与 data/meta.json 去内嵌条目后一一对应（顺序/uid/sourceId）", () => {
   assert(Array.isArray(index.assets), "assets 不是数组");
-  assertEqual(index.assets.length, 138, "assets.length");
-  assertEqual(index.assets.length, meta.length, "assets 数应等于 meta 条目数");
-  assertDeepEqual(index.assets.map((a) => a.sourceId), meta.map((m) => m.id), "assets 顺序/ sourceId 应与 meta.json（n 顺序）一致");
+  assertEqual(index.assets.length, 130, "assets.length");
+  const externalMeta = meta.filter((m) => !EMBEDDED_PREVIEW_IDS.includes(m.id));
+  assertEqual(index.assets.length, externalMeta.length, "assets 数应等于 meta 去除内嵌 8 条后的条目数");
+  assertDeepEqual(index.assets.map((a) => a.sourceId), externalMeta.map((m) => m.id), "assets 顺序/ sourceId 应与 meta.json 去除内嵌 8 条后一致");
   const uids = index.assets.map((a) => a.uid);
-  assertEqual(new Set(uids).size, 138, "uid 去重数");
+  assertEqual(new Set(uids).size, 130, "uid 去重数");
   for (const asset of index.assets) assertEqual(asset.uid, `${PROJECT_ID}:${asset.sourceId}`, `${asset.sourceId}: uid 命名空间`);
   assetsById = new Map(index.assets.map((a) => [a.sourceId, a]));
-  return "138/138 一一对应，uid 唯一";
+  return "130/130 外部 assets 一一对应，uid 唯一";
 });
 
 // ---- 4. 每条资产的字段/采样/时序口径 --------------------------------------
@@ -385,12 +387,12 @@ await run("每条资产字段完整、采样参数与时序口径正确", () => 
   const fpsCounts = {};
   for (const asset of index.assets) fpsCounts[asset.fps] = (fpsCounts[asset.fps] || 0) + 1;
   assertDeepEqual(Object.keys(fpsCounts).sort(), [String(MEDIA_FALLBACK_FPS), String(MEDIA_FPS)].sort(), "fps 只应出现 10/8");
-  return `16 字段 × 138 条通过；fps 分布 ${JSON.stringify(fpsCounts)}`;
+  return `16 字段 × 130 条通过；fps 分布 ${JSON.stringify(fpsCounts)}`;
 });
 
 // ---- 5. PNG 资产：尺寸 / 字节 / 无 tEXt / frameHashes ----------------------
 
-await run("138 张 PNG 存在、尺寸=frames×160×100、chunk/字节/逐帧 frameHashes 一致", () => {
+await run("130 张 PNG 存在、尺寸=frames×160×100、chunk/字节/逐帧 frameHashes 一致", () => {
   assert(existsSync(MEDIA_PATH), `缺少媒体目录 ${MEDIA_DIR}；先运行 node gallery/tools/bake-codex-media.mjs`);
   totalBytes = 0;
   const problems = [];
@@ -425,10 +427,10 @@ await run("138 张 PNG 存在、尺寸=frames×160×100、chunk/字节/逐帧 fr
   }
   assertDeepEqual(problems.slice(0, 8), [], "PNG 问题");
   const files = readdirSync(MEDIA_PATH).filter((f) => f.endsWith(".png")).sort();
-  assertEqual(files.length, 138, "media 目录 PNG 文件数");
+  assertEqual(files.length, 130, "media 目录 PNG 文件数");
   assertDeepEqual(files.filter((f) => !assetsById.has(f.slice(0, -4))), [], "media 目录有多余 PNG");
   const frames = index.assets.reduce((n, a) => n + a.frames, 0);
-  return `138 张 · ${(totalBytes / 1024).toFixed(0)} KB · ${frames} 帧逐帧哈希一致 · 无 tEXt/tIME`;
+  return `130 张 · ${(totalBytes / 1024).toFixed(0)} KB · ${frames} 帧逐帧哈希一致 · 无 tEXt/tIME`;
 });
 
 // ---- 6. 非空帧 / 哈希多样性 / 预算 ----------------------------------------
@@ -460,7 +462,7 @@ await run("总资产字节 ≤15 MiB，且与 generation 帧率口径一致", ()
 
 // ---- 7. 抽测前/中/后帧 ----------------------------------------------------
 
-await run("抽测 fireball / white-silence / skyfall / endless-blade 前/中/后帧", () => {
+await run("抽测 plasma-bolt / ice-shard / arcane-missile / pulse-beam 前/中/后帧", () => {
   const metrics = {};
   const problems = [];
   for (const id of SAMPLE_IDS) {
@@ -502,24 +504,24 @@ await run("抽测 fireball / white-silence / skyfall / endless-blade 前/中/后
 let rebaked;
 await run("进程内重烘焙与磁盘产物逐字节一致（等价 bake-codex-media.mjs --check）", () => {
   rebaked = bakeCodexMedia({ checkoutDir: checkout.dir, quiet: true });
-  assertEqual(rebaked.media.assets.length, 138, "重烘焙 assets");
+  assertEqual(rebaked.media.assets.length, 130, "重烘焙 assets");
   assertEqual(rebaked.totalBytes, totalBytes, "重烘焙总字节与磁盘一致");
   const { drift } = checkCodexMedia({ outRoot: ROOT, media: rebaked.media, pngs: rebaked.pngs });
   assertDeepEqual(drift.slice(0, 8), [], "重烘焙与磁盘漂移");
   assertEqual(expectedMediaJson(rebaked.media), normalizeLf(readFileSync(INDEX_PATH, "utf8")), "重烘焙 JSON 与磁盘一致（LF 契约）");
-  return `138 PNG 逐字节 + media index 一致（重烘焙 ${(rebaked.totalBytes / 1024).toFixed(0)} KB）`;
+  return `130 PNG 逐字节 + media index 一致（重烘焙 ${(rebaked.totalBytes / 1024).toFixed(0)} KB）`;
 });
 
 await run("--out 写入临时 worktree 后 check 通过（相对路径契约）", () => {
   rmSync(TMP_OUT, { recursive: true, force: true });
   const written = writeCodexMedia({ outRoot: TMP_OUT, media: rebaked.media, pngs: rebaked.pngs });
   assert(existsSync(written.indexPath), "--out 应写入 media index");
-  assertEqual(readdirSync(written.mediaDir).filter((f) => f.endsWith(".png")).length, 138, "--out 应写入 138 张 PNG");
-  assertEqual(JSON.parse(readFileSync(written.indexPath, "utf8")).assets[0].file, `${MEDIA_DIR}/fireball.png`, "index.file 应为 repo 相对路径");
+  assertEqual(readdirSync(written.mediaDir).filter((f) => f.endsWith(".png")).length, 130, "--out 应写入 130 张 PNG");
+  assertEqual(JSON.parse(readFileSync(written.indexPath, "utf8")).assets[0].file, `${MEDIA_DIR}/plasma-bolt.png`, "index.file 应为 repo 相对路径");
   const { drift } = checkCodexMedia({ outRoot: TMP_OUT, media: rebaked.media, pngs: rebaked.pngs });
   assertDeepEqual(drift.slice(0, 8), [], "--out 产物 check 漂移");
   rmSync(TMP_OUT, { recursive: true, force: true });
-  return "--out 138 PNG + index 写入并通过 check（临时目录已清理）";
+  return "--out 130 PNG + index 写入并通过 check（临时目录已清理）";
 });
 
 await run("负例：JSON 内容漂移 / PNG 字节漂移必须被 --check 拦截", () => {
@@ -534,7 +536,7 @@ await run("负例：JSON 内容漂移 / PNG 字节漂移必须被 --check 拦截
   corrupted[corrupted.length - 1] ^= 0xff;
   pngs.set(rebaked.media.assets[0].sourceId, corrupted);
   const pngDrift = checkCodexMedia({ outRoot: ROOT, media: rebaked.media, pngs }).drift;
-  assert(pngDrift.some((line) => /DIFF .*fireball\.png/.test(line)), "PNG 字节漂移应被拦截");
+  assert(pngDrift.some((line) => /DIFF .*plasma-bolt\.png/.test(line)), "PNG 字节漂移应被拦截");
   // CRLF 检出文本：归一化后仍应与重烘焙一致
   const expected = expectedMediaJson(rebaked.media);
   assertEqual(normalizeLf(expected.replace(/\n/g, "\r\n")), expected, "CRLF 文本归一化后应通过 LF 契约");
