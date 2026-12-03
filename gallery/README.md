@@ -71,7 +71,7 @@ node work/gallery-test.mjs
 | 参考目录覆盖 | `catalog/references.json` 中的 1,743 条均有画廊入口 |
 | 动画覆盖 | 唯一可播放资产 678 条（286 实时 + 392 离线）；含复用共 922 条卡片/详情有真实动画 |
 | 内嵌预览 | 原 8 条 Codex 代表预览以 data URL 内嵌，复制 `index.html` 到空目录仍可播放 |
-| 发布媒体 | 384 个横向帧条 PNG（10,972 帧，约 29.59 MB），相对 URL 懒加载，不内联进 HTML |
+| 发布媒体 | 384 个横向帧条 PNG（10,972 帧，约 28.30 MB），相对 URL 懒加载，不内联进 HTML |
 | 131 条候选 | 128 条新离线 + 3 条 blocked（three 静态/CC BY-NC），逐 UID 见 `coverage/candidate-dispositions.json`；另接入 SPE preset 1 条 |
 | 同技能关联 | 2 组（`pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw`，各含像素/卡通/写实三版） |
 | 正式输入核对 | `manifest.inputs.catalog.kind` 为 `delivered`，两个风格注册表均为 `fixture: false`。各来源提交 SHA 也记录在 `manifest.inputs` |
@@ -117,6 +117,7 @@ node gallery/test/ogl-media.test.mjs --checkout work/reference       # OGL 8 条
 node gallery/test/proton-media.test.mjs --checkout work/reference    # Proton 36 条候选
 node gallery/test/asset-overrides.test.mjs --checkout work/reference # 6 条替代素材实际 HTTP 响应/哈希
 node gallery/test/three-media.test.mjs --checkout work/reference     # Three 46 条候选（43 media + 3 blocked）
+node gallery/test/three-webgpu-probe.test.mjs                        # 真实 CDP 异步 WebGPU adapter 探针回归
 node gallery/test/spe-media.test.mjs --checkout work/reference       # SPE 14 条候选
 node gallery/test/lottie-media.test.mjs --checkout work/reference    # Lottie 8 条候选
 node gallery/test/particle-editor-media.test.mjs --checkout work/reference # Particle Editor 20 条候选

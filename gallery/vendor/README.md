@@ -16,7 +16,8 @@
 每个目录的 `README.md` 记录文件清单、SHA256 与获取方式；`package.json` 保留 npm 原始版本元数据；
 许可全文随包保留（Zlib 允许再分发，要求保留版权与许可声明）。文件**未做任何修改**，仅带 `build/` 下
 示例 import map 实际引用的那个 build 文件（不是 `postprocessing.js` 的 UMD/CJS 构建——示例 import map
-引用的是 `build/index.js` 这个 ESM 入口）。
+引用的是 `build/index.js` 这个 ESM 入口）。仓库根 `.gitattributes` 对本目录使用 `-text`，确保 Windows
+`core.autocrlf=true` 的检出也保持原始 LF 字节与索引中的 SHA256。
 
 取得方式（本次不联网，直接复制自预先下载的 npm tarball）：
 
