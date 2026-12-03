@@ -4,11 +4,18 @@
 // 23 的播放器还会返回 `ready` Promise（异步加载 runtime/player.js）。
 //
 // 本模块负责预览页里容易出错的部分：
-//   - 每次 load 只创建一次播放器；先同步释放旧播放器、清空旧帧、进入 loading 状态；
-//   - 异步 ready 回来时校验 generation：过期回调直接释放，不画旧样板；
+//   - 每次 load 只创建一次播放器；先同步释放旧播放器（每个实例只释放一次）、清空旧帧、进入 loading；
+//   - 异步 ready 回来时校验 generation：过期回调只做幂等释放，绝不画旧样板、也不改当前画布/状态/错误；
+//   - 当前样板的 ready 或 render 失败进入 error，并把原因交给 onStatus / error 供覆盖层、快照、错误面板使用；
 //   - 就绪后用「最近一次请求的共享时间轴秒数」补渲染，保证两栏同一秒；
-//   - 提供 status/creates/disposes/generation/lastTime 供 UI 与测试断言。
-// 不依赖 DOM 全局之外的东西（canvas 可以是测试用 mock）。
+//   - 提供 status/error/creates/disposes/generation/lastTime 供 UI 与测试断言。
+// 不依赖 DOM 全局之外的东西（canvas 可以是测试用 mock 或真实 HTMLCanvasElement）。
+
+function errorMessageOf(error) {
+  if (!error) return "未知错误";
+  if (typeof error === "string") return error;
+  return error.message ? String(error.message) : String(error);
+}
 
 export function createReferenceView(options = {}) {
   const canvas = options.canvas;
@@ -24,18 +31,23 @@ export function createReferenceView(options = {}) {
   let ready = false;
   let disposed = false;
   let status = "idle";
+  let error = null;
   let lastTime = 0;
   let creates = 0;
   let disposes = 0;
+  // 同一个播放器实例只允许 dispose 一次：切换样板时已释放的实例，迟到 ready 不再重复释放，
+  // 避免播放器自己的 dispose() 清掉当前样板的画布。
+  const released = new WeakSet();
 
-  function setStatus(next) {
+  function setStatus(next, detail = {}) {
     status = next;
+    error = next === "error" ? detail.error ?? new Error("未知错误") : null;
     if (onStatus) {
       try {
-        onStatus(next);
-      } catch (error) {
+        onStatus(next, { error });
+      } catch (callbackError) {
         // UI 回调异常不应打断播放器生命周期
-        if (typeof console !== "undefined") console.error("reference-view: onStatus 抛错", error);
+        if (typeof console !== "undefined") console.error("reference-view: onStatus 抛错", callbackError);
       }
     }
   }
@@ -51,17 +63,25 @@ export function createReferenceView(options = {}) {
     }
   }
 
+  /** 幂等释放：每个播放器实例只调用一次 dispose()。 */
+  function releaseOnce(instance) {
+    if (!instance || typeof instance.dispose !== "function") return false;
+    if (released.has(instance)) return false;
+    released.add(instance);
+    try {
+      instance.dispose();
+    } catch (disposeError) {
+      if (typeof console !== "undefined") console.error("reference-view: dispose 抛错", disposeError);
+    }
+    disposes += 1;
+    return true;
+  }
+
   function disposeCurrent() {
     const current = player;
     player = null;
     ready = false;
-    if (!current) return;
-    try {
-      current.dispose?.();
-    } catch (error) {
-      if (typeof console !== "undefined") console.error("reference-view: dispose 抛错", error);
-    }
-    disposes += 1;
+    releaseOnce(current);
   }
 
   /**
@@ -77,9 +97,6 @@ export function createReferenceView(options = {}) {
     disposeCurrent();
     clearCanvas();
     if (Number.isFinite(loadOptions.time)) lastTime = loadOptions.time;
-    if (Number.isFinite(loadOptions.seed)) {
-      // seed 只影响创建参数，不在这里保存；preview 自己维护 state.seed
-    }
     setStatus("loading");
 
     let created = null;
@@ -93,32 +110,30 @@ export function createReferenceView(options = {}) {
       }
       creates += 1;
       player = created;
-    } catch (error) {
+    } catch (createError) {
       player = null;
       ready = false;
-      setStatus("error");
-      return Promise.resolve({ ok: false, error });
+      setStatus("error", { error: createError });
+      return Promise.resolve({ ok: false, error: createError });
     }
 
     const finish = () => {
       if (disposed || token !== generation) {
-        // 过期 ready：不画旧样板，但要把它的播放器释放掉
-        try {
-          created.dispose?.();
-        } catch {
-          /* ignore */
-        }
-        disposes += 1;
+        // 过期 ready：只做幂等释放（切换样板时已经释放过，这里通常是 no-op）。
+        // 不画旧样板，也不触碰当前画布、状态或错误信息。
+        releaseOnce(created);
         return { ok: false, stale: true };
       }
       if (player !== created) return { ok: false, stale: true };
       ready = true;
       try {
         created.render(lastTime);
-      } catch (error) {
+      } catch (renderError) {
         ready = false;
-        setStatus("error");
-        return { ok: false, error };
+        player = null;
+        releaseOnce(created);
+        setStatus("error", { error: renderError });
+        return { ok: false, error: renderError };
       }
       setStatus("ready");
       return { ok: true, time: lastTime };
@@ -126,25 +141,34 @@ export function createReferenceView(options = {}) {
 
     const waiting = created.ready && typeof created.ready.then === "function" ? Promise.resolve(created.ready) : null;
     if (!waiting) return Promise.resolve(finish());
-    return waiting.then(finish, (error) => {
-      if (disposed || token !== generation) return { ok: false, stale: true, error };
+    return waiting.then(finish, (readyError) => {
+      if (disposed || token !== generation) {
+        // 过期 ready 拒绝：同样只幂等释放，不改当前样板的画布/状态/错误。
+        releaseOnce(created);
+        return { ok: false, stale: true, error: readyError };
+      }
       ready = false;
-      setStatus("error");
-      return { ok: false, error };
+      if (player === created) player = null;
+      releaseOnce(created);
+      setStatus("error", { error: readyError });
+      return { ok: false, error: readyError };
     });
   }
 
-  /** 用共享时间轴渲染当前原版帧；未就绪/加载中不绘制，返回 false。 */
+  /** 用共享时间轴渲染当前原版帧；未就绪/加载中/失败时不绘制，返回 false。 */
   function render(t = 0) {
     if (Number.isFinite(t)) lastTime = t;
     if (disposed || !ready || !player) return false;
+    const current = player;
     try {
-      player.render(lastTime);
+      current.render(lastTime);
       return true;
-    } catch (error) {
+    } catch (renderError) {
       ready = false;
-      setStatus("error");
-      if (typeof console !== "undefined") console.error("reference-view: render 抛错", error);
+      player = null;
+      releaseOnce(current);
+      setStatus("error", { error: renderError });
+      if (typeof console !== "undefined") console.error("reference-view: render 抛错", renderError);
       return false;
     }
   }
@@ -164,6 +188,12 @@ export function createReferenceView(options = {}) {
     dispose,
     get status() {
       return status;
+    },
+    get error() {
+      return error;
+    },
+    get errorMessage() {
+      return error ? errorMessageOf(error) : null;
     },
     get ready() {
       return ready;

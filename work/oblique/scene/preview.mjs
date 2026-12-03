@@ -28,16 +28,28 @@ import { CHARACTER_PALETTES, bootBottomY, characterPose, drawCharacter } from ".
 // ---------------------------------------------------------------------------
 
 const errors = [];
+let referenceErrorMessage = null;
 const errorPanel = document.getElementById("error-panel");
 const errorsBadge = document.getElementById("errors-badge");
+
+function renderErrorPanel() {
+  const messages = [...errors];
+  if (referenceErrorMessage) messages.push(`[横版原版] ${referenceErrorMessage}`);
+  errorPanel.hidden = messages.length === 0;
+  errorPanel.textContent = messages.slice(-8).join("\n");
+}
+
+function setReferenceError(error) {
+  referenceErrorMessage = error ? `${error.message ?? error}` : null;
+  renderErrorPanel();
+}
 
 function recordError(error, where) {
   const message = `${where}: ${error?.message ?? error}`;
   errors.push(message);
   // eslint-disable-next-line no-console
   console.error(message, error);
-  errorPanel.hidden = false;
-  errorPanel.textContent = errors.slice(-8).join("\n");
+  renderErrorPanel();
   errorsBadge.textContent = `JS errors: ${errors.length}`;
   errorsBadge.dataset.previewErrors = String(errors.length);
   errorsBadge.classList.toggle("bad", errors.length > 0);
@@ -187,6 +199,7 @@ const state = {
   scale: ["auto", "1", "2", "3"].includes(parsedScale) ? parsedScale : "auto",
   forceHash: params.get("hash") === "1",
   wantSelftest: params.get("selftest") === "1",
+  wantReferenceUiTest: params.get("reftest") === "1",
   renderedScale: 1,
 };
 
@@ -206,6 +219,8 @@ let obliqueHash = null;
 let referenceHash = null;
 let selftestResults = null;
 let selftestRan = false;
+let referenceUiChecks = null;
+let referenceInitialCreates = 0;
 let dirty = true;
 let sliderWasPlaying = false;
 
@@ -215,18 +230,26 @@ const duration = () => scene.getSample(state.sampleId).duration;
 const referenceStatus = document.getElementById("reference-status");
 const referenceView = createReferenceView({
   canvas: referenceCanvas,
-  onStatus(status) {
+  onStatus(status, detail = {}) {
     if (status === "loading") {
       referenceStatus.hidden = false;
       referenceStatus.classList.remove("error");
       referenceStatus.textContent = "横版原版加载中…";
+      setReferenceError(null);
+      dirty = true;
     } else if (status === "error") {
+      const message = detail?.error?.message ?? String(detail?.error ?? "未知错误");
       referenceStatus.hidden = false;
       referenceStatus.classList.add("error");
-      referenceStatus.textContent = "横版原版加载失败\n（详见页面底部错误面板）";
+      referenceStatus.textContent = `横版原版加载失败\n${message}`;
+      // 覆盖层 / 状态快照 / 页面错误面板三处使用同一个原因；切换到下一条可用样板时会清除
+      setReferenceError(detail?.error ?? new Error(message));
+      dirty = true;
+      renderAll();
     } else {
       referenceStatus.hidden = true;
       referenceStatus.classList.remove("error");
+      setReferenceError(null);
     }
     if (status === "ready") {
       // 异步样板就绪：按就绪后的画布尺寸重新布局，并用当前共享时间轴补一帧
@@ -415,10 +438,13 @@ function updateStatePayload() {
       status: referenceView.status,
       ready: referenceView.ready,
       creates: referenceView.creates,
+      initialCreates: referenceInitialCreates || referenceView.creates,
       disposes: referenceView.disposes,
       generation: referenceView.generation,
       lastTime: Number(referenceView.lastTime.toFixed(4)),
+      error: referenceView.errorMessage,
     },
+    referenceUiChecks,
     projection: { ...PROJECTION },
     design: { ...DESIGN },
     hash: obliqueHash,
@@ -549,6 +575,77 @@ async function runBrowserSelftest() {
     const plan = host.render(t);
     return { plan, hash: hashCanvas(offscreen) };
   };
+
+  // 真实 Canvas 用：可控制 ready 时机 / ready 拒绝 / dispose 清画布，并统计 dispose 次数
+  function makeCanvasSample({ id, color, readyMode = "deferred", rejectMessage = "ready-boom", clearOnDispose = false }) {
+    const state = { created: 0, players: [], gates: [] };
+    const sample = {
+      id,
+      name: id,
+      referenceEffectId: "pixelfx:test",
+      duration: 2,
+      frameAt() {
+        return [];
+      },
+      createReferencePlayer({ canvas: targetCanvas }) {
+        const gate = { resolve: null, reject: null };
+        const ready =
+          readyMode === "resolved"
+            ? Promise.resolve()
+            : readyMode === "rejected"
+              ? Promise.reject(new Error(rejectMessage))
+              : new Promise((resolve, reject) => {
+                  gate.resolve = resolve;
+                  gate.reject = reject;
+                });
+        let disabled = false;
+        let disposeCalls = 0;
+        let lastT = -1;
+        const targetCtx = targetCanvas.getContext("2d");
+        const player = {
+          ready,
+          get disposed() {
+            return disabled;
+          },
+          get disposeCalls() {
+            return disposeCalls;
+          },
+          get lastT() {
+            return lastT;
+          },
+          render(t) {
+            if (disabled) return;
+            lastT = t;
+            targetCtx.fillStyle = color;
+            targetCtx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+          },
+          dispose() {
+            disabled = true;
+            disposeCalls += 1;
+            if (clearOnDispose) {
+              targetCtx.setTransform?.(1, 0, 0, 1, 0, 0);
+              targetCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+            }
+          },
+        };
+        state.created += 1;
+        state.players.push(player);
+        state.gates.push(gate);
+        return player;
+      },
+    };
+    return { sample, state };
+  }
+
+  function canvasBytes(canvas) {
+    return canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.slice();
+  }
+
+  function bytesEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
+    return true;
+  }
 
   await check("同 t / seed / facing 稳定重现", () => {
     const first = fireballAt(1.05);
@@ -763,6 +860,7 @@ async function runBrowserSelftest() {
         createReferencePlayer({ canvas: targetCanvas }) {
           state.created += 1;
           let playerDisposed = false;
+          let disposeCalls = 0;
           let lastT = -1;
           const targetCtx = targetCanvas.getContext("2d");
           const ready = new Promise((resolve) => setTimeout(resolve, delayMs));
@@ -770,6 +868,9 @@ async function runBrowserSelftest() {
             ready,
             get disposed() {
               return playerDisposed;
+            },
+            get disposeCalls() {
+              return disposeCalls;
             },
             get lastT() {
               return lastT;
@@ -782,6 +883,7 @@ async function runBrowserSelftest() {
             },
             dispose() {
               playerDisposed = true;
+              disposeCalls += 1;
             },
           };
           state.players.push(player);
@@ -826,12 +928,103 @@ async function runBrowserSelftest() {
     await loadB; // 过期 ready 不应覆盖最新画面
     if (!pixelEquals(lifecycleCanvas, 10, 10, "#0000ff")) throw new Error("过期 ready 覆盖了最新样板画面");
     if (!mockBPlayer.disposed) throw new Error("过期播放器未释放");
+    if (mockBPlayer.disposeCalls !== 1) throw new Error(`过期播放器只应释放一次，实际 ${mockBPlayer.disposeCalls}`);
+    if (view.status !== "ready" || view.error !== null) throw new Error("过期 ready 不应改变当前状态/错误");
     if (view.creates !== 3) throw new Error(`creates 应为 3，实际 ${view.creates}`);
+    if (view.disposes !== 2) throw new Error(`此时 disposes 应为 2（A/B 各一次），实际 ${view.disposes}`);
     view.render(0.6);
     if (mockCPlayer.lastT !== 0.6) throw new Error("两栏共享时间轴未恢复同步");
     view.dispose();
     if (view.status !== "disposed" || !mockCPlayer.disposed) throw new Error("dispose 后状态不正确");
+    if (mockCPlayer.disposeCalls !== 1) throw new Error("当前播放器 dispose 应只调用一次");
     return `creates=${view.creates} disposes=${view.disposes} status=${statuses.join("→")}`;
+  });
+
+  await check("真实 Canvas：慢 A 切快 B / A 清屏 dispose 只一次 / 迟到 ready 不改像素", async () => {
+    const referenceCanvas = document.createElement("canvas");
+    referenceCanvas.width = 64;
+    referenceCanvas.height = 36;
+    const statuses = [];
+    const view = createReferenceView({
+      canvas: referenceCanvas,
+      onStatus: (status) => statuses.push(status),
+    });
+    const slowA = makeCanvasSample({ id: "slow-a", color: "#ff0000", clearOnDispose: true });
+    const fastB = makeCanvasSample({ id: "fast-b", color: "#00ff00", readyMode: "resolved", clearOnDispose: true });
+    const loadA = view.load(slowA.sample, { seed: 1, time: 0.1 });
+    if (view.status !== "loading") throw new Error("A 加载中状态不正确");
+    const loadB = view.load(fastB.sample, { seed: 1, time: 0.2 });
+    const playerB = fastB.state.players[0];
+    await loadB;
+    if (!view.ready || view.status !== "ready") throw new Error("B 应就绪");
+    if (slowA.state.players[0].disposeCalls !== 1) throw new Error(`A 在切换时应只释放一次，实际 ${slowA.state.players[0].disposeCalls}`);
+    view.render(0.71);
+    if (!pixelEquals(referenceCanvas, 10, 10, "#00ff00")) throw new Error("B 未按共享时间绘制");
+    if (playerB.lastT !== 0.71) throw new Error(`B 应绘制 0.71s，实际 ${playerB.lastT}`);
+    const before = canvasBytes(referenceCanvas);
+    const statusCountBeforeAReady = statuses.length;
+    // 让 A 的迟到 ready 成功；期间不调用 render，避免掩盖 A.dispose() 清屏问题
+    slowA.state.gates[0].resolve();
+    await loadA;
+    const after = canvasBytes(referenceCanvas);
+    if (!bytesEqual(before, after)) throw new Error("迟到 ready 改变了当前画布像素");
+    if (!view.ready || view.status !== "ready") throw new Error("迟到 ready 改变了当前状态");
+    if (view.error !== null) throw new Error("迟到 ready 改变了当前错误");
+    if (slowA.state.players[0].disposeCalls !== 1) throw new Error(`A 不应重复释放，实际 ${slowA.state.players[0].disposeCalls}`);
+    if (statuses.length !== statusCountBeforeAReady) throw new Error("迟到 ready 不应产生新的状态通知");
+    view.dispose();
+    return `A.disposeCalls=1 B.ready=true pixel=unchanged status=${statuses.join("→")}`;
+  });
+
+  await check("真实 Canvas：当前 ready 拒绝显示原因，切换可用样板恢复", async () => {
+    const referenceCanvas = document.createElement("canvas");
+    referenceCanvas.width = 64;
+    referenceCanvas.height = 36;
+    const statuses = [];
+    const errors = [];
+    const view = createReferenceView({
+      canvas: referenceCanvas,
+      onStatus: (status, detail) => {
+        statuses.push(status);
+        if (detail?.error) errors.push(detail.error.message);
+      },
+    });
+    const bad = makeCanvasSample({ id: "bad-current", color: "#ff0000", readyMode: "rejected", rejectMessage: "ready-current-boom" });
+    await view.load(bad.sample, { seed: 1, time: 0.3 });
+    if (view.status !== "error") throw new Error(`当前 ready 拒绝应进入 error，实际 ${view.status}`);
+    if (!String(view.errorMessage).includes("ready-current-boom")) throw new Error("error 原因未保留");
+    if (canvasHasPixels(referenceCanvas)) throw new Error("失败时不应绘制旧帧");
+    if (bad.state.players[0].disposeCalls !== 1) throw new Error("失败实例应释放一次");
+    if (errors[errors.length - 1] !== "ready-current-boom") throw new Error("onStatus 未携带失败原因");
+    const good = makeCanvasSample({ id: "good-after-fail", color: "#0000ff", readyMode: "resolved" });
+    await view.load(good.sample, { seed: 1, time: 0.3 });
+    if (!view.ready || view.status !== "ready" || view.error !== null) throw new Error("切换可用样板后应恢复 ready");
+    if (!pixelEquals(referenceCanvas, 10, 10, "#0000ff")) throw new Error("恢复后未绘制新样板");
+    view.dispose();
+    return `status=${statuses.join("→")} error→恢复，画布已重绘`;
+  });
+
+  await check("真实 Canvas：过期 ready 拒绝不改变当前画布/状态/错误", async () => {
+    const referenceCanvas = document.createElement("canvas");
+    referenceCanvas.width = 64;
+    referenceCanvas.height = 36;
+    const statuses = [];
+    const view = createReferenceView({ canvas: referenceCanvas, onStatus: (status) => statuses.push(status) });
+    const slowReject = makeCanvasSample({ id: "slow-reject", color: "#ff0000", clearOnDispose: true });
+    const good = makeCanvasSample({ id: "good-b", color: "#00ff00", readyMode: "resolved" });
+    const loadSlow = view.load(slowReject.sample, { seed: 1, time: 0.1 });
+    await view.load(good.sample, { seed: 1, time: 0.2 });
+    view.render(0.71);
+    const before = canvasBytes(referenceCanvas);
+    const statusCountBefore = statuses.length;
+    slowReject.state.gates[0].reject(new Error("stale-ready-boom"));
+    await loadSlow;
+    if (view.status !== "ready" || view.error !== null) throw new Error("过期 ready 拒绝改变了当前状态/错误");
+    if (statuses.length !== statusCountBefore) throw new Error("过期 ready 拒绝产生了状态通知");
+    if (slowReject.state.players[0].disposeCalls !== 1) throw new Error("过期播放器应只释放一次");
+    if (!bytesEqual(before, canvasBytes(referenceCanvas))) throw new Error("过期 ready 拒绝改变了当前画布");
+    view.dispose();
+    return `status=${statuses.join("→")} pixel=unchanged`;
   });
 
   await check("plan.ground 公开 groundPoint 且与 item.groundPoint 一致", () => {
@@ -974,6 +1167,76 @@ function syncUrl() {
   history.replaceState(null, "", url);
 }
 
+async function runReferenceUiRegression() {
+  const checks = [];
+  const check = (name, fn) => {
+    try {
+      const detail = fn();
+      checks.push({ name, ok: true, detail: detail === undefined ? "" : String(detail) });
+    } catch (error) {
+      checks.push({ name, ok: false, detail: error?.message ?? String(error) });
+    }
+  };
+  const snapshot = () => JSON.parse(stateJson.textContent);
+  const failingSample = {
+    id: "selftest-reference-failure",
+    name: "selftest-reference-failure",
+    referenceEffectId: "pixelfx:test",
+    duration: 1,
+    frameAt() {
+      return [];
+    },
+    createReferencePlayer() {
+      return {
+        ready: Promise.reject(new Error("reference-ready-boom")),
+        render() {},
+        dispose() {},
+      };
+    },
+  };
+
+  try {
+    await referenceView.load(failingSample, { seed: state.seed, time: state.t });
+    check("页面级：当前 ready 拒绝时覆盖层显示原因", () => {
+      if (referenceStatus.hidden) throw new Error("覆盖层未显示");
+      if (!referenceStatus.textContent.includes("reference-ready-boom")) throw new Error(`覆盖层文案缺少原因：${referenceStatus.textContent}`);
+      return referenceStatus.textContent.replace(/\n/g, " ");
+    });
+    check("页面级：当前 ready 拒绝时错误面板显示原因", () => {
+      if (errorPanel.hidden) throw new Error("错误面板未显示");
+      if (!errorPanel.textContent.includes("reference-ready-boom")) throw new Error("错误面板缺少原因");
+      return "[横版原版] reference-ready-boom";
+    });
+    check("页面级：当前 ready 拒绝时状态快照 status/error 一致", () => {
+      const current = snapshot();
+      if (!current) throw new Error("无法读取状态快照");
+      if (current.reference.status !== "error") throw new Error(`status=${current.reference.status}`);
+      if (!String(current.reference.error).includes("reference-ready-boom")) throw new Error("状态快照缺少错误原因");
+      if (current.errorsCount !== 0) throw new Error("横版失败不应计入 JS errors");
+      return `status=error error=${current.reference.error}`;
+    });
+  } finally {
+    loadReference();
+  }
+
+  check("页面级：切回可用样板后恢复播放并清空当前错误", () => {
+    if (!referenceView.ready || referenceView.status !== "ready") throw new Error(`status=${referenceView.status}`);
+    if (referenceStatus.hidden !== true) throw new Error("加载遮罩未隐藏");
+    if (referenceView.error !== null) throw new Error("当前错误未清空");
+    if (errorPanel.textContent.includes("reference-ready-boom")) throw new Error("错误面板仍保留已恢复样板的错误");
+    const current = snapshot();
+    if (!current || current.reference.status !== "ready" || current.reference.error !== null) throw new Error("状态快照未恢复 ready");
+    return `status=${referenceView.status} error=null overlay=hidden`;
+  });
+  return checks;
+}
+
+async function runReferenceUiRegressionAndShow() {
+  referenceUiChecks = await runReferenceUiRegression();
+  dirty = true;
+  renderAll();
+}
+
 async function runSelftestAndShow() {
   selftestResults = await runBrowserSelftest();
   selftestRan = true;
@@ -1093,7 +1356,9 @@ selectSample(state.sampleId, { reset: false });
 state.t = clamp(state.t, 0, duration());
 syncScale();
 updateControls();
+referenceInitialCreates = referenceView.creates;
 
+if (state.wantReferenceUiTest) await runReferenceUiRegressionAndShow();
 if (state.wantSelftest) await runSelftestAndShow();
 else {
   dirty = true;

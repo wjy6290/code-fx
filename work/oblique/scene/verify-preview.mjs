@@ -108,6 +108,11 @@ const CASES = [
     expect: { sampleId: "fixture-fireball", t: 1.2, debug: true, selftest: true },
   },
   {
+    name: "reference-ui-recovery",
+    url: "?sample=fixture-fireball&facing=se&t=0.9&paused=1&hash=1&reftest=1",
+    expect: { sampleId: "fixture-fireball", t: 0.9, referenceUiTest: true },
+  },
+  {
     name: "fireball-flight",
     url: "?sample=fixture-fireball&facing=e&t=1.18&paused=1&seed=7&hash=1",
     expect: { sampleId: "fixture-fireball", t: 1.18, debug: false },
@@ -274,11 +279,20 @@ async function main() {
 
       if (item.expect.selftest) {
         check(`${item.name}: 浏览器内自检全部通过`, () => {
-          if (!Array.isArray(state.selftest) || state.selftest.length < 16) throw new Error(`selftest 数量=${state.selftest?.length}`);
+          if (!Array.isArray(state.selftest) || state.selftest.length < 19) throw new Error(`selftest 数量=${state.selftest?.length}`);
           const failed = state.selftest.filter((entry) => !entry.ok);
           if (failed.length > 0) throw new Error(failed.map((entry) => `${entry.name}: ${entry.detail}`).join("; "));
           const names = state.selftest.map((entry) => entry.name).join(" | ");
-          for (const keyword of ["手部/胸口", "靴底与脚点", "历史帧重绘", "路径隔离", "异步原版播放器生命周期"]) {
+          for (const keyword of [
+            "手部/胸口",
+            "靴底与脚点",
+            "历史帧重绘",
+            "路径隔离",
+            "异步原版播放器生命周期",
+            "真实 Canvas：慢 A 切快 B",
+            "真实 Canvas：当前 ready 拒绝",
+            "真实 Canvas：过期 ready 拒绝",
+          ]) {
             if (!names.includes(keyword)) throw new Error(`自检缺少「${keyword}」回归项`);
           }
           return `${state.selftest.length}/${state.selftest.length} pass`;
@@ -297,11 +311,24 @@ async function main() {
       check(`${item.name}: 首屏原版播放器只创建一次且已就绪`, () => {
         const reference = state.reference;
         if (!reference) throw new Error("state 缺少 reference 统计");
-        if (reference.creates !== 1) throw new Error(`reference.creates=${reference.creates}（应只创建一次）`);
-        if (reference.disposes !== 0) throw new Error(`reference.disposes=${reference.disposes}`);
+        if (reference.initialCreates !== 1) throw new Error(`reference.initialCreates=${reference.initialCreates}（首屏应只创建一次）`);
         if (reference.status !== "ready" || reference.ready !== true) throw new Error(`reference.status=${reference.status}`);
-        return `creates=${reference.creates} ready=${reference.ready}`;
+        if (!reference.error) return `initialCreates=1 ready=${reference.ready}`;
+        throw new Error(`reference.error=${reference.error}`);
       });
+      if (item.expect.referenceUiTest) {
+        check(`${item.name}: 页面级原版失败/恢复的覆盖层+快照+错误面板一致`, () => {
+          const uiChecks = state.referenceUiChecks;
+          if (!Array.isArray(uiChecks) || uiChecks.length < 4) throw new Error(`referenceUiChecks 数量=${uiChecks?.length}`);
+          const failed = uiChecks.filter((entry) => !entry.ok);
+          if (failed.length > 0) throw new Error(failed.map((entry) => `${entry.name}: ${entry.detail}`).join("; "));
+          if (state.reference.status !== "ready" || state.reference.error !== null) {
+            throw new Error(`恢复后 reference=${JSON.stringify(state.reference)}`);
+          }
+          if (state.errorsCount !== 0) throw new Error(`横版失败被计成 JS error：${state.errorsCount}`);
+          return `${uiChecks.length}/${uiChecks.length} pass；status=${state.reference.status} error=null`;
+        });
+      }
     }
 
     // 跨页面稳定性 / 方向差异
@@ -374,6 +401,7 @@ async function main() {
         worldOrder: state.worldOrder,
         debugMarkers: state.debugMarkers,
         selftest: state.selftest,
+        referenceUiChecks: state.referenceUiChecks,
         hash: state.hash,
         referenceHash: state.referenceHash,
       })),
