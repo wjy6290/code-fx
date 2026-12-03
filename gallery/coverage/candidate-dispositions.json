@@ -3259,32 +3259,32 @@
     "fps": 12,
     "duration": 2,
     "loop": true,
-    "bytes": 77490,
+    "bytes": 77992,
     "frameHashes": [
-     "76eb4d9eeb4c8535",
-     "eab971134361c623",
-     "a0c96709b4dd6910",
-     "06af12803120f5da",
-     "f5ec72286a3a7e33",
-     "6cdc22edb17a978e",
-     "7a4ab426c00fcf17",
-     "fbed60d7b49e80cb",
-     "58ea78bd4871800e",
-     "54afef86fd67f5e0",
-     "3c82032a8d055eb8",
-     "3aae3e1eafd7bd64",
-     "e47304e6c91e5606",
-     "408b5c06b15689a7",
-     "fb6708187931290b",
-     "ef9eee8f609ebee5",
-     "d4cb979a8ae036bd",
-     "4517d9f630f0bb3e",
-     "e78d249846a8dbd1",
-     "32b88e66aaee7d7d",
-     "34df107c2ec140a1",
-     "eb63a0405fe6bcc7",
-     "bfa545cc006be0ca",
-     "3a97bfc7cf04455e"
+     "c0a96957a08eca9a",
+     "1e83ded69a5770ee",
+     "494d52479db01005",
+     "e59070db7b827aec",
+     "c68afd67d38752d7",
+     "0274603aac333daf",
+     "02186a6e6dbbd8f0",
+     "4a6db3151b73f104",
+     "af44ec7f31235790",
+     "9e528240b09380b1",
+     "2edefd6122c2d72e",
+     "56b87c60d97d3dcc",
+     "0db7d646ded059e6",
+     "061f07d78b7c71c2",
+     "71f87d2a1e5ffb46",
+     "dc745ecf3afba3eb",
+     "690a86de1494c49d",
+     "6fa68e0932cf9c1b",
+     "5857a7a81a5bb187",
+     "15380c658dedab5c",
+     "f15397f2dd442fb8",
+     "360945d908aab610",
+     "ca47caa6cd0fc1ae",
+     "7c084f3f4edd84bb"
     ]
    },
    "evidence": {
@@ -4034,7 +4034,7 @@
     "code": "blocked",
     "detail": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；素材许可：ROME lensflare textures：CC BY-NC-SA 3.0 Unported（examples/textures/lensflare/LICENSE.txt）",
     "evidence": "gallery/coverage/candidates-three.json",
-    "category": "licence-and-static"
+    "category": null
    },
    "checkedInputs": [
     {
@@ -4061,13 +4061,13 @@
     "file": "gallery/coverage/candidates-three.json",
     "observed": {
      "sourceId": "webgl_lensflares",
-     "url": "http://127.0.0.1:7302/examples/webgl_lensflares.html",
+     "url": "http://127.0.0.1:10543/examples/webgl_lensflares.html",
      "viewport": {
       "width": 384,
       "height": 216
      },
      "deviceScaleFactor": 1,
-     "loadMs": 549,
+     "loadMs": 563,
      "readyState": "complete",
      "animationLoop": true,
      "canvases": [
@@ -4160,7 +4160,7 @@
        "rewrites": 0
       }
      ],
-     "captureMs": 262,
+     "captureMs": 338,
      "capture": {
       "srcSize": {
        "width": 384,
@@ -4315,28 +4315,28 @@
     "fps": 10,
     "duration": 2,
     "loop": true,
-    "bytes": 524199,
+    "bytes": 318001,
     "frameHashes": [
-     "edb76cd3c9abdc28",
-     "0e5aa3d17241a1e3",
-     "5f09fdf9cc5a31d0",
-     "418e829980f40bb7",
-     "73d75d8f46d90481",
-     "6e5dd2e42980c88d",
-     "99c4eb62a8479352",
-     "be1b2f17078ac231",
-     "0a0853a084905b7a",
-     "c90e6c0a18408b14",
-     "b2c0d2a5b9848762",
-     "c7120216ce29faa1",
-     "83d37d7edaed6f49",
-     "f6a0a3ccb6586fc3",
-     "8a374c41abdf62b1",
-     "19e3a84cee8ad011",
-     "4f87dff8eaa12c06",
-     "2c91bcd91201140c",
-     "2c3ec7ff1c4845a5",
-     "6117d7fc88f62bcc"
+     "1fcf24530fa9550f",
+     "d28e3257b5d73f6a",
+     "a83ed6eb79b6eb14",
+     "ac9dbdc073202481",
+     "0869e1adca90e6cc",
+     "4887cbcaaf845bb3",
+     "2728b7eae790c25e",
+     "84f41b195e706990",
+     "605af5f5e0e0c71b",
+     "2e7d26a555a38bfc",
+     "c73dc684e534c63a",
+     "6958fe5ac66e5ac1",
+     "4eb546d69ba00a04",
+     "ba29f7a7f65a6eb5",
+     "271defb585e26969",
+     "d82ae1f00c5149a3",
+     "fa026b950e985aab",
+     "b9f79f3248c02623",
+     "6d0008854acdecba",
+     "746c55b042bd827c"
     ]
    },
    "evidence": {
@@ -4484,7 +4484,7 @@
     "code": "blocked",
     "detail": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；素材许可：Battle Damaged Sci-fi Helmet：CC BY-NC (non-commercial)（examples/models/gltf/DamagedHelmet/README.md）",
     "evidence": "gallery/coverage/candidates-three.json",
-    "category": "licence-and-static"
+    "category": null
    },
    "checkedInputs": [
     {
@@ -4511,13 +4511,13 @@
     "file": "gallery/coverage/candidates-three.json",
     "observed": {
      "sourceId": "webgl_postprocessing_3dlut",
-     "url": "http://127.0.0.1:7302/examples/webgl_postprocessing_3dlut.html",
+     "url": "http://127.0.0.1:10543/examples/webgl_postprocessing_3dlut.html",
      "viewport": {
       "width": 384,
       "height": 216
      },
      "deviceScaleFactor": 1,
-     "loadMs": 2695,
+     "loadMs": 1097,
      "readyState": "complete",
      "animationLoop": true,
      "canvases": [
@@ -4574,18 +4574,6 @@
        "rewrites": 0
       },
       {
-       "path": "/examples/jsm/postprocessing/OutputPass.js",
-       "bytes": 4332,
-       "source": "checkout",
-       "rewrites": 0
-      },
-      {
-       "path": "/examples/jsm/postprocessing/LUTPass.js",
-       "bytes": 2376,
-       "source": "checkout",
-       "rewrites": 0
-      },
-      {
        "path": "/examples/jsm/postprocessing/EffectComposer.js",
        "bytes": 8866,
        "source": "checkout",
@@ -4594,6 +4582,18 @@
       {
        "path": "/examples/jsm/postprocessing/RenderPass.js",
        "bytes": 4473,
+       "source": "checkout",
+       "rewrites": 0
+      },
+      {
+       "path": "/examples/jsm/postprocessing/OutputPass.js",
+       "bytes": 4332,
+       "source": "checkout",
+       "rewrites": 0
+      },
+      {
+       "path": "/examples/jsm/postprocessing/LUTPass.js",
+       "bytes": 2376,
        "source": "checkout",
        "rewrites": 0
       },
@@ -4622,14 +4622,8 @@
        "rewrites": 0
       },
       {
-       "path": "/examples/jsm/postprocessing/Pass.js",
-       "bytes": 4409,
-       "source": "checkout",
-       "rewrites": 0
-      },
-      {
-       "path": "/examples/jsm/shaders/OutputShader.js",
-       "bytes": 1979,
+       "path": "/build/three.core.js",
+       "bytes": 1555476,
        "source": "checkout",
        "rewrites": 0
       },
@@ -4646,8 +4640,8 @@
        "rewrites": 0
       },
       {
-       "path": "/build/three.core.js",
-       "bytes": 1555476,
+       "path": "/examples/jsm/shaders/CopyShader.js",
+       "bytes": 781,
        "source": "checkout",
        "rewrites": 0
       },
@@ -4658,14 +4652,20 @@
        "rewrites": 0
       },
       {
-       "path": "/examples/jsm/shaders/CopyShader.js",
-       "bytes": 781,
+       "path": "/examples/jsm/postprocessing/MaskPass.js",
+       "bytes": 4889,
        "source": "checkout",
        "rewrites": 0
       },
       {
-       "path": "/examples/jsm/postprocessing/MaskPass.js",
-       "bytes": 4889,
+       "path": "/examples/jsm/postprocessing/Pass.js",
+       "bytes": 4409,
+       "source": "checkout",
+       "rewrites": 0
+      },
+      {
+       "path": "/examples/jsm/shaders/OutputShader.js",
+       "bytes": 1979,
        "source": "checkout",
        "rewrites": 0
       },
@@ -4772,7 +4772,7 @@
        "rewrites": 0
       }
      ],
-     "captureMs": 601,
+     "captureMs": 664,
      "capture": {
       "srcSize": {
        "width": 384,
@@ -5401,7 +5401,7 @@
     "code": "blocked",
     "detail": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
     "evidence": "gallery/coverage/candidates-three.json",
-    "category": "static-no-time-dimension"
+    "category": null
    },
    "checkedInputs": [
     {
@@ -5422,13 +5422,13 @@
     "file": "gallery/coverage/candidates-three.json",
     "observed": {
      "sourceId": "webgl_postprocessing_procedural",
-     "url": "http://127.0.0.1:7302/examples/webgl_postprocessing_procedural.html",
+     "url": "http://127.0.0.1:10543/examples/webgl_postprocessing_procedural.html",
      "viewport": {
       "width": 384,
       "height": 216
      },
      "deviceScaleFactor": 1,
-     "loadMs": 651,
+     "loadMs": 539,
      "readyState": "complete",
      "animationLoop": true,
      "canvases": [
@@ -5503,7 +5503,7 @@
        "rewrites": 0
       }
      ],
-     "captureMs": 231,
+     "captureMs": 236,
      "capture": {
       "srcSize": {
        "width": 384,
@@ -6295,24 +6295,24 @@
     "fps": 10,
     "duration": 1.6,
     "loop": true,
-    "bytes": 540518,
+    "bytes": 442278,
     "frameHashes": [
-     "a3d47269fa527a95",
-     "74a312eb37b23bad",
-     "0ad265e4f50ba242",
-     "162c5dd669eb2773",
-     "db93c27127444a21",
-     "a97d0dc943343311",
-     "80751692b94828f5",
-     "34cc1ec79cce5209",
-     "3f5d961f0b697288",
-     "a0a959aa72134f70",
-     "5bb2bc234bb5dc86",
-     "e25b6f07f2172f9d",
-     "85de3d1f888e6b5f",
-     "f5c5551f47a45231",
-     "f2639de659de53b9",
-     "eb2d10d1fdb77102"
+     "0f45eac93a7fc6aa",
+     "5602a9a8b1095df0",
+     "bd5fea8f01dc0f0b",
+     "0f787a59e6a7969c",
+     "ac9f746080c79e29",
+     "df61b2fac4c5bb59",
+     "20557606f1a39664",
+     "70ededd117e48c01",
+     "016a2c3bc7f4d138",
+     "e2e8da288569337d",
+     "c611b5be3b385e64",
+     "417197d29687f62c",
+     "cf40d8d75055d54d",
+     "e1bc1076b4156042",
+     "8f2c9c89f495ce5e",
+     "74ae1e2446757603"
     ]
    },
    "evidence": {
@@ -6502,28 +6502,28 @@
     "fps": 10,
     "duration": 2,
     "loop": true,
-    "bytes": 200274,
+    "bytes": 197173,
     "frameHashes": [
-     "6178153da6b6fcac",
-     "6273892ff9445dd4",
-     "6fde526ef855099a",
-     "94a1ba0d5815e456",
-     "7ebee24d99cb1ccf",
-     "f9d19d8d5e60924c",
-     "8a062a95b74e9123",
-     "63452b03efb2c4ad",
-     "82e057d2e003aa04",
-     "25ff7ab093985b87",
-     "2fabfe9fcb577917",
-     "de442dd527de05ee",
-     "f269b11dd865bcac",
-     "c04da40f91ea3324",
-     "1c63cac9a5db913f",
-     "38d84ba2221a2b92",
-     "987c0251bea2a742",
-     "b4277f45cac52825",
-     "a7dd2e03f6339149",
-     "d26495cdc8eb666e"
+     "57d88481c8ea01c5",
+     "aaff3d7da63feb5e",
+     "b8ccf06641dc2359",
+     "f3fa9ddfb62dbdd0",
+     "007547817b8531e9",
+     "f902062c8525dddf",
+     "5c30baaa56c431cb",
+     "35bae950a7b0c19c",
+     "bd8afe3faaeb5c60",
+     "af0ee363f9d88f24",
+     "437d4afa62b9e87d",
+     "7c47254d240dcbf8",
+     "bd36b550399cea6a",
+     "d63904bb2d2577e3",
+     "73ae41c855f52999",
+     "e83e57101c206efa",
+     "4885ecc8a5db8729",
+     "b0fae300316602f6",
+     "2f2de8352af0278f",
+     "61be08e2cc841ce9"
     ]
    },
    "evidence": {

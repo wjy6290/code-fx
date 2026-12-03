@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T11:21:07.519Z",
+ "generated": "2026-12-03T12:34:10.816Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -761,7 +761,7 @@
     "generator": "gallery/tools/bake-proton-media.mjs",
     "assets": 36,
     "frames": 846,
-    "bytes": 5434151
+    "bytes": 5434653
    },
    {
     "projectId": "shader-particle-engine",
@@ -825,9 +825,9 @@
      "webgl_postprocessing_ssao: - screen space ambient occlusion — three.js <https://threejs.org>",
      "webgl_postprocessing_ssr: - SSRPass demo by . — three.js <https://threejs.org>, Vis <https://github.com/gonnavis>",
      "webgl_postprocessing_taa: - Temporal Anti-Aliasing (TAA) pass by When there is no motion in the scene, the TAA render pass accumulates jittered camera samples across frames to create a high quality anti-aliased result. Texture interpolation, mipmapping and anisotropic sampling is disabled to emphasize the effect SSAA levels  — three.js <https://threejs.org>, Ben Houston <https://ben3d.ca/>",
+     "webgl_postprocessing_unreal_bloom_selective: Click on a sphere to toggle bloom By — three.js <https://threejs.org>, Temdog007 <https://github.com/Temdog007>",
      "webgl_postprocessing_transition: webgl scene transitions by - — three.js <https://threejs.org>, fernandojsg <https://twitter.com/fernandojsg>, github <https://github.com/kile/three.js-demos>",
      "webgl_postprocessing_unreal_bloom: - Bloom pass by and Model: by , CC Attribution. — three.js <https://threejs.org>, Prashant Sharma <https://github.com/spidersharma03>, Ben Houston <https://ben3d.ca/>, Primary Ion Drive <https://blog.sketchfab.com/art-spotlight-primary-ion-drive/>, Mike Murdock <https://mjmurdock.com/>",
-     "webgl_postprocessing_unreal_bloom_selective: Click on a sphere to toggle bloom By — three.js <https://threejs.org>, Temdog007 <https://github.com/Temdog007>",
      "webgl_points_billboards: - webgl particle billboards example — three.js <https://threejs.org>",
      "webgl_points_dynamic: Generated male/female humanoid OBJ (replace Reallusion iClone male02/female02) — 作者 code-fx generated replacement — CC0-1.0（https://creativecommons.org/publicdomain/zero/1.0/） · gallery/tools/three-generated-assets.mjs",
      "webgl_points_dynamic: - webgl dynamic particles + postprocessing models by — three.js <https://threejs.org>, Reallusion <https://3dwarehouse.sketchup.com/model/2c6fd128fca34052adc5f5b98d513da1>, iClone <https://3dwarehouse.sketchup.com/model/f526cc4abf7cb68d76cab47c765b7255>",
@@ -858,7 +858,7 @@
     "generator": "gallery/tools/bake-three-media.mjs",
     "assets": 43,
     "frames": 836,
-    "bytes": 9983383
+    "bytes": 9675844
    }
   ],
   "sources": {
@@ -3641,7 +3641,7 @@
   "media": {
    "assets": 384,
    "frames": 10972,
-   "bytes": 29587998,
+   "bytes": 29280961,
    "embeddedAssets": 8,
    "embeddedBytes": 392283
   },
