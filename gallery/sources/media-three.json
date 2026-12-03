@@ -1,0 +1,4675 @@
+{
+ "projectId": "three",
+ "project": {
+  "repo": "https://github.com/mrdoob/three.js",
+  "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+  "license": "MIT",
+  "licenseText": "The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
+  "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（ANGLE/SwiftShader 软件渲染）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。",
+  "assetLicenses": [
+   {
+    "title": "Lee Perry-Smith head scan",
+    "creator": "Lee Perry-Smith / Infinite",
+    "sourceUrl": "https://www.triplegangers.com/",
+    "license": "CC BY 3.0 Unported",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "licenseFile": "examples/models/gltf/LeePerrySmith/LeePerrySmith_License.txt",
+    "usedIn": [
+     "webgl_postprocessing_advanced"
+    ]
+   },
+   {
+    "title": "Swedish Royal Castle cube map / Bridge2 cube map",
+    "creator": "Emil Persson (Humus)",
+    "sourceUrl": "http://www.humus.name",
+    "license": "free use with attribution, commercial distribution requires written approval",
+    "licenseUrl": null,
+    "licenseFile": "examples/textures/cube/SwedishRoyalCastle/readme.txt",
+    "usedIn": [
+     "webgl_postprocessing_advanced",
+     "webgl_postprocessing_dof2"
+    ]
+   },
+   {
+    "title": "Battle Damaged Sci-fi Helmet",
+    "creator": "theblueturtle_ (Sketchfab)",
+    "sourceUrl": "https://sketchfab.com/models/b81008d513954189a063ff901f7abfe4",
+    "license": "CC BY-NC (non-commercial)",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "licenseFile": "examples/models/gltf/DamagedHelmet/README.md",
+    "usedIn": [
+     "webgl_postprocessing_3dlut"
+    ]
+   },
+   {
+    "title": "ROME lensflare textures",
+    "creator": "ROME \"3 Dreams of Black\" / mrdoob",
+    "sourceUrl": "https://rome.mrdoob.com",
+    "license": "CC BY-NC-SA 3.0 Unported",
+    "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+    "licenseFile": "examples/textures/lensflare/LICENSE.txt",
+    "usedIn": [
+     "webgl_lensflares"
+    ]
+   },
+   {
+    "title": "male02 / female02 models",
+    "creator": "Reallusion iClone via Google 3D Warehouse",
+    "sourceUrl": "https://3dwarehouse.sketchup.com/",
+    "license": "来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件）",
+    "licenseUrl": null,
+    "licenseFile": "examples/models/obj/male02/readme.txt",
+    "usedIn": [
+     "webgl_points_dynamic"
+    ]
+   }
+  ]
+ },
+ "generator": "gallery/tools/bake-three-media.mjs",
+ "generation": {
+  "fps": 10,
+  "maxFrames": 48,
+  "width": 192,
+  "height": 108,
+  "simHz": 20,
+  "captureEvery": 2,
+  "method": "deterministic virtual-clock rAF stepping + in-page canvas capture (headless Chrome, ANGLE/SwiftShader software rendering)",
+  "browser": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "chromeArgs": [
+   "--headless=new",
+   "--remote-debugging-port=0",
+   "--no-first-run",
+   "--no-default-browser-check",
+   "--disable-background-networking",
+   "--disable-component-update",
+   "--disable-default-apps",
+   "--disable-sync",
+   "--disable-extensions",
+   "--disable-breakpad",
+   "--disable-dev-shm-usage",
+   "--metrics-recording-only",
+   "--mute-audio",
+   "--hide-scrollbars",
+   "--no-pings",
+   "--force-device-scale-factor=1",
+   "--use-gl=angle",
+   "--use-angle=swiftshader",
+   "--enable-unsafe-webgpu",
+   "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+   "about:blank"
+  ],
+  "rendererNote": "WebGL2 via ANGLE/SwiftShader; WebGPU examples render through three.js WebGPURenderer's WebGL2 fallback. navigator.gpu.requestAdapter() returns null in this headless setup (recorded per asset in observed).",
+  "reproducibility": "Virtual clock + fixed Math.random seed + network-quiet wait before stepping + fixed PNG encoder; repeated bakes on the same machine/Chrome version are byte-identical. Cross-Chrome/OS rasterization differences can change pixels; --check validates the committed artifacts themselves (PNG structure, bytes, frameHashes, index), not a browser re-run.",
+  "colorPolicy": "Frames are encoded as 8-bit RGB by default; if the total exceeds 90% of the 10 MB budget, the largest strips are deterministically re-encoded with per-channel quantization (step 4 -> 8 -> 16) only until the budget fits. The actual step is recorded per asset in generation.colorQuantization; frameHashes always describe the committed quantized pixels.",
+  "sampling": {
+   "framesPerAsset": "20 (interactive/very heavy: 16)",
+   "cadence": "capture every 2 virtual steps @ 20 Hz => 10 fps",
+   "lead": "8 virtual steps (0.4 s; interactive/very heavy/webgpu: 0/16/24 steps, see per-asset generation.leadTicks)",
+   "renderViewport": "384×216 (2×SSAA) by default, downscaled to 192×108 in page; DOM/interactive examples use 192×108 or their own viewport (per-asset generation.viewport)",
+   "frameSize": [
+    192,
+    108
+   ],
+   "background": "#1a1220"
+  }
+ },
+ "assets": [
+  {
+   "uid": "three:webgl_postprocessing",
+   "sourceId": "webgl_postprocessing",
+   "name": "Post-processing pipeline",
+   "sourcePath": "examples/webgl_postprocessing.html",
+   "sourceSha256": "fe857475b129b10c382ed67a69fe7a3ebd067aeff36c8e295e5a011cbc53b289",
+   "file": "gallery/media/three/webgl_postprocessing.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 191509,
+   "colorType": 2,
+   "frameHashes": [
+    "b285216f5f481de5",
+    "12569bc22e6eada6",
+    "a557fd5afc1b4a59",
+    "6a1f40ee4412fc76",
+    "2230cf1951b94f68",
+    "3fd99bdfd18edd2f",
+    "6c012cb0351fdd00",
+    "564672d9130af448",
+    "073e6916c6098930",
+    "404e04c69a937a54",
+    "5df4df38a6a2019f",
+    "768468514cf461aa",
+    "566246d4c90cd376",
+    "1aea78fa34573ea0",
+    "db52383dc4830386",
+    "012709f630256da4",
+    "23f7d547a20170ad",
+    "329c2f447d108881",
+    "02a89fdcb0deb293",
+    "052c113a63e82668"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1248,
+     "captureMs": 500,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: [.WebGL-0x645c0062e000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.2303,
+       0.2335,
+       0.2363,
+       0.2405,
+       0.2463,
+       0.249,
+       0.2522,
+       0.2552,
+       0.2597,
+       0.2634,
+       0.2718,
+       0.2781,
+       0.2854,
+       0.2882,
+       0.2877,
+       0.2858,
+       0.277,
+       0.2708,
+       0.2656,
+       0.2632
+      ]
+     }
+    }
+   },
+   "credits": []
+  },
+  {
+   "uid": "three:webgl_postprocessing_advanced",
+   "sourceId": "webgl_postprocessing_advanced",
+   "name": "Advanced post-processing",
+   "sourcePath": "examples/webgl_postprocessing_advanced.html",
+   "sourceSha256": "1d88350afba3e22217f48d94873a5a13c1e8951ff3234bdce6b202305a595647",
+   "file": "gallery/media/three/webgl_postprocessing_advanced.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 584215,
+   "colorType": 2,
+   "frameHashes": [
+    "5974da19f604f8f7",
+    "9708b179e89fb2a1",
+    "cdd116e4bfd0da92",
+    "ab34510d22ff65f4",
+    "767af306b75da117",
+    "df9d213859f5d5b2",
+    "1c5f1efab5ece958",
+    "ed5c24dba2c51c68",
+    "8165a4f52961d896",
+    "b0a6a7e4eecd9b59",
+    "bcb3f87549d376e7",
+    "0a0b0f7850226559",
+    "34b4189b6b5f4d84",
+    "000e8cf2d57d0e7c",
+    "eb44c410ada81cb4",
+    "6dee2e4059278a8a",
+    "429bcbb7c064e5ff",
+    "0c6cc88b88be3903",
+    "69b99387dfe2238a",
+    "0ec4b0507ba15165"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_advanced.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 687,
+     "captureMs": 1439,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9793,
+       0.9793,
+       0.9788,
+       0.9788,
+       0.9792,
+       0.9795,
+       0.9785,
+       0.9789,
+       0.9791,
+       0.9792,
+       0.9795,
+       0.9786,
+       0.9784,
+       0.9784,
+       0.9781,
+       0.9785,
+       0.9792,
+       0.9791,
+       0.9785,
+       0.9784
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl postprocessing example head",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Lee Perry-Smith",
+       "url": "https://casual-effects.com/data/"
+      }
+     ]
+    }
+   ],
+   "assetLicenses": [
+    {
+     "title": "Lee Perry-Smith head scan",
+     "creator": "Lee Perry-Smith / Infinite",
+     "sourceUrl": "https://www.triplegangers.com/",
+     "license": "CC BY 3.0 Unported",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+    },
+    {
+     "title": "Swedish Royal Castle cube map / Bridge2 cube map",
+     "creator": "Emil Persson (Humus)",
+     "sourceUrl": "http://www.humus.name",
+     "license": "free use with attribution, commercial distribution requires written approval",
+     "licenseUrl": null
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_afterimage",
+   "sourceId": "webgl_postprocessing_afterimage",
+   "name": "Afterimage",
+   "sourcePath": "examples/webgl_postprocessing_afterimage.html",
+   "sourceSha256": "752513b3dabc707baa6db09d93677dc4053fdb25aa5e18559a39d9151bca67f8",
+   "file": "gallery/media/three/webgl_postprocessing_afterimage.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 14129,
+   "colorType": 2,
+   "frameHashes": [
+    "637c8b69eda95c14",
+    "31e7ea156f93388b",
+    "c0d496835ed646e8",
+    "140e188e34fc659f",
+    "2fbddef8aa0ece7f",
+    "a0b386d56dbefe9b",
+    "ec8f9b62aa9b9135",
+    "0cc7f35e37a43f74",
+    "e73905e295768188",
+    "851951e67d82f03a",
+    "f3943cf996a3d1a0",
+    "0897da3d49010a02",
+    "0ff4f191ff0a87c3",
+    "d383a43511a480fb",
+    "2fac9397582e8060",
+    "7708a4c21f696f9b",
+    "2eec6cf7b6b5c904",
+    "00882c7147c9c4d4",
+    "bfb233f111ddf517",
+    "3d67b815ad719a88"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_afterimage.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 557,
+     "captureMs": 431,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.0654,
+       0.0663,
+       0.0671,
+       0.0678,
+       0.0679,
+       0.0684,
+       0.0689,
+       0.0693,
+       0.0697,
+       0.07,
+       0.0703,
+       0.0708,
+       0.0711,
+       0.0715,
+       0.0717,
+       0.0719,
+       0.0722,
+       0.0725,
+       0.0729,
+       0.0732
+      ]
+     }
+    }
+   },
+   "credits": []
+  },
+  {
+   "uid": "three:webgl_postprocessing_dof",
+   "sourceId": "webgl_postprocessing_dof",
+   "name": "Depth of field",
+   "sourcePath": "examples/webgl_postprocessing_dof.html",
+   "sourceSha256": "5db243270ebe259bf5a0837b03e2ba84fb31a6afb71aecad960ad878950b130c",
+   "file": "gallery/media/three/webgl_postprocessing_dof.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 520196,
+   "colorType": 2,
+   "frameHashes": [
+    "d52d9ebabd545f60",
+    "ad2e32d0a6f06bb9",
+    "294f900217d2830f",
+    "a0beb412d5487d2d",
+    "3f6e39e48cd0ce05",
+    "bf1c02473905e8bd",
+    "2c28251fb76a4834",
+    "a4f55a843e77a89a",
+    "78ca34828f079d9b",
+    "58882129b02a0b59",
+    "71f82c78f88407f2",
+    "6812320450038366",
+    "e1c5ec2ab6af5123",
+    "69678fe495803b40",
+    "98a4273903cf056c",
+    "159782f98aa74954",
+    "dd1412d5b315be36",
+    "55483e6db0c92a76",
+    "0fd42ded7422658c",
+    "0bdcbf0b2445dea0"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_dof.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 576,
+     "captureMs": 2550,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9478,
+       0.9394,
+       0.933,
+       0.9296,
+       0.9276,
+       0.9276,
+       0.9276,
+       0.9286,
+       0.9369,
+       0.9463,
+       0.9582,
+       0.9605,
+       0.9605,
+       0.9648,
+       0.9604,
+       0.9565,
+       0.9535,
+       0.9514,
+       0.95,
+       0.9498
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl depth-of-field with bokeh example shader by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Martins Upitis",
+       "url": "http://artmartinsh.blogspot.com/2010/02/glsl-lens-blur-filter-with-bokeh.html"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_dof2",
+   "sourceId": "webgl_postprocessing_dof2",
+   "name": "Depth of field 2",
+   "sourcePath": "examples/webgl_postprocessing_dof2.html",
+   "sourceSha256": "3728859950ee23eef881dc9612a01c9f59132a462050c0544a9fcf29e028cb84",
+   "file": "gallery/media/three/webgl_postprocessing_dof2.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 398434,
+   "colorType": 2,
+   "frameHashes": [
+    "eed17ea1f1581afb",
+    "85d7fe1fa50de8cf",
+    "11c4889285d37207",
+    "974c6365e42cb50a",
+    "9b2b6b7e37236501",
+    "5f70bde5a76c3a16",
+    "97212c5acdd303a4",
+    "558cec3cb9829c84",
+    "616405695834c127",
+    "6a96357d12f7fb52",
+    "b9e2f4b78f2f7862",
+    "0d4ba1fe9afa3c48",
+    "04d9829a15025339",
+    "b2e1a05b80cfc0e7",
+    "a2d8a329ef9c1e6d",
+    "f0d69e0d796c4cf9",
+    "3028bfb04b332ca0",
+    "5f34fa7e39575759",
+    "eab46a2481440b40",
+    "f65be97cb573636d"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_dof2.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "per-channel step 4 (6-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 608,
+     "captureMs": 2139,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9836,
+       0.9836,
+       0.9824,
+       0.983,
+       0.9824,
+       0.9825,
+       0.9813,
+       0.9833,
+       0.9855,
+       0.9857,
+       0.9864,
+       0.9844,
+       0.9846,
+       0.9849,
+       0.9845,
+       0.9837,
+       0.9858,
+       0.9864,
+       0.9864,
+       0.9862
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl realistic depth-of-field bokeh example shader ported from",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Martins Upitis",
+       "url": "https://blenderartists.org/forum/showthread.php?237488-GLSL-depth-of-field-with-bokeh-v2-4-(update)"
+      }
+     ]
+    }
+   ],
+   "assetLicenses": [
+    {
+     "title": "Swedish Royal Castle cube map / Bridge2 cube map",
+     "creator": "Emil Persson (Humus)",
+     "sourceUrl": "http://www.humus.name",
+     "license": "free use with attribution, commercial distribution requires written approval",
+     "licenseUrl": null
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_fxaa",
+   "sourceId": "webgl_postprocessing_fxaa",
+   "name": "FXAA",
+   "sourcePath": "examples/webgl_postprocessing_fxaa.html",
+   "sourceSha256": "b5af35bd9df43036a8d8314f6b32c48017df1ba2ae1a418ce3d0f92e16e4ae68",
+   "file": "gallery/media/three/webgl_postprocessing_fxaa.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 88018,
+   "colorType": 2,
+   "frameHashes": [
+    "1b1fdaf604b0bf87",
+    "817589ecf4801703",
+    "d6b73bb7719afb3c",
+    "b52eaef8edcd9a55",
+    "e4c0039d34d7cd5f",
+    "dea008fba750f5ed",
+    "6d3d1bc079cb9dbc",
+    "9a5a2baf0b3747cf",
+    "cb55c451de83ffcd",
+    "d093648d80bb399e",
+    "fdee674f820e4d67",
+    "fbdbfdc25c48f129",
+    "84cec47c2f4bee3d",
+    "41e06f90525a4b7d",
+    "c5606bc69a9942ac",
+    "6497fc611331eb99",
+    "64da655006030905",
+    "7cb9c7cd723227b9",
+    "b63a71a076293487",
+    "988314ff62efd61e"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_fxaa.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 3386,
+     "captureMs": 466,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.1337,
+       0.1329,
+       0.132,
+       0.1315,
+       0.1325,
+       0.1317,
+       0.1304,
+       0.1304,
+       0.1313,
+       0.1321,
+       0.1319,
+       0.1315,
+       0.1316,
+       0.1312,
+       0.1302,
+       0.1298,
+       0.1299,
+       0.1296,
+       0.1304,
+       0.1296
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- postprocessing - FXAA Left: No FXAA, Right: FXAA",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_glitch",
+   "sourceId": "webgl_postprocessing_glitch",
+   "name": "Digital glitch",
+   "sourcePath": "examples/webgl_postprocessing_glitch.html",
+   "sourceSha256": "bbd77f47ff5f9e3dedcb366c1adcf4e75294c7309688a513b4a609519a29decb",
+   "file": "gallery/media/three/webgl_postprocessing_glitch.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 475068,
+   "colorType": 2,
+   "frameHashes": [
+    "e7c0bc119acf57ff",
+    "f69b64d67abac263",
+    "83b112f7e1444db0",
+    "99c8246290743f7b",
+    "12af2216ff7e088b",
+    "23f691721857c3c2",
+    "c3001a1710b067e0",
+    "7d1917f5af359290",
+    "8e47f9fccb9545c6",
+    "406c3634685aa383",
+    "09af5a17b77115c9",
+    "1e46b00f5517784f",
+    "07eb854ca3d2c1e2",
+    "b5bf4cef50672a81",
+    "0ed9ceb99fa0d938",
+    "5d9360de68b23295",
+    "d9fee56c81d7063c",
+    "bc27f95081607f0c",
+    "8aec92f90f5a6075",
+    "b00d62531524dcfd"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_glitch.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "per-channel step 4 (6-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": {
+     "ok": true,
+     "kind": "click",
+     "selector": "#startButton"
+    },
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1407,
+     "captureMs": 722,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9752,
+       0.9562,
+       0.9787,
+       0.9844,
+       0.9816,
+       0.9834,
+       0.9686,
+       0.9667,
+       0.9763,
+       0.984,
+       0.9863,
+       0.9802,
+       0.9824,
+       0.9766,
+       0.9795,
+       0.983,
+       0.9019,
+       0.2678,
+       0.266,
+       0.2642
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "Glitch me wild:",
+     "links": []
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_gtao",
+   "sourceId": "webgl_postprocessing_gtao",
+   "name": "GTAO ambient occlusion",
+   "sourcePath": "examples/webgl_postprocessing_gtao.html",
+   "sourceSha256": "00ca9a36095bae57db5c60e5452f0ec127796f57207b7f650841be7a0c6521ef",
+   "file": "gallery/media/three/webgl_postprocessing_gtao.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 10815,
+   "colorType": 3,
+   "frameHashes": [
+    "d8268b0fb4de1048",
+    "a2c35e3f9a082083",
+    "fb37439b9593fd95",
+    "7d98022e23aec158",
+    "b18410c582aaee21",
+    "342585dd8e2dc99e",
+    "4f72d15b74f3088b",
+    "342a9199181dcdff",
+    "fb62f4a472bcf0a8",
+    "c1365a6b154334d1",
+    "5deda8881086f951",
+    "194fa4fa040c38f2",
+    "1469bc381d49f7e7",
+    "6a68989525dfa8a6",
+    "83069bcc87fcb320",
+    "4984f3c55fbcd8ec",
+    "151ea89c87477b4f",
+    "d4971fd373e5dfce",
+    "28c2a201261931c3",
+    "1c77edd14c43b30d"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_gtao.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1383,
+     "captureMs": 4683,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.268,
+       0.2674,
+       0.2663,
+       0.2649,
+       0.2636,
+       0.2626,
+       0.2622,
+       0.2621,
+       0.2622,
+       0.2622,
+       0.2622,
+       0.2622,
+       0.2625,
+       0.2626,
+       0.2628,
+       0.2628,
+       0.2628,
+       0.2627,
+       0.2629,
+       0.2628
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Ground Truth Ambient Occlusion (GTAO) by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Rabbid76",
+       "url": "https://github.com/Rabbid76"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_masking",
+   "sourceId": "webgl_postprocessing_masking",
+   "name": "Post-processing masking",
+   "sourcePath": "examples/webgl_postprocessing_masking.html",
+   "sourceSha256": "5b2010ed7162284d720269f9c8c3357825f10764e72419530fec27e02f31e377",
+   "file": "gallery/media/three/webgl_postprocessing_masking.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 63655,
+   "colorType": 2,
+   "frameHashes": [
+    "cd368ebc6befca04",
+    "3d46a223b6ac3f96",
+    "77a1dde779920bb3",
+    "83a6e3ebd5f9921c",
+    "2d35388300e34f7e",
+    "053f0a36c6bc31b3",
+    "b147562ba9069ed6",
+    "df59789c07beede1",
+    "d5abd6f19dd865de",
+    "0d6e1d51ce854fbc",
+    "19d3c776d9c12f32",
+    "f309df14c2166379",
+    "044e4629b6e6215a",
+    "c337f6ee053ce98a",
+    "04c2117b5acdcb3f",
+    "e924bf813b255dc1",
+    "20a5cdcd04f692ea",
+    "a7e38f831e5d0715",
+    "0c3c18e40480921a",
+    "72001640312fd1cf"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_masking.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 623,
+     "captureMs": 796,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.3332,
+       0.327,
+       0.3188,
+       0.3186,
+       0.3169,
+       0.3182,
+       0.3227,
+       0.3281,
+       0.3346,
+       0.3281,
+       0.315,
+       0.2994,
+       0.288,
+       0.2832,
+       0.2756,
+       0.2699,
+       0.2704,
+       0.2704,
+       0.2693,
+       0.2691
+      ]
+     }
+    }
+   },
+   "credits": []
+  },
+  {
+   "uid": "three:webgl_postprocessing_outline",
+   "sourceId": "webgl_postprocessing_outline",
+   "name": "Outline pass",
+   "sourcePath": "examples/webgl_postprocessing_outline.html",
+   "sourceSha256": "921369248f578f2b218b14b16ac886e4fcb138cef96a83d9bc4facebc4a408c3",
+   "file": "gallery/media/three/webgl_postprocessing_outline.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 161794,
+   "colorType": 2,
+   "frameHashes": [
+    "62d8d775adb975c1",
+    "24255527d8201ff2",
+    "07dec9a5d3a2780b",
+    "765488c8a8a3730a",
+    "6afc5a29864723d9",
+    "e854abcad49ffaa5",
+    "d607f946a55ce1f0",
+    "49697fc69aeebcd4",
+    "0496b49b517f5396",
+    "2d7abd78124c1af9",
+    "b221050168022758",
+    "da328d64701c94a7",
+    "c15ec55c95df5f70",
+    "a27e16978851e5c1",
+    "49a32a7b8e6330cf",
+    "7d7b1e277384429a",
+    "ba8d4d984d07f5b8",
+    "1bb4a48f894fa953",
+    "13718c0e5729d30d",
+    "cab9fafe8aefbcba"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_outline.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": {
+     "ok": true,
+     "kind": "checkbox",
+     "label": "rotate",
+     "checked": true
+    },
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1078,
+     "captureMs": 1174,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.5962,
+       0.5956,
+       0.5949,
+       0.5948,
+       0.5951,
+       0.595,
+       0.5946,
+       0.5947,
+       0.5949,
+       0.5945,
+       0.5945,
+       0.5951,
+       0.5951,
+       0.5945,
+       0.5944,
+       0.5945,
+       0.5943,
+       0.5945,
+       0.5947,
+       0.594
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Outline Pass by and",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Prashant Sharma",
+       "url": "https://github.com/spidersharma03"
+      },
+      {
+       "text": "Ben Houston",
+       "url": "https://ben3d.ca/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_pixel",
+   "sourceId": "webgl_postprocessing_pixel",
+   "name": "Pixelation",
+   "sourcePath": "examples/webgl_postprocessing_pixel.html",
+   "sourceSha256": "f24ab7b0621b79255ec3db89ed8c3541d53034aca253dfe32143e63a3df42c49",
+   "file": "gallery/media/three/webgl_postprocessing_pixel.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 6994,
+   "colorType": 2,
+   "frameHashes": [
+    "c57c82f4a6dea725",
+    "e33c7d9a865f685c",
+    "bc2a08c565681ab8",
+    "2ce7851cb74574a2",
+    "2ce7851cb74574a2",
+    "e4df0f7b09a58299",
+    "b8058ffc5631e634",
+    "f0a908a00198df88",
+    "96901173994ddd2c",
+    "9e43a24e9a7fbdf2",
+    "99402b0d40ecb4f4",
+    "9f6027d8e15236ac",
+    "136ecc31e41b5fe5",
+    "c9c49270b978690a",
+    "d64038a4e410666d",
+    "2e910676c29c5e10",
+    "8f76af412c7ec2ac",
+    "5d4c9dddb0117453",
+    "cdeb2e31b2731b50",
+    "cdeb2e31b2731b50"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_pixel.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 689,
+     "captureMs": 797,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 18,
+      "contentRatio": [
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2943,
+       0.2934,
+       0.2934,
+       0.2934,
+       0.2934,
+       0.2934,
+       0.2934,
+       0.2934,
+       0.2934,
+       0.2917,
+       0.2917,
+       0.2917
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Pixelation pass with optional single pixel outlines by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Kody King",
+       "url": "https://github.com/KodyJKing"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_rgb_halftone",
+   "sourceId": "webgl_postprocessing_rgb_halftone",
+   "name": "RGB halftone",
+   "sourcePath": "examples/webgl_postprocessing_rgb_halftone.html",
+   "sourceSha256": "698bc5dbef5e57dce4d9972354347d99cca5e89d884511b8c2874a33a6df5947",
+   "file": "gallery/media/three/webgl_postprocessing_rgb_halftone.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 355719,
+   "colorType": 2,
+   "frameHashes": [
+    "087e482acaa61b6b",
+    "dc78b9f114aa305c",
+    "50dbb67d644e1acd",
+    "c595ee296d98f6a8",
+    "702b5e3165aabd8d",
+    "117e82299e6e996d",
+    "e069a9282f9220f2",
+    "30e7b28fa18fb2e3",
+    "563ed949bbfa787a",
+    "ef2e56c534829f0f",
+    "5f5a6536007b7ffd",
+    "41d9d1aea5d705d4",
+    "1ceffae4bf31989d",
+    "53bbd5742a821150",
+    "18fda36b7f49df91",
+    "7856ba5b837f956d",
+    "bcea81436196710f",
+    "906235d549d60282",
+    "12c0b1185cc0e21b",
+    "dfcd07cefdfd0d68"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_rgb_halftone.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 588,
+     "captureMs": 3070,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.655,
+       0.6549,
+       0.6549,
+       0.6553,
+       0.6558,
+       0.6559,
+       0.6567,
+       0.6568,
+       0.6575,
+       0.6583,
+       0.6581,
+       0.6585,
+       0.6587,
+       0.6587,
+       0.659,
+       0.6588,
+       0.6595,
+       0.6598,
+       0.659,
+       0.6587
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- RGB Halftone post-processing by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Xavier Burrow",
+       "url": "https://github.com/meatbags"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_sao",
+   "sourceId": "webgl_postprocessing_sao",
+   "name": "SAO ambient occlusion",
+   "sourcePath": "examples/webgl_postprocessing_sao.html",
+   "sourceSha256": "52d6d2261da3da5a3cbb13a592db45808b96b1233a87a444a920038948696851",
+   "file": "gallery/media/three/webgl_postprocessing_sao.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 244793,
+   "colorType": 2,
+   "frameHashes": [
+    "70e26082e7a63d48",
+    "23623934488b3010",
+    "9919ba6e739c4194",
+    "593611c7f57b6254",
+    "8d8e76cc8a1bad39",
+    "9bac4bf7e6080365",
+    "f2a7a6212e9c2eb4",
+    "2d3807a995cadb7b",
+    "5b32c25b2c87ba60",
+    "b8be51ba2a1cab78",
+    "f7f3f5b12798600d",
+    "2f8e4a665abd602c",
+    "6d1f0ae3361dbdd0",
+    "2644cad110aa27fb",
+    "60d70d5e0367d263",
+    "a4eef3ebc4335edb",
+    "c74258f3acd70ac2",
+    "a6383cd964086183",
+    "9b9ab093a48ae1dd",
+    "b9bd70028ab4ae10"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_sao.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 814,
+     "captureMs": 3419,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.2087,
+       0.2087,
+       0.209,
+       0.2086,
+       0.2093,
+       0.2092,
+       0.2088,
+       0.2086,
+       0.2085,
+       0.2088,
+       0.2093,
+       0.2092,
+       0.2093,
+       0.2093,
+       0.2086,
+       0.2078,
+       0.2076,
+       0.2067,
+       0.2061,
+       0.2059
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Scalable Ambient Occlusion (SAO) shader by / Post-processing pass by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Ben Houston",
+       "url": "https://ben3d.ca/"
+      },
+      {
+       "text": "Ludobaka",
+       "url": "https://ludobaka.github.io"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_smaa",
+   "sourceId": "webgl_postprocessing_smaa",
+   "name": "SMAA",
+   "sourcePath": "examples/webgl_postprocessing_smaa.html",
+   "sourceSha256": "7e820f39d3912f025045719f6131e65a27d7ea5a972bc0c60c0e4a72adb0b00f",
+   "file": "gallery/media/three/webgl_postprocessing_smaa.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 128665,
+   "colorType": 2,
+   "frameHashes": [
+    "799628d7e8d3bb8d",
+    "e78bc8b49773e498",
+    "3b81b40656aecc63",
+    "28b7716b9865fc3c",
+    "8ddfc0b958f701a4",
+    "fa2dd4adbaabadb5",
+    "8de9a0b8d77724cb",
+    "49c57c1a6fe562c6",
+    "f5378311302919ea",
+    "443774ca6692eb5e",
+    "e9f9437f53af9390",
+    "952078c203371032",
+    "78ce948d73926435",
+    "11dd6a903014c8d4",
+    "ef11f546c6eb0b16",
+    "319f568109eefe0c",
+    "065ee9f7928bcc9d",
+    "4a68bf8eeb36f4eb",
+    "5243e754a57c285c",
+    "26260eb37a13be96"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_smaa.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1027,
+     "captureMs": 1034,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.117,
+       0.1148,
+       0.1167,
+       0.1165,
+       0.1187,
+       0.1192,
+       0.1181,
+       0.1194,
+       0.1192,
+       0.1203,
+       0.1197,
+       0.1196,
+       0.12,
+       0.1175,
+       0.1157,
+       0.1146,
+       0.1151,
+       0.1173,
+       0.1173,
+       0.1178
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- post-processing SMAA",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_ssaa",
+   "sourceId": "webgl_postprocessing_ssaa",
+   "name": "Manual SSAA",
+   "sourcePath": "examples/webgl_postprocessing_ssaa.html",
+   "sourceSha256": "ec299260ad0a864d738bcca76cc145580893ee0c553a65e62dc545d0d6ab4fa9",
+   "file": "gallery/media/three/webgl_postprocessing_ssaa.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 224645,
+   "colorType": 2,
+   "frameHashes": [
+    "32997af7c75e3f87",
+    "99cae51af7d6364c",
+    "2fd7cc5b82617c3f",
+    "fd14dce5671437cd",
+    "c4ffdcb9c8bf7a84",
+    "a367c0a295cf9c89",
+    "39de66c8d8f945e5",
+    "ddba79fa0b6bb260",
+    "33b5e80fe68116a7",
+    "7730f80bfbae9514",
+    "64afa6e08c81a656",
+    "320a834cc33e8e1e",
+    "191607c2885112fb",
+    "0bcca8145a518355",
+    "11be93c2b1898f2e",
+    "eaa3254dc4c2af96",
+    "0c1e9f85c4ba1ffa",
+    "5e0f1bc686f40187",
+    "6981fdd75251e829",
+    "36c0dac4a58f5708"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_ssaa.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 888,
+     "captureMs": 10412,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.196,
+       0.1963,
+       0.1968,
+       0.1971,
+       0.1986,
+       0.1982,
+       0.199,
+       0.2,
+       0.2011,
+       0.2017,
+       0.2024,
+       0.2036,
+       0.2044,
+       0.2053,
+       0.2062,
+       0.207,
+       0.2079,
+       0.2086,
+       0.2095,
+       0.2107
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Unbiased Manual Supersampling Anti-Aliasing (SSAA) pass by This example shows how to unbias the rounding errors accumulated using high number of SSAA samples on a 8-bit per channel buffer. Turn off the \"unbiased\" feature to see the banding that results from accumulated rounding errors.",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Ben Houston",
+       "url": "https://ben3d.ca/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_ssao",
+   "sourceId": "webgl_postprocessing_ssao",
+   "name": "SSAO",
+   "sourcePath": "examples/webgl_postprocessing_ssao.html",
+   "sourceSha256": "51013f421aca3b6d28d240e537cc6c3987535999ae792274bc40efe28fd5bf44",
+   "file": "gallery/media/three/webgl_postprocessing_ssao.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 149174,
+   "colorType": 2,
+   "frameHashes": [
+    "cafbdf28c26abab0",
+    "4d49de9cd85c334a",
+    "c3ee7b01ff9a2c6c",
+    "9285292e15ddd3e9",
+    "694f5cca87e7f9fa",
+    "8c9fc3bd4fffecda",
+    "75c6dfaaed4724be",
+    "8d95e3f82fc9798e",
+    "9387b03bf4690987",
+    "41b24e233a64e10c",
+    "ee3c5ec4dade0be6",
+    "96e1d9dc76752c36",
+    "944ba2c09880859f",
+    "2f11a354b39d6b07",
+    "1678bba4d036f921",
+    "869bb4069fc7e66e",
+    "2fb1bae7f994849a",
+    "28be2e9f53167b03",
+    "dae10eedebde9e61",
+    "6a4c9267b648f589"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_ssao.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1053,
+     "captureMs": 1542,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.472,
+       0.4726,
+       0.4731,
+       0.4741,
+       0.4746,
+       0.4752,
+       0.4758,
+       0.4762,
+       0.4766,
+       0.4769,
+       0.4769,
+       0.4761,
+       0.4756,
+       0.4755,
+       0.4756,
+       0.4753,
+       0.474,
+       0.4741,
+       0.4743,
+       0.4747
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- screen space ambient occlusion",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_ssr",
+   "sourceId": "webgl_postprocessing_ssr",
+   "name": "Screen-space reflections",
+   "sourcePath": "examples/webgl_postprocessing_ssr.html",
+   "sourceSha256": "45ab4ff3e7dbeec9d00f5346bedf5d459daf22e1aea277424589c59b13b997be",
+   "file": "gallery/media/three/webgl_postprocessing_ssr.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 181022,
+   "colorType": 2,
+   "frameHashes": [
+    "22a8bc00b0619573",
+    "b8c57552536bce6a",
+    "f95ea5e46cbc2559",
+    "52dfbffa84dce1cd",
+    "b9aaca9a93de14a8",
+    "1de3982f0fdfa425",
+    "f57d816139ae2657",
+    "e343cf7ca80cf2db",
+    "03ef63dde70ff40c",
+    "c96587b349c210ca",
+    "37c07db43860fc5d",
+    "efc154e5f8d1a6ab",
+    "636a3e54e7636e69",
+    "875050251f6729ff",
+    "5422c1e461df3623",
+    "d216b109741ecb68",
+    "90addfd3d825ae61",
+    "6478e58bf85f468d",
+    "dbc72abea7152692",
+    "c04d5b1341fe3c1e"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_ssr.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1111,
+     "captureMs": 1901,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796,
+       0.8796
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- SSRPass demo by .",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Vis",
+       "url": "https://github.com/gonnavis"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_taa",
+   "sourceId": "webgl_postprocessing_taa",
+   "name": "TAA and SSAA",
+   "sourcePath": "examples/webgl_postprocessing_taa.html",
+   "sourceSha256": "cfff13a0055e8f9d3804421aa19b37d79816873cc44f66d9d59b8e49409c5d3d",
+   "file": "gallery/media/three/webgl_postprocessing_taa.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 109184,
+   "colorType": 2,
+   "frameHashes": [
+    "48564f3ee8372195",
+    "7598b7d896282def",
+    "730f8c3c732c0115",
+    "6d812fdcec8327a3",
+    "fb73d09cbdfe2277",
+    "4b2ca8aff9d52e3f",
+    "7eb8c02855033f65",
+    "b9d6806aafbce463",
+    "bedf29a0a2579447",
+    "0a08f1350fd6d892",
+    "e4db0a92d7faf6bb",
+    "750040286f1f69e9",
+    "691c490a82c7ae35",
+    "c9b5ace7a410fae1",
+    "17f285c67611385b",
+    "baaa1cd2c3ae09db",
+    "7e8250e00a8a2b6e",
+    "a9b2eaf412464ed0",
+    "abf16b7da8e96972",
+    "512eabc169597d45"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_taa.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 646,
+     "captureMs": 498,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.1053,
+       0.105,
+       0.1041,
+       0.1062,
+       0.1055,
+       0.1075,
+       0.1068,
+       0.1057,
+       0.1075,
+       0.1069,
+       0.1068,
+       0.1067,
+       0.1067,
+       0.1057,
+       0.1031,
+       0.1032,
+       0.103,
+       0.1037,
+       0.1049,
+       0.1059
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Temporal Anti-Aliasing (TAA) pass by When there is no motion in the scene, the TAA render pass accumulates jittered camera samples across frames to create a high quality anti-aliased result. Texture interpolation, mipmapping and anisotropic sampling is disabled to emphasize the effect SSAA levels ",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Ben Houston",
+       "url": "https://ben3d.ca/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_transition",
+   "sourceId": "webgl_postprocessing_transition",
+   "name": "Scene transition",
+   "sourcePath": "examples/webgl_postprocessing_transition.html",
+   "sourceSha256": "10c7d793503cf9f52cc0f253d56b4250a1c36ef5ab954906b687902566807dcf",
+   "file": "gallery/media/three/webgl_postprocessing_transition.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 353393,
+   "colorType": 2,
+   "frameHashes": [
+    "be61dba34401f02f",
+    "bee05048054aa2af",
+    "e98efa6bdaae8151",
+    "86180812c7b1f916",
+    "cb19384bb3fec300",
+    "c22824a360868e3b",
+    "b05619644a57b04d",
+    "9c1b0d77a1406402",
+    "ce455a7ae118baae",
+    "e09ae545c664f8fb",
+    "ec9a382af80dc891",
+    "d8a88ecf3faf00e2",
+    "cace9306ef32f62e",
+    "f55a33fdbc189413",
+    "1cf2db9edd2dd388",
+    "6775e5db03ff46ff",
+    "a8dc9652f063f600",
+    "11afca6c3ea5defb",
+    "5f0464aff2f520dd",
+    "9240ab2bf964fa4f"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_transition.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 821,
+     "captureMs": 798,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.5697,
+       0.5691,
+       0.5718,
+       0.5763,
+       0.5773,
+       0.5772,
+       0.5799,
+       0.586,
+       0.5946,
+       0.6018,
+       0.602,
+       0.6004,
+       0.601,
+       0.608,
+       0.6142,
+       0.6191,
+       0.6249,
+       0.6485,
+       0.6936,
+       0.7473
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "webgl scene transitions by -",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "fernandojsg",
+       "url": "https://twitter.com/fernandojsg"
+      },
+      {
+       "text": "github",
+       "url": "https://github.com/kile/three.js-demos"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_unreal_bloom",
+   "sourceId": "webgl_postprocessing_unreal_bloom",
+   "name": "Unreal bloom",
+   "sourcePath": "examples/webgl_postprocessing_unreal_bloom.html",
+   "sourceSha256": "8daa32dafb5017f425e539e80d86a61260bdf81136c2e8f945ea42bb94d39879",
+   "file": "gallery/media/three/webgl_postprocessing_unreal_bloom.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 469262,
+   "colorType": 2,
+   "frameHashes": [
+    "e40fd71416ebdf1d",
+    "3694356ea4b35e23",
+    "41ce18a0a42b08d5",
+    "eb5ea3fc6094fc73",
+    "68cdbdfdc3fd2051",
+    "ccdf0a3c9c295c12",
+    "6ca677bf7e51a0f0",
+    "7e55fad081bdd905",
+    "0dd4c6c9e18cdcde",
+    "ad03382053aacd84",
+    "42053518c9536d6f",
+    "1205793efb3144ca",
+    "b4b7bb6b8926bcd3",
+    "d3808bd48d53f1a5",
+    "5e644ac6d134f7fb",
+    "b6cc97fcc0b78a5c",
+    "8d438962f1887e11",
+    "323abf548c144bfa",
+    "15a9fd78cf74cb7f",
+    "bff76a1d3c079aee"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 656,
+     "captureMs": 1144,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9778,
+       0.9782,
+       0.9751,
+       0.9775,
+       0.9769,
+       0.9778,
+       0.9762,
+       0.9758,
+       0.9788,
+       0.9775,
+       0.9805,
+       0.9758,
+       0.9863,
+       0.9848,
+       0.9783,
+       0.976,
+       0.9767,
+       0.9783,
+       0.9836,
+       0.9814
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Bloom pass by and Model: by , CC Attribution.",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Prashant Sharma",
+       "url": "https://github.com/spidersharma03"
+      },
+      {
+       "text": "Ben Houston",
+       "url": "https://ben3d.ca/"
+      },
+      {
+       "text": "Primary Ion Drive",
+       "url": "https://blog.sketchfab.com/art-spotlight-primary-ion-drive/"
+      },
+      {
+       "text": "Mike Murdock",
+       "url": "https://mjmurdock.com/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_unreal_bloom_selective",
+   "sourceId": "webgl_postprocessing_unreal_bloom_selective",
+   "name": "Selective unreal bloom",
+   "sourcePath": "examples/webgl_postprocessing_unreal_bloom_selective.html",
+   "sourceSha256": "42395406dd5e0c639983ab443d0754439948af0855678dc0323fa3a6fbc132cd",
+   "file": "gallery/media/three/webgl_postprocessing_unreal_bloom_selective.png",
+   "width": 192,
+   "height": 108,
+   "frames": 16,
+   "fps": 10,
+   "duration": 1.6,
+   "loop": true,
+   "bytes": 340621,
+   "colorType": 2,
+   "frameHashes": [
+    "2a2a0773acd99d55",
+    "66dd46ab565bfbcd",
+    "04ffb90f736d3444",
+    "7a66f1416750b4b4",
+    "d0fdfb40c8289b18",
+    "4ead300517917b41",
+    "40438fd634126659",
+    "c66ed4bb0d3e9783",
+    "fcad5260d0e1badd",
+    "871183ab1e7a57d3",
+    "2a7c6889c73f6dd2",
+    "3178f520f666df10",
+    "dd8f954489406c2b",
+    "5547892ba3bfae6b",
+    "0c67d98b96e5cce9",
+    "70db48a71de30acd"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom_selective.html",
+    "capture": "screenshot",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 0,
+    "frames": 16,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": "orbit-drag",
+    "interactionEvents": [
+     {
+      "type": "mousePressed",
+      "x": 192,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 192,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 198,
+      "y": 113
+     },
+     {
+      "type": "mouseMoved",
+      "x": 203,
+      "y": 117
+     },
+     {
+      "type": "mouseMoved",
+      "x": 209,
+      "y": 121
+     },
+     {
+      "type": "mouseMoved",
+      "x": 214,
+      "y": 124
+     },
+     {
+      "type": "mouseMoved",
+      "x": 220,
+      "y": 127
+     },
+     {
+      "type": "mouseMoved",
+      "x": 226,
+      "y": 129
+     },
+     {
+      "type": "mouseMoved",
+      "x": 231,
+      "y": 130
+     },
+     {
+      "type": "mouseMoved",
+      "x": 237,
+      "y": 130
+     },
+     {
+      "type": "mouseMoved",
+      "x": 242,
+      "y": 129
+     },
+     {
+      "type": "mouseMoved",
+      "x": 248,
+      "y": 127
+     },
+     {
+      "type": "mouseMoved",
+      "x": 254,
+      "y": 124
+     },
+     {
+      "type": "mouseMoved",
+      "x": 259,
+      "y": 121
+     },
+     {
+      "type": "mouseMoved",
+      "x": 265,
+      "y": 117
+     },
+     {
+      "type": "mouseMoved",
+      "x": 270,
+      "y": 113
+     },
+     {
+      "type": "mouseMoved",
+      "x": 276,
+      "y": 108
+     },
+     {
+      "type": "mouseReleased",
+      "x": 276,
+      "y": 108
+     }
+    ],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "CDP Page.captureScreenshot (viewport clip)",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 2782,
+     "captureMs": 2193,
+     "animationLoop": false,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 16,
+      "uniqueFrames": 16,
+      "contentRatio": [
+       0.9766,
+       0.9768,
+       0.9739,
+       0.9683,
+       0.961,
+       0.9764,
+       0.9737,
+       0.9746,
+       0.9716,
+       0.9709,
+       0.9463,
+       0.9289,
+       0.9413,
+       0.953,
+       0.9421,
+       0.9515
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "Click on a sphere to toggle bloom By",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Temdog007",
+       "url": "https://github.com/Temdog007"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_points_billboards",
+   "sourceId": "webgl_points_billboards",
+   "name": "Particle billboards",
+   "sourcePath": "examples/webgl_points_billboards.html",
+   "sourceSha256": "c9be61d356df1425f617fc4491bdd68397f65e5b95fb4a9cef129e9a3c6baf1c",
+   "file": "gallery/media/three/webgl_points_billboards.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 236817,
+   "colorType": 2,
+   "frameHashes": [
+    "059951a8df444d03",
+    "0fd55cc98e7362ee",
+    "b0ec4e5373cc0c9f",
+    "c574c28b90782e71",
+    "f65d97320d3e9a12",
+    "8aeeac89e5f14ab5",
+    "7c624422b9f2670d",
+    "afca09a60502b05d",
+    "79662fe616c31a4f",
+    "9c5e76230fb7c36e",
+    "1c9a9d41c0489597",
+    "2495e7410e471633",
+    "c478fa9ebec2f847",
+    "1442f1908e2ebcc3",
+    "fee940213af80bcb",
+    "21005c4f42d980af",
+    "525f6823be45d617",
+    "7de50fda088a678f",
+    "4c4898d2e39ec9c3",
+    "2223a5b458bd7802"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_points_billboards.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 609,
+     "captureMs": 347,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229,
+       0.4229
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl particle billboards example",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_points_dynamic",
+   "sourceId": "webgl_points_dynamic",
+   "name": "Dynamic particles",
+   "sourcePath": "examples/webgl_points_dynamic.html",
+   "sourceSha256": "1052fbc89d9d289c9c46c7ca8febd13fa02229a4f6a4e3b9011844e1333f724f",
+   "file": "gallery/media/three/webgl_points_dynamic.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 524059,
+   "colorType": 2,
+   "frameHashes": [
+    "79fd6447d6f70512",
+    "4872430217af141a",
+    "a82ce27656a4bbf4",
+    "89f7532df5ef91d7",
+    "6c72cdf2520ee9e4",
+    "eef0bb09f1bb2ea4",
+    "1e26aab40ae06474",
+    "82feac95390f4817",
+    "bb0adea756cbc225",
+    "90c8bf41ffd8f8cf",
+    "cb77b7ceedaeccf3",
+    "1e0027e05c0eba4c",
+    "b0c5d930856aec91",
+    "29515a11bb662b34",
+    "e1f18e83f1370384",
+    "04238239980284e1",
+    "585a635cdb5f5add",
+    "d9e10a9cb4d7f876",
+    "0ca57ac459891aba",
+    "4ded42dea6d9c8b5"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_points_dynamic.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 671,
+     "captureMs": 3319,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.8114,
+       0.8143,
+       0.8123,
+       0.8102,
+       0.8098,
+       0.8135,
+       0.8141,
+       0.8137,
+       0.8162,
+       0.8177,
+       0.8167,
+       0.8139,
+       0.8172,
+       0.821,
+       0.8199,
+       0.8216,
+       0.8208,
+       0.8206,
+       0.8181,
+       0.8177
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl dynamic particles + postprocessing models by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Reallusion",
+       "url": "https://3dwarehouse.sketchup.com/model/2c6fd128fca34052adc5f5b98d513da1"
+      },
+      {
+       "text": "iClone",
+       "url": "https://3dwarehouse.sketchup.com/model/f526cc4abf7cb68d76cab47c765b7255"
+      }
+     ]
+    }
+   ],
+   "assetLicenses": [
+    {
+     "title": "male02 / female02 models",
+     "creator": "Reallusion iClone via Google 3D Warehouse",
+     "sourceUrl": "https://3dwarehouse.sketchup.com/",
+     "license": "来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件）",
+     "licenseUrl": null
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_points_sprites",
+   "sourceId": "webgl_points_sprites",
+   "name": "Particle sprites (snow)",
+   "sourcePath": "examples/webgl_points_sprites.html",
+   "sourceSha256": "25437df1e34c85a4222f9e4eb44c93b48f9c29a8305b05a51a240d19f6b74644",
+   "file": "gallery/media/three/webgl_points_sprites.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 460324,
+   "colorType": 2,
+   "frameHashes": [
+    "252846dc11c7130f",
+    "f7a7baf48c4dce84",
+    "f370915c52c86040",
+    "1754673c5413d676",
+    "bcaef136d145a0e2",
+    "85804dad2587cbfa",
+    "170485fc2b1be5aa",
+    "c7611ff0eb124658",
+    "7f901bbd84c42b49",
+    "102192036d000dcd",
+    "99a598abb9bc508a",
+    "3bd287a8c57ae750",
+    "f170a98658554072",
+    "d5bbaded728596f3",
+    "c5904ccf42a553d7",
+    "32fed9c803564f1f",
+    "a2c204fcc4698f9d",
+    "d0cbdf60bb72dde2",
+    "a9e95a958ff01f50",
+    "fd3beb6d28ff51ae"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_points_sprites.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "per-channel step 4 (6-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 625,
+     "captureMs": 600,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.8186,
+       0.8177,
+       0.8154,
+       0.8178,
+       0.8185,
+       0.8174,
+       0.8159,
+       0.8164,
+       0.8191,
+       0.8206,
+       0.8197,
+       0.8229,
+       0.8207,
+       0.8177,
+       0.8226,
+       0.8256,
+       0.8252,
+       0.8214,
+       0.8265,
+       0.8247
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl particle sprites example snowflakes by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Ren&eacute;  Descartes",
+       "url": "https://en.wikipedia.org/wiki/File:Sketch_of_snow_crystal_by_Ren%C3%A9_Descartes.jpg"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_points_waves",
+   "sourceId": "webgl_points_waves",
+   "name": "Particle waves",
+   "sourcePath": "examples/webgl_points_waves.html",
+   "sourceSha256": "36824b966d8674c9a552663c7b943360c0ba1cf7c9295c4282af582d4905f42f",
+   "file": "gallery/media/three/webgl_points_waves.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 8025,
+   "colorType": 3,
+   "frameHashes": [
+    "dfa64a69fc0255f7",
+    "cf1b09361b5be86a",
+    "7c4a5f0b3aa2a0ab",
+    "5afec125364537d8",
+    "cdf7d7afeaad0fc7",
+    "13bb30ac86eba718",
+    "d5ae9db0e12c3ed6",
+    "be0fcea766d36590",
+    "d35fe77ab362436c",
+    "95a8a88231521f66",
+    "3cb23d4c297541a4",
+    "99c6b958e3fca859",
+    "494d7c9520bb7717",
+    "3cd3b054a306e8fd",
+    "50388c154502c73d",
+    "667c019c5efb2617",
+    "4097f4bbd2e2ba01",
+    "005cc2a9bcff398d",
+    "783e8755c977352a",
+    "7a5b16b2164d84f7"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_points_waves.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 557,
+     "captureMs": 268,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.4106,
+       0.4161,
+       0.4222,
+       0.4323,
+       0.4447,
+       0.4587,
+       0.4763,
+       0.4943,
+       0.4993,
+       0.4775,
+       0.4564,
+       0.4404,
+       0.4295,
+       0.4228,
+       0.4176,
+       0.4146,
+       0.4152,
+       0.417,
+       0.4185,
+       0.4199
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl particles waves example",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_buffergeometry_custom_attributes_particles",
+   "sourceId": "webgl_buffergeometry_custom_attributes_particles",
+   "name": "Custom attribute particles",
+   "sourcePath": "examples/webgl_buffergeometry_custom_attributes_particles.html",
+   "sourceSha256": "f3c53a1edb09c68d9d3852240a79dc49c59d8970666bc5f4ab2b5bfffc9b9282",
+   "file": "gallery/media/three/webgl_buffergeometry_custom_attributes_particles.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 70597,
+   "colorType": 2,
+   "frameHashes": [
+    "9ae9fccd21d01d66",
+    "5a76e16335d71906",
+    "b82f5d227253dd9f",
+    "474e85e6c16f39d9",
+    "303b632c4c85f60b",
+    "00871679e8e1f5e1",
+    "36006b634dfaf70b",
+    "b4a95c2f314cf565",
+    "1e0598099a37f213",
+    "d9d33c129838b7b6",
+    "29f1d8f25f3524dc",
+    "44d10ed9df46b5d8",
+    "76a0d632041f0857",
+    "e07758e9bda9c684",
+    "708b84dafcc73d2b",
+    "9b76a8ee3399cdd2",
+    "9010372d80ba4c5c",
+    "261b0b023288c46c",
+    "65234e59550e5a4d",
+    "717606053cd6fcd1"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_buffergeometry_custom_attributes_particles.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 688,
+     "captureMs": 2222,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.0626,
+       0.0684,
+       0.0759,
+       0.0846,
+       0.084,
+       0.0795,
+       0.0757,
+       0.0707,
+       0.0713,
+       0.0659,
+       0.0641,
+       0.064,
+       0.0625,
+       0.0649,
+       0.0724,
+       0.08,
+       0.0853,
+       0.0832,
+       0.0817,
+       0.0754
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "webgl - buffergeometry custom attributes - particles",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_gpgpu_water",
+   "sourceId": "webgl_gpgpu_water",
+   "name": "GPGPU water",
+   "sourcePath": "examples/webgl_gpgpu_water.html",
+   "sourceSha256": "457b5ab8393655b2877e9cdb655375f72254eed2e27ade5b1f66511d9c1a3d4c",
+   "file": "gallery/media/three/webgl_gpgpu_water.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 342828,
+   "colorType": 2,
+   "frameHashes": [
+    "82ca5607f459a5cd",
+    "ea3d497cf3b97fe3",
+    "0e30c61e1c1dbe1e",
+    "38a83dc44e8cea18",
+    "788ab5cfde1205ee",
+    "ac2d808dac19facf",
+    "f18906ca2f54202e",
+    "59f51c6c49c38706",
+    "cd4e0444d8674d25",
+    "29e5d94dda59125d",
+    "c5fe9e09c879e4e4",
+    "ac97f9a21486b107",
+    "dd48fc28fb489045",
+    "25b52a21d334fe25",
+    "e61b3acf5ac3ecba",
+    "133ca24de5f69eee",
+    "22fc4e938103cb29",
+    "7f70ef837c51ffab",
+    "462fc071673dc856",
+    "117a8954c7d4ff30"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_gpgpu_water.html",
+    "capture": "canvas",
+    "viewport": [
+     192,
+     108
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 192×108 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 857,
+     "captureMs": 4745,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946,
+       0.9946
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl gpgpu water Click and Move mouse to disturb water.",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_gpgpu_protoplanet",
+   "sourceId": "webgl_gpgpu_protoplanet",
+   "name": "GPGPU protoplanet",
+   "sourcePath": "examples/webgl_gpgpu_protoplanet.html",
+   "sourceSha256": "0020a7369f2f814fedf3b4f3ad63cb584481eba91d9b090b7be896ace6f9d5b5",
+   "file": "gallery/media/three/webgl_gpgpu_protoplanet.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 35041,
+   "colorType": 3,
+   "frameHashes": [
+    "d69147382d8891a6",
+    "6848ce43ed2e0e52",
+    "9504249e0e1ad336",
+    "c48372e8f5d5c85e",
+    "b1b989eb3a9015a4",
+    "985cdef0fa05425b",
+    "327fddbac950120c",
+    "a361d9357b176fec",
+    "bf8b55862410d908",
+    "ae6ac50e30425343",
+    "b596e55301c4a47b",
+    "e0cc2f36b1af937d",
+    "6a72acef48ae2643",
+    "7e51daf1f3e1490b",
+    "fc2fcf56ba30860a",
+    "999b2270a164e428",
+    "c13d03bc0069dd3f",
+    "ea0e2c2631206815",
+    "02b91c79d76c1b83",
+    "9089788b120912da"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_gpgpu_protoplanet.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 839,
+     "captureMs": 4158,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.0994,
+       0.0988,
+       0.0974,
+       0.0966,
+       0.0967,
+       0.0944,
+       0.0951,
+       0.0912,
+       0.0929,
+       0.0914,
+       0.0898,
+       0.0877,
+       0.0871,
+       0.0846,
+       0.0839,
+       0.0822,
+       0.0823,
+       0.0802,
+       0.0786,
+       0.0763
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl gpgpu debris",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_volume_cloud",
+   "sourceId": "webgl_volume_cloud",
+   "name": "Volumetric cloud",
+   "sourcePath": "examples/webgl_volume_cloud.html",
+   "sourceSha256": "6512863083bbd98f881f130fd68ea795c077484472088e21e5ef298564f299b9",
+   "file": "gallery/media/three/webgl_volume_cloud.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 112328,
+   "colorType": 2,
+   "frameHashes": [
+    "64e5b54841b1d1a2",
+    "a6cfaf238824d37a",
+    "e5a97335420a5c81",
+    "a9d899fb2becc613",
+    "3baf6f135c7f7283",
+    "53f8baab1aa69416",
+    "2c3e648b7d3f6672",
+    "e31833116809ba71",
+    "6fe8490c42441add",
+    "cf0cc5dccf3b18ec",
+    "67a69e1cfd371b94",
+    "a1af405420e238a4",
+    "176995ccf121974e",
+    "4b1304a8b2a712bc",
+    "558d10f3e9fc0b23",
+    "429be26576485867",
+    "c1da0340b2552b0e",
+    "57f17d5389127f5f",
+    "f9c4eb5d52d1ca70",
+    "2b6bad71c481179d"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_volume_cloud.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 971,
+     "captureMs": 1384,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338,
+       0.9338
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "webgl2 - volume - cloud",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_volume_instancing",
+   "sourceId": "webgl_volume_instancing",
+   "name": "Volumetric instancing",
+   "sourcePath": "examples/webgl_volume_instancing.html",
+   "sourceSha256": "ba0b7f9952979dbc55b1f281ac046f2684465f91f59192daec769d981fc1db56",
+   "file": "gallery/media/three/webgl_volume_instancing.png",
+   "width": 192,
+   "height": 108,
+   "frames": 16,
+   "fps": 10,
+   "duration": 1.6,
+   "loop": true,
+   "bytes": 542805,
+   "colorType": 2,
+   "frameHashes": [
+    "7757a553452e4c80",
+    "0834e3b80391d205",
+    "606aaa3e4830d86b",
+    "9b8d965008c7d83b",
+    "5ce8ebe964ae1344",
+    "96d70e1d16564ebb",
+    "71524d2eb9ec80bf",
+    "b5709dc99248a858",
+    "ba0cb6d8318b695d",
+    "dad83f1a7fad7f80",
+    "f6fbca6c545ac5c8",
+    "23db02cfd1ebe015",
+    "a2d4f9e7fe8cb925",
+    "cd6ad43514c50c18",
+    "989acf9b0783da00",
+    "d8ba27a614f11593"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_volume_instancing.html",
+    "capture": "canvas",
+    "viewport": [
+     192,
+     108
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 16,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 192×108 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1193,
+     "captureMs": 14081,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 16,
+      "uniqueFrames": 16,
+      "contentRatio": [
+       0.7716,
+       0.7706,
+       0.7714,
+       0.7717,
+       0.7715,
+       0.769,
+       0.7715,
+       0.7701,
+       0.7709,
+       0.7706,
+       0.7737,
+       0.7716,
+       0.7705,
+       0.7719,
+       0.7727,
+       0.7715
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "webgl2 - volume - instancing",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_shader",
+   "sourceId": "webgl_shader",
+   "name": "Monjori shader",
+   "sourcePath": "examples/webgl_shader.html",
+   "sourceSha256": "50abb6bdb81155eb7ab5cc2b8777d4a91add0987118bb843d2fb61d755a7881d",
+   "file": "gallery/media/three/webgl_shader.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 763800,
+   "colorType": 2,
+   "frameHashes": [
+    "fe8a8a41237c6a5f",
+    "18b75a9f9348108d",
+    "012eac7c39d15507",
+    "31033ac6b6ec6f98",
+    "bc5d06fbdb637053",
+    "2f2741f2f75ebdc1",
+    "4c29c7171144c22a",
+    "dd801b454b068beb",
+    "075b94cf39949e0a",
+    "3ff95c99263083f5",
+    "47ed2e7a734c4832",
+    "ff01498a84a2c315",
+    "1f4cbe6aaeed63b5",
+    "4e8060825491bb3f",
+    "2ed6d6a0b3c094b6",
+    "1587b2e17e392923",
+    "ea252dea02e0555c",
+    "f71d2bd7edb10147",
+    "61a71b8c0c641ab3",
+    "7de4a48f6641e2c3"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_shader.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "per-channel step 4 (6-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 585,
+     "captureMs": 410,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9983,
+       0.9983,
+       0.9978,
+       0.998,
+       0.9981,
+       0.9979,
+       0.9978,
+       0.9977,
+       0.9979,
+       0.9976,
+       0.9979,
+       0.9978,
+       0.9975,
+       0.9979,
+       0.9978,
+       0.9978,
+       0.998,
+       0.9981,
+       0.9975,
+       0.9978
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- shader demo. featuring",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Monjori by Mic",
+       "url": "http://www.pouet.net/prod.php?which=52761"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_shader_lava",
+   "sourceId": "webgl_shader_lava",
+   "name": "Lava shader",
+   "sourcePath": "examples/webgl_shader_lava.html",
+   "sourceSha256": "672b1bc7e324d4690f7babbb5fd45a2263936735037a5abd8be579de776362f7",
+   "file": "gallery/media/three/webgl_shader_lava.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 198117,
+   "colorType": 2,
+   "frameHashes": [
+    "cfc961d1378ce96a",
+    "e117fff70b1dcb84",
+    "781fd465bdb0297c",
+    "9ffe6d30d4772d13",
+    "06897f2069ba5c84",
+    "b8c8f33d78a867bf",
+    "1ea72ad3e9e93da0",
+    "483bdb011c7ed96f",
+    "142c6ab31124a0d3",
+    "9586d508078fc088",
+    "f346e764ca98c97c",
+    "db4be8267204cbea",
+    "7c7fcad454ab8362",
+    "dad2933d866ba20f",
+    "236e8b68452c5fe8",
+    "a9c17e25573cf29b",
+    "df5f7037e4bdebc3",
+    "af3553af800f8e33",
+    "ce244d2f7b78491c",
+    "2e892aa05d0f6a98"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_shader_lava.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 663,
+     "captureMs": 1384,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.2661,
+       0.265,
+       0.2632,
+       0.2621,
+       0.2606,
+       0.2592,
+       0.2573,
+       0.2543,
+       0.2528,
+       0.2509,
+       0.2493,
+       0.247,
+       0.2448,
+       0.2419,
+       0.2404,
+       0.2382,
+       0.2356,
+       0.2335,
+       0.2311,
+       0.2287
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- shader material demo. featuring lava shader by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "TheGameMaker",
+       "url": "https://irrlicht.sourceforge.net/phpBB2/viewtopic.php?t=21057"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_shaders_ocean",
+   "sourceId": "webgl_shaders_ocean",
+   "name": "Ocean shader",
+   "sourcePath": "examples/webgl_shaders_ocean.html",
+   "sourceSha256": "af7fd79fe33e7694ea40ca2f791f385cba6154c2c60cad458cf26051e0d99eb5",
+   "file": "gallery/media/three/webgl_shaders_ocean.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 518539,
+   "colorType": 2,
+   "frameHashes": [
+    "cb9238759ec4d288",
+    "759393db482206de",
+    "fdbc8d200fbb1f55",
+    "36066965fd68dc38",
+    "cd83dfda9428fbf8",
+    "604d669711af6881",
+    "20696c65b99d8070",
+    "946921cc11f11d79",
+    "b87db70a44aa91df",
+    "bce43ff41a264ff0",
+    "9be29ddedb8f8084",
+    "5825c468af8870ff",
+    "56940946df181486",
+    "0bd7de06d75c8a15",
+    "458b00ed80635a16",
+    "0e582f3c16a5ba05",
+    "a364421b4baafc46",
+    "601e0d87d7173419",
+    "a3a1d3a43c8e7cd0",
+    "4d6814d0341dae78"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_shaders_ocean.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 1210,
+     "captureMs": 3056,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.9934,
+       0.9936,
+       0.9935,
+       0.9937,
+       0.9933,
+       0.9932,
+       0.9928,
+       0.9932,
+       0.9945,
+       0.9945,
+       0.9943,
+       0.9941,
+       0.9942,
+       0.9952,
+       0.9955,
+       0.9951,
+       0.996,
+       0.9964,
+       0.9959,
+       0.9963
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl ocean",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_shaders_sky",
+   "sourceId": "webgl_shaders_sky",
+   "name": "Sky shader",
+   "sourcePath": "examples/webgl_shaders_sky.html",
+   "sourceSha256": "365aa72c3149b9f9246ddb955eab4d76e67b4cb45af93b4a168c489b5e5a283b",
+   "file": "gallery/media/three/webgl_shaders_sky.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 104554,
+   "colorType": 2,
+   "frameHashes": [
+    "4bca35776a42e0de",
+    "44df74ed9a3f35f4",
+    "5665caa89f822a0f",
+    "7db65bf1c2a523ec",
+    "e9f122aab42b592b",
+    "23c0d19bbff10ae2",
+    "ab75f6507870ea51",
+    "b1006b116f613855",
+    "ecd79750aba371a9",
+    "76db31b337b38de5",
+    "2158dcf5e90545d8",
+    "6db706a1b45c67e6",
+    "4be93817bfa6fc59",
+    "b81066d9cbedde69",
+    "976dd3d83931a982",
+    "f72edaac07ed1051",
+    "1fddd0090f9248ba",
+    "6923e2fb87c12ab9",
+    "e1e01f13e1c67d17",
+    "e8ea6a230052a5c9"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_shaders_sky.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 564,
+     "captureMs": 2770,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431,
+       0.5431
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "webgl - sky + sun shader",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_effects_ascii",
+   "sourceId": "webgl_effects_ascii",
+   "name": "ASCII effect",
+   "sourcePath": "examples/webgl_effects_ascii.html",
+   "sourceSha256": "d3fdb12528540b8b72397d4056f1f9f9319a1f7140db572602ee9f7b1167cc2b",
+   "file": "gallery/media/three/webgl_effects_ascii.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 6199,
+   "colorType": 3,
+   "frameHashes": [
+    "198c6bfb0f2fe83f",
+    "822c16af68b14669",
+    "1b4fd81b2361be93",
+    "037a35cce5fbd41e",
+    "0bef82aa91e94632",
+    "100dc00b21aa002f",
+    "2a8e3b7831037a38",
+    "1fa613f491b9baef",
+    "b37620f38000454c",
+    "3e0196a72a19912a",
+    "e1902970463a27a5",
+    "4230e35d50cf072d",
+    "7fb6b7887c97ef65",
+    "c7dacc8f3d74e7fa",
+    "36f929231c2bfe30",
+    "34f3831ef57175f1",
+    "70952b60324a55a6",
+    "bbfbe1a21818f5f8",
+    "6808d667dd3e32aa",
+    "81bbbd5247a25097"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_effects_ascii.html",
+    "capture": "screenshot",
+    "viewport": [
+     192,
+     108
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 192×108 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "CDP Page.captureScreenshot (viewport clip)",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 536,
+     "captureMs": 549,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 0,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.1073,
+       0.1057,
+       0.1052,
+       0.1071,
+       0.1095,
+       0.1093,
+       0.108,
+       0.1033,
+       0.0935,
+       0.0926,
+       0.0871,
+       0.0849,
+       0.087,
+       0.0899,
+       0.0977,
+       0.109,
+       0.1094,
+       0.1101,
+       0.1077,
+       0.107
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- effects - ascii",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgpu_tsl_vfx_flames",
+   "sourceId": "webgpu_tsl_vfx_flames",
+   "name": "TSL VFX flames",
+   "sourcePath": "examples/webgpu_tsl_vfx_flames.html",
+   "sourceSha256": "7b73ee0f3dac68051488834aa6eba950f97ad0287f38ecf9affbd1545b00d772",
+   "file": "gallery/media/three/webgpu_tsl_vfx_flames.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 45724,
+   "colorType": 2,
+   "frameHashes": [
+    "aaae48ee9fe7703b",
+    "ba674d851a820cd5",
+    "c81d8198913ed482",
+    "2a33d1a19174d17e",
+    "3ce3724e9930a5d5",
+    "a9910bd5f52e0b03",
+    "ea9c991181eedbc8",
+    "dc8532441cf6459f",
+    "1210993e901855a8",
+    "e18b52c5aa4b5adc",
+    "1fb337309ca6f771",
+    "e027c1eec37ccb4d",
+    "b8fe25bea328ec13",
+    "ce378c936663a294",
+    "e8a4be2fde17ccc7",
+    "8771a93133f8f376",
+    "284af34ad6ee13e8",
+    "1ded17a0a9ea11ad",
+    "6c5a6c5c3171c893",
+    "ebbfbe4e0e872881"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgpu_tsl_vfx_flames.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 24,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": {},
+    "observed": {
+     "loadMs": 1201,
+     "captureMs": 1296,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 5,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: No available adapters.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: No available adapters.",
+      "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.0542,
+       0.0535,
+       0.0545,
+       0.0545,
+       0.0587,
+       0.0579,
+       0.0554,
+       0.0571,
+       0.0551,
+       0.0571,
+       0.053,
+       0.0581,
+       0.0543,
+       0.0568,
+       0.0553,
+       0.0523,
+       0.0503,
+       0.0534,
+       0.0554,
+       0.057
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "VFX Flames",
+     "links": [
+      {
+       "text": "",
+       "url": "https://threejs.org/"
+      },
+      {
+       "text": "three.js",
+       "url": "https://threejs.org/"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "uid": "three:webgpu_tsl_vfx_tornado",
+   "sourceId": "webgpu_tsl_vfx_tornado",
+   "name": "TSL VFX tornado",
+   "sourcePath": "examples/webgpu_tsl_vfx_tornado.html",
+   "sourceSha256": "a93b762157f98eb02852af1a5369377849cf56f4b6001f94641bcda65622473b",
+   "file": "gallery/media/three/webgpu_tsl_vfx_tornado.png",
+   "width": 192,
+   "height": 108,
+   "frames": 20,
+   "fps": 10,
+   "duration": 2,
+   "loop": true,
+   "bytes": 375957,
+   "colorType": 2,
+   "frameHashes": [
+    "61bba79887f3d5b0",
+    "c99526d2a973e87a",
+    "63e70fd77f85a230",
+    "d105617af52a7c59",
+    "a0f838992a4fadd7",
+    "a9c127f60476a06d",
+    "a497b7c94d311dec",
+    "7ba6751bda4e0801",
+    "72ff3f39e2f01312",
+    "69827d0129e30d57",
+    "07bb0d6ba4391f05",
+    "a4260a0584968b55",
+    "40787fe08d3d5128",
+    "b31df4cc84e9d927",
+    "f3c277b74574d9f8",
+    "5a7b45099923a4a8",
+    "b99fc622750182c2",
+    "5211b41f1fc7e8b7",
+    "b2164dac0c735964",
+    "ff2609580c6d141b"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgpu_tsl_vfx_tornado.html",
+    "capture": "canvas",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 24,
+    "frames": 20,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": null,
+    "interactionEvents": [],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "webgpuAdapter": {},
+    "observed": {
+     "loadMs": 734,
+     "captureMs": 1701,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 5,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: No available adapters.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: No available adapters.",
+      "THREE.WebGPURenderer: WebGPU is not available, running under WebGL2 backend.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 20,
+      "uniqueFrames": 20,
+      "contentRatio": [
+       0.916,
+       0.9161,
+       0.9089,
+       0.9179,
+       0.9182,
+       0.9206,
+       0.9192,
+       0.9183,
+       0.9024,
+       0.9259,
+       0.9194,
+       0.8938,
+       0.9055,
+       0.8979,
+       0.9038,
+       0.8929,
+       0.9134,
+       0.9161,
+       0.9194,
+       0.9076
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "VFX Tornado",
+     "links": [
+      {
+       "text": "",
+       "url": "https://threejs.org/"
+      },
+      {
+       "text": "three.js",
+       "url": "https://threejs.org/"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
