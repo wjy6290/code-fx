@@ -49,19 +49,22 @@ export function createProjection(overrides = {}) {
  * @param {{x:number,y:number}} [spec.facing]  ground facing unit vector
  * @param {(t:number)=>{x:number,y:number,z?:number}} [spec.moveAt]  body position over time
  * @param {(t:number)=>{x:number,y:number}} [spec.facingAt]          facing over time
- * @param {number} [spec.handZ]           height of the hand hook above the body origin (default 30)
- * @param {number} [spec.hitZ]            height of the hit/torso hook (default 15)
- * @param {number} [spec.handOffset]      ground offset of the hand along facing (default 7)
- * @param {number} [spec.hitOffset]       ground offset of the hit point along facing (default 5)
+ * @param {number} [spec.handZ]           height of the hand/weapon-grip hook above the body origin (default 10)
+ * @param {number} [spec.hitZ]            height of the chest/hit hook (default 10)
+ * @param {number} [spec.handOffset]      ground offset of the hand along facing (default 6)
+ * @param {number} [spec.hitOffset]       ground offset of the chest point along facing (default 3)
+ *
+ * The reference pawn in `lib/actors.mjs` draws its blade grip and chest marker at exactly these hooks (through the
+ * same projection), so the effects' hand/hit anchors and the visible pixels agree for every facing.
  */
 export function createActor(spec = {}) {
   const id = spec.id ?? "actor";
   const base = { x: spec.x ?? 0, y: spec.y ?? 0, z: spec.z ?? 0 };
   const facing = normalizeFacing(spec.facing);
-  const handZ = spec.handZ ?? 30;
-  const hitZ = spec.hitZ ?? 15;
-  const handOffset = spec.handOffset ?? 7;
-  const hitOffset = spec.hitOffset ?? 5;
+  const handZ = spec.handZ ?? 10;
+  const hitZ = spec.hitZ ?? 10;
+  const handOffset = spec.handOffset ?? 6;
+  const hitOffset = spec.hitOffset ?? 3;
   const posAt = (t) => {
     if (typeof spec.moveAt !== "function") return { ...base };
     const p = spec.moveAt(t) ?? base;
@@ -132,8 +135,8 @@ export function createMockScene({ caster = {}, target = {}, projection = createP
 
 const FALLBACK = Object.freeze({
   feet: Object.freeze({ x: 0, y: 0, z: 0 }),
-  hand: Object.freeze({ x: 0, y: 0, z: 28 }),
-  hit: Object.freeze({ x: 0, y: 0, z: 14 }),
+  hand: Object.freeze({ x: 0, y: 0, z: 10 }),
+  hit: Object.freeze({ x: 0, y: 0, z: 10 }),
 });
 
 /**

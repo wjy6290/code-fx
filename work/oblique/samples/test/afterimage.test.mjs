@@ -80,6 +80,48 @@ export async function run(h) {
   }
   h.check(spatialOk, `afterimage ground anchors stay at their birth points while the caster walks (${a2.size} ghosts at 0.34s/0.42s)`);
 
+  // ---- movement *during* the sweep: each crescent must lock the hand position queried at its own spawn time,
+  // so unlike the old commit-time base these anchors no longer coincide with the static case -------------------
+  const swingMove = createMockScene({
+    caster: {
+      x: -40,
+      y: -20,
+      facing: { x: 1, y: 0 },
+      moveAt: (t) => ({ x: -40 + (t > 0.1 ? 60 * Math.min(1, (t - 0.1) / 0.23) : 0), y: -20 }),
+    },
+    target: { x: 80, y: 10, facing: { x: -1, y: 0 } },
+  });
+  const staticGhosts = debug.ghostAnchors(scene.resolveAnchor, { x: 1, y: 0 });
+  const swingGhosts = debug.ghostAnchors(swingMove.resolveAnchor, { x: 1, y: 0 });
+  let spawnOk = true;
+  let swingDiffers = 0;
+  for (let j = 0; j < 6; j++) {
+    const g = swingGhosts[j];
+    const spawnHand = debug.handAt(swingMove.resolveAnchor, g.ap);
+    const expected = debug.buildArc({ x: 1, y: 0 }, spawnHand).atS(g.s0 + (g.s1 - g.s0) / 2).p;
+    if (!h.approx(g.mid.x, expected.x, 1e-9) || !h.approx(g.mid.y, expected.y, 1e-9) || !h.approx(g.mid.z, expected.z, 1e-9)) spawnOk = false;
+    if (Math.hypot(g.mid.x - staticGhosts[j].mid.x, g.mid.y - staticGhosts[j].mid.y) > 1) swingDiffers++;
+  }
+  h.check(spawnOk, "each crescent queries the caster hand at its own spawn time and locks that world anchor");
+  h.check(swingDiffers === 6, `moving the caster 60 units during the sweep changes all six frozen anchors (${swingDiffers}/6)`);
+  const swingHold1 = frameAt(0.33, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: swingMove.resolveAnchor });
+  const swingHold2 = frameAt(0.42, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: swingMove.resolveAnchor });
+  const swingAnchorsAt = (items) => new Map(ghostsIn(items).map((item) => [item.id, `${item.groundPoint.x.toFixed(6)},${item.groundPoint.y.toFixed(6)}`]));
+  const sw1 = swingAnchorsAt(swingHold1);
+  const sw2 = swingAnchorsAt(swingHold2);
+  let swingFrozen = sw1.size === 6;
+  for (const [id, key] of sw1) {
+    if (sw2.get(id) !== key) swingFrozen = false;
+    const j = Number(id.split("-").at(-1));
+    const expected = `${swingGhosts[j].mid.x.toFixed(6)},${swingGhosts[j].mid.y.toFixed(6)}`;
+    if (key !== expected) swingFrozen = false;
+  }
+  h.check(swingFrozen, "the moving-sweep crescents stay frozen at those spawn anchors through the hold frame (0.33s / 0.42s)");
+  const swingDirect = trace(afterimageSample, 0.33, { scene: swingMove, seed: 3 }).hash;
+  for (const tt of [0.1, 0.16, 0.2, 0.26, 0.3]) trace(afterimageSample, tt, { scene: swingMove, seed: 3 }); // "playback"
+  const swingReplayed = trace(afterimageSample, 0.33, { scene: swingMove, seed: 3 }).hash;
+  h.check(swingDirect === swingReplayed, "jumping straight to the hold frame equals reaching it through sequential frames (moving sweep)");
+
   // ---- recall: oldest first, one at a time, each flares then vanishes ------------------------------
   const schedule = debug.recallSchedule();
   h.check(schedule.every((s, j) => j === 0 || s.recall > schedule[j - 1].recall), "recall schedule is strictly ordered (0.45s + j*0.1333s)");
@@ -152,6 +194,29 @@ export async function run(h) {
     }
   }
   h.check(allFacingsConsistent, "layer assignment follows the depth rule for all eight facings");
+
+  // facing north (screen-up): the whole sweep is on the far side of the actor => every crescent is the back layer
+  const north = createMockScene({ caster: { x: 0, y: 0, facing: { x: 0, y: -1 } }, target: { x: 50, y: 0, facing: { x: 0, y: 1 } } });
+  const northGhosts = debug.ghostAnchors(north.resolveAnchor, { x: 0, y: -1 });
+  const northFeet = north.resolveAnchor("caster", "feet", 0.33);
+  const northItems = frameAt(0.33, { seed: 3, facing: { x: 0, y: -1 }, resolveAnchor: north.resolveAnchor });
+  const northGhostItems = ghostsIn(northItems);
+  h.check(northGhostItems.length === 6 && northGhostItems.every((item) => item.relativeOrder === -1), "facing north: all six crescents are handed to the -1 (behind-actor) layer");
+  h.check(northGhosts.every((g) => g.mid.y < northFeet.y), "facing north: every crescent anchor is on the far side of the actor in ground depth");
+
+  // facing east: the arc crosses the actor's depth => both layers, split exactly by the depth rule
+  const east = createMockScene({ caster: { x: 0, y: 0, facing: { x: 1, y: 0 } }, target: { x: 60, y: 0, facing: { x: -1, y: 0 } } });
+  const eastFeet = east.resolveAnchor("caster", "feet", 0.33);
+  const eastItems = frameAt(0.33, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: east.resolveAnchor });
+  const eastGhostItems = ghostsIn(eastItems);
+  const eastFront = eastGhostItems.filter((item) => item.relativeOrder === 1);
+  const eastBack = eastGhostItems.filter((item) => item.relativeOrder === -1);
+  h.check(eastFront.length > 0 && eastBack.length > 0, `facing east: the arc crosses the actor depth and uses both layers (${eastFront.length} front / ${eastBack.length} behind)`);
+  const eastGhosts = debug.ghostAnchors(east.resolveAnchor, { x: 1, y: 0 });
+  h.check(eastGhostItems.every((item) => {
+    const j = Number(item.id.split("-").at(-1));
+    return item.relativeOrder === debug.relativeOrderFor(eastGhosts[j].mid, eastFeet);
+  }), "facing east: each crescent's layer equals its ground-depth comparison with the actor's current feet");
 
   // the actor slot moves with the body: a walking caster must re-sort the (fixed-anchor) crescents around itself
   const walking = createMockScene({

@@ -32,12 +32,12 @@ export function eightDirectionScenes(distance = 130) {
  * Evaluate one sample frame and run it through the reference host.
  * @returns {{items:Array, ctx:object, plan:object, hash:number, pixels:number, fills:Array}}
  */
-export function trace(sample, t, { scene = standardScene(), seed = sample.defaultSeed, facing = scene.facingAt?.(0) ?? { x: 1, y: 0 }, keepCtx = false } = {}) {
+export function trace(sample, t, { scene = standardScene(), seed = sample.defaultSeed, facing = scene.facingAt?.(0) ?? { x: 1, y: 0 }, actors = [] } = {}) {
   const items = sample.frameAt(t, { seed, facing, resolveAnchor: scene.resolveAnchor });
   const ctx = createFakeCtx({ width: DESIGN.width, height: DESIGN.height });
-  const plan = drawFrame(ctx, { items, project: scene.project, width: DESIGN.width, height: DESIGN.height });
+  const plan = drawFrame(ctx, { items, project: scene.project, actors, width: DESIGN.width, height: DESIGN.height });
   const fills = ctx.calls.filter((call) => call.op === "fillRect");
-  return { items, ctx, plan, hash: hashCalls(ctx.calls), pixels: paintedPixels(ctx.calls), fills, keepCtx };
+  return { items, ctx, plan, hash: hashCalls(ctx.calls), pixels: paintedPixels(ctx.calls), fills };
 }
 
 /** Consecutive keyframe times plus the sample's own keyframe labels (used for jump/replay checks). */

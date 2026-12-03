@@ -108,6 +108,40 @@ export async function run(h) {
   });
   h.check(seq[0] === "background" && seq.at(-1) === "overlay", "background draws first and overlay last, both isolated");
 
+  // ---- Canvas path isolation: a leftover path must not leak into the next item ------------------
+  // save()/restore() does NOT cover the current path in Canvas2D, so the host must beginPath() before every item.
+  const pathCtx = createFakeCtx({ width: 32, height: 32 });
+  const pathItems = [
+    {
+      id: "path-a",
+      layer: "world",
+      groundPoint: { x: 0, y: 0 },
+      draw(c) {
+        c.beginPath();
+        c.rect(2, 2, 8, 8);
+        c.fillStyle = "#ffffff";
+        c.fill();
+      },
+    },
+    {
+      id: "path-b",
+      layer: "world",
+      groundPoint: { x: 0, y: 1 },
+      draw(c) {
+        // deliberately no beginPath(): a stale path would be re-filled here
+        c.fillStyle = "#ff0000";
+        c.fill();
+      },
+    },
+  ];
+  drawFrame(pathCtx, { items: pathItems, project, width: 32, height: 32 });
+  const pathFills = pathCtx.calls.filter((call) => call.op === "fillRect");
+  const areaOf = (color) => pathFills.filter((fill) => fill.color === color).reduce((sum, fill) => sum + Math.max(1, fill.w) * Math.max(1, fill.h), 0);
+  const whitePixels = areaOf("#ffffff");
+  const redPixels = areaOf("#ff0000");
+  h.check(whitePixels === 64, `first item's path fill painted its 8x8 rect (${whitePixels} px)`);
+  h.check(redPixels === 0, "a later item.fill() cannot reuse an earlier item's path (host resets it with beginPath)");
+
   // ---- malformed item validation ----------------------------------------------------------------
   const throws = (fn) => {
     try {

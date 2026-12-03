@@ -258,14 +258,18 @@ function drawSprout(ctx, project, site, t) {
       pixel(ctx, x, y);
     }
   }
-  // a thread of light still ties it to the floor while it rises
+  // a thread of light still ties it to the floor while it rises. Sample the actual projected world segment:
+  // the plus is *above* the floor on screen, so (p.y - base.y) is negative and the old screen-Y delta gave a
+  // zero-length loop. Density comes from the projected distance, positions from project(world point at z).
   if (u < 0.5) {
-    const base = projectWorld(project, { x: site.x, y: site.y, z: 0 });
-    const steps = Math.max(1, Math.round((p.y - base.y) / 3));
+    const basePoint = projectWorld(project, { x: site.x, y: site.y, z: 0 });
+    const screenDist = Math.hypot(p.x - basePoint.x, p.y - basePoint.y);
+    const steps = Math.max(2, Math.round(screenDist / 2.5));
     for (let j = 1; j < steps; j++) {
-      const y = p.y + (base.y - p.y) * (j / steps);
-      style(ctx, RAMP[5], (1 - j / steps) * (1 - u * 2) * 0.8);
-      pixel(ctx, p.x + (base.x - p.x) * (j / steps), y);
+      const q = j / steps;
+      const thread = projectWorld(project, { x: site.x + (wp.x - site.x) * q, y: site.y + (wp.y - site.y) * q, z: wp.z * q });
+      style(ctx, j < steps * 0.5 ? RAMP[5] : RAMP[4], (1 - q) * (1 - u * 2) * 0.8);
+      pixel(ctx, thread.x, thread.y);
     }
   }
   glowPx(ctx, p.x, p.y, 5 + site.L * 2, RAMP[5], (age < end ? 0.2 : 0.2 * (1 - (age - end) / 0.15)));

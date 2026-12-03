@@ -8,6 +8,12 @@ export function createFakeCtx({ width = 480, height = 270, record = true } = {})
   const calls = [];
   const stack = [];
   let state = { fillStyle: "#000000", globalAlpha: 1, globalCompositeOperation: "source-over" };
+  // The Canvas path is not part of the save()/restore() stack (same as a real context): model a rectangle-only
+  // path so tests can prove the host resets it between items.
+  let pathRects = [];
+  const recordFill = (x, y, w, h) => {
+    if (record) calls.push({ op: "fillRect", x, y, w, h, color: state.fillStyle, alpha: state.globalAlpha, composite: state.globalCompositeOperation });
+  };
   const ctx = {
     canvas: { width, height },
     calls,
@@ -20,22 +26,26 @@ export function createFakeCtx({ width = 480, height = 270, record = true } = {})
       state = stack.pop();
       if (record) calls.push({ op: "restore" });
     },
+    beginPath() {
+      pathRects = [];
+      if (record) calls.push({ op: "beginPath" });
+    },
+    closePath() {
+      if (record) calls.push({ op: "closePath" });
+    },
+    rect(x, y, w, h) {
+      pathRects.push({ x, y, w, h });
+    },
+    fill() {
+      // Like a real Canvas: fill() paints the current path but does NOT clear it (only beginPath() does).
+      for (const r of pathRects) recordFill(r.x, r.y, r.w, r.h);
+      if (record) calls.push({ op: "fill" });
+    },
     clearRect(x, y, w, h) {
       if (record) calls.push({ op: "clearRect", x, y, w, h });
     },
     fillRect(x, y, w, h) {
-      if (record) {
-        calls.push({
-          op: "fillRect",
-          x,
-          y,
-          w,
-          h,
-          color: state.fillStyle,
-          alpha: state.globalAlpha,
-          composite: state.globalCompositeOperation,
-        });
-      }
+      recordFill(x, y, w, h);
     },
     setTransform() {
       if (record) calls.push({ op: "setTransform" });
