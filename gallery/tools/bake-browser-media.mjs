@@ -22,7 +22,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { dirname, extname, join, normalize, resolve, sep } from "node:path";
+import { dirname, extname, join, normalize, posix, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 
@@ -590,6 +590,17 @@ const MIME = {
 };
 
 /**
+ * Replacement routes are a hard contract: if a project declares an override, the page must request it. This is
+ * exported so tests can exercise both the success and the failure path without baking a whole project.
+ */
+export function assertOverridesHit(projectId, declaredOverrides, hitOverrides) {
+  const missing = Object.keys(declaredOverrides || {}).filter((key) => !hitOverrides.has(key));
+  if (missing.length) {
+    throw new Error(`${projectId}: 声明的素材替代路由未被页面请求：${missing.join(", ")}（已命中 ${[...hitOverrides].join(", ") || "无"}）`);
+  }
+}
+
+/**
  * 启动只读静态服务器。rewrites: [{from,to}] 对 HTML 文本做字符串替换（用于修正上游写死的
  * //localhost:3001 运行时路径），只在内存里改写，不写检出。
  * 返回 { origin, port, requests, close }。
@@ -597,12 +608,18 @@ const MIME = {
 export async function startStaticServer({ rootDir, rewrites = [], overrides = {} }) {
   const root = resolve(rootDir);
   const requests = [];
+  const hitOverrides = new Set();
+  const overrideHits = new Map();
   const server = createServer((req, res) => {
     try {
       const urlPath = decodeURIComponent(String(req.url || "/").split("?")[0]);
-      const rel = normalize(urlPath).replace(/^([/\\])+/, "");
+      // URL paths are always POSIX; Node's path.normalize returns backslashes on Windows. The override keys
+      // are forward-slash URLs, so normalize as POSIX before lookup.
+      const rel = posix.normalize(urlPath).replace(/^([/\\])+/, "");
       const override = overrides[rel] || overrides["/" + rel] || null;
       if (override) {
+        hitOverrides.add(rel);
+        overrideHits.set(rel, (overrideHits.get(rel) || 0) + 1);
         requests.push({ path: urlPath, status: 200, override: true });
         res.writeHead(200, { "content-type": override.type || "application/octet-stream", "content-length": override.body.length });
         res.end(override.body);
@@ -644,6 +661,8 @@ export async function startStaticServer({ rootDir, rewrites = [], overrides = {}
     origin: `http://127.0.0.1:${port}`,
     port,
     requests,
+    hitOverrides,
+    overrideHits,
     close: () => new Promise((resolveClose) => server.close(resolveClose)),
   };
 }
@@ -802,6 +821,7 @@ export async function launchChrome({ windowWidth = 480, windowHeight = 320, prof
     "--disable-extensions",
     "--disable-breakpad",
     "--disable-dev-shm-usage",
+    "--disable-accelerated-2d-canvas",
     "--metrics-recording-only",
     "--mute-audio",
     "--hide-scrollbars",
@@ -1037,6 +1057,18 @@ export function deterministicClockPrelude() {
   var nextRafId = 1;
   window.requestAnimationFrame = function (cb) { var id = nextRafId++; rafQueue.set(id, cb); return id; };
   window.cancelAnimationFrame = function (id) { rafQueue.delete(id); };
+  // Track images created via new Image() (Proton textures are not in document.images) so startup can wait for
+  // decode before freezing virtual time; otherwise texture-upload order becomes a nondeterministic variable.
+  try {
+    var NativeImage = window.Image;
+    window.__createdImages = [];
+    window.Image = function Image() {
+      var img = new NativeImage();
+      window.__createdImages.push(img);
+      return img;
+    };
+    window.Image.prototype = NativeImage.prototype;
+  } catch (e) { window.__createdImages = []; }
   var timers = new Map();
   var nextTimerId = 1;
   var timerSeq = 0;
@@ -1161,6 +1193,16 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
         child.style.visibility = "hidden";
       }
       for (const sel of ${JSON.stringify(spec.hideSelectors || [])}) document.querySelectorAll(sel).forEach((el) => { el.style.display = "none"; });
+      // Normalize any load-order-dependent resize handler: some Proton pages initialize emitter geometry from
+      // canvas/window size in window.onresize. A deterministic synthetic resize makes the final state independent
+      // of whether Chrome happened to deliver a native resize event before or after the page scripts ran.
+      try { window.dispatchEvent(new Event("resize")); } catch { /* page may not care */ }
+      // After the deterministic resize, freeze resize handling: a late native resize delivered by Chrome would
+      // otherwise reinitialize canvas dimensions / emitter positions at an unpredictable point in the timeline.
+      try {
+        window.onresize = null;
+        window.addEventListener("resize", (event) => event.stopImmediatePropagation(), true);
+      } catch { /* ignore */ }
       for (const sel of ["#stats", "#profiler", ".stats", "#fps", "#ms"]) document.querySelectorAll(sel).forEach((el) => { el.style.display = "none"; });
       const style = document.createElement("style");
       style.textContent = ${JSON.stringify(spec.extraCss || "")};
@@ -1185,14 +1227,38 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
   // sleeping: the example's rAF/timers only progress through __tick, so both bakes start from identical state.
   const settleMs = spec.settleMs ?? 2000;
   const settleStart = Date.now();
+  let lastResourceCount = -1;
+  let resourcesStableSince = Date.now();
   try {
     while (Date.now() - settleStart < 8000) {
-      const imagesReady = await browser.cdp.evaluateJson(`(() => [...document.images].every((img) => img.complete))()`);
-      if (imagesReady) break;
+      const state = await browser.cdp.evaluateJson(`(() => {
+        const created = window.__createdImages || [];
+        return {
+          imagesReady: [...document.images].every((img) => img.complete) && created.every((img) => img.complete),
+          createdImages: created.length,
+          resourceCount: performance.getEntriesByType("resource").length,
+        };
+      })()`);
+      if (state.resourceCount !== lastResourceCount) {
+        lastResourceCount = state.resourceCount;
+        resourcesStableSince = Date.now();
+      }
+      // Resource timing entries include images created via `new Image()` (e.g. Proton textures) that are not in
+      // document.images; waiting for both a stable count and a real decode window prevents texture-upload races.
+      if (state.imagesReady && state.resourceCount > 0 && Date.now() - resourcesStableSince >= 300) break;
       await sleep(100);
     }
   } catch {
     /* ignore */
+  }
+  try {
+    await browser.cdp.evaluateAwaitJson(`(async () => {
+      const imgs = window.__createdImages || [];
+      await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
+      return true;
+    })()`, 10000);
+  } catch {
+    /* decode is best-effort */
   }
   // Let real image/load event handlers finish registering their rAF loop before we take over virtual time.
   const loopDeadline = Date.now() + 2000;
@@ -1205,7 +1271,7 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
     }
     await sleep(40);
   }
-  await sleep(80);
+  await sleep(1500);
   await tick(Math.round((settleMs / 1000) * SIM_HZ));
 
   // 重新取 canvas 矩形（页面可能在 settle 期间 resize）。
@@ -1495,6 +1561,7 @@ async function bakeAssets(config, { root, outRoot, checkoutDir, catalogProject, 
       }
       capturedAssets.push({ spec, catalogEffect, sourcePath, sourceSha256, sourceUrl, captured, encodedFrames, quantized, paletteColors, keep: encodedFrames.length });
     }
+    assertOverridesHit(config.projectId, config.assetOverrides || {}, server.hitOverrides);
   } finally {
     await browser.close();
     await server.close();
@@ -1571,6 +1638,12 @@ async function bakeAssets(config, { root, outRoot, checkoutDir, catalogProject, 
       license: config.licenseId,
       licenseText,
       attribution: config.attribution,
+      assetOverrides: Object.entries(config.assetOverrides || {}).map(([path, override]) => ({
+        path,
+        bytes: override.body.length,
+        sha256: sha256Hex(override.body),
+        hits: server.overrideHits.get(path) || 0,
+      })),
       ...(config.extraIndexProject || {}),
     },
     generator: config.generatorRel,

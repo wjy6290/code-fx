@@ -95,11 +95,35 @@ function sphereJson() {
   return utf8(JSON.stringify({ position, normal, uv }));
 }
 
+/** Procedural forest-night background (400×224) replacing the untraceable fireflies forest photo. */
+function forestBackgroundPng() {
+  const width = 400;
+  const height = 224;
+  const rgba = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    const depth = y / height;
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const tree = Math.sin(x * 0.11 + Math.sin(y * 0.07) * 2.2) * 0.5 + Math.sin(x * 0.37) * 0.5;
+      const trunk = Math.max(0, tree) * Math.max(0, 1 - depth * 1.1);
+      const r = Math.round(8 + trunk * 38 + depth * 12);
+      const g = Math.round(18 + trunk * 78 + depth * 16);
+      const b = Math.round(16 + trunk * 30 + depth * 24);
+      rgba[i] = r;
+      rgba[i + 1] = g;
+      rgba[i + 2] = b;
+      rgba[i + 3] = 255;
+    }
+  }
+  return encodeStripPng(width, height, [rgba]).buffer;
+}
+
 const WATER = waterTexturePng();
 const SPHERE = sphereJson();
 const ICON0 = iconPng(0);
 const ICON1 = iconPng(1);
 const ICON2 = iconPng(2);
+const FOREST = forestBackgroundPng();
 
 export const OGL_ASSET_OVERRIDES = Object.freeze({
   "examples/assets/goat.json": { type: "application/json; charset=utf-8", body: SPHERE },
@@ -131,6 +155,7 @@ export const PROTON_ASSET_OVERRIDES = Object.freeze({
   "example/emitter/destroy/image/fox.png": { type: "image/png", body: ICON0 },
   "example/emitter/destroy/image/safari.png": { type: "image/png", body: ICON1 },
   "example/emitter/destroy/image/chrome.png": { type: "image/png", body: ICON2 },
+  "example/behaviour/repulsion/image/bg.jpg": { type: "image/png", body: FOREST },
 });
 
 export const PROTON_REPLACEMENT_CREDITS = Object.freeze([
@@ -142,5 +167,14 @@ export const PROTON_REPLACEMENT_CREDITS = Object.freeze([
     usedIn: "testDestroy",
     basis: "固定版本 testDestroy 使用 Firefox/Safari/Chrome 浏览器图标图片，仓库没有图标许可或商标授权；用本仓库生成的三个中性圆盘图标替换，Proton ImageEmitter 的粒子/销毁逻辑不变。原图标未发布。",
     replacedOriginal: "example/emitter/destroy/image/{fox,safari,chrome}.png (browser logos, no licence)",
+  },
+  {
+    title: "Generated forest-night background (replaces fireflies bg.jpg)",
+    creator: "code-fx generated replacement",
+    sourceUrl: "gallery/tools/generated-assets.mjs",
+    license: "CC0-1.0",
+    usedIn: "fireflies",
+    basis: "固定版本 fireflies 示例加载 image/bg.jpg 林地照片，仓库没有作者/来源/许可记录，无法确认再分发依据；用本仓库生成的林地夜景 PNG 替换，fireflies 粒子/鼠标交互逻辑不变。原照片未发布。",
+    replacedOriginal: "example/behaviour/repulsion/image/bg.jpg (untraceable forest photo)",
   },
 ]);
