@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-03T12:34:10.816Z",
+ "generated": "2026-12-03T13:15:01.128Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 1751,
-  "ours": 11,
+  "total": 1754,
+  "ours": 14,
   "simulated": 136,
-  "pure": 115,
+  "pure": 118,
   "loop": 432,
   "act": 73,
   "categories": 28,
-  "live": 286,
+  "live": 289,
   "offline": 392,
   "reuse": 244,
   "link": 651,
@@ -20,11 +20,14 @@
   "projects": 47,
   "variantGroups": 2,
   "styles": {
-   "pixel": 872,
+   "pixel": 875,
    "cartoon": 121,
    "realistic": 206,
    "other": 552,
    "unknown": 0
+  },
+  "perspectives": {
+   "oblique": 3
   },
   "bySource": {
    "pixelfx": {
@@ -39,14 +42,14 @@
     }
    },
    "code-fx": {
-    "total": 11,
-    "live": 11,
+    "total": 14,
+    "live": 14,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "styles": {
-     "pixel": 7,
+     "pixel": 10,
      "cartoon": 2,
      "realistic": 2
     }
@@ -550,13 +553,28 @@
    "ours": 3,
    "upstream": 244,
    "note": "task branch 68ba18f 未改前清单；上游新增单独计入 inputs.pixelfx"
+  },
+  "coverageBaseline": {
+   "total": 1751,
+   "ledger": "gallery/coverage/animation-coverage.json"
+  },
+  "additions": {
+   "total": 3,
+   "uids": [
+    "code-fx:oblique/heal-aoe",
+    "code-fx:oblique/fireball-throw",
+    "code-fx:oblique/afterimage-recall"
+   ],
+   "perspectives": {
+    "oblique": 3
+   }
   }
  },
  "styles": [
   {
    "id": "pixel",
    "label": "像素",
-   "count": 872
+   "count": 875
   },
   {
    "id": "cartoon",
@@ -579,11 +597,18 @@
    "count": 0
   }
  ],
+ "perspectives": [
+  {
+   "id": "oblique",
+   "label": "斜俯视",
+   "count": 3
+  }
+ ],
  "previewModes": [
   {
    "id": "live",
    "label": "实时播放",
-   "count": 286
+   "count": 289
   },
   {
    "id": "offline",
@@ -637,6 +662,22 @@
     "entries": 2
    }
   ],
+  "oblique": {
+   "perspective": "oblique",
+   "registry": "gallery/sources/oblique.mjs",
+   "samples": "work/oblique/samples/index.mjs",
+   "scene": "work/oblique/scene/index.mjs",
+   "entries": 3,
+   "uids": [
+    "code-fx:oblique/heal-aoe",
+    "code-fx:oblique/fireball-throw",
+    "code-fx:oblique/afterimage-recall"
+   ],
+   "design": [
+    320,
+    180
+   ]
+  },
   "media": [
    {
     "projectId": "beanfx",
@@ -863,14 +904,14 @@
   ],
   "sources": {
    "jeff-fx-forge": {
-    "checkout": "../code-fx/work/reference/jeff-fx-forge",
+    "checkout": "work/reference/jeff-fx-forge",
     "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
     "entries": 31,
     "live": 31,
     "warnings": []
    },
    "pixel-vfx-codex": {
-    "checkout": "../code-fx/work/reference/pixel-vfx-codex",
+    "checkout": "work/reference/pixel-vfx-codex",
     "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
     "entries": 138,
     "offline": 138,
@@ -884,8 +925,8 @@
  },
  "baseline": {
   "previous": {
-   "previousTotal": 1751,
-   "currentTotal": 1751
+   "previousTotal": 1754,
+   "currentTotal": 1754
   },
   "legacy": {
    "effects": 247,
@@ -930,15 +971,15 @@
     "withSourceUrl": 3
    },
    "counts": {
-    "total": 11,
-    "live": 11,
+    "total": 14,
+    "live": 14,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
-    "effects": 11
+    "effects": 14
    },
-   "effects": 11
+   "effects": 14
   },
   {
    "id": "pixelfx",
@@ -2640,8 +2681,9 @@
   }
  ],
  "animationCoverage": {
-  "total": 1751,
+  "total": 1754,
   "baseline": {
+   "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
    "commit": "4f497a7",
    "counts": {
@@ -3150,8 +3192,19 @@
     }
    }
   },
+  "additions": {
+   "total": 3,
+   "uids": [
+    "code-fx:oblique/heal-aoe",
+    "code-fx:oblique/fireball-throw",
+    "code-fx:oblique/afterimage-recall"
+   ],
+   "perspectives": {
+    "oblique": 3
+   }
+  },
   "finalCounts": {
-   "live": 286,
+   "live": 289,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -3159,6 +3212,7 @@
   },
   "dispositions": {
    "retained-live": 286,
+   "new-live": 3,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -3178,14 +3232,15 @@
     }
    },
    "code-fx": {
-    "total": 11,
-    "live": 11,
+    "total": 14,
+    "live": 14,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
-     "retained-live": 11
+     "retained-live": 11,
+     "new-live": 3
     }
    },
    "jeff-fx-forge": {
@@ -4243,6 +4298,10 @@
    "chars": 841
   },
   {
+   "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
+   "chars": 5647
+  },
+  {
    "title": "beanfx —— MIT（动画媒体来源）",
    "chars": 1548
   },
@@ -4350,6 +4409,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 0
+   },
    "lines": 120,
    "source": "upstream"
   },
@@ -4400,6 +4463,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 1
+   },
    "lines": 195,
    "source": "upstream"
   },
@@ -4448,6 +4515,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 2
+   },
    "lines": 132,
    "source": "upstream"
   },
@@ -4497,6 +4568,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 3
+   },
    "lines": 137,
    "source": "upstream"
   },
@@ -4546,6 +4621,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 4
+   },
    "lines": 133,
    "source": "upstream"
   },
@@ -4597,6 +4676,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 5
+   },
    "lines": 285,
    "source": "upstream"
   },
@@ -4647,6 +4730,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 6
+   },
    "lines": 134,
    "source": "upstream"
   },
@@ -4696,6 +4783,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 7
+   },
    "lines": 169,
    "source": "upstream"
   },
@@ -4744,6 +4835,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 8
+   },
    "lines": 503,
    "source": "ours"
   },
@@ -4793,6 +4888,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 9
+   },
    "lines": 101,
    "source": "upstream"
   },
@@ -4842,6 +4941,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 10
+   },
    "lines": 134,
    "source": "upstream"
   },
@@ -4892,6 +4995,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 11
+   },
    "lines": 118,
    "source": "upstream"
   },
@@ -4942,6 +5049,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 12
+   },
    "lines": 202,
    "source": "upstream"
   },
@@ -4990,6 +5101,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 13
+   },
    "lines": 107,
    "source": "upstream"
   },
@@ -5037,6 +5152,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 14
+   },
    "lines": 125,
    "source": "upstream"
   },
@@ -5086,6 +5205,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 15
+   },
    "lines": 139,
    "source": "upstream"
   },
@@ -5135,6 +5258,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 16
+   },
    "lines": 147,
    "source": "upstream"
   },
@@ -5184,6 +5311,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 17
+   },
    "lines": 114,
    "source": "upstream"
   },
@@ -5233,6 +5364,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 18
+   },
    "lines": 222,
    "source": "upstream"
   },
@@ -5281,6 +5416,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 19
+   },
    "lines": 168,
    "source": "upstream"
   },
@@ -5330,6 +5469,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 20
+   },
    "lines": 126,
    "source": "upstream"
   },
@@ -5379,6 +5522,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 21
+   },
    "lines": 226,
    "source": "upstream"
   },
@@ -5427,6 +5574,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 22
+   },
    "lines": 275,
    "source": "upstream"
   },
@@ -5474,6 +5625,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 23
+   },
    "lines": 110,
    "source": "upstream"
   },
@@ -5523,6 +5678,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 24
+   },
    "lines": 79,
    "source": "upstream"
   },
@@ -5572,6 +5731,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 25
+   },
    "lines": 223,
    "source": "upstream"
   },
@@ -5622,6 +5785,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 26
+   },
    "lines": 194,
    "source": "upstream"
   },
@@ -5671,6 +5838,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 27
+   },
    "lines": 97,
    "source": "upstream"
   },
@@ -5720,6 +5891,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 28
+   },
    "lines": 106,
    "source": "upstream"
   },
@@ -5768,6 +5943,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 29
+   },
    "lines": 147,
    "source": "upstream"
   },
@@ -5816,6 +5995,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 30
+   },
    "lines": 143,
    "source": "upstream"
   },
@@ -5865,6 +6048,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 31
+   },
    "lines": 186,
    "source": "upstream"
   },
@@ -5913,6 +6100,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 32
+   },
    "lines": 112,
    "source": "upstream"
   },
@@ -5962,6 +6153,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 33
+   },
    "lines": 182,
    "source": "upstream"
   },
@@ -6011,6 +6206,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 34
+   },
    "lines": 128,
    "source": "upstream"
   },
@@ -6059,6 +6258,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 35
+   },
    "lines": 150,
    "source": "upstream"
   },
@@ -6108,6 +6311,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 36
+   },
    "lines": 189,
    "source": "upstream"
   },
@@ -6157,6 +6364,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 37
+   },
    "lines": 113,
    "source": "upstream"
   },
@@ -6206,6 +6417,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 38
+   },
    "lines": 187,
    "source": "upstream"
   },
@@ -6255,6 +6470,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 39
+   },
    "lines": 120,
    "source": "upstream"
   },
@@ -6304,6 +6523,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 40
+   },
    "lines": 100,
    "source": "upstream"
   },
@@ -6353,6 +6576,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 41
+   },
    "lines": 164,
    "source": "upstream"
   },
@@ -6401,6 +6628,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 42
+   },
    "lines": 103,
    "source": "upstream"
   },
@@ -6449,6 +6680,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 43
+   },
    "lines": 108,
    "source": "upstream"
   },
@@ -6497,6 +6732,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 44
+   },
    "lines": 198,
    "source": "upstream"
   },
@@ -6545,6 +6784,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 45
+   },
    "lines": 129,
    "source": "upstream"
   },
@@ -6594,6 +6837,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 46
+   },
    "lines": 197,
    "source": "upstream"
   },
@@ -6643,6 +6890,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 47
+   },
    "lines": 88,
    "source": "upstream"
   },
@@ -6692,6 +6943,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 48
+   },
    "lines": 91,
    "source": "upstream"
   },
@@ -6741,6 +6996,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 49
+   },
    "lines": 127,
    "source": "upstream"
   },
@@ -6790,6 +7049,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 50
+   },
    "lines": 136,
    "source": "upstream"
   },
@@ -6839,6 +7102,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 51
+   },
    "lines": 91,
    "source": "upstream"
   },
@@ -6888,6 +7155,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 52
+   },
    "lines": 76,
    "source": "upstream"
   },
@@ -6937,6 +7208,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 53
+   },
    "lines": 156,
    "source": "upstream"
   },
@@ -6987,6 +7262,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 54
+   },
    "lines": 189,
    "source": "upstream"
   },
@@ -7037,6 +7316,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 55
+   },
    "lines": 212,
    "source": "upstream"
   },
@@ -7087,6 +7370,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 56
+   },
    "lines": 410,
    "source": "upstream"
   },
@@ -7136,6 +7423,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 57
+   },
    "lines": 179,
    "source": "upstream"
   },
@@ -7185,6 +7476,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 58
+   },
    "lines": 70,
    "source": "upstream"
   },
@@ -7234,6 +7529,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 59
+   },
    "lines": 130,
    "source": "upstream"
   },
@@ -7282,6 +7581,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 60
+   },
    "lines": 409,
    "source": "upstream"
   },
@@ -7331,6 +7634,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 61
+   },
    "lines": 106,
    "source": "upstream"
   },
@@ -7379,6 +7686,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 62
+   },
    "lines": 215,
    "source": "upstream"
   },
@@ -7428,6 +7739,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 63
+   },
    "lines": 124,
    "source": "upstream"
   },
@@ -7477,6 +7792,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 64
+   },
    "lines": 98,
    "source": "upstream"
   },
@@ -7526,6 +7845,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 65
+   },
    "lines": 237,
    "source": "upstream"
   },
@@ -7575,6 +7898,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 66
+   },
    "lines": 219,
    "source": "upstream"
   },
@@ -7623,6 +7950,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 67
+   },
    "lines": 208,
    "source": "upstream"
   },
@@ -7671,6 +8002,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 68
+   },
    "lines": 130,
    "source": "upstream"
   },
@@ -7722,6 +8057,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 69
+   },
    "lines": 114,
    "source": "upstream"
   },
@@ -7772,6 +8111,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 70
+   },
    "lines": 101,
    "source": "upstream"
   },
@@ -7821,6 +8164,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 71
+   },
    "lines": 114,
    "source": "upstream"
   },
@@ -7871,6 +8218,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 72
+   },
    "lines": 164,
    "source": "upstream"
   },
@@ -7921,6 +8272,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 73
+   },
    "lines": 118,
    "source": "upstream"
   },
@@ -7972,6 +8327,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 74
+   },
    "lines": 103,
    "source": "upstream"
   },
@@ -8020,6 +8379,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 75
+   },
    "lines": 98,
    "source": "upstream"
   },
@@ -8070,6 +8433,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 76
+   },
    "lines": 76,
    "source": "upstream"
   },
@@ -8120,6 +8487,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 77
+   },
    "lines": 84,
    "source": "upstream"
   },
@@ -8170,6 +8541,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 78
+   },
    "lines": 112,
    "source": "upstream"
   },
@@ -8220,6 +8595,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 79
+   },
    "lines": 124,
    "source": "upstream"
   },
@@ -8271,6 +8650,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 80
+   },
    "lines": 311,
    "source": "ours"
   },
@@ -8320,6 +8703,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 81
+   },
    "lines": 83,
    "source": "upstream"
   },
@@ -8369,6 +8756,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 82
+   },
    "lines": 193,
    "source": "upstream"
   },
@@ -8418,6 +8809,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 83
+   },
    "lines": 175,
    "source": "upstream"
   },
@@ -8467,6 +8862,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 84
+   },
    "lines": 116,
    "source": "upstream"
   },
@@ -8517,6 +8916,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 85
+   },
    "lines": 259,
    "source": "upstream"
   },
@@ -8565,6 +8968,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 86
+   },
    "lines": 101,
    "source": "upstream"
   },
@@ -8614,6 +9021,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 87
+   },
    "lines": 95,
    "source": "upstream"
   },
@@ -8663,6 +9074,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 88
+   },
    "lines": 152,
    "source": "upstream"
   },
@@ -8711,6 +9126,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 89
+   },
    "lines": 205,
    "source": "upstream"
   },
@@ -8760,6 +9179,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 90
+   },
    "lines": 149,
    "source": "upstream"
   },
@@ -8809,6 +9232,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 91
+   },
    "lines": 135,
    "source": "upstream"
   },
@@ -8857,6 +9284,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 92
+   },
    "lines": 494,
    "source": "ours"
   },
@@ -8907,6 +9338,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 93
+   },
    "lines": 117,
    "source": "upstream"
   },
@@ -8958,6 +9393,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 94
+   },
    "lines": 113,
    "source": "upstream"
   },
@@ -9008,6 +9447,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 95
+   },
    "lines": 122,
    "source": "upstream"
   },
@@ -9060,6 +9503,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 96
+   },
    "lines": 232,
    "source": "upstream"
   },
@@ -9112,6 +9559,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 97
+   },
    "lines": 209,
    "source": "upstream"
   },
@@ -9163,6 +9614,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 98
+   },
    "lines": 152,
    "source": "upstream"
   },
@@ -9215,6 +9670,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 99
+   },
    "lines": 95,
    "source": "upstream"
   },
@@ -9264,6 +9723,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 100
+   },
    "lines": 161,
    "source": "upstream"
   },
@@ -9312,6 +9775,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 101
+   },
    "lines": 138,
    "source": "upstream"
   },
@@ -9363,6 +9830,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 102
+   },
    "lines": 133,
    "source": "upstream"
   },
@@ -9414,6 +9885,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 103
+   },
    "lines": 117,
    "source": "upstream"
   },
@@ -9463,6 +9938,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 104
+   },
    "lines": 145,
    "source": "upstream"
   },
@@ -9511,6 +9990,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 105
+   },
    "lines": 43,
    "source": "upstream"
   },
@@ -9559,6 +10042,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 106
+   },
    "lines": 373,
    "source": "ours"
   },
@@ -9607,6 +10094,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 107
+   },
    "lines": 53,
    "source": "upstream"
   },
@@ -9654,6 +10145,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 108
+   },
    "lines": 40,
    "source": "upstream"
   },
@@ -9702,6 +10197,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 109
+   },
    "lines": 51,
    "source": "upstream"
   },
@@ -9750,6 +10249,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 110
+   },
    "lines": 49,
    "source": "upstream"
   },
@@ -9797,6 +10300,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 111
+   },
    "lines": 40,
    "source": "upstream"
   },
@@ -9844,6 +10351,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 112
+   },
    "lines": 47,
    "source": "upstream"
   },
@@ -9891,6 +10402,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 113
+   },
    "lines": 42,
    "source": "upstream"
   },
@@ -9939,6 +10454,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 114
+   },
    "lines": 50,
    "source": "upstream"
   },
@@ -9987,6 +10506,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 115
+   },
    "lines": 38,
    "source": "upstream"
   },
@@ -10035,6 +10558,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 116
+   },
    "lines": 50,
    "source": "upstream"
   },
@@ -10082,6 +10609,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 117
+   },
    "lines": 40,
    "source": "upstream"
   },
@@ -10131,6 +10662,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 118
+   },
    "lines": 262,
    "source": "ours"
   },
@@ -10180,6 +10715,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 119
+   },
    "lines": 207,
    "source": "upstream"
   },
@@ -10229,6 +10768,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 120
+   },
    "lines": 152,
    "source": "upstream"
   },
@@ -10278,6 +10821,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 121
+   },
    "lines": 227,
    "source": "upstream"
   },
@@ -10327,6 +10874,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 122
+   },
    "lines": 177,
    "source": "upstream"
   },
@@ -10376,6 +10927,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 123
+   },
    "lines": 107,
    "source": "upstream"
   },
@@ -10427,6 +10982,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 124
+   },
    "lines": 124,
    "source": "upstream"
   },
@@ -10476,6 +11035,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 125
+   },
    "lines": 136,
    "source": "upstream"
   },
@@ -10526,6 +11089,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 126
+   },
    "lines": 186,
    "source": "upstream"
   },
@@ -10575,6 +11142,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 127
+   },
    "lines": 152,
    "source": "upstream"
   },
@@ -10624,6 +11195,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 128
+   },
    "lines": 158,
    "source": "upstream"
   },
@@ -10673,6 +11248,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 129
+   },
    "lines": 188,
    "source": "upstream"
   },
@@ -10724,6 +11303,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 130
+   },
    "lines": 148,
    "source": "upstream"
   },
@@ -10773,6 +11356,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 131
+   },
    "lines": 210,
    "source": "upstream"
   },
@@ -10822,6 +11409,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 132
+   },
    "lines": 408,
    "source": "upstream"
   },
@@ -10869,6 +11460,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 133
+   },
    "lines": 43,
    "source": "upstream"
   },
@@ -10917,6 +11512,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 134
+   },
    "lines": 89,
    "source": "upstream"
   },
@@ -10965,6 +11564,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 135
+   },
    "lines": 128,
    "source": "upstream"
   },
@@ -11013,6 +11616,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 136
+   },
    "lines": 55,
    "source": "upstream"
   },
@@ -11060,6 +11667,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 137
+   },
    "lines": 66,
    "source": "upstream"
   },
@@ -11107,6 +11718,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 138
+   },
    "lines": 97,
    "source": "upstream"
   },
@@ -11156,6 +11771,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 139
+   },
    "lines": 185,
    "source": "upstream"
   },
@@ -11204,6 +11823,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 140
+   },
    "lines": 120,
    "source": "upstream"
   },
@@ -11252,6 +11875,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 141
+   },
    "lines": 113,
    "source": "upstream"
   },
@@ -11300,6 +11927,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 142
+   },
    "lines": 66,
    "source": "upstream"
   },
@@ -11348,6 +11979,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 143
+   },
    "lines": 61,
    "source": "upstream"
   },
@@ -11396,6 +12031,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 144
+   },
    "lines": 550,
    "source": "ours"
   },
@@ -11444,6 +12083,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 145
+   },
    "lines": 73,
    "source": "upstream"
   },
@@ -11493,6 +12136,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 146
+   },
    "lines": 105,
    "source": "upstream"
   },
@@ -11542,6 +12189,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 147
+   },
    "lines": 70,
    "source": "upstream"
   },
@@ -11591,6 +12242,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 148
+   },
    "lines": 105,
    "source": "upstream"
   },
@@ -11640,6 +12295,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 149
+   },
    "lines": 174,
    "source": "upstream"
   },
@@ -11688,6 +12347,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 150
+   },
    "lines": 57,
    "source": "upstream"
   },
@@ -11737,6 +12400,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 151
+   },
    "lines": 105,
    "source": "upstream"
   },
@@ -11788,6 +12455,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 152
+   },
    "lines": 75,
    "source": "upstream"
   },
@@ -11839,6 +12510,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 153
+   },
    "lines": 106,
    "source": "upstream"
   },
@@ -11890,6 +12565,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 154
+   },
    "lines": 91,
    "source": "upstream"
   },
@@ -11938,6 +12617,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 155
+   },
    "lines": 110,
    "source": "upstream"
   },
@@ -11987,6 +12670,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 156
+   },
    "lines": 134,
    "source": "upstream"
   },
@@ -12037,6 +12724,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 157
+   },
    "lines": 194,
    "source": "upstream"
   },
@@ -12088,6 +12779,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 158
+   },
    "lines": 206,
    "source": "upstream"
   },
@@ -12138,6 +12833,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 159
+   },
    "lines": 295,
    "source": "upstream"
   },
@@ -12187,6 +12886,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 160
+   },
    "lines": 129,
    "source": "upstream"
   },
@@ -12237,6 +12940,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 161
+   },
    "lines": 139,
    "source": "upstream"
   },
@@ -12287,6 +12994,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 162
+   },
    "lines": 111,
    "source": "upstream"
   },
@@ -12337,6 +13048,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 163
+   },
    "lines": 160,
    "source": "upstream"
   },
@@ -12387,6 +13102,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 164
+   },
    "lines": 146,
    "source": "upstream"
   },
@@ -12437,6 +13156,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 165
+   },
    "lines": 116,
    "source": "upstream"
   },
@@ -12487,6 +13210,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 166
+   },
    "lines": 231,
    "source": "upstream"
   },
@@ -12536,6 +13263,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 167
+   },
    "lines": 278,
    "source": "upstream"
   },
@@ -12585,6 +13316,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 168
+   },
    "lines": 151,
    "source": "upstream"
   },
@@ -12635,6 +13370,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 169
+   },
    "lines": 153,
    "source": "upstream"
   },
@@ -12685,6 +13424,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 170
+   },
    "lines": 256,
    "source": "upstream"
   },
@@ -12734,6 +13477,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 171
+   },
    "lines": 323,
    "source": "upstream"
   },
@@ -12784,6 +13531,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 172
+   },
    "lines": 90,
    "source": "upstream"
   },
@@ -12834,6 +13585,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 173
+   },
    "lines": 187,
    "source": "upstream"
   },
@@ -12884,6 +13639,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 174
+   },
    "lines": 160,
    "source": "upstream"
   },
@@ -12934,6 +13693,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 175
+   },
    "lines": 158,
    "source": "upstream"
   },
@@ -12984,6 +13747,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 176
+   },
    "lines": 113,
    "source": "upstream"
   },
@@ -13033,6 +13800,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 177
+   },
    "lines": 102,
    "source": "upstream"
   },
@@ -13082,6 +13853,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 178
+   },
    "lines": 194,
    "source": "upstream"
   },
@@ -13132,6 +13907,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 179
+   },
    "lines": 136,
    "source": "upstream"
   },
@@ -13181,6 +13960,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 180
+   },
    "lines": 183,
    "source": "upstream"
   },
@@ -13232,6 +14015,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 181
+   },
    "lines": 167,
    "source": "upstream"
   },
@@ -13282,6 +14069,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 182
+   },
    "lines": 205,
    "source": "upstream"
   },
@@ -13332,6 +14123,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 183
+   },
    "lines": 141,
    "source": "upstream"
   },
@@ -13383,6 +14178,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 184
+   },
    "lines": 302,
    "source": "upstream"
   },
@@ -13432,6 +14231,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 185
+   },
    "lines": 141,
    "source": "upstream"
   },
@@ -13481,6 +14284,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 186
+   },
    "lines": 181,
    "source": "upstream"
   },
@@ -13530,6 +14337,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 187
+   },
    "lines": 283,
    "source": "upstream"
   },
@@ -13580,6 +14391,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 188
+   },
    "lines": 155,
    "source": "upstream"
   },
@@ -13630,6 +14445,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 189
+   },
    "lines": 285,
    "source": "upstream"
   },
@@ -13681,6 +14500,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 190
+   },
    "lines": 412,
    "source": "upstream"
   },
@@ -13730,6 +14553,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 191
+   },
    "lines": 139,
    "source": "upstream"
   },
@@ -13778,6 +14605,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 192
+   },
    "lines": 133,
    "source": "upstream"
   },
@@ -13826,6 +14657,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 193
+   },
    "lines": 92,
    "source": "upstream"
   },
@@ -13874,6 +14709,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 194
+   },
    "lines": 114,
    "source": "upstream"
   },
@@ -13923,6 +14762,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 195
+   },
    "lines": 138,
    "source": "upstream"
   },
@@ -13973,6 +14816,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 196
+   },
    "lines": 164,
    "source": "upstream"
   },
@@ -14022,6 +14869,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 197
+   },
    "lines": 104,
    "source": "upstream"
   },
@@ -14071,6 +14922,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 198
+   },
    "lines": 172,
    "source": "upstream"
   },
@@ -14120,6 +14975,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 199
+   },
    "lines": 154,
    "source": "upstream"
   },
@@ -14168,6 +15027,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 200
+   },
    "lines": 163,
    "source": "upstream"
   },
@@ -14216,6 +15079,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 201
+   },
    "lines": 103,
    "source": "upstream"
   },
@@ -14264,6 +15131,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 202
+   },
    "lines": 117,
    "source": "upstream"
   },
@@ -14314,6 +15185,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 203
+   },
    "lines": 108,
    "source": "upstream"
   },
@@ -14363,6 +15238,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 204
+   },
    "lines": 95,
    "source": "upstream"
   },
@@ -14413,6 +15292,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 205
+   },
    "lines": 262,
    "source": "upstream"
   },
@@ -14463,6 +15346,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 206
+   },
    "lines": 87,
    "source": "upstream"
   },
@@ -14512,6 +15399,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 207
+   },
    "lines": 89,
    "source": "upstream"
   },
@@ -14562,6 +15453,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 208
+   },
    "lines": 102,
    "source": "upstream"
   },
@@ -14611,6 +15506,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 209
+   },
    "lines": 121,
    "source": "upstream"
   },
@@ -14660,6 +15559,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 210
+   },
    "lines": 107,
    "source": "upstream"
   },
@@ -14710,6 +15613,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 211
+   },
    "lines": 280,
    "source": "upstream"
   },
@@ -14760,6 +15667,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 212
+   },
    "lines": 201,
    "source": "upstream"
   },
@@ -14809,6 +15720,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 213
+   },
    "lines": 116,
    "source": "upstream"
   },
@@ -14858,6 +15773,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 214
+   },
    "lines": 116,
    "source": "upstream"
   },
@@ -14907,6 +15826,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 215
+   },
    "lines": 176,
    "source": "upstream"
   },
@@ -14955,6 +15878,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 216
+   },
    "lines": 129,
    "source": "upstream"
   },
@@ -15003,6 +15930,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 217
+   },
    "lines": 168,
    "source": "upstream"
   },
@@ -15051,6 +15982,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 218
+   },
    "lines": 176,
    "source": "upstream"
   },
@@ -15100,6 +16035,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 219
+   },
    "lines": 197,
    "source": "upstream"
   },
@@ -15149,6 +16088,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 220
+   },
    "lines": 89,
    "source": "upstream"
   },
@@ -15197,6 +16140,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 221
+   },
    "lines": 120,
    "source": "upstream"
   },
@@ -15245,6 +16192,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 222
+   },
    "lines": 96,
    "source": "upstream"
   },
@@ -15293,6 +16244,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 223
+   },
    "lines": 159,
    "source": "upstream"
   },
@@ -15341,6 +16296,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 224
+   },
    "lines": 336,
    "source": "upstream"
   },
@@ -15389,6 +16348,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 225
+   },
    "lines": 165,
    "source": "upstream"
   },
@@ -15437,6 +16400,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 226
+   },
    "lines": 139,
    "source": "upstream"
   },
@@ -15486,6 +16453,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 227
+   },
    "lines": 127,
    "source": "upstream"
   },
@@ -15535,6 +16506,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 228
+   },
    "lines": 156,
    "source": "upstream"
   },
@@ -15584,6 +16559,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 229
+   },
    "lines": 257,
    "source": "upstream"
   },
@@ -15633,6 +16612,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 230
+   },
    "lines": 168,
    "source": "upstream"
   },
@@ -15682,6 +16665,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 231
+   },
    "lines": 100,
    "source": "upstream"
   },
@@ -15730,6 +16717,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 232
+   },
    "lines": 250,
    "source": "upstream"
   },
@@ -15779,6 +16770,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 233
+   },
    "lines": 79,
    "source": "upstream"
   },
@@ -15828,6 +16823,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 234
+   },
    "lines": 113,
    "source": "upstream"
   },
@@ -15877,6 +16876,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 235
+   },
    "lines": 290,
    "source": "upstream"
   },
@@ -15926,6 +16929,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 236
+   },
    "lines": 228,
    "source": "upstream"
   },
@@ -15975,6 +16982,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 237
+   },
    "lines": 85,
    "source": "upstream"
   },
@@ -16024,6 +17035,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 238
+   },
    "lines": 153,
    "source": "upstream"
   },
@@ -16074,6 +17089,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 239
+   },
    "lines": 116,
    "source": "upstream"
   },
@@ -16124,6 +17143,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 240
+   },
    "lines": 125,
    "source": "upstream"
   },
@@ -16176,6 +17199,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 241
+   },
    "lines": 277,
    "source": "ours"
   },
@@ -16225,6 +17252,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 242
+   },
    "lines": 102,
    "source": "upstream"
   },
@@ -16275,6 +17306,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 243
+   },
    "lines": 141,
    "source": "upstream"
   },
@@ -16325,6 +17360,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 244
+   },
    "lines": 125,
    "source": "upstream"
   },
@@ -16374,6 +17413,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 245
+   },
    "lines": 101,
    "source": "upstream"
   },
@@ -16423,6 +17466,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 246
+   },
    "lines": 117,
    "source": "upstream"
   },
@@ -16471,6 +17518,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 247
+   },
    "lines": 158,
    "source": "upstream"
   },
@@ -16521,6 +17572,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 248
+   },
    "lines": 121,
    "source": "upstream"
   },
@@ -16569,6 +17624,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 249
+   },
    "lines": 128,
    "source": "upstream"
   },
@@ -16618,6 +17677,10 @@
     "palette": true
    },
    "playback": "pixelfx",
+   "live": {
+    "kind": "pixelfx",
+    "index": 250
+   },
    "lines": 384,
    "source": "upstream"
   },
@@ -16667,6 +17730,11 @@
     "palette": true
    },
    "playback": "style:canvas2d",
+   "live": {
+    "kind": "style",
+    "source": "canvas2d",
+    "index": 0
+   },
    "source": "ours"
   },
   {
@@ -16713,6 +17781,11 @@
     "palette": true
    },
    "playback": "style:canvas2d",
+   "live": {
+    "kind": "style",
+    "source": "canvas2d",
+    "index": 1
+   },
    "source": "ours"
   },
   {
@@ -16760,6 +17833,11 @@
     "palette": true
    },
    "playback": "style:webgl2",
+   "live": {
+    "kind": "style",
+    "source": "webgl2",
+    "index": 0
+   },
    "source": "ours"
   },
   {
@@ -16807,6 +17885,164 @@
     "palette": true
    },
    "playback": "style:webgl2",
+   "live": {
+    "kind": "style",
+    "source": "webgl2",
+    "index": 1
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/heal-aoe",
+   "uid": "code-fx:oblique/heal-aoe",
+   "name": "治疗阵",
+   "desc": "绿光入地 → 治疗环从脚点扩散 → 环扫过的地面长出十字光点并独立升起 → 余辉渐隐。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/heal-aoe",
+   "cat": "holy",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "heal",
+    "aoe",
+    "ground"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/heal-aoe.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:holy/heal-aoe",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "heal-aoe",
+    "index": 0
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fireball-throw",
+   "uid": "code-fx:oblique/fireball-throw",
+   "name": "火球投掷",
+   "desc": "手部蓄力（跟随当前手部）→ 0.95s 出手 → 地面轨迹 + 独立高度飞行 → 1.41s 命中：爆焰对齐受击点，焦痕与余波对齐脚点。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fireball-throw",
+   "cat": "moves",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "projectile",
+    "throw"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fireball-throw.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:moves/fireball-throw",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fireball-throw",
+    "index": 1
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/afterimage-recall",
+   "uid": "code-fx:oblique/afterimage-recall",
+   "name": "残影回锋",
+   "desc": "按朝向重建扫掠弧 → 六道月牙残影悬停 → 从最老的一道开始逐个回收，光点回到当前手部挂点 → 掌心收束。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/afterimage-recall",
+   "cat": "melee",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "melee",
+    "slash",
+    "afterimage"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/afterimage-recall.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "code-fx:melee/afterimage-recall",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "afterimage-recall",
+    "index": 2
+   },
    "source": "ours"
   },
   {
@@ -16859,6 +18095,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 0
+   },
    "source": "external"
   },
   {
@@ -16911,6 +18151,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 1
+   },
    "source": "external"
   },
   {
@@ -16961,6 +18205,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 2
+   },
    "source": "external"
   },
   {
@@ -17011,6 +18259,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 3
+   },
    "source": "external"
   },
   {
@@ -17061,6 +18313,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 4
+   },
    "source": "external"
   },
   {
@@ -17111,6 +18367,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 5
+   },
    "source": "external"
   },
   {
@@ -17161,6 +18421,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 6
+   },
    "source": "external"
   },
   {
@@ -17211,6 +18475,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 7
+   },
    "source": "external"
   },
   {
@@ -17261,6 +18529,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 8
+   },
    "source": "external"
   },
   {
@@ -17311,6 +18583,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 9
+   },
    "source": "external"
   },
   {
@@ -17361,6 +18637,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 10
+   },
    "source": "external"
   },
   {
@@ -17411,6 +18691,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 11
+   },
    "source": "external"
   },
   {
@@ -17461,6 +18745,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 12
+   },
    "source": "external"
   },
   {
@@ -17511,6 +18799,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 13
+   },
    "source": "external"
   },
   {
@@ -17561,6 +18853,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 14
+   },
    "source": "external"
   },
   {
@@ -17608,6 +18904,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 15
+   },
    "source": "external"
   },
   {
@@ -17655,6 +18955,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 16
+   },
    "source": "external"
   },
   {
@@ -17702,6 +19006,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 17
+   },
    "source": "external"
   },
   {
@@ -17749,6 +19057,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 18
+   },
    "source": "external"
   },
   {
@@ -17796,6 +19108,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 19
+   },
    "source": "external"
   },
   {
@@ -17843,6 +19159,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 20
+   },
    "source": "external"
   },
   {
@@ -17890,6 +19210,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 21
+   },
    "source": "external"
   },
   {
@@ -17937,6 +19261,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 22
+   },
    "source": "external"
   },
   {
@@ -17984,6 +19312,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 23
+   },
    "source": "external"
   },
   {
@@ -18031,6 +19363,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 24
+   },
    "source": "external"
   },
   {
@@ -18078,6 +19414,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 25
+   },
    "source": "external"
   },
   {
@@ -18125,6 +19465,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 26
+   },
    "source": "external"
   },
   {
@@ -18172,6 +19516,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 27
+   },
    "source": "external"
   },
   {
@@ -18219,6 +19567,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 28
+   },
    "source": "external"
   },
   {
@@ -18266,6 +19618,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 29
+   },
    "source": "external"
   },
   {
@@ -18313,6 +19669,10 @@
     "palette": true
    },
    "playback": "jeff",
+   "live": {
+    "kind": "jeff",
+    "index": 30
+   },
    "source": "external"
   },
   {
@@ -86931,10 +88291,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5731694
+   "bytes": 5971116
   },
   "gallery/manifest.json": {
-   "bytes": 2252215
+   "bytes": 2273403
   }
  }
 }

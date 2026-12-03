@@ -12,11 +12,17 @@
 
 import { clamp } from "./math.mjs";
 
-const RUNTIME_PLAYER_URL = new URL("../../../../runtime/player.js", import.meta.url);
-
-/** Loaded lazily and shared by every reference player in the page. */
+// 延迟到真正需要横版原版播放器时再解析 URL / 动态 import：
+// 画廊只播放斜俯视样板（不调用 createReferencePlayer），单文件 bundle 因此不会在加载期解析一个
+// 不存在的 runtime 路径；Node 测试与独立预览页仍按原逻辑工作。
 let playerModulePromise = null;
-const loadRuntimePlayer = () => (playerModulePromise ??= import(RUNTIME_PLAYER_URL.href));
+const loadRuntimePlayer = () => {
+  if (!playerModulePromise) {
+    const runtimePlayerUrl = new URL("../../../../runtime/player.js", import.meta.url);
+    playerModulePromise = import(runtimePlayerUrl.href);
+  }
+  return playerModulePromise;
+};
 
 /**
  * @param {object} spec

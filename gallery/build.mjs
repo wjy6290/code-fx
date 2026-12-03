@@ -21,13 +21,29 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync, readdirSy
 import { dirname, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
+import { registerHooks } from "node:module";
 import * as esbuild from "esbuild";
 
 import {
-  CATEGORY_CN, PREVIEW_CN, PROJECT_LABELS, STYLE_CN, STYLES, BASE_CATEGORIES,
+  CATEGORY_CN, PERSPECTIVE_CN, PERSPECTIVES, PREVIEW_CN, PROJECT_LABELS, STYLE_CN, STYLES, BASE_CATEGORIES,
   buildVariantGroups, computeCounts, decidePreviewMode, decorateEffect, manifestEffect, normalizeEffect, validateGallery, validHttpUrl, uid,
 } from "./lib/model.mjs";
+import { discoverEffectSources, validateEffectCoverage } from "./lib/effect-coverage.mjs";
 import { readCatalog } from "./lib/catalog.mjs";
+
+// 任务 23 的 afterimage 样板 import 仓库 fx/ 时使用沙箱布局 "../../core/index.js"；构建期在 Node 里
+// 读取这些模块（校验样板接口）时按 runtime/core 解析，与 work/oblique/samples/test.mjs 的 module hook 一致。
+// esbuild 打包时由下方 fxCorePlugin 做同样的解析（见 §6）。
+const RUNTIME_CORE_HREF = new URL("../runtime/core/index.js", import.meta.url).href;
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const parent = context.parentURL ?? "";
+    if (specifier.endsWith("core/index.js") && parent.includes("/fx/") && !parent.includes("/vendor/")) {
+      return { url: RUNTIME_CORE_HREF, shortCircuit: true };
+    }
+    return nextResolve(specifier, context);
+  },
+});
 
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), ".."));
 const OUT = join(ROOT, "gallery");
@@ -137,6 +153,56 @@ for (const s of STYLE_SOURCES) {
   styleInputs.push({ ...s, entries: mod.entries, count: mod.entries.length });
   log(`style ${s.key}: ${relative(ROOT, s.file)} (${s.fixtureUsed ? "fixture" : "delivered"} · ${mod.entries.length} entries)`);
 }
+
+// 2b. 斜俯视视角（任务 22 的正式场景播放器 + 任务 23 的正式样板）。
+//     registry 把样板源文件映射到稳定 UID；构建期同时 import 样板与场景模块，既校验接口，又把它们打包进页面。
+const OBLIQUE_REGISTRY_PATH = join(OUT, "sources", "oblique.mjs");
+if (!existsSync(OBLIQUE_REGISTRY_PATH)) {
+  die("缺少斜俯视注册表 gallery/sources/oblique.mjs（每个斜俯视样板必须在同一交付中登记）");
+}
+const obliqueRegistry = await import(p(OBLIQUE_REGISTRY_PATH));
+if (!Array.isArray(obliqueRegistry.entries) || !obliqueRegistry.entries.length) die("gallery/sources/oblique.mjs 必须导出非空 entries 数组");
+for (const key of ["SAMPLES_MODULE", "SCENE_MODULE", "REGISTRY_PATH", "obliqueUid"]) {
+  if (!obliqueRegistry[key]) die(`gallery/sources/oblique.mjs 缺少导出 ${key}`);
+}
+const obliqueSamplesFile = join(ROOT, obliqueRegistry.SAMPLES_MODULE);
+const obliqueSceneFile = join(ROOT, obliqueRegistry.SCENE_MODULE);
+if (!existsSync(obliqueSamplesFile)) die(`缺少任务 23 的正式样板入口 ${obliqueRegistry.SAMPLES_MODULE}（引入 597c391 样板提交）`);
+if (!existsSync(obliqueSceneFile)) die(`缺少任务 22 的正式场景入口 ${obliqueRegistry.SCENE_MODULE}（引入 324b191 场景提交）`);
+let obliqueSamples = [];
+try {
+  const mod = await import(p(obliqueSamplesFile));
+  obliqueSamples = Array.isArray(mod.samples) ? mod.samples : [];
+} catch (err) {
+  die(`斜俯视样板导入失败（${obliqueRegistry.SAMPLES_MODULE}）:\n${err && err.stack ? err.stack : err}`);
+}
+if (obliqueSamples.length !== obliqueRegistry.entries.length) {
+  die(`斜俯视样板数量 ${obliqueSamples.length} != 注册表 ${obliqueRegistry.entries.length} 条（新增样板必须同步登记）`);
+}
+const obliqueSamplesById = new Map(obliqueSamples.map((sample) => [sample.id, sample]));
+if (obliqueSamplesById.size !== obliqueSamples.length) die("斜俯视样板 id 重复");
+let obliqueSceneModule;
+try {
+  obliqueSceneModule = await import(p(obliqueSceneFile));
+} catch (err) {
+  die(`斜俯视场景播放器导入失败（${obliqueRegistry.SCENE_MODULE}）:\n${err && err.stack ? err.stack : err}`);
+}
+if (typeof obliqueSceneModule.createObliqueScene !== "function" || typeof obliqueSceneModule.DESIGN === "undefined") {
+  die("斜俯视场景入口必须导出 createObliqueScene() 与 DESIGN（任务 22 的正式播放器）");
+}
+for (const entry of obliqueRegistry.entries) {
+  const sample = obliqueSamplesById.get(entry.sampleId);
+  if (!sample) die(`斜俯视注册表登记了 ${entry.sampleId}，但 samples 数组里没有该样板`);
+  if (typeof sample.frameAt !== "function" || !(Number.isFinite(sample.duration) && sample.duration > 0)) {
+    die(`斜俯视样板 ${entry.sampleId} 接口不完整（需要 frameAt() 与正数 duration）`);
+  }
+  const sourceFile = join(ROOT, "work", "oblique", "samples", "fx", entry.sampleId + ".mjs");
+  if (!existsSync(sourceFile)) die(`斜俯视样板源文件缺失: work/oblique/samples/fx/${entry.sampleId}.mjs`);
+  const expectedUid = obliqueRegistry.obliqueUid(entry.sampleId);
+  if (expectedUid !== "code-fx:oblique/" + entry.sampleId) die(`斜俯视 UID 必须稳定为 code-fx:oblique/<sampleId>: ${expectedUid}`);
+}
+const OBLIQUE_DESIGN = obliqueSceneModule.DESIGN;
+log(`oblique perspective: ${obliqueSamples.length} samples · scene ${OBLIQUE_DESIGN.width}×${OBLIQUE_DESIGN.height} · registry gallery/sources/oblique.mjs`);
 
 // Source adapters (Jeff FX / Pixel VFX Codex). Missing adapter = hard error with preparation commands.
 async function loadSourceAdapter(id) {
@@ -479,6 +545,43 @@ styleInputs.forEach((s) => {
   });
 });
 
+// 3b2. 斜俯视视角：每个样板一张独立实时播放卡片，风格仍为像素，视角独立于风格（perspective: oblique）。
+//      标题/时长/横版原版关联取自样板导出；UID 由注册表固定为 code-fx:oblique/<sampleId>。
+const obliqueEntries = obliqueRegistry.entries;
+obliqueEntries.forEach((entry, index) => {
+  const sample = obliqueSamplesById.get(entry.sampleId);
+  const originX = Math.floor(OBLIQUE_DESIGN.width / 2);
+  const originY = Math.floor(OBLIQUE_DESIGN.height / 2);
+  const e = normalizeEffect({
+    projectId: "code-fx",
+    sourceId: "oblique/" + entry.sampleId,
+    id: "oblique/" + entry.sampleId,
+    uid: obliqueRegistry.obliqueUid(entry.sampleId),
+    name: sample.name || entry.sampleId,
+    desc: sample.description || "",
+    style: "pixel",
+    perspective: obliqueRegistry.PERSPECTIVE || "oblique",
+    category: entry.category || "other",
+    contentTags: [...(entry.tags || [])],
+    tags: [...(entry.tags || [])],
+    aliases: [...new Set([...(entry.aliases || []), sample.name].filter(Boolean))],
+    preview: "live",
+    form: "pure",
+    loop: false,
+    duration: sample.duration,
+    fps: 30,
+    size: [OBLIQUE_DESIGN.width, OBLIQUE_DESIGN.height],
+    origin: [originX, originY],
+    capabilities: { seed: true, palette: false },
+    live: { kind: "oblique", sampleId: entry.sampleId, index },
+    referenceEffectId: sample.referenceEffectId || null,
+    sourcePath: "work/oblique/samples/fx/" + entry.sampleId + ".mjs",
+    license: { id: "MIT", project: "code-fx" },
+    fixture: false,
+  });
+  effects.push(applyCatalog(e));
+});
+
 // 3c. Jeff FX: native frames, live playback
 jeffSource.entries.forEach((entry, index) => {
   const e = normalizeEffect({
@@ -640,6 +743,7 @@ for (const e of effects) {
   }
   e.categoryLabel = CATEGORY_CN[e.category] || e.category;
   e.styleLabel = STYLE_CN[e.style] || e.style;
+  e.perspectiveLabel = e.perspective ? PERSPECTIVE_CN[e.perspective] || e.perspective : null;
   e.previewLabel = PREVIEW_CN[e.preview] || e.preview;
   e.projectName = (project && project.name) || e.projectId;
   // Search aliases: project name, upstream id, Chinese/English name, source path.
@@ -670,6 +774,43 @@ function sourceUrlFor(e) {
 }
 
 // ---------------------------------------------------------------------------
+// 3f2. 「新增特效必须同步接入画廊」交付覆盖门禁
+// ---------------------------------------------------------------------------
+// 校验 fx/（自研像素）、style/*/effects（卡通/写实）、work/oblique/samples/fx（斜俯视）的每个源文件：
+//   * 有且只有一个画廊条目（漏登记失败）；连接键 UID 唯一（重复失败）；
+//   * 有有效可播资产与运行时引用（没有失败）；
+//   * 斜俯视条目有 perspective="oblique" 与横版原版关联，原版条目仍可播；
+//   * 最终清单逐条覆盖。
+// 这是一条硬门禁：任何新增特效的交付若漏掉画廊条目，`node gallery/build.mjs` 直接失败。
+const deliverySources = discoverEffectSources({ root: ROOT });
+const styleRuntime = Object.fromEntries(styleInputs.map((s) => [s.key, s.entries]));
+const deliveryGate = validateEffectCoverage({
+  sources: deliverySources.sources,
+  registry: { path: obliqueRegistry.REGISTRY_PATH, entries: obliqueEntries },
+  effects,
+  samplesById: obliqueSamplesById,
+  runtime: {
+    pixelfx: { effects: pixelfxEffects },
+    style: styleRuntime,
+    oblique: { samplesById: obliqueSamplesById, createObliqueScene: obliqueSceneModule.createObliqueScene },
+  },
+  manifestEffects: effects.map(manifestEffect),
+  discoveryErrors: deliverySources.errors,
+  exclusions: deliverySources.exclusions,
+});
+if (deliveryGate.errors.length) {
+  die(
+    "特效交付覆盖校验失败（新增特效必须在同一交付中带上画廊条目/来源/风格/视角/可播放预览）:\n" +
+      deliveryGate.errors.slice(0, 40).map((item) => `  - [${item.code}] ${item.message}`).join("\n") +
+      (deliveryGate.errors.length > 40 ? `\n  …共 ${deliveryGate.errors.length} 项` : "")
+  );
+}
+log(
+  `effect delivery gate: ${deliveryGate.expected.length} sources · ${deliveryGate.summary.registryEntries} oblique registry · ` +
+    `${deliveryGate.summary.exclusions} research-only exclusions`
+);
+
+// ---------------------------------------------------------------------------
 // 3g. per-UID animation coverage ledger (one machine-readable conclusion per baseline UID)
 // ---------------------------------------------------------------------------
 const BASELINE_PATH = join(OUT, "coverage", "baseline-1751.json");
@@ -686,9 +827,11 @@ if (existsSync(REASONS_PATH)) {
 const currentByUid = new Map(effects.map((e) => [e.uid, e]));
 const baselineByUid = new Map(baseline.effects.map((e) => [e.uid, e]));
 const missingBaseline = baseline.effects.filter((b) => !currentByUid.has(b.uid)).map((b) => b.uid);
-const extraEffects = effects.filter((e) => !baselineByUid.has(e.uid)).map((e) => e.uid);
+// 任务 20 的 1,751 条历史账本保持不变；之后新增的交付条目作为 additions 追加逐条覆盖记录
+// （当前总数按实际构建计算）。新增条目的合法性由交付门禁（3f2）与下面的追加记录共同保证。
+const postBaseline = effects.filter((e) => !baselineByUid.has(e.uid));
 if (missingBaseline.length) die(`基线条目在构建中消失 ${missingBaseline.length} 条: ${missingBaseline.slice(0, 8).join(", ")}`);
-if (extraEffects.length) die(`构建出现基线之外的条目 ${extraEffects.length} 条: ${extraEffects.slice(0, 8).join(", ")}`);
+if (postBaseline.length) log(`post-baseline deliveries: ${postBaseline.length} (${postBaseline.map((e) => e.uid).join(", ")})`);
 
 function dispositionOf(baseMode, finalMode) {
   if (finalMode === "reuse") return "reuse-canonical";
@@ -751,8 +894,9 @@ function reasonFor(e) {
 }
 
 const coverageSummary = {
-  total: 1751,
-  baseline: { source: baseline.source, commit: baseline.commit, counts: baseline.counts },
+  total: effects.length,
+  baseline: { total: 1751, source: baseline.source, commit: baseline.commit, counts: baseline.counts },
+  additions: { total: 0, uids: [], perspectives: {} },
   finalCounts: { live: 0, offline: 0, reuse: 0, link: 0, index: 0 },
   dispositions: {},
   bySource: {},
@@ -762,6 +906,41 @@ const coverageSummary = {
 const coverageRecords = [];
 for (const cur of effects) {
   const base = baselineByUid.get(cur.uid);
+  // Post-baseline delivery: keep the historical 1,751 conclusions untouched and append an explicit record.
+  if (!base) {
+    if (cur.preview !== "live") die(`基线之外的新增条目必须实时可播: ${cur.uid} → ${cur.preview}`);
+    const project = projectMap.get(cur.projectId) || {};
+    coverageRecords.push({
+      uid: cur.uid,
+      projectId: cur.projectId,
+      name: cur.name,
+      sourceId: cur.sourceId,
+      baselineMode: null,
+      finalMode: cur.preview,
+      disposition: "new-live",
+      sourcePath: cur.sourcePath || null,
+      previewUrl: cur.previewUrl || null,
+      projectCommit: project.commit || null,
+      license: project.license || null,
+      perspective: cur.perspective || null,
+      referenceEffectId: cur.referenceEffectId || null,
+      media: null,
+      reuseOf: null,
+      evidence: cur.preview === "live"
+        ? { kind: "live-player", runtime: cur.live ? cur.live.kind + (cur.live.source ? ":" + cur.live.source : "") : null, duration: cur.duration, loop: !!cur.loop, sampleId: cur.live && cur.live.sampleId ? cur.live.sampleId : null, perspective: cur.perspective || null, referenceEffectId: cur.referenceEffectId || null }
+        : { kind: "source-index", sourcePath: cur.sourcePath },
+      reason: null,
+    });
+    coverageSummary.additions.total++;
+    coverageSummary.additions.uids.push(cur.uid);
+    if (cur.perspective) coverageSummary.additions.perspectives[cur.perspective] = (coverageSummary.additions.perspectives[cur.perspective] || 0) + 1;
+    coverageSummary.finalCounts[cur.preview]++;
+    coverageSummary.dispositions["new-live"] = (coverageSummary.dispositions["new-live"] || 0) + 1;
+    const added = (coverageSummary.bySource[cur.projectId] ||= { total: 0, live: 0, offline: 0, reuse: 0, link: 0, index: 0, dispositions: {} });
+    added.total++; added[cur.preview]++;
+    added.dispositions["new-live"] = (added.dispositions["new-live"] || 0) + 1;
+    continue;
+  }
   const disposition = dispositionOf(base.preview, cur.preview);
   // Retained baseline playback must never regress during animation coverage work.
   if (base.preview === "live" && cur.preview !== "live") die(`基线实时条目不可降级: ${cur.uid} → ${cur.preview}`);
@@ -791,6 +970,8 @@ for (const cur of effects) {
     previewUrl: cur.previewUrl || null,
     projectCommit: (projectMap.get(cur.projectId) || {}).commit || null,
     license: (projectMap.get(cur.projectId) || {}).license || null,
+    perspective: cur.perspective || null,
+    referenceEffectId: cur.referenceEffectId || null,
     media: cur.offline ? { embedded: !!cur.offline.embedded, src: cur.offline.embedded ? null : cur.offline.src, width: cur.offline.width, height: cur.offline.height, frames: cur.offline.frames, fps: cur.offline.fps, duration: cur.offline.duration, loop: !!cur.offline.loop } : null,
     reuseOf: cur.reuseOf || null,
     evidence,
@@ -892,6 +1073,8 @@ const data = {
       tags: e.tags || [],
       aliases: e.aliases || [],
       style: e.style,
+      perspective: e.perspective || null,
+      perspectiveLabel: e.perspectiveLabel || null,
       preview: e.preview,
       previewUrl: e.previewUrl || null,
       sourcePath: e.sourcePath || null,
@@ -940,6 +1123,7 @@ const data = {
   variants: variantGroups,
   categories: CATEGORY_CN,
   styles: STYLES.map((s) => ({ id: s, label: STYLE_CN[s], count: counts.styles[s] })),
+  perspectives: PERSPECTIVES.map((id) => ({ id, label: PERSPECTIVE_CN[id] || id, count: counts.perspectives[id] || 0 })).filter((p) => p.count > 0),
   previewModes: [
     { id: "live", label: PREVIEW_CN.live, count: counts.live },
     { id: "offline", label: PREVIEW_CN.offline, count: counts.offline },
@@ -954,6 +1138,15 @@ const data = {
     styles: styleInputs.map((s) => ({ id: s.key, path: relative(ROOT, s.file).split("\\").join("/"), fixture: s.fixtureUsed, entries: s.count })),
     jeff: { commit: jeffSource.commit, entries: jeffSource.entries.length },
     codex: { commit: codexSource.commit, entries: codexSource.entries.length, offline: codexSource.entries.filter((e) => offlineAssets[e.id]).length, embedded: embeddedCodex.size },
+    oblique: {
+      perspective: "oblique",
+      registry: obliqueRegistry.REGISTRY_PATH,
+      samples: obliqueRegistry.SAMPLES_MODULE,
+      scene: obliqueRegistry.SCENE_MODULE,
+      entries: obliqueEntries.length,
+      uids: obliqueEntries.map((entry) => obliqueRegistry.obliqueUid(entry.sampleId)),
+      design: [OBLIQUE_DESIGN.width, OBLIQUE_DESIGN.height],
+    },
   },
 };
 // licence notices: full texts from the source adapters (kept verbatim), plus the licences of the code that
@@ -982,6 +1175,18 @@ addNotice(
 for (const src of [jeffSource, codexSource]) {
   for (const n of src.notices || []) addNotice(n.title, n.text);
 }
+// 斜俯视样板内联了 vendored pixelfx 源码（横版原版对照）与任务 22 的场景播放器；保留上游许可/署名。
+const obliqueVendorDir = join(ROOT, "work", "oblique", "samples", "vendor", "pixelfx");
+addNotice(
+  "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
+  [
+    readTextIfPresent(join(obliqueVendorDir, "LICENSE")),
+    readTextIfPresent(join(obliqueVendorDir, "NOTICE.md")),
+    readTextIfPresent(join(obliqueVendorDir, "PROVENANCE.md")),
+  ]
+    .filter(Boolean)
+    .join("\n\n") || "patch-gg/pixelfx — MIT License, Copyright (c) 2026 Patch / Hugo Duprez. 见 work/oblique/samples/vendor/pixelfx/PROVENANCE.md。"
+);
 // Published animation media projects keep their full licence text and attribution in the HTML.
 for (const media of mediaInputs) {
   if (media.licenseText) {
@@ -1016,6 +1221,9 @@ if (!jeffSource.runtimeModule) die("jeff-fx-forge 适配器没有返回 runtimeM
 entryLines.push(`import { entries as __jeff } from ${JSON.stringify(relPosix(GEN, jeffSource.runtimeModule))};`);
 entryLines.push(`import { offlineData } from "./offline-data.js";`);
 entryLines.push(`import { data } from "./data.js";`);
+// 斜俯视：直接打包任务 22 的正式场景播放器与任务 23 的正式样板（不是另外复制一份播放器）。
+entryLines.push(`import { samples as __obliqueSamples, samplesById as __obliqueSamplesById } from ${JSON.stringify(relPosix(GEN, obliqueSamplesFile))};`);
+entryLines.push(`import { createObliqueScene as __createObliqueScene } from ${JSON.stringify(relPosix(GEN, obliqueSceneFile))};`);
 entryLines.push(`import { start } from ${JSON.stringify(relPosix(GEN, join(OUT, "app", "main.js")))};`);
 entryLines.push(`const effects = [`);
 pixelfxEffects.forEach((e, i) => {
@@ -1025,10 +1233,25 @@ pixelfxEffects.forEach((e, i) => {
 });
 entryLines.push(`];`);
 entryLines.push(
-  `start({ data, pixelfx: { core: __core, effects }, style: { canvas2d: __style_canvas2d, webgl2: __style_webgl2 }, jeff: __jeff, offline: offlineData });`
+  `start({ data, pixelfx: { core: __core, effects }, style: { canvas2d: __style_canvas2d, webgl2: __style_webgl2 }, jeff: __jeff, offline: offlineData, oblique: { samples: __obliqueSamples, samplesById: __obliqueSamplesById, createObliqueScene: __createObliqueScene } });`
 );
 const entryFile = join(GEN, "entry.js");
 writeFileSync(entryFile, entryLines.join("\n") + "\n");
+
+// esbuild 插件：任务 23 的 afterimage 样板 import 仓库 fx/ 的沙箱布局 "../../core/index.js"，
+// 单文件画廊里解析到 runtime/core（与构建期 Node hook / 样板测试的 module hook 同一规则）。
+const fxCorePlugin = {
+  name: "fx-sandbox-core-shim",
+  setup(build) {
+    build.onResolve({ filter: /(^|[\\/])core[\\/]index\.js$/ }, (args) => {
+      const importer = String(args.importer || "").replace(/\\/g, "/");
+      if (/\/fx\//.test(importer) && !/\/vendor\//.test(importer) && !/\/runtime\/core\//.test(importer)) {
+        return { path: join(ROOT, "runtime", "core", "index.js") };
+      }
+      return null;
+    });
+  },
+};
 
 const bundle = await esbuild.build({
   entryPoints: [entryFile],
@@ -1040,6 +1263,7 @@ const bundle = await esbuild.build({
   charset: "utf8",
   legalComments: "none",
   logLevel: "silent",
+  plugins: [fxCorePlugin],
 }).then((r) => r.outputFiles[0].text).catch((e) => die("esbuild 打包失败:\n" + (e.message || e)));
 
 // ---------------------------------------------------------------------------
@@ -1065,8 +1289,12 @@ const manifest = {
   counts: {
     ...counts,
     baseline: { ...LEGACY_BASELINE, note: "task branch 68ba18f 未改前清单；上游新增单独计入 inputs.pixelfx" },
+    // 任务 20 的 1,751 条历史账本保持不变；当前总数按实际构建计算，新增条目单列。
+    coverageBaseline: { total: 1751, ledger: relative(ROOT, COVERAGE_PATH).split("\\").join("/") },
+    additions: coverageSummary.additions,
   },
   styles: data.styles,
+  perspectives: data.perspectives,
   previewModes: data.previewModes,
   inputs: {
     pixelfx: {
@@ -1080,6 +1308,7 @@ const manifest = {
     },
     catalog: { path: data.build.catalog.path, kind: catalog.fixture ? "fixture" : "delivered", sha256: catalog.sha256, projects: catalog.projects.length, effects: catalogByUid.size, note: catalog.note || undefined },
     styles: data.build.styles,
+    oblique: data.build.oblique,
     media: mediaInputs,
     sources: {
       "jeff-fx-forge": { checkout: relative(ROOT, jeffSource.checkoutDir).split("\\").join("/"), commit: jeffSource.commit, entries: jeffSource.entries.length, live: jeffSource.entries.length, warnings: jeffSource.warnings || [] },
@@ -1137,6 +1366,10 @@ log(
 log(
   `styles: ` + STYLES.map((s) => `${s} ${counts.styles[s]}`).join(" · ")
 );
+log(
+  `perspectives: ` + (data.perspectives.length ? data.perspectives.map((p) => `${p.id} ${p.count}`).join(" · ") : "none")
+);
+log(`coverage: baseline 1751 + additions ${coverageSummary.additions.total} = ${coverageSummary.total} (current gallery total follows the build)`);
 log(
   `sources: ` +
     Object.entries(counts.bySource).map(([id, c]) => `${id} ${c.total} (${c.live}L/${c.offline}O/${c.link}Lk/${c.index}Ix)`).join(" · ")

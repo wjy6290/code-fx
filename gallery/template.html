@@ -107,6 +107,7 @@
   .badge.preview-index { color: #d9c48c; border-color: #5a4c24; }
   .badge.loop { color: #c9a0ff; border-color: #41325e; }
   .badge.ours { color: #ffd54a; border-color: #5e4c1c; }
+  .badge.perspective-oblique { color: #b5f0e0; border-color: #24564a; }
   .badge.variants { color: #ff9b6a; border-color: #5e3524; }
   .badge.dup { color: #b9b3c9; border-color: #3a3450; }
   .badge.ok { color: #9be08a; border-color: #2d4a2a; }
@@ -152,6 +153,14 @@
   .style-chip.on { border-color: var(--accent); color: #ffc9a6; }
   #detailStatus { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
   .detailControls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; color: var(--dim); }
+  /* 斜俯视视角控件：八方向 / 暂停 / 重播 / 拖轴 */
+  #detailOblique { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; padding: 8px 10px; border: 1px dashed #2f4a44; border-radius: 10px; background: #0d1513; }
+  #detailDirections { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  #detailDirections .dir-chip { min-width: 44px; text-align: center; }
+  #detailDirections .dir-chip.on { background: #12302a; border-color: #4ec9a8; color: #b5f0e0; }
+  .oblique-timeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); }
+  #detailObliqueRange { flex: 1 1 260px; accent-color: #4ec9a8; }
+  #detailObliqueTime { font-size: 12px; color: #9fd8c8; min-width: 190px; }
   #detailClose, #compareClose {
     position: absolute; right: 10px; top: 8px; border: none; background: transparent;
     color: var(--dim); font-size: 20px; line-height: 1; padding: 4px 8px;
@@ -189,7 +198,7 @@
 <header>
   <div class="brand">
     <h1>code-<span>fx</span></h1>
-    <span class="sub">多来源 · 像素 / 卡通 / 写实 特效画廊</span>
+    <span class="sub">多来源 · 像素 / 卡通 / 写实 / 斜俯视 特效画廊</span>
   </div>
   <div class="controls">
     <input id="q" type="text" placeholder="搜索名称 / ID / 标签 / 来源 / 别名（按 / 聚焦）">
@@ -238,6 +247,15 @@
       <button id="detailReplay">重播</button>
       <label id="detailSeedWrap">seed <input id="detailSeed" type="number" value="1" min="1" step="1"></label>
       <button id="detailCompare">并排对照（同技能多风格）</button>
+    </div>
+    <div id="detailOblique" style="display:none">
+      <div id="detailDirections"></div>
+      <div class="oblique-timeline">
+        <button id="detailObliquePause">暂停</button>
+        <button id="detailObliqueReplay">重播</button>
+        <input id="detailObliqueRange" type="range" min="0" max="1000" step="1" value="0" aria-label="斜俯视时间轴">
+        <span id="detailObliqueTime"></span>
+      </div>
     </div>
   </div>
 </div>

@@ -3,6 +3,11 @@
 
 export const STYLES = ["pixel", "cartoon", "realistic", "other", "unknown"];
 export const STYLE_CN = { pixel: "像素", cartoon: "卡通", realistic: "写实", other: "其他", unknown: "未知" };
+// 视角（与风格相互独立）：首轮只登记固定镜头斜俯视，机器值固定为 "oblique"。没有该字段的条目是普通
+// 横版/顶视角，沿用原有风格筛选；以后新增视角时在这里加枚举，并在对应注册表/构建校验里接线。
+export const PERSPECTIVES = ["oblique"];
+export const PERSPECTIVE_CN = { oblique: "斜俯视" };
+export const PERSPECTIVE_TAG_PREFIX = "perspective:";
 export const PREVIEW_MODES = ["live", "offline", "reuse", "link", "index"];
 export const PREVIEW_CN = { live: "实时播放", offline: "离线预览", reuse: "复用规范动画", link: "官方链接", index: "仅索引" };
 export const PROJECT_STATUS = ["available", "reference-only", "blocked"];
@@ -71,6 +76,7 @@ export function normalizeEffect(raw, defaults = {}) {
   const sourceId = str(e.sourceId || (e.id ? String(e.id).replace(new RegExp("^" + projectId + ":"), "") : ""));
   const key = str(e.uid || uid(projectId, sourceId));
   const style = STYLES.includes(e.style) ? e.style : "unknown";
+  const perspective = PERSPECTIVES.includes(e.perspective) ? e.perspective : null;
   const preview = PREVIEW_MODES.includes(e.preview) ? e.preview : "index";
   const size = Array.isArray(e.size) && e.size.length === 2 ? [Number(e.size[0]), Number(e.size[1])] : null;
   const origin = Array.isArray(e.origin) && e.origin.length === 2 ? [Number(e.origin[0]), Number(e.origin[1])] : null;
@@ -88,6 +94,7 @@ export function normalizeEffect(raw, defaults = {}) {
     nameEn: str(e.nameEn),
     desc: str(e.desc),
     style,
+    perspective,
     category: str(e.category || "other"),
     tags,
     // Upstream/source content tags, in the original order. `tags` above is the internal filter vocabulary
@@ -125,6 +132,7 @@ export function decorateEffect(e, projectLabel) {
   const tags = new Set([...(e.contentTags || []), ...(e.tags || [])]);
   tags.add("cat:" + e.category);
   tags.add("style:" + e.style);
+  if (e.perspective) tags.add(PERSPECTIVE_TAG_PREFIX + e.perspective);
   tags.add("preview:" + e.preview);
   tags.add("project:" + e.projectId);
   tags.add(e.projectId === "code-fx" ? "src:ours" : e.projectId === "pixelfx" ? "src:pixelfx" : "src:external");
@@ -142,11 +150,14 @@ export function slug(s) {
 
 // Variant groups: the pixelfx connection key ties the pixel original to its cartoon/realistic remakes.
 // `anchors` are the shared absolute-time beats used by the side-by-side view.
+// Perspective variants (e.g. 斜俯视) deliberately do NOT join the style comparison: the perspective axis is
+// orthogonal to style, and the existing pixel/cartoon/realistic groups must keep exactly their three panels.
+// Their horizontal original is still recorded as `referenceEffectId` and linked from the detail page.
 export function buildVariantGroups(effects, anchorHints = {}) {
   const byUid = new Map(effects.map((e) => [e.uid, e]));
   const groups = new Map();
   for (const e of effects) {
-    if (!e.referenceEffectId) continue;
+    if (!e.referenceEffectId || e.perspective) continue;
     const target = byUid.get(e.referenceEffectId);
     if (!target) continue;
     const key = e.referenceEffectId;
@@ -188,7 +199,15 @@ export function validateGallery(effects, projects, variants) {
       });
     } else seenId.set(e.id, describe(e));
     if (!STYLES.includes(e.style)) errors.push({ code: "bad-style", message: `未知风格 ${e.style}: ${e.id}`, where: describe(e) });
+    if (e.perspective && !PERSPECTIVES.includes(e.perspective)) {
+      errors.push({ code: "bad-perspective", message: `未知视角 ${e.perspective}: ${e.id}`, where: describe(e) });
+    }
     if (!PREVIEW_MODES.includes(e.preview)) errors.push({ code: "bad-preview", message: `未知预览方式 ${e.preview}: ${e.id}`, where: describe(e) });
+    if (e.preview === "live" && e.live && e.live.kind === "oblique") {
+      if (!e.perspective) errors.push({ code: "oblique-perspective", message: `斜俯视实时条目缺少 perspective="oblique": ${e.id}`, where: describe(e) });
+      if (!e.live.sampleId) errors.push({ code: "oblique-sample", message: `斜俯视实时条目缺少 live.sampleId: ${e.id}`, where: describe(e) });
+      if (!e.referenceEffectId) errors.push({ code: "oblique-original", message: `斜俯视条目缺少横版原版关联 referenceEffectId: ${e.id}`, where: describe(e) });
+    }
     if (e.preview === "live") {
       if (!e.duration || e.duration <= 0) errors.push({ code: "live-duration", message: `实时条目缺少 duration: ${e.id}`, where: describe(e) });
       if (!e.size || e.size.some((n) => !Number.isFinite(n) || n <= 0)) errors.push({ code: "live-size", message: `实时条目缺少 size: ${e.id}`, where: describe(e) });
@@ -252,6 +271,8 @@ export function computeCounts(effects, projects, variants) {
   }
   const styles = {};
   for (const s of STYLES) styles[s] = effects.filter((e) => e.style === s).length;
+  const perspectives = {};
+  for (const p of PERSPECTIVES) perspectives[p] = effects.filter((e) => e.perspective === p).length;
   const cats = new Set(effects.map((e) => e.category));
   return {
     total: effects.length,
@@ -269,6 +290,7 @@ export function computeCounts(effects, projects, variants) {
     projects: projects.length,
     variantGroups: variants.length,
     styles,
+    perspectives,
     bySource,
   };
 }
@@ -293,6 +315,7 @@ export function manifestEffect(e) {
     form,
     loop: !!e.loop,
     style: e.style,
+    perspective: e.perspective || undefined,
     preview: e.preview,
     previewUrl: e.previewUrl || undefined,
     sourcePath: e.sourcePath || undefined,
@@ -311,6 +334,8 @@ export function manifestEffect(e) {
     fps: e.fps ?? undefined,
     capabilities: e.capabilities,
     playback: e.live ? e.live.kind + (e.live.source ? ":" + e.live.source : "") : undefined,
+    // 播放器引用（结构化的 kind/index/sampleId），供交付覆盖校验与后续消费者核对。
+    live: e.live || undefined,
     adaptation: e.adaptation || undefined,
     lines: e.lines ?? undefined,
     fixture: e.fixture || undefined,

@@ -8,6 +8,7 @@
 import { createPixelfxPlayer } from "./players/pixelfx.js";
 import { createOfflinePlayer } from "./players/offline.js";
 import { createCanvas2dPlayer, createWebglPool, detectWebgl2 } from "./players/style.js";
+import { createObliquePlayer } from "./players/oblique.js";
 import { getAtlasCacheStats } from "./players/offline.js";
 import { validHttpUrl } from "../lib/model.mjs";
 
@@ -71,6 +72,9 @@ export function start(runtime) {
   const GROUPS = [];
   const styleValues = data.styles.filter((s) => s.count > 0).map((s) => ["style:" + s.id, s.label]);
   if (styleValues.length) GROUPS.push({ id: "style", label: "风格", values: styleValues });
+  // 视角与风格相互独立：斜俯视是「固定镜头视角」，不是第四种画风（风格仍是像素）。
+  const perspectiveValues = (data.perspectives || []).filter((p) => p.count > 0).map((p) => ["perspective:" + p.id, p.label]);
+  if (perspectiveValues.length) GROUPS.push({ id: "perspective", label: "视角", values: perspectiveValues, count: true });
   const srcValues = [["src:ours", "自研"], ["src:pixelfx", "Pixelfx"], ["src:external", "外部来源"]].filter(([v]) => tagCount(v));
   if (srcValues.length) GROUPS.push({ id: "src", label: "来源", values: srcValues });
   const projectValues = data.projects.filter((p) => p.counts.total > 0).map((p) => ["project:" + p.id, p.name]);
@@ -124,6 +128,7 @@ export function start(runtime) {
     card.el.dataset.preview = e.preview;
     card.el.dataset.style = e.style;
     card.el.dataset.project = e.projectId;
+    if (e.perspective) card.el.dataset.perspective = e.perspective;
     const thumb = el("div", "thumb");
     thumb.dataset.uid = e.uid;
     thumb.addEventListener("click", () => openDetail(e));
@@ -152,6 +157,7 @@ export function start(runtime) {
     head.appendChild(el("h3", "", e.name));
     const badges = el("div", "badges");
     badges.appendChild(el("span", "badge style-" + e.style, e.styleLabel || e.style));
+    if (e.perspective) badges.appendChild(el("span", "badge perspective-" + e.perspective, e.perspectiveLabel || e.perspective));
     if (e.projectId === "code-fx") badges.appendChild(el("span", "badge ours", "自研"));
     if (e.preview !== "live") badges.appendChild(el("span", "badge preview-" + e.preview, e.previewLabel || e.preview));
     if (e.loop) badges.appendChild(el("span", "badge loop", "循环"));
@@ -288,6 +294,7 @@ export function start(runtime) {
     if (live.kind === "pixelfx") return createPixelfxPlayer(runtime.pixelfx.core, runtime.pixelfx.effects[live.index], e, { canvas, seed, palette, showActor: state.showActor });
     if (live.kind === "jeff") return makeContractPlayer(runtime.jeff[live.index], e, { canvas, seed, palette });
     if (live.kind === "style" && live.source === "canvas2d") return createCanvas2dPlayer(runtime.style.canvas2d[live.index], { canvas, seed, palette });
+    if (live.kind === "oblique") return createObliquePlayer({ runtime: runtime.oblique, entry: e, canvas, seed });
     throw new Error("未知播放来源: " + JSON.stringify(live));
   }
 
@@ -475,18 +482,30 @@ export function start(runtime) {
     return (e.tags || []).filter((t) => /^(style|preview|loop):/.test(t)).map((t) => t.replace(/^[a-z]+:/, ""));
   }
 
+  const isObliqueEntry = (e) => !!(e && e.preview === "live" && e.live && e.live.kind === "oblique");
+  const perspectiveLabelOf = (e) => {
+    if (!e || !e.perspective) return "";
+    const item = (data.perspectives || []).find((p) => p.id === e.perspective);
+    return item ? item.label : e.perspective;
+  };
+
   function openDetail(e) {
     closeCompare();
     disposeDetail();
-    state.detail = { e, player: null, lease: null, time: 0, ended: false, hold: 0, pending: false, seed: 1 };
+    state.detail = {
+      e, player: null, lease: null, time: 0, ended: false, hold: 0, pending: false, seed: 1,
+      oblique: isObliqueEntry(e) ? { sampleId: e.live.sampleId, directionId: "e", playing: true } : null,
+    };
     $("#detail").classList.add("on");
     $("#detailTitle").textContent = e.name + "  ·  " + e.id;
     $("#detailDesc").textContent = e.desc || "";
     const info = [];
     info.push("来源 " + (e.projectName || e.projectId) + (e.catalog && e.catalog.fixture ? "（目录夹具）" : ""));
     info.push("风格 " + (e.styleLabel || e.style) + " · 预览方式 " + (e.previewLabel || e.preview));
+    if (e.perspective) info.push("视角 " + (perspectiveLabelOf(e) || e.perspective) + (e.live && e.live.kind === "oblique" ? "（固定镜头斜俯视，与风格独立）" : ""));
     if (e.duration) info.push((e.loop ? "循环 " : "一次性 ") + Number(e.duration).toFixed(2) + "s" + (e.fps ? " @" + (e.offline && e.offline.fps ? e.offline.fps : e.fps) + "fps" : ""));
     if (e.size && e.origin) info.push("画布 " + e.size[0] + "×" + e.size[1] + " · 原点 " + e.origin[0] + "," + e.origin[1]);
+    if (e.referenceEffectId) info.push("横版原版 " + e.referenceEffectId);
     if (e.reuseOf) info.push("复用规范条目的动画：" + e.reuseOf + "（保留本条目名称/来源/许可）");
     if (e.capabilities) info.push("控制能力: seed " + (e.capabilities.seed ? "支持" : "不支持") + " · 换色 " + (e.capabilities.palette ? "支持" : "不支持"));
     if (e.sourcePath) info.push("固定出处 " + e.sourcePath);
@@ -500,12 +519,13 @@ export function start(runtime) {
     if (e.offline && e.offline.cameraMode) info.push("离线预览相机 " + e.offline.cameraMode + " · " + e.offline.frames + " 帧");
     $("#detailInfo").innerHTML = "";
     for (const line of info) $("#detailInfo").appendChild(el("li", "", line));
-    // tags
+    // tags (视角标签用中文显示，其余沿用原前缀剥离规则)
     const tagWrap = $("#detailTags");
     tagWrap.innerHTML = "";
     for (const t of e.tags || []) {
       if (/^(project-name|fixture|tag):/.test(t)) continue;
-      const b = el("button", "chip small", t.replace(/^(cat|form|loop|feat|src|style|preview|project):/, ""));
+      const isPerspectiveTag = t.startsWith("perspective:");
+      const b = el("button", "chip small", isPerspectiveTag ? perspectiveLabelOf(e) || t.slice("perspective:".length) : t.replace(/^(cat|form|loop|feat|src|style|preview|project):/, ""));
       b.dataset.chip = t;
       if (state.chips.has(t)) b.classList.add("on");
       b.addEventListener("click", () => {
@@ -522,6 +542,15 @@ export function start(runtime) {
     const project = data.projects.find((p) => p.id === e.projectId);
     if (project && project.repo) links.appendChild(linkButton("项目仓库", project.repo));
     if (e.sourceUrl) links.appendChild(linkButton("固定版本源码", e.sourceUrl));
+    if (e.referenceEffectId) {
+      const original = byUid.get(e.referenceEffectId);
+      if (original) {
+        const b = el("button", "chip small", "打开横版原版 →");
+        b.title = e.referenceEffectId;
+        b.addEventListener("click", () => openDetail(original));
+        links.appendChild(b);
+      }
+    }
     if (e.reuseOf) {
       const canonical = byUid.get(e.reuseOf);
       if (canonical) {
@@ -555,12 +584,28 @@ export function start(runtime) {
     } else {
       $("#detailCompare").style.display = "none";
     }
+    // oblique controls (8 directions / pause / replay / timeline) only for perspective entries
+    const obliqueWrap = $("#detailOblique");
+    if (obliqueWrap) {
+      obliqueWrap.style.display = isObliqueEntry(e) ? "" : "none";
+      if (isObliqueEntry(e)) {
+        const dirs = $("#detailDirections");
+        if (dirs) dirs.innerHTML = "";
+        const range = $("#detailObliqueRange");
+        if (range) { range.value = "0"; range.max = String(Math.round((Number(e.duration) || 1) * 1000)); }
+        const pause = $("#detailObliquePause");
+        if (pause) pause.textContent = "暂停";
+        const timeLabel = $("#detailObliqueTime");
+        if (timeLabel) timeLabel.textContent = "东 · 0.00 / " + Number(e.duration || 0).toFixed(2) + "s";
+      }
+    }
     // player area
     const canvas = $("#detailCanvas");
     const placeholder = $("#detailPlaceholder");
     const playable = e.preview === "live" || e.preview === "offline" || e.preview === "reuse";
     canvas.style.display = playable ? "" : "none";
     canvas.style.imageRendering = e.style === "pixel" ? "pixelated" : "auto";
+    if (!isObliqueEntry(e)) { canvas.style.width = ""; canvas.style.height = ""; }
     placeholder.style.display = playable ? "none" : "";
     $("#detailStatus").textContent = e.preview === "offline" ? "加载离线预览媒体…" : "";
     $("#detailReplay").style.display = playable ? "" : "none";
@@ -631,6 +676,10 @@ export function start(runtime) {
     d.time = 0;
     d.ended = false;
     $("#detailCanvas").style.display = "";
+    if (isObliqueEntry(e) && d.player) {
+      configureObliqueDetail(d, d.player);
+      fitObliqueDetailCanvas(d);
+    }
     if (d.mediaFailed) {
       // keep the persistent error message
     } else if (d.player && d.player.ready === false) {
@@ -638,6 +687,71 @@ export function start(runtime) {
     } else {
       $("#detailStatus").textContent = e.loop ? "循环播放" : "一次性 " + Number(e.duration).toFixed(2) + "s";
     }
+  }
+
+  /** 给斜俯视详情绑定 8 方向按钮与时间轴范围（新建 player 后调用）。 */
+  function configureObliqueDetail(d, player) {
+    const wrap = $("#detailOblique");
+    if (!wrap || !d.oblique) return;
+    wrap.style.display = "";
+    const dirs = $("#detailDirections");
+    if (dirs) {
+      dirs.innerHTML = "";
+      d.oblique.directionId = player.directionId || "e";
+      for (const dir of player.directions || []) {
+        const b = el("button", "chip small dir-chip" + (dir.id === d.oblique.directionId ? " on" : ""), dir.label);
+        b.dataset.direction = dir.id;
+        b.title = "地面朝向 " + dir.label + "（" + dir.symbol + "）";
+        b.addEventListener("click", () => {
+          if (!state.detail || state.detail !== d || !d.player) return;
+          d.oblique.directionId = dir.id;
+          d.player.setFacing(dir.id);
+          for (const other of dirs.querySelectorAll(".dir-chip")) other.classList.toggle("on", other.dataset.direction === dir.id);
+          renderDetail(0, true);
+        });
+        dirs.appendChild(b);
+      }
+    }
+    const range = $("#detailObliqueRange");
+    if (range) {
+      range.max = String(Math.round((Number(player.duration) || 1) * 1000));
+      range.value = String(Math.round((d.time || 0) * 1000));
+    }
+    const pause = $("#detailObliquePause");
+    if (pause) pause.textContent = d.oblique.playing ? "暂停" : "继续";
+    updateObliqueUi(d);
+  }
+
+  function fitObliqueDetailCanvas(d) {
+    if (!d || !d.player || typeof d.player.fit !== "function") return;
+    const panel = $("#detail .panel");
+    const maxW = Math.max(320, Math.min(980, (panel ? panel.clientWidth : 960) - 40));
+    const maxH = Math.max(180, Math.floor((window.innerHeight || 800) * 0.52));
+    d.player.fit(maxW, maxH);
+    const canvas = $("#detailCanvas");
+    canvas.style.width = d.player.canvas.width + "px";
+    canvas.style.height = d.player.canvas.height + "px";
+  }
+
+  function updateObliqueUi(d) {
+    if (!d || !d.oblique) return;
+    const dur = Math.max(0.0001, Number(d.e.duration) || 1);
+    const time = Math.min(d.time, dur);
+    const range = $("#detailObliqueRange");
+    if (range && document.activeElement !== range) range.value = String(Math.round(time * 1000));
+    const dir = d.player && d.player.directions ? d.player.directions.find((item) => item.id === d.oblique.directionId) : null;
+    const label = dir ? dir.label : d.oblique.directionId;
+    const timeLabel = $("#detailObliqueTime");
+    if (timeLabel) timeLabel.textContent = (state.playing && d.oblique.playing ? "" : "暂停 · ") + label + " · " + time.toFixed(2) + " / " + dur.toFixed(2) + "s";
+  }
+
+  function obliqueStatus(d) {
+    const dur = Math.max(0.0001, Number(d.e.duration) || 1);
+    const dir = d.player && d.player.directions ? d.player.directions.find((item) => item.id === d.oblique.directionId) : null;
+    const label = dir ? dir.label : d.oblique.directionId;
+    if (d.ended) return "斜俯视 · " + label + " · 已结束 · 可重播或拖轴";
+    const paused = !state.playing || !d.oblique.playing;
+    return "斜俯视 · " + label + " · " + (paused ? "暂停" : "播放") + " " + Math.min(d.time, dur).toFixed(2) + " / " + dur.toFixed(2) + "s";
   }
 
   function disposeDetail() {
@@ -652,18 +766,25 @@ export function start(runtime) {
     const d = state.detail;
     if (!d || !d.player) return;
     const e = d.e;
+    const oblique = isObliqueEntry(e);
     const dur = Math.max(0.0001, Number(e.duration) || 1);
     if (d.mediaFailed) return; // persistent missing-media message, never overwritten by frame ticks
     if (d.player.ready === false) {
       $("#detailStatus").textContent = "加载离线预览媒体…";
       return; // do not advance d.time or mark ended before the first frame is ready
     }
-    if (state.playing && !d.ended) d.time += dt;
+    const canAdvance = state.playing && !d.ended && (!oblique || d.oblique.playing);
+    if (canAdvance) d.time += dt;
     if (!force && !state.playing) return;
+    if (!force && oblique && !d.oblique.playing) return;
     if (d.time >= dur && !e.loop) {
       if (!d.ended) {
         d.player.render(dur - 1e-4);
         d.ended = true;
+        if (oblique) {
+          updateObliqueUi(d);
+          $("#detailStatus").textContent = obliqueStatus(d);
+        }
       }
       if (state.autoreplay) {
         d.hold = (d.hold || 0) + dt;
@@ -674,11 +795,21 @@ export function start(runtime) {
           d.player.render(0);
         }
       }
-      if (d.ended) $("#detailStatus").textContent = "已结束 · 单次特效按契约收尾（重播或自动重播）";
+      if (oblique) {
+        updateObliqueUi(d);
+        $("#detailStatus").textContent = obliqueStatus(d);
+      } else if (d.ended) {
+        $("#detailStatus").textContent = "已结束 · 单次特效按契约收尾（重播或自动重播）";
+      }
     } else {
       const t = e.loop ? d.time % dur : d.time;
       d.player.render(t);
-      if (!d.ended) $("#detailStatus").textContent = (e.loop ? "循环 " : "播放 ") + (e.loop ? t : Math.min(t, dur)).toFixed(2) + " / " + dur.toFixed(2) + "s";
+      if (oblique) {
+        updateObliqueUi(d);
+        $("#detailStatus").textContent = obliqueStatus(d);
+      } else if (!d.ended) {
+        $("#detailStatus").textContent = (e.loop ? "循环 " : "播放 ") + (e.loop ? t : Math.min(t, dur)).toFixed(2) + " / " + dur.toFixed(2) + "s";
+      }
     }
   }
 
@@ -1041,8 +1172,48 @@ export function start(runtime) {
     d.time = 0;
     d.ended = false;
     d.hold = 0;
+    if (d.oblique) {
+      d.oblique.playing = true;
+      const pause = $("#detailObliquePause");
+      if (pause) pause.textContent = "暂停";
+    }
     d.player.render(0);
     renderDetail(0, true);
+  });
+  // 斜俯视详情控件：八方向 / 暂停 / 重播 / 拖轴（仅 perspective 条目可见）
+  if ($("#detailObliquePause")) {
+    $("#detailObliquePause").addEventListener("click", () => {
+      const d = state.detail;
+      if (!d || !d.oblique || !d.player) return;
+      d.oblique.playing = !d.oblique.playing;
+      $("#detailObliquePause").textContent = d.oblique.playing ? "暂停" : "继续";
+      renderDetail(0, true);
+    });
+  }
+  if ($("#detailObliqueReplay")) {
+    $("#detailObliqueReplay").addEventListener("click", () => {
+      $("#detailReplay").click();
+    });
+  }
+  if ($("#detailObliqueRange")) {
+    $("#detailObliqueRange").addEventListener("input", (ev) => {
+      const d = state.detail;
+      if (!d || !d.oblique || !d.player) return;
+      d.oblique.playing = false;
+      const pause = $("#detailObliquePause");
+      if (pause) pause.textContent = "继续";
+      d.ended = false;
+      d.hold = 0;
+      d.time = Math.max(0, Number(ev.target.value) / 1000 || 0);
+      renderDetail(0, true);
+    });
+  }
+  window.addEventListener("resize", () => {
+    const d = state.detail;
+    if (d && isObliqueEntry(d.e) && d.player) {
+      fitObliqueDetailCanvas(d);
+      renderDetail(0, true);
+    }
   });
   $("#detailSeed").addEventListener("change", (ev) => {
     const d = state.detail;
@@ -1134,6 +1305,8 @@ export function start(runtime) {
         return {
           active: !!card.active,
           preview: e.preview,
+          perspective: e.perspective || null,
+          hasPlayer: !!p,
           clock: card.clock || 0,
           ended: !!card.ended,
           mediaState: card.mediaState || null,
@@ -1146,12 +1319,42 @@ export function start(runtime) {
           src: p && p.src ? p.src : null,
         };
       },
+      // 斜俯视详情：确定性拖轴/切方向（与真实控件走同一渲染路径，真实控件另由 DOM 事件测试覆盖）。
+      setDetailTime: (seconds) => {
+        const d = state.detail;
+        if (!d || !d.oblique || !d.player) return null;
+        d.oblique.playing = false;
+        d.ended = false;
+        d.hold = 0;
+        d.time = Math.max(0, Number(seconds) || 0);
+        renderDetail(0, true);
+        return d.time;
+      },
+      setDetailFacing: (directionId) => {
+        const d = state.detail;
+        if (!d || !d.oblique || !d.player) return null;
+        d.oblique.directionId = d.player.setFacing(directionId);
+        const dirs = $("#detailDirections");
+        if (dirs) for (const btn of dirs.querySelectorAll(".dir-chip")) btn.classList.toggle("on", btn.dataset.direction === d.oblique.directionId);
+        renderDetail(0, true);
+        return d.oblique.directionId;
+      },
+      setDetailPaused: (paused) => {
+        const d = state.detail;
+        if (!d || !d.oblique) return null;
+        d.oblique.playing = paused !== true;
+        const pause = $("#detailObliquePause");
+        if (pause) pause.textContent = d.oblique.playing ? "暂停" : "继续";
+        renderDetail(0, true);
+        return d.oblique.playing;
+      },
       compareState: () => state.compare && {
         T: state.compare.T,
         panels: state.compare.panels.map((p) => ({ uid: p.e.uid, status: p.status.textContent, w: p.canvas.width, h: p.canvas.height })),
       },
       detailState: () => state.detail && {
         uid: state.detail.e.uid, time: state.detail.time, ended: state.detail.ended,
+        perspective: state.detail.e.perspective || null,
         status: $("#detailStatus").textContent,
         mediaState: state.detail.mediaState || null,
         mediaFailed: !!state.detail.mediaFailed,
@@ -1159,6 +1362,25 @@ export function start(runtime) {
         frameIndex: state.detail.player && typeof state.detail.player.frameIndex === "number" ? state.detail.player.frameIndex : null,
         frameCount: state.detail.player && typeof state.detail.player.frameCount === "number" ? state.detail.player.frameCount : null,
         embedded: state.detail.player && typeof state.detail.player.embedded === "boolean" ? state.detail.player.embedded : null,
+        directionId: state.detail.oblique ? state.detail.oblique.directionId : null,
+        obliquePlaying: state.detail.oblique ? state.detail.oblique.playing : null,
+        canvas: (() => { const c = $("#detailCanvas"); return c ? { w: c.width, h: c.height } : null; })(),
+        // 当前帧排序与残影刀尖分层证据（每帧恰好一层 tip）；仅斜俯视播放器提供。
+        inspect: state.detail.player && typeof state.detail.player.inspect === "function" ? state.detail.player.inspect() : null,
+        controls: (() => {
+          const wrap = $("#detailOblique");
+          if (!wrap || wrap.style.display === "none") return null;
+          return {
+            visible: true,
+            directions: [...document.querySelectorAll("#detailDirections .dir-chip")].map((b) => ({ id: b.dataset.direction, label: b.textContent, on: b.classList.contains("on") })),
+            pauseLabel: $("#detailObliquePause") ? $("#detailObliquePause").textContent : null,
+            range: $("#detailObliqueRange") ? { value: $("#detailObliqueRange").value, max: $("#detailObliqueRange").max } : null,
+            timeLabel: $("#detailObliqueTime") ? $("#detailObliqueTime").textContent : null,
+            statusLabel: $("#detailStatus") ? $("#detailStatus").textContent : null,
+            info: [...document.querySelectorAll("#detailInfo li")].map((li) => li.textContent),
+            detailTags: [...document.querySelectorAll("#detailTags .chip")].map((b) => b.textContent),
+          };
+        })(),
       },
     },
   };
