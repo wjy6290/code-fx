@@ -767,7 +767,7 @@ export class CdpClient {
   async evaluateAwaitJson(expression, timeoutMs = 30000) {
     const result = await this.send(
       "Runtime.evaluate",
-      { expression: `JSON.stringify(${expression})`, returnByValue: true, awaitPromise: true },
+      { expression: `Promise.resolve(${expression}).then((value) => JSON.stringify(value))`, returnByValue: true, awaitPromise: true },
       timeoutMs
     );
     if (result.exceptionDetails) {
@@ -1111,6 +1111,42 @@ export function deterministicClockPrelude() {
 }
 
 /**
+ * Wait for images lazily created during a virtual tick (Proton's image Body may create `new Image()` only when
+ * the first particle is emitted). The virtual simulation must not advance to the next frame until these textures
+ * have finished loading/decoding, otherwise texture-upload timing (e.g. bubble.png/bone.png delayed by 150ms)
+ * changes frame hashes. Returns the new tracked image count.
+ */
+async function settleTrackedImages(browser, lastCount, timeoutMs = 8000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    let state;
+    try {
+      state = await browser.cdp.evaluateJson(`(() => {
+        const imgs = window.__createdImages || [];
+        return { count: imgs.length, ready: imgs.every((img) => img.complete) };
+      })()`);
+    } catch {
+      return lastCount;
+    }
+    if (!state || state.count <= lastCount) return lastCount;
+    if (state.ready) {
+      try {
+        await browser.cdp.evaluateAwaitJson(`(async () => {
+          const imgs = (window.__createdImages || []).slice(${lastCount});
+          await Promise.all(imgs.map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())));
+          return true;
+        })()`, 10000);
+      } catch {
+        /* decode is best-effort; complete state is the hard gate */
+      }
+      return state.count;
+    }
+    await sleep(20);
+  }
+  return lastCount;
+}
+
+/**
  * 打开一个示例页并采样。
  * spec: {
  *   sourceId, sourcePath, viewport:{width,height}, canvasSelector,
@@ -1214,6 +1250,25 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
   }
 
   const tick = async (steps) => browser.cdp.evaluateJson(`window.__tick(${Math.max(1, Math.round(steps))})`, 60000);
+  // Warm the HTTP cache for image-Body assets before the simulation starts. Several Proton demos create their
+  // textures on the first particle emission (during __tick); preloading the exact same URLs makes the later
+  // `new Image()` callbacks warm and independent of network ordering/150ms response jitter.
+  if (Array.isArray(spec.preloadImages) && spec.preloadImages.length) {
+    try {
+      await browser.cdp.evaluateAwaitJson(`(async () => {
+        const urls = ${JSON.stringify(spec.preloadImages)};
+        await Promise.all(urls.map((url) => new Promise((done) => {
+          const img = new Image();
+          img.onload = () => done(true);
+          img.onerror = () => done(false);
+          img.src = url;
+        })));
+        return urls.length;
+      })()`, 15000);
+    } catch {
+      /* preload best-effort; the bake-time image settle still gates */
+    }
+  }
   // 固定版本 Proton 的 fireworks 示例调用 Proton.MathUtils.randomColor，但该版本只导出 MathUtil；真实浏览器
   // 通常还没触发粒子死亡所以不报错，确定性的长采样会触发。只在本页面补别名，效果逻辑不变并记录到 observed。
   const runtimeShims = await browser.cdp.evaluateJson(`(() => {
@@ -1260,6 +1315,7 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
   } catch {
     /* decode is best-effort */
   }
+  let lastImageCount = await browser.cdp.evaluateJson(`(() => (window.__createdImages || []).length)()`);
   // Let real image/load event handlers finish registering their rAF loop before we take over virtual time.
   const loopDeadline = Date.now() + 2000;
   while (Date.now() < loopDeadline) {
@@ -1273,6 +1329,7 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
   }
   await sleep(1500);
   await tick(Math.round((settleMs / 1000) * SIM_HZ));
+  lastImageCount = await settleTrackedImages(browser, lastImageCount);
 
   // 重新取 canvas 矩形（页面可能在 settle 期间 resize）。
   const rect = await browser.cdp.evaluateJson(
@@ -1344,6 +1401,8 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
         /* 输入失败不应中断采样 */
       }
     }
+    // Do not advance simulation across a texture that was created by the previous tick until it is decoded.
+    lastImageCount = await settleTrackedImages(browser, lastImageCount);
     // Let CDP deliver synthetic input before stepping the virtual frame.
     await sleep(8);
     const capturedAt = (index * 1000) / fps;
