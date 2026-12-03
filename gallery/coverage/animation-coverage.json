@@ -512,18 +512,18 @@
   },
   "finalCounts": {
    "live": 286,
-   "offline": 385,
+   "offline": 389,
    "reuse": 244,
-   "link": 657,
+   "link": 653,
    "index": 179
   },
   "dispositions": {
    "retained-live": 286,
    "retained-offline": 8,
-   "new-offline": 377,
+   "new-offline": 381,
    "source-index": 179,
    "reuse-canonical": 244,
-   "official-link": 657
+   "official-link": 653
   },
   "bySource": {
    "pixelfx": {
@@ -741,13 +741,13 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 37,
+    "offline": 41,
     "reuse": 0,
-    "link": 9,
+    "link": 5,
     "index": 0,
     "dispositions": {
-     "new-offline": 37,
-     "official-link": 9
+     "new-offline": 41,
+     "official-link": 5
     }
    },
    "babylon": {
@@ -1000,9 +1000,9 @@
    }
   },
   "media": {
-   "assets": 377,
-   "frames": 10866,
-   "bytes": 28000979,
+   "assets": 381,
+   "frames": 10924,
+   "bytes": 28554999,
    "embeddedAssets": 8,
    "embeddedBytes": 392283
   },
@@ -1011,7 +1011,7 @@
    "static-documentation": 24,
    "blocked-by-missing-license": 158,
    "blocked-by-engine-runtime": 505,
-   "blocked": 9,
+   "blocked": 5,
    "framework-feature": 10
   }
  },
@@ -25287,9 +25287,9 @@
     "src": "media/proton/attraction2.png",
     "width": 200,
     "height": 112,
-    "frames": 24,
+    "frames": 18,
     "fps": 12,
-    "duration": 2,
+    "duration": 1.5,
     "loop": true
    },
    "reuseOf": null,
@@ -25297,7 +25297,7 @@
     "kind": "offline-media",
     "embedded": false,
     "src": "media/proton/attraction2.png",
-    "frames": 24,
+    "frames": 18,
     "fps": 12
    },
    "reason": null
@@ -25735,9 +25735,9 @@
     "src": "media/proton/rotate.png",
     "width": 200,
     "height": 112,
-    "frames": 24,
+    "frames": 20,
     "fps": 12,
-    "duration": 2,
+    "duration": 1.6666666666666667,
     "loop": true
    },
    "reuseOf": null,
@@ -25745,7 +25745,7 @@
     "kind": "offline-media",
     "embedded": false,
     "src": "media/proton/rotate.png",
-    "frames": 24,
+    "frames": 20,
     "fps": 12
    },
    "reason": null
@@ -26023,9 +26023,9 @@
     "src": "media/proton/bg-particle.png",
     "width": 200,
     "height": 112,
-    "frames": 24,
+    "frames": 20,
     "fps": 12,
-    "duration": 2,
+    "duration": 1.6666666666666667,
     "loop": true
    },
    "reuseOf": null,
@@ -26033,7 +26033,7 @@
     "kind": "offline-media",
     "embedded": false,
     "src": "media/proton/bg-particle.png",
-    "frames": 24,
+    "frames": 20,
     "fps": 12
    },
    "reason": null
@@ -28912,7 +28912,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "detail": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；画面主体 DamagedHelmet 仅有 CC BY-NC 许可，禁止商业再分发（examples/models/gltf/DamagedHelmet/README.md），故不由本仓库分发该图集",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -29023,7 +29023,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_postprocessing_backgrounds: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "detail": "webgl_postprocessing_backgrounds: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；示例没有时间维动画，画面随原有 Orbit/GUI 交互变化而非自动播放",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -29192,7 +29192,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_postprocessing_godrays: 页面尝试第三方网络请求（离线 DNS 被 --host-resolver-rules 阻断）：https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js, https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js",
+    "detail": "webgl_postprocessing_godrays: 页面尝试第三方网络请求（离线 DNS 被 --host-resolver-rules 阻断）：https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js, https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js；缺少 jsDelivr 上的 postprocessing 模块，离线无法加载",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -29361,7 +29361,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "detail": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；示例没有时间维动画，画面为静态噪声对比",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -29484,40 +29484,31 @@
    "name": "Sobel edge detection",
    "sourceId": "webgl_postprocessing_sobel",
    "baselineMode": "link",
-   "finalMode": "link",
-   "disposition": "official-link",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "examples/webgl_postprocessing_sobel.html",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_sobel.html",
    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_sobel.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "official-preview",
-    "url": "https://threejs.org/examples/webgl_postprocessing_sobel.html"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_sobel.png",
+    "frames": 16,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked",
-    "detail": "webgl_postprocessing_sobel: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
-    "evidence": "gallery/coverage/candidates-three.json",
-    "checkedInputs": [
-     {
-      "path": "examples/webgl_postprocessing_sobel.html",
-      "exists": true,
-      "bytes": 4472,
-      "sha256": "26e022fd259c30a20393a2c9ac1f3b40269b8697321fd448a7c08906c7372981"
-     },
-     {
-      "path": "LICENSE",
-      "exists": true,
-      "bytes": 1102,
-      "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-     }
-    ],
-    "sourcePath": "examples/webgl_postprocessing_sobel.html",
-    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_sobel.html"
-   }
+   "reason": null
   },
   {
    "uid": "three:webgl_postprocessing_ssaa",
@@ -30037,40 +30028,31 @@
    "name": "Volumetric perlin noise",
    "sourceId": "webgl_volume_perlin",
    "baselineMode": "link",
-   "finalMode": "link",
-   "disposition": "official-link",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "examples/webgl_volume_perlin.html",
    "previewUrl": "https://threejs.org/examples/webgl_volume_perlin.html",
    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_volume_perlin.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "official-preview",
-    "url": "https://threejs.org/examples/webgl_volume_perlin.html"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/three/webgl_volume_perlin.png",
+    "frames": 16,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked",
-    "detail": "webgl_volume_perlin: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
-    "evidence": "gallery/coverage/candidates-three.json",
-    "checkedInputs": [
-     {
-      "path": "examples/webgl_volume_perlin.html",
-      "exists": true,
-      "bytes": 7777,
-      "sha256": "3c597a2e3e8735aa2ad47129a82a99a430385591dba7b5ded585f28c6efab5a0"
-     },
-     {
-      "path": "LICENSE",
-      "exists": true,
-      "bytes": 1102,
-      "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-     }
-    ],
-    "sourcePath": "examples/webgl_volume_perlin.html",
-    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-    "previewUrl": "https://threejs.org/examples/webgl_volume_perlin.html"
-   }
+   "reason": null
   },
   {
    "uid": "three:webgl_shader",
@@ -30220,7 +30202,7 @@
    },
    "reason": {
     "code": "blocked",
-    "detail": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+    "detail": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；ROME lensflare 贴图许可为 CC BY-NC-SA（README.txt），故不由本仓库分发该图集",
     "evidence": "gallery/coverage/candidates-three.json",
     "checkedInputs": [
      {
@@ -30285,40 +30267,31 @@
    "name": "Volumetric fire simulation",
    "sourceId": "webgpu_volume_fire",
    "baselineMode": "link",
-   "finalMode": "link",
-   "disposition": "official-link",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "examples/webgpu_volume_fire.html",
    "previewUrl": "https://threejs.org/examples/webgpu_volume_fire.html",
    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgpu_volume_fire.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "official-preview",
-    "url": "https://threejs.org/examples/webgpu_volume_fire.html"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/three/webgpu_volume_fire.png",
+    "frames": 20,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked",
-    "detail": "webgpu_volume_fire: 页面抛未捕获异常：Error: No WebGPU support     at http://127.0.0.1:2386/examples/webgpu_volume_fire.html:69:11",
-    "evidence": "gallery/coverage/candidates-three.json",
-    "checkedInputs": [
-     {
-      "path": "examples/webgpu_volume_fire.html",
-      "exists": true,
-      "bytes": 55781,
-      "sha256": "4829318c983e358d582abb7bde10c6419b077ecabbc20d8d61965d4127a42060"
-     },
-     {
-      "path": "LICENSE",
-      "exists": true,
-      "bytes": 1102,
-      "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-     }
-    ],
-    "sourcePath": "examples/webgpu_volume_fire.html",
-    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-    "previewUrl": "https://threejs.org/examples/webgpu_volume_fire.html"
-   }
+   "reason": null
   },
   {
    "uid": "three:webgpu_tsl_vfx_flames",
@@ -30358,40 +30331,31 @@
    "name": "TSL VFX linked particles",
    "sourceId": "webgpu_tsl_vfx_linkedparticles",
    "baselineMode": "link",
-   "finalMode": "link",
-   "disposition": "official-link",
+   "finalMode": "offline",
+   "disposition": "new-offline",
    "sourcePath": "examples/webgpu_tsl_vfx_linkedparticles.html",
    "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_linkedparticles.html",
    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
    "license": "MIT",
-   "media": null,
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgpu_tsl_vfx_linkedparticles.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "reuseOf": null,
    "evidence": {
-    "kind": "official-preview",
-    "url": "https://threejs.org/examples/webgpu_tsl_vfx_linkedparticles.html"
+    "kind": "offline-media",
+    "embedded": false,
+    "src": "media/three/webgpu_tsl_vfx_linkedparticles.png",
+    "frames": 20,
+    "fps": 10
    },
-   "reason": {
-    "code": "blocked",
-    "detail": "webgpu_tsl_vfx_linkedparticles: 页面抛未捕获异常：Error: No WebGPU support     at init (http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:91:12)     at http://127.0.0.1:2386/examples/webgpu_tsl_vfx_linkedparticles.html:83:4",
-    "evidence": "gallery/coverage/candidates-three.json",
-    "checkedInputs": [
-     {
-      "path": "examples/webgpu_tsl_vfx_linkedparticles.html",
-      "exists": true,
-      "bytes": 18454,
-      "sha256": "1782f0079a56e0d2e6e156e989a3d6dc34b7ecfe6ecc0d733729af11c7cb98c2"
-     },
-     {
-      "path": "LICENSE",
-      "exists": true,
-      "bytes": 1102,
-      "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-     }
-    ],
-    "sourcePath": "examples/webgpu_tsl_vfx_linkedparticles.html",
-    "projectCommit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
-    "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_linkedparticles.html"
-   }
+   "reason": null
   },
   {
    "uid": "three:webgpu_tsl_vfx_tornado",

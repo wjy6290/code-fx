@@ -238,6 +238,35 @@ if (existsSync(SOURCES_DIR)) {
       mediaByUid.set(a.uid, entry);
       assets.push(entry);
     }
+    const publishedIds = new Set(assets.map((a) => a.sourceId));
+    const creditLines = [];
+    const seenCredits = new Set();
+    const pushCredit = (line) => {
+      if (!line || seenCredits.has(line)) return;
+      seenCredits.add(line);
+      creditLines.push(line);
+    };
+    const usedByPublished = (usedIn) => {
+      if (!usedIn) return true;
+      const list = Array.isArray(usedIn) ? usedIn : [usedIn];
+      return list.some((id) => publishedIds.has(String(id).split(":").pop()));
+    };
+    for (const a of assets) {
+      for (const c of a.assetLicenses || []) {
+        pushCredit(`${a.sourceId}: ${c.title || "asset"} — 作者 ${c.creator || "未注明"} — ${c.license || "许可未注明"}${c.licenseUrl ? "（" + c.licenseUrl + "）" : ""}${c.sourceUrl ? " · " + c.sourceUrl : ""}`);
+      }
+      for (const c of a.credits || []) {
+        const links = (c.links || []).map((l) => `${l.text} <${l.url}>`).join(", ");
+        pushCredit(`${a.sourceId}: ${c.text || "credit"}${links ? " — " + links : ""}`);
+      }
+      for (const c of a.shapeCredits || []) {
+        pushCredit(`${a.sourceId}: ${c.title || "shape"} — 作者 ${c.creator || "未注明"} — ${c.license || "许可未注明"}${c.licenseUrl ? "（" + c.licenseUrl + "）" : ""}${c.sourceUrl ? " · " + c.sourceUrl : ""}`);
+      }
+    }
+    for (const c of [...(idx.project.assetCredits || []), ...(idx.project.iconCredits || [])]) {
+      if (!usedByPublished(c.usedIn)) continue;
+      pushCredit(`${c.title || "asset"} — 作者/提供者 ${c.creator || "未注明"} — ${c.license || "许可未注明"}${c.licenseUrl ? "（" + c.licenseUrl + "）" : ""}${c.sourceUrl ? " · " + c.sourceUrl : ""}${c.basis ? " · " + c.basis : ""}${c.replacedOriginal ? " · 原素材未发布：" + c.replacedOriginal : ""}`);
+    }
     mediaInputs.push({
       projectId: idx.projectId,
       index: relative(ROOT, abs).split("\\").join("/"),
@@ -246,6 +275,7 @@ if (existsSync(SOURCES_DIR)) {
       license: idx.project.license || null,
       licenseText: idx.project.licenseText || null,
       attribution: idx.project.attribution || null,
+      credits: creditLines,
       generator: idx.generator || null,
       assets: assets.length,
       frames: assets.reduce((n, a) => n + a.frames, 0),
@@ -957,10 +987,10 @@ for (const media of mediaInputs) {
   if (media.licenseText) {
     addNotice(
       `${media.projectId} —— ${media.license || "licence"}（动画媒体来源）`,
-      [media.licenseText, media.attribution ? `\n\n${media.attribution}` : ""].join("").trim()
+      [media.licenseText, media.attribution ? `\n\n${media.attribution}` : "", media.credits.length ? "\n\n素材署名/来源/许可：\n- " + media.credits.join("\n- ") : ""].join("").trim()
     );
   } else if (media.attribution) {
-    addNotice(`${media.projectId} —— 动画媒体署名`, media.attribution);
+    addNotice(`${media.projectId} —— 动画媒体署名`, [media.attribution, media.credits.length ? "\n\n素材署名/来源/许可：\n- " + media.credits.join("\n- ") : ""].join("").trim());
   }
 }
 for (const project of projects) {

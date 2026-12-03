@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T03:49:35.359Z",
+ "generated": "2026-12-03T08:46:34.718Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -9,13 +9,13 @@
   "ours": 11,
   "simulated": 136,
   "pure": 115,
-  "loop": 425,
+  "loop": 429,
   "act": 73,
   "categories": 28,
   "live": 286,
-  "offline": 385,
+  "offline": 389,
   "reuse": 244,
-  "link": 657,
+  "link": 653,
   "index": 179,
   "projects": 47,
   "variantGroups": 2,
@@ -256,9 +256,9 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 37,
+    "offline": 41,
     "reuse": 0,
-    "link": 9,
+    "link": 5,
     "index": 0,
     "styles": {
      "realistic": 24,
@@ -588,7 +588,7 @@
   {
    "id": "offline",
    "label": "离线预览",
-   "count": 385
+   "count": 389
   },
   {
    "id": "reuse",
@@ -598,7 +598,7 @@
   {
    "id": "link",
    "label": "官方链接",
-   "count": 657
+   "count": 653
   },
   {
    "id": "index",
@@ -646,6 +646,7 @@
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) 2026 bien\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "attribution": "预览帧由本仓库的两个工具从固定版本检出 https://github.com/baenv/beanfx @ b5b98c6255dc 离线烘焙：3 条 README 展示的 docs/media/*.gif 由 gallery/tools/bake-gif-previews.py 按 12 fps 采样；meteor_rite 与 sigil_thunder_strike 两条交互式 canvas 2D demo 由 gallery/tools/bake-beanfx-native.mjs 用仓库自带的 docs/beanfx.js 运行时（fromJson/createFx，dt=1/12 s 步进）在 headless Chrome 里逐帧渲染（canvas 透明背景）。两者都只把烘焙产物（横向 PNG 帧条，深色底 #1a1220）发布到 gallery/media/beanfx/；未复制任何源 GIF/JSON/PNG sheet 或运行时源码到本仓库。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
+    "credits": [],
     "generator": "gallery/tools/bake-gif-previews.py",
     "assets": 5,
     "frames": 192,
@@ -659,6 +660,14 @@
     "license": "ISC",
     "licenseText": "ISC License\n\nCopyright (c) 2020, Kiril Vatev\n\nPermission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\" AND THE AUTHOR DISCLAIMS ALL WARRANTIES\nWITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF\nMERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR\nANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES\nWHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN\nACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF\nOR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.\n",
     "attribution": "Canvas Confetti © 2020 Kiril Vatev (https://github.com/catdad/canvas-confetti), ISC License。 帧条由 gallery/tools/bake-canvas-confetti.mjs 在 headless Chrome 中运行固定版本 src/confetti.js 与 index.html 页脚 modes 演示代码离线烘焙（本地 file://，无网络/CDN/iframe/Worker）；上游源码不复制进本仓库，仅提交预渲染帧。paths 模式使用的三个 SVG 形状来自 The Noun Project（CC BY 3.0）：pumpkin by Saepul Nahwan (https://thenounproject.com/icon/pumpkin-5253388/)、pine tree by Melisa Kurnia (https://thenounproject.com/icon/pine-tree-1471679/)、Heart by kenzie_kun (https://thenounproject.com/icon/heart-1545381/)；形状数据在烘焙时从固定版本 index.html 读取，未单独复制原始文件。emoji 模式使用系统 emoji 字体光栅化（不打包字体文件）。",
+    "credits": [
+     "paths: pumpkin — 作者 Saepul Nahwan — CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） · https://thenounproject.com/icon/pumpkin-5253388/",
+     "paths: pine tree — 作者 Melisa Kurnia — CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） · https://thenounproject.com/icon/pine-tree-1471679/",
+     "paths: Heart — 作者 kenzie_kun — CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） · https://thenounproject.com/icon/heart-1545381/",
+     "pumpkin — 作者/提供者 Saepul Nahwan — CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） · https://thenounproject.com/icon/pumpkin-5253388/",
+     "pine tree — 作者/提供者 Melisa Kurnia — CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） · https://thenounproject.com/icon/pine-tree-1471679/",
+     "Heart — 作者/提供者 kenzie_kun — CC BY 3.0（https://creativecommons.org/licenses/by/3.0/） · https://thenounproject.com/icon/heart-1545381/"
+    ],
     "generator": "gallery/tools/bake-canvas-confetti.mjs",
     "assets": 10,
     "frames": 343,
@@ -672,6 +681,7 @@
     "license": "MIT",
     "licenseText": "The MIT License (MIT)\n\nCopyright (c) 2015 Bodymovin\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
     "attribution": "lottie-web © 2015 Bodymovin（https://github.com/airbnb/lottie-web），MIT License。帧条由 gallery/tools/bake-lottie-media.mjs 在 headless Chrome 中加载固定版本 build/player/lottie.js（canvas renderer），以 anim.goToAndStop(sourceFrame, true) 按固定源帧号精确取样官方 demo 动画：adrock/bodymovin/gatin/happy2016/navidad 来自 demo/<id>/data.json，banner/catrim 从 demo/<id>/data.js 内嵌的 `P='...'` 动画 JSON 提取，grunt 从 demo/<id>/data.js 的 `var animData = {...}` 提取（与官方 demo 页播放的是同一份数据）。每条动画在完整源帧区间内均匀取 20 帧，打包成 10 fps 循环播放；加载播放器前把 Math.random 固定为 mulberry32 种子，保证文本动画随机化/内部 id 可复现。播放器与动画数据只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。",
+    "credits": [],
     "generator": "gallery/tools/bake-lottie-media.mjs",
     "assets": 8,
     "frames": 160,
@@ -684,11 +694,15 @@
     "repo": "https://github.com/oframe/ogl",
     "license": "Unlicense",
     "licenseText": "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nIn jurisdictions that recognize copyright laws, the author or authors\nof this software dedicate any and all copyright interest in the\nsoftware to the public domain. We make this dedication for the benefit\nof the public at large and to the detriment of our heirs and\nsuccessors. We intend this dedication to be an overt act of\nrelinquishment in perpetuity of all present and future rights to this\nsoftware under copyright law.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR\nOTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,\nARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR\nOTHER DEALINGS IN THE SOFTWARE.\n\nFor more information, please refer to <https://unlicense.org>\n",
-    "attribution": "OGL © Nathan Gordon / oframe (https://github.com/oframe/ogl), Unlicense（公有领域）。固定版本 385ce65c352c70734a36dc98c787fdd1d30ddb3b 无 LICENSE 文件：README.md「## Unlicense」段内嵌 Unlicense 全文，package.json 声明 \"license\": \"Unlicense\"（catalog 亦记录 GitHub API 原始 SPDX 值为 NOASSERTION）。帧条由 gallery/tools/bake-ogl-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 examples/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；无任何第三方网络请求），上游源码不复制进本仓库，仅提交预渲染帧。mouse-flowmap 示例的 water.jpg 纹理在上游页面署名 \"Texture by BerserKitty\" (DeviantArt)，wireframe-shader 示例的模型在上游页面署名 \"Model by Google Poly\"；两者随固定版本仓库以 Unlicense 分发，帧条仅作为示例预览。8 个示例的交互演示参数由上游页面代码原样驱动，交互示例的合成鼠标轨迹记录在各资产 input 字段。",
+    "attribution": "OGL © Nathan Gordon / oframe (https://github.com/oframe/ogl), Unlicense（公有领域）。固定版本 385ce65c352c70734a36dc98c787fdd1d30ddb3b 无 LICENSE 文件：README.md「## Unlicense」段内嵌 Unlicense 全文，package.json 声明 \"license\": \"Unlicense\"（catalog 亦记录 GitHub API 原始 SPDX 值为 NOASSERTION）。帧条由 gallery/tools/bake-ogl-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 examples/*.html 采样（CDP Page.captureScreenshot canvas clip，固定虚拟时间步；无任何第三方网络请求），上游源码不复制进本仓库，仅提交预渲染帧。mouse-flowmap 的原始 DeviantArt 水纹与 wireframe-shader 的 Google Poly 山羊模型在固定版本中没有可核实的素材许可/作者信息，故用本仓库生成的水纹/球体网格（CC0-1.0）在内存中替换后烘焙，原始素材未发布；替换记录见 assetCredits。8 个示例的交互演示参数由上游页面代码原样驱动，交互示例的合成鼠标轨迹记录在各资产 input 字段。",
+    "credits": [
+     "Generated UV-sphere mesh (replaces Google Poly goat model) — 作者/提供者 code-fx generated replacement — CC0-1.0 · gallery/tools/generated-assets.mjs · 固定版本 wireframe-shader 的原模型仅标注 “Model by Google Poly”，没有作者/具体许可文件，无法确认再分发依据；用本仓库生成的 UV 球体网格替换，特效逻辑/相机/线框着色不变。原模型未发布。 · 原素材未发布：examples/assets/goat.json (Google Poly, author/licence not stated)",
+     "Generated water texture (replaces BerserKitty water.jpg) — 作者/提供者 code-fx generated replacement — CC0-1.0 · gallery/tools/generated-assets.mjs · 固定版本 mouse-flowmap 仅链接 DeviantArt 作者页，没有可再分发的明确许可；用本仓库生成的蓝青色水纹 PNG 替换，Flowmap/流场特效逻辑不变。原图未发布。 · 原素材未发布：examples/assets/water.jpg (BerserKitty / DeviantArt, no licence stated)"
+    ],
     "generator": "gallery/tools/bake-ogl-media.mjs",
     "assets": 8,
     "frames": 192,
-    "bytes": 489215
+    "bytes": 472532
    },
    {
     "projectId": "particle-editor",
@@ -698,6 +712,7 @@
     "license": "MIT",
     "licenseText": "The MIT License (MIT)\n\nCopyright (c) 2015 CloudKid\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "attribution": "Particle Emitter Editor © 2015 CloudKid (https://github.com/pixijs-userland/particle-emitter-editor), MIT License。帧条由 gallery/tools/bake-particle-editor-media.mjs 在 headless Chrome 中通过固定版本 deploy/index.html#<preset> 官方深链离线烘焙：本地 127.0.0.1 静态服务器加载已构建编辑器（页面自带的 Google Analytics 外部请求由 CDP 拦截，全程不联网），等待配置加载/粒子播放后用固定 seed + 固定 1/60 s 步长重放编辑器自己的 emitter，并把粒子画布透明帧合成到画廊深色底；上游源码/贴图不复制进本仓库，只提交预渲染帧。粒子纹理（particle/Fire/smokeparticle/Bubbles/CartoonSmoke/Pixel/Snow/Sparks 等）来自固定版本 deploy/assets/images/（同一 MIT 仓库）；其中 smokeparticle.png 在编辑器页脚署名来自 Three.js examples（http://stemkoski.github.io/Three.js/images/smokeparticle.png）。",
+    "credits": [],
     "generator": "gallery/tools/bake-particle-editor-media.mjs",
     "assets": 20,
     "frames": 395,
@@ -711,6 +726,7 @@
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) 2026 Pixel VFX Codex contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n-------------------------------------------------------------------------------\nThird-party notices\n-------------------------------------------------------------------------------\n\n1. 00GameDevs effects (https://00gamedevs.com/)\n   The 64 effects in fx/ are pixel-art reinterpretations of the 00GameDevs VFX\n   library; effect names, descriptions, colours and timings in data/ come from\n   its catalogue. The original exported effect code is licensed:\n\n   The MIT License\n   Copyright (c) 2026 00GameDevs (@00vchannel)\n   (full text identical to the MIT text above)\n\n   The 00GameDevs website UI, branding, avatars and promotional images are not\n   covered by that license and are not used here.\n\n2. pixel-plays (https://github.com/amirmushichge/pixel-plays)\n   engine/pxfx.js adapts techniques from pixel-plays engine.js: the 4x4 Bayer\n   matrix, the hue-shifted ramp rule, the hash/value-noise functions, sphere\n   shading, cast shadows and depth-buffer edges.\n\n   MIT License\n   Copyright (c) 2026 Amir Mushich\n   (full text identical to the MIT text above)\n\n   pixel-plays music is not MIT and is not used here.\n",
     "attribution": "Pixel VFX Codex（https://github.com/888wing/pixel-vfx-codex @ 7636ee640563ecdb018e3afb6e8a92f260e4f4bc），MIT，© Pixel VFX Codex contributors。画廊内的动画帧由上游 PXFX 2D 软件渲染器在构建期离线烘焙（160×100、夜景底色、10/8 fps 横向帧条），不随本仓库分发上游源码。其中 64 条特效的设计源自 00GameDevs VFX 库（MIT，© 00GameDevs @00vchannel），名称/描述/配色/时长取自其目录；渲染规则源自 pixel-plays（MIT，© Amir Mushich）。00GameDevs 的网站 UI、品牌、头像与宣传图不在 MIT 范围，未在此使用；pixel-plays 的音乐不在 MIT 范围，未使用。完整许可与第三方声明见 project.licenseText。",
+    "credits": [],
     "generator": "gallery/tools/bake-codex-media.mjs",
     "assets": 130,
     "frames": 4883,
@@ -724,6 +740,7 @@
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) 2026 PixelForge contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "attribution": "预览帧由本仓库的两个工具从固定版本检出 https://github.com/skulitom/Pixelbolt @ d0c6c810c60f 离线烘焙：49 条 showcase/**/*.gif README 演示 GIF 由 gallery/tools/bake-gif-previews.py 按 12 fps 采样；27 条只有 examples/*.fx.json recipe 的条目由 gallery/tools/bake-pixelbolt-native.mjs 调用检出**自带**的 Node CLI（bin/pixelbolt.js，零依赖、离线，不联网、不启动浏览器编辑器）compile + render 出原生帧后再最近邻缩放。两者都只把烘焙产物（横向 PNG 帧条，深色底 #1a1220）发布到 gallery/media/pixelbolt/；未复制任何源 GIF/JSON/编译器源码到本仓库。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
+    "credits": [],
     "generator": "gallery/tools/bake-gif-previews.py",
     "assets": 76,
     "frames": 2008,
@@ -736,11 +753,14 @@
     "repo": "https://github.com/drawcall/Proton",
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) Proton authors.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
-    "attribution": "Proton © drawcall / Proton authors (https://github.com/drawcall/Proton), MIT License。帧条由 gallery/tools/bake-proton-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 example/**/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；页面写死的 //localhost:3001 运行时路径仅在内存中改写为同源静态路径；无任何第三方网络请求）；上游源码不复制进本仓库，仅提交预渲染帧。需要鼠标交互的示例（attraction/force/linebug/eightDiagrams/repulsion/rotate/fireflies/collisionBall/followEmitter/mouseDown/drugs/fireball/sun/imagezone/bg-particle）使用 CDP Input.dispatchMouseEvent 合成指针事件，具体轨迹记录在 media index 各资产的 input 字段。",
+    "attribution": "Proton © drawcall / Proton authors (https://github.com/drawcall/Proton), MIT License。帧条由 gallery/tools/bake-proton-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 example/**/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；页面写死的 //localhost:3001 运行时路径仅在内存中改写为同源静态路径；无任何第三方网络请求）；上游源码不复制进本仓库，仅提交预渲染帧。需要鼠标交互的示例（attraction/force/linebug/eightDiagrams/repulsion/rotate/fireflies/collisionBall/followEmitter/mouseDown/drugs/fireball/sun/imagezone/bg-particle）使用 CDP Input.dispatchMouseEvent 合成指针事件，具体轨迹记录在 media index 各资产的 input 字段。testDestroy 的 Firefox/Safari/Chrome 浏览器图标没有可核实许可/商标授权，已用本仓库生成的三个中性图标（CC0-1.0）在内存中替换后烘焙，原始图标未发布；替换记录见 assetCredits。",
+    "credits": [
+     "Generated browser-icon discs (replace Firefox/Safari/Chrome logos) — 作者/提供者 code-fx generated replacement — CC0-1.0 · gallery/tools/generated-assets.mjs · 固定版本 testDestroy 使用 Firefox/Safari/Chrome 浏览器图标图片，仓库没有图标许可或商标授权；用本仓库生成的三个中性圆盘图标替换，Proton ImageEmitter 的粒子/销毁逻辑不变。原图标未发布。 · 原素材未发布：example/emitter/destroy/image/{fox,safari,chrome}.png (browser logos, no licence)"
+    ],
     "generator": "gallery/tools/bake-proton-media.mjs",
     "assets": 36,
-    "frames": 864,
-    "bytes": 4967775
+    "frames": 850,
+    "bytes": 5457201
    },
    {
     "projectId": "shader-particle-engine",
@@ -750,6 +770,7 @@
     "license": "MIT",
     "licenseText": "Copyright (C) 2015 Luke Moody\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
     "attribution": "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中加载固定版本 examples/*.html 示例页离线烘焙：Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval 由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；示例页由本地回环静态服务器提供，Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。",
+    "credits": [],
     "generator": "gallery/tools/bake-spe-media.mjs",
     "assets": 13,
     "frames": 260,
@@ -763,6 +784,7 @@
     "license": "MIT",
     "licenseText": "MIT License\n\nCopyright (c) 2026 Long Nguyen\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
     "attribution": "预览帧由本仓库的 gallery/tools/bake-gif-previews.py 从固定版本检出 https://github.com/HoangLong256/spritefx @ e5867cc05f6e 的仓库自带的 docs/gallery/*.gif README 演示 GIF；另有 6 条没有 gallery GIF 的条目由仓库自带的 Python pipeline（`python -m fx render`，src 固定版本）从其 examples/*.json 在本机渲染离线采样、最近邻缩放后横向拼成 PNG 帧条（12 fps，输出到 gallery/media/spritefx/）；未复制任何源 GIF/JSON 到本仓库，只发布烘焙产物。源素材与预览帧版权归上游作者所有，按 MIT 许可再分发（完整许可见 licenseText）。",
+    "credits": [],
     "generator": "gallery/tools/bake-gif-previews.py",
     "assets": 34,
     "frames": 837,
@@ -775,11 +797,55 @@
     "repo": "https://github.com/mrdoob/three.js",
     "license": "MIT",
     "licenseText": "The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
-    "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（ANGLE/SwiftShader 软件渲染）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。",
+    "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（硬件 ANGLE + WebGPU）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。",
+    "credits": [
+     "webgl_postprocessing_advanced: Lee Perry-Smith head scan — 作者 Lee Perry-Smith / Infinite — CC BY 3.0 Unported（https://creativecommons.org/licenses/by/3.0/） · https://www.triplegangers.com/",
+     "webgl_postprocessing_advanced: Swedish Royal Castle cube map / Bridge2 cube map — 作者 Emil Persson (Humus) — free use with attribution, commercial distribution requires written approval · http://www.humus.name",
+     "webgl_postprocessing_advanced: - webgl postprocessing example head — three.js <https://threejs.org>, Lee Perry-Smith <https://casual-effects.com/data/>",
+     "webgl_postprocessing_dof: - webgl depth-of-field with bokeh example shader by — three.js <https://threejs.org>, Martins Upitis <http://artmartinsh.blogspot.com/2010/02/glsl-lens-blur-filter-with-bokeh.html>",
+     "webgl_postprocessing_dof2: Swedish Royal Castle cube map / Bridge2 cube map — 作者 Emil Persson (Humus) — free use with attribution, commercial distribution requires written approval · http://www.humus.name",
+     "webgl_postprocessing_dof2: - webgl realistic depth-of-field bokeh example shader ported from — three.js <https://threejs.org>, Martins Upitis <https://blenderartists.org/forum/showthread.php?237488-GLSL-depth-of-field-with-bokeh-v2-4-(update)>",
+     "webgl_postprocessing_fxaa: - postprocessing - FXAA Left: No FXAA, Right: FXAA — three.js <https://threejs.org>",
+     "webgl_postprocessing_glitch: Glitch me wild:",
+     "webgl_postprocessing_gtao: - Ground Truth Ambient Occlusion (GTAO) by — three.js <https://threejs.org>, Rabbid76 <https://github.com/Rabbid76>",
+     "webgl_postprocessing_outline: - Outline Pass by and — three.js <https://threejs.org>, Prashant Sharma <https://github.com/spidersharma03>, Ben Houston <https://ben3d.ca/>",
+     "webgl_postprocessing_pixel: - Pixelation pass with optional single pixel outlines by — three.js <https://threejs.org>, Kody King <https://github.com/KodyJKing>",
+     "webgl_postprocessing_rgb_halftone: - RGB Halftone post-processing by — three.js <https://threejs.org>, Xavier Burrow <https://github.com/meatbags>",
+     "webgl_postprocessing_sao: - Scalable Ambient Occlusion (SAO) shader by / Post-processing pass by — three.js <https://threejs.org>, Ben Houston <https://ben3d.ca/>, Ludobaka <https://ludobaka.github.io>",
+     "webgl_postprocessing_smaa: - post-processing SMAA — three.js <https://threejs.org>",
+     "webgl_postprocessing_sobel: - webgl - postprocessing sobel (edge detection) — three.js <https://threejs.org>",
+     "webgl_postprocessing_ssaa: - Unbiased Manual Supersampling Anti-Aliasing (SSAA) pass by This example shows how to unbias the rounding errors accumulated using high number of SSAA samples on a 8-bit per channel buffer. Turn off the \"unbiased\" feature to see the banding that results from accumulated rounding errors. — three.js <https://threejs.org>, Ben Houston <https://ben3d.ca/>",
+     "webgl_postprocessing_ssao: - screen space ambient occlusion — three.js <https://threejs.org>",
+     "webgl_postprocessing_ssr: - SSRPass demo by . — three.js <https://threejs.org>, Vis <https://github.com/gonnavis>",
+     "webgl_postprocessing_taa: - Temporal Anti-Aliasing (TAA) pass by When there is no motion in the scene, the TAA render pass accumulates jittered camera samples across frames to create a high quality anti-aliased result. Texture interpolation, mipmapping and anisotropic sampling is disabled to emphasize the effect SSAA levels  — three.js <https://threejs.org>, Ben Houston <https://ben3d.ca/>",
+     "webgl_postprocessing_unreal_bloom_selective: Click on a sphere to toggle bloom By — three.js <https://threejs.org>, Temdog007 <https://github.com/Temdog007>",
+     "webgl_postprocessing_transition: webgl scene transitions by - — three.js <https://threejs.org>, fernandojsg <https://twitter.com/fernandojsg>, github <https://github.com/kile/three.js-demos>",
+     "webgl_postprocessing_unreal_bloom: - Bloom pass by and Model: by , CC Attribution. — three.js <https://threejs.org>, Prashant Sharma <https://github.com/spidersharma03>, Ben Houston <https://ben3d.ca/>, Primary Ion Drive <https://blog.sketchfab.com/art-spotlight-primary-ion-drive/>, Mike Murdock <https://mjmurdock.com/>",
+     "webgl_points_billboards: - webgl particle billboards example — three.js <https://threejs.org>",
+     "webgl_points_dynamic: male02 / female02 models — 作者 Reallusion iClone via Google 3D Warehouse — 来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件） · https://3dwarehouse.sketchup.com/",
+     "webgl_points_dynamic: - webgl dynamic particles + postprocessing models by — three.js <https://threejs.org>, Reallusion <https://3dwarehouse.sketchup.com/model/2c6fd128fca34052adc5f5b98d513da1>, iClone <https://3dwarehouse.sketchup.com/model/f526cc4abf7cb68d76cab47c765b7255>",
+     "webgl_points_sprites: - webgl particle sprites example snowflakes by — three.js <https://threejs.org>, Ren&eacute;  Descartes <https://en.wikipedia.org/wiki/File:Sketch_of_snow_crystal_by_Ren%C3%A9_Descartes.jpg>",
+     "webgl_points_waves: - webgl particles waves example — three.js <https://threejs.org>",
+     "webgl_buffergeometry_custom_attributes_particles: webgl - buffergeometry custom attributes - particles — three.js <https://threejs.org>",
+     "webgl_gpgpu_water: - webgl gpgpu water Click and Move mouse to disturb water. — three.js <https://threejs.org>",
+     "webgl_gpgpu_protoplanet: - webgl gpgpu debris — three.js <https://threejs.org>",
+     "webgl_volume_cloud: webgl2 - volume - cloud — three.js <https://threejs.org>",
+     "webgl_volume_instancing: webgl2 - volume - instancing — three.js <https://threejs.org>",
+     "webgl_volume_perlin: webgl2 - volume — three.js <https://threejs.org>",
+     "webgl_shader: - shader demo. featuring — three.js <https://threejs.org>, Monjori by Mic <http://www.pouet.net/prod.php?which=52761>",
+     "webgl_shader_lava: - shader material demo. featuring lava shader by — three.js <https://threejs.org>, TheGameMaker <https://irrlicht.sourceforge.net/phpBB2/viewtopic.php?t=21057>",
+     "webgl_shaders_ocean: - webgl ocean — three.js <https://threejs.org>",
+     "webgl_shaders_sky: webgl - sky + sun shader — three.js <https://threejs.org>",
+     "webgl_effects_ascii: - effects - ascii — three.js <https://threejs.org>",
+     "webgpu_volume_fire: Volumetric Fire Simulation —  <https://threejs.org/>, three.js <https://threejs.org/>",
+     "webgpu_tsl_vfx_flames: VFX Flames —  <https://threejs.org/>, three.js <https://threejs.org/>",
+     "webgpu_tsl_vfx_linkedparticles: VFX Linked Particles —  <https://threejs.org/>, three.js <https://threejs.org/>",
+     "webgpu_tsl_vfx_tornado: VFX Tornado —  <https://threejs.org/>, three.js <https://threejs.org/>"
+    ],
     "generator": "gallery/tools/bake-three-media.mjs",
-    "assets": 37,
-    "frames": 732,
-    "bytes": 9417019
+    "assets": 41,
+    "frames": 804,
+    "bytes": 9498296
    }
   ],
   "sources": {
@@ -818,9 +884,9 @@
  "coverage": {
   "total": 1743,
   "live": 278,
-  "offline": 385,
+  "offline": 389,
   "reuse": 244,
-  "link": 657,
+  "link": 653,
   "index": 179,
   "missing": []
  },
@@ -2357,9 +2423,9 @@
    "counts": {
     "total": 46,
     "live": 0,
-    "offline": 37,
+    "offline": 41,
     "reuse": 0,
-    "link": 9,
+    "link": 5,
     "index": 0,
     "effects": 46
    },
@@ -3073,18 +3139,18 @@
   },
   "finalCounts": {
    "live": 286,
-   "offline": 385,
+   "offline": 389,
    "reuse": 244,
-   "link": 657,
+   "link": 653,
    "index": 179
   },
   "dispositions": {
    "retained-live": 286,
    "retained-offline": 8,
-   "new-offline": 377,
+   "new-offline": 381,
    "source-index": 179,
    "reuse-canonical": 244,
-   "official-link": 657
+   "official-link": 653
   },
   "bySource": {
    "pixelfx": {
@@ -3302,13 +3368,13 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 37,
+    "offline": 41,
     "reuse": 0,
-    "link": 9,
+    "link": 5,
     "index": 0,
     "dispositions": {
-     "new-offline": 37,
-     "official-link": 9
+     "new-offline": 41,
+     "official-link": 5
     }
    },
    "babylon": {
@@ -3561,9 +3627,9 @@
    }
   },
   "media": {
-   "assets": 377,
-   "frames": 10866,
-   "bytes": 28000979,
+   "assets": 381,
+   "frames": 10924,
+   "bytes": 28554999,
    "embeddedAssets": 8,
    "embeddedBytes": 392283
   },
@@ -3572,14 +3638,14 @@
    "static-documentation": 24,
    "blocked-by-missing-license": 158,
    "blocked-by-engine-runtime": 505,
-   "blocked": 9,
+   "blocked": 5,
    "framework-feature": 10
   }
  },
  "candidateCoverage": {
   "total": 131,
-  "newOffline": 122,
-  "blocked": 9,
+  "newOffline": 126,
+  "blocked": 5,
   "byProject": {
    "lottie": {
     "total": 8,
@@ -3589,8 +3655,8 @@
    },
    "three": {
     "total": 46,
-    "newOffline": 37,
-    "blocked": 9,
+    "newOffline": 41,
+    "blocked": 5,
     "dispositioned": 46
    },
    "ogl": {
@@ -4170,7 +4236,7 @@
   },
   {
    "title": "canvas-confetti —— ISC（动画媒体来源）",
-   "chars": 1356
+   "chars": 2224
   },
   {
    "title": "lottie —— MIT（动画媒体来源）",
@@ -4178,7 +4244,7 @@
   },
   {
    "title": "ogl —— Unlicense（动画媒体来源）",
-   "chars": 1868
+   "chars": 2535
   },
   {
    "title": "particle-editor —— MIT（动画媒体来源）",
@@ -4194,7 +4260,7 @@
   },
   {
    "title": "proton —— MIT（动画媒体来源）",
-   "chars": 1608
+   "chars": 2104
   },
   {
    "title": "shader-particle-engine —— MIT（动画媒体来源）",
@@ -4206,7 +4272,7 @@
   },
   {
    "title": "three —— MIT（动画媒体来源）",
-   "chars": 1782
+   "chars": 8244
   },
   {
    "title": "3d-shaders —— BSD-3-Clause（仅索引/外链，未打包代码或帧）",
@@ -51765,9 +51831,9 @@
     "src": "media/proton/attraction2.png",
     "width": 200,
     "height": 112,
-    "frames": 24,
+    "frames": 18,
     "fps": 12,
-    "duration": 2,
+    "duration": 1.5,
     "loop": true
    },
    "act": false,
@@ -51780,7 +51846,7 @@
     100,
     56
    ],
-   "duration": 2,
+   "duration": 1.5,
    "fps": 12,
    "capabilities": {
     "seed": false,
@@ -52555,9 +52621,9 @@
     "src": "media/proton/rotate.png",
     "width": 200,
     "height": 112,
-    "frames": 24,
+    "frames": 20,
     "fps": 12,
-    "duration": 2,
+    "duration": 1.6666666666666667,
     "loop": true
    },
    "act": false,
@@ -52570,7 +52636,7 @@
     100,
     56
    ],
-   "duration": 2,
+   "duration": 1.6666666666666667,
    "fps": 12,
    "capabilities": {
     "seed": false,
@@ -53066,9 +53132,9 @@
     "src": "media/proton/bg-particle.png",
     "width": 200,
     "height": 112,
-    "frames": 24,
+    "frames": 20,
     "fps": 12,
-    "duration": 2,
+    "duration": 1.6666666666666667,
     "loop": true
    },
    "act": false,
@@ -53081,7 +53147,7 @@
     100,
     56
    ],
-   "duration": 2,
+   "duration": 1.6666666666666667,
    "fps": 12,
    "capabilities": {
     "seed": false,
@@ -57194,19 +57260,37 @@
     "edge-detection",
     "sobel"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_sobel.html",
    "sourcePath": "examples/webgl_postprocessing_sobel.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_sobel.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -58130,19 +58214,37 @@
     "noise",
     "raymarching"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_volume_perlin.html",
    "sourcePath": "examples/webgl_volume_perlin.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_volume_perlin.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -58487,19 +58589,37 @@
     "fire",
     "raymarching"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgpu_volume_fire.html",
    "sourcePath": "examples/webgpu_volume_fire.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgpu_volume_fire.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -58585,19 +58705,37 @@
     "vfx",
     "particles"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_linkedparticles.html",
    "sourcePath": "examples/webgpu_tsl_vfx_linkedparticles.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgpu_tsl_vfx_linkedparticles.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -86727,10 +86865,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5697499
+   "bytes": 5717654
   },
   "gallery/manifest.json": {
-   "bytes": 2233715
+   "bytes": 2244753
   }
  }
 }
