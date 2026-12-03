@@ -4,12 +4,16 @@
 //   node gallery/test/effect-coverage.test.mjs
 //
 // 覆盖：
-//   1. 当前交付（自研像素 7 + 卡通 2 + 写实 2 + 斜俯视 3）源文件 → 画廊条目 → 最终清单全部互相覆盖；
+//   1. 当前交付源文件 → 画廊条目 → 最终清单全部互相覆盖；数量由实际源文件/注册表/清单推导；
+//      额外保留三个斜俯视 UID 的具体行为回归；
 //   2. 故意漏登记（删掉画廊条目 / 注册表漏掉样板 / 新增未登记源文件）必须失败；
 //   3. 重复 UID 必须失败；
-//   4. 没有有效可播资产（preview 降级为 index、播放器引用缺失）必须失败；
-//   5. 最终清单漏记 perspective / 横版原版关联必须失败；
-//   6. 研究原型排除项必须指向真实文件（避免排除规则悄悄失效）。
+//   4. 没有有效可播资产（preview 降级、live 缺失、离线帧缺失/空 src/外链/空内嵌/无运行时引用）必须失败，
+//      真实本地图集与有效内嵌 PNG 帧必须通过；
+//   5. 横版关联自引用 / 指向斜俯视 / 指向不可播条目必须失败；
+//   6. 实时引用串用其他播放器必须失败（pixel/cartoon/oblique 各一例）；
+//   7. 最终清单降级、删引用、live 引用不符必须失败；
+//   8. 研究原型排除项必须指向真实文件（避免排除规则悄悄失效）。
 //
 // Node 没有 import map：任务 23 的 afterimage 样板 import 仓库 fx/ 时使用沙箱布局
 // "../../core/index.js"，这里用 module hooks 解析到 runtime/core（与 work/oblique/samples/test.mjs 一致）。
@@ -60,6 +64,55 @@ function assert(condition, message) {
 }
 
 const discovery = discoverEffectSources({ root: ROOT });
+
+// 运行时引用桩：从当前清单推导（id/index 与执行顺序一致），用于验证「引用必须对应当前 UID 的实际播放器」。
+function buildRuntime() {
+  const pixelfx = [];
+  const style = { canvas2d: [], webgl2: [] };
+  for (const entry of manifest.effects) {
+    const live = entry.live;
+    if (!live) continue;
+    if (live.kind === "pixelfx") pixelfx[live.index] = { id: entry.sourceId, mod: { meta: {} }, draw() {} };
+    else if (live.kind === "style") style[live.source][live.index] = { id: entry.sourceId, create() { return { render() {}, dispose() {} }; } };
+  }
+  return {
+    pixelfx: { effects: pixelfx },
+    style,
+    oblique: { samplesById, createObliqueScene() { return {}; } },
+    offline: {},
+  };
+}
+const baseRuntime = buildRuntime();
+
+// 真实离线媒体正例：取一个已发布且确实存在的外置帧条 PNG。
+const realMedia = (() => {
+  for (const file of ["media-beanfx.json", "media-pixelbolt.json", "media-proton.json", "media-three.json"]) {
+    const abs = join(ROOT, "gallery", "sources", file);
+    if (!existsSync(abs)) continue;
+    const index = JSON.parse(readFileSync(abs, "utf8"));
+    const asset = (index.assets || []).find((item) => item.file && existsSync(join(ROOT, item.file)));
+    if (asset) {
+      return {
+        src: asset.file.replace(/^gallery\//, ""),
+        width: asset.width,
+        height: asset.height,
+        frames: asset.frames,
+        fps: asset.fps,
+        duration: asset.duration,
+      };
+    }
+  }
+  throw new Error("找不到已发布的真实离线图集用于正例");
+})();
+
+// 真实内嵌 PNG 正例：原 8 条 Codex 代表预览之一（data URL 由真实 PNG 文件生成）。
+const realEmbedded = (() => {
+  const index = JSON.parse(readFileSync(join(ROOT, "gallery", "previews", "pixel-vfx-codex", "index.json"), "utf8"));
+  const asset = index.assets.find((item) => existsSync(join(ROOT, item.file)));
+  if (!asset) throw new Error("找不到真实内嵌预览 PNG 用于正例");
+  return { ...asset, dataUrl: `data:image/png;base64,${readFileSync(join(ROOT, asset.file)).toString("base64")}` };
+})();
+
 const baseArgs = {
   sources: discovery.sources,
   registry: { path: obliqueRegistry.REGISTRY_PATH, entries: obliqueRegistry.entries },
@@ -68,6 +121,8 @@ const baseArgs = {
   manifestEffects: manifest.effects,
   discoveryErrors: discovery.errors,
   exclusions: discovery.exclusions,
+  runtime: baseRuntime,
+  root: ROOT,
 };
 
 function codes(errors) {
@@ -78,18 +133,52 @@ function expectCode(errors, code, label) {
   assert(found.has(code), `${label}: expected error code "${code}", got [${[...found].join(", ") || "none"}]`);
   return [...found].join(",");
 }
+function errorsFor(errors, uid) {
+  return errors.filter((item) => item.where === uid);
+}
+function mutate(uid, overrides, { mutateManifestEffects = true, runtime = baseRuntime, samples = samplesById } = {}) {
+  const effects = manifest.effects.map((entry) => (entry.uid === uid ? { ...entry, ...overrides } : entry));
+  return {
+    ...baseArgs,
+    effects,
+    manifestEffects: mutateManifestEffects ? effects : null,
+    runtime,
+    samplesById: samples,
+  };
+}
+function offlineEffect(uid, offline, { runtimeOffline = null } = {}) {
+  const runtime = { ...baseRuntime, offline: runtimeOffline || {} };
+  const effects = manifest.effects.map((entry) =>
+    entry.uid === uid ? { ...entry, preview: "offline", live: undefined, playback: undefined, offline } : entry
+  );
+  return { ...baseArgs, effects, manifestEffects: null, runtime };
+}
 
-check("当前交付源文件 / 注册表 / 播放器引用 / 最终清单全部互相覆盖", () => {
+const OBLIQUE_UIDS = obliqueRegistry.entries.map((entry) => obliqueRegistry.obliqueUid(entry.sampleId));
+const KNOWN_OBLIQUE = {
+  "code-fx:oblique/heal-aoe": "pixelfx:holy/heal-aoe",
+  "code-fx:oblique/fireball-throw": "pixelfx:moves/fireball-throw",
+  "code-fx:oblique/afterimage-recall": "code-fx:melee/afterimage-recall",
+};
+
+check("当前交付源文件 / 注册表 / 播放器引用 / 最终清单全部互相覆盖（数量由实际输入推导）", () => {
   const result = validateEffectCoverage(baseArgs);
   assert(result.errors.length === 0, result.errors.slice(0, 8).map((item) => `${item.code}: ${item.message}`).join(" | "));
   const kinds = {};
   for (const source of result.expected) kinds[source.kind] = (kinds[source.kind] || 0) + 1;
-  assert(kinds.pixel === 7, `自研像素源文件 ${kinds.pixel} != 7`);
-  assert(kinds.cartoon === 2, `自研卡通源文件 ${kinds.cartoon} != 2`);
-  assert(kinds.realistic === 2, `自研写实源文件 ${kinds.realistic} != 2`);
-  assert(kinds.oblique === 3, `自研斜俯视源文件 ${kinds.oblique} != 3`);
-  assert(result.summary.registryEntries === 3, `斜俯视注册表 ${result.summary.registryEntries} != 3`);
-  return `${result.expected.length} sources · registry ${result.summary.registryEntries} · manifest ${manifest.effects.length}`;
+  for (const [uid, original] of Object.entries(KNOWN_OBLIQUE)) {
+    const entry = manifest.effects.find((item) => item.uid === uid);
+    assert(entry, `当前交付缺少 ${uid}`);
+    assert(entry.perspective === "oblique" && entry.preview === "live", `${uid}: perspective/preview 回归失败`);
+    assert(entry.referenceEffectId === original, `${uid}: 横版原版关联 ${entry.referenceEffectId} != ${original}`);
+    assert(OBLIQUE_UIDS.includes(uid), `${uid}: 未出现在斜俯视注册表推导出的 UID 列表`);
+  }
+  assert(kinds.pixel >= 7, `自研像素源文件 ${kinds.pixel} < 7`);
+  assert(kinds.cartoon >= 2, `自研卡通源文件 ${kinds.cartoon} < 2`);
+  assert(kinds.realistic >= 2, `自研写实源文件 ${kinds.realistic} < 2`);
+  assert(kinds.oblique === obliqueRegistry.entries.length, `斜俯视源文件 ${kinds.oblique} != 注册表 ${obliqueRegistry.entries.length}`);
+  assert(result.summary.registryEntries === obliqueRegistry.entries.length, `斜俯视注册表 ${result.summary.registryEntries} != 实际条目 ${obliqueRegistry.entries.length}`);
+  return `${result.expected.length} sources（pixel ${kinds.pixel} / cartoon ${kinds.cartoon} / realistic ${kinds.realistic} / oblique ${kinds.oblique}）· registry ${result.summary.registryEntries} · manifest ${manifest.effects.length}`;
 });
 
 check("研究原型排除项指向真实文件（排除规则不会悄悄失效）", () => {
@@ -103,14 +192,9 @@ check("研究原型排除项指向真实文件（排除规则不会悄悄失效�
   return RESEARCH_ONLY_SOURCES.map((item) => item.sourcePath).join(", ");
 });
 
-check("故意漏登记：删掉斜俯视画廊条目时门禁必须失败", () => {
-  const effects = manifest.effects.filter((entry) => entry.uid !== "code-fx:oblique/heal-aoe");
-  const result = validateEffectCoverage({ ...baseArgs, effects, manifestEffects: effects });
-  expectCode(result.errors, "missing-registration", "removed oblique entry");
-  return `${result.errors.length} errors`;
-});
-
-check("故意漏登记：fx/ 新增源文件没有画廊条目时门禁必须失败", () => {
+check("故意漏登记：删掉画廊条目 / 新增未登记源文件 / 注册表漏样板都必须失败", () => {
+  const removed = manifest.effects.filter((entry) => entry.uid !== OBLIQUE_UIDS[0]);
+  expectCode(validateEffectCoverage({ ...baseArgs, effects: removed, manifestEffects: removed }).errors, "missing-registration", "removed oblique entry");
   const ghost = {
     key: "pixel:test/ghost",
     kind: "pixel",
@@ -120,68 +204,137 @@ check("故意漏登记：fx/ 新增源文件没有画廊条目时门禁必须失
     uid: "code-fx:test/ghost",
     sourcePath: "fx/test/ghost.js",
   };
-  const result = validateEffectCoverage({ ...baseArgs, sources: [...discovery.sources, ghost] });
-  expectCode(result.errors, "missing-registration", "unregistered fx source");
-  return `${result.errors.length} errors`;
-});
-
-check("故意漏登记：斜俯视样板未写入注册表时门禁必须失败", () => {
-  const result = validateEffectCoverage({
-    ...baseArgs,
-    registry: { path: obliqueRegistry.REGISTRY_PATH, entries: obliqueRegistry.entries.filter((entry) => entry.sampleId !== "afterimage-recall") },
-  });
-  expectCode(result.errors, "missing-registration", "unregistered oblique sample");
-  return `${result.errors.length} errors`;
+  expectCode(validateEffectCoverage({ ...baseArgs, sources: [...discovery.sources, ghost] }).errors, "missing-registration", "unregistered fx source");
+  const reduced = obliqueRegistry.entries.filter((entry) => entry.sampleId !== "afterimage-recall");
+  expectCode(
+    validateEffectCoverage({ ...baseArgs, registry: { path: obliqueRegistry.REGISTRY_PATH, entries: reduced } }).errors,
+    "missing-registration",
+    "unregistered oblique sample"
+  );
+  return "3 missing-registration cases";
 });
 
 check("重复 UID 必须失败", () => {
-  const duplicate = { ...manifest.effects.find((entry) => entry.uid === "code-fx:oblique/fireball-throw") };
+  const duplicate = { ...manifest.effects.find((entry) => entry.uid === OBLIQUE_UIDS[1]) };
   const result = validateEffectCoverage({ ...baseArgs, effects: [...manifest.effects, duplicate], manifestEffects: null });
   expectCode(result.errors, "duplicate-uid", "duplicate uid");
   return `${result.errors.length} errors`;
 });
 
-check("没有有效可播资产（preview 降级 / live 缺失 / 离线帧无效）必须失败", () => {
-  const effects = manifest.effects.map((entry) =>
-    entry.uid === "code-fx:oblique/fireball-throw" ? { ...entry, preview: "index", live: undefined } : entry
+check("没有有效可播资产必须失败，真实本地图集/内嵌 PNG 帧必须通过", () => {
+  const downgraded = manifest.effects.map((entry) =>
+    entry.uid === OBLIQUE_UIDS[1] ? { ...entry, preview: "index", live: undefined } : entry
   );
-  const result = validateEffectCoverage({ ...baseArgs, effects, manifestEffects: effects });
-  expectCode(result.errors, "missing-playable-asset", "downgraded preview");
-  // 依赖专用宿主的新增特效允许以真实离线帧交付：只要有有效 media（src/frames/fps）就通过。
-  const offlineOk = validateEffectCoverage({
+  expectCode(validateEffectCoverage({ ...baseArgs, effects: downgraded, manifestEffects: downgraded }).errors, "missing-playable-asset", "downgraded preview");
+  const externalOk = offlineEffect("code-fx:weather/cinder-drift", { embedded: false, ...realMedia, loop: false }, {
+    runtimeOffline: { "code-fx:weather/cinder-drift": { src: realMedia.src, frames: realMedia.frames } },
+  });
+  const externalProblem = errorsFor(validateEffectCoverage(externalOk).errors, "code-fx:weather/cinder-drift");
+  assert(externalProblem.length === 0, "真实外置帧条应通过: " + externalProblem.map((item) => `${item.code}:${item.message}`).join(" | "));
+  const embeddedOk = offlineEffect(
+    "code-fx:weather/cinder-drift",
+    { embedded: true, src: realEmbedded.dataUrl, width: realEmbedded.width, height: realEmbedded.height, frames: realEmbedded.frames, fps: realEmbedded.fps, duration: realEmbedded.duration, loop: false },
+    { runtimeOffline: { "code-fx:weather/cinder-drift": { src: realEmbedded.dataUrl, frames: realEmbedded.frames } } }
+  );
+  const embeddedProblem = errorsFor(validateEffectCoverage(embeddedOk).errors, "code-fx:weather/cinder-drift");
+  assert(embeddedProblem.length === 0, "真实内嵌 PNG 帧应通过: " + embeddedProblem.map((item) => `${item.code}:${item.message}`).join(" | "));
+  const missingFile = offlineEffect("code-fx:weather/cinder-drift", { embedded: false, src: "media/beanfx/__missing_acceptance__.png", width: 240, height: 150, frames: 2, fps: 12, duration: 1 }, { runtimeOffline: {} });
+  expectCode(errorsFor(validateEffectCoverage(missingFile).errors, "code-fx:weather/cinder-drift"), "missing-media", "missing local atlas");
+  for (const src of ["", "https://example.invalid/frames.png", "data:image/png;base64,AAAA"]) {
+    const bad = offlineEffect("code-fx:weather/cinder-drift", { embedded: false, src, width: 240, height: 150, frames: 2, fps: 12, duration: 1 }, { runtimeOffline: {} });
+    expectCode(errorsFor(validateEffectCoverage(bad).errors, "code-fx:weather/cinder-drift"), "missing-media", `invalid src ${src || "(empty)"}`);
+  }
+  for (const offline of [
+    { embedded: true, width: 240, height: 150, frames: 2, fps: 12, duration: 1 },
+    { embedded: true, src: "data:image/png;base64,AAAA", width: 240, height: 150, frames: 2, fps: 12, duration: 1 },
+  ]) {
+    const bad = offlineEffect("code-fx:weather/cinder-drift", offline, { runtimeOffline: {} });
+    expectCode(errorsFor(validateEffectCoverage(bad).errors, "code-fx:weather/cinder-drift"), "missing-media", "empty/broken embedded payload");
+  }
+  const noRuntime = offlineEffect("code-fx:weather/cinder-drift", { embedded: false, ...realMedia, loop: false }, { runtimeOffline: {} });
+  expectCode(errorsFor(validateEffectCoverage(noRuntime).errors, "code-fx:weather/cinder-drift"), "runtime-ref", "offline not published to runtime");
+  const aliasOnly = validateEffectCoverage({
     ...baseArgs,
     effects: manifest.effects.map((entry) =>
-      entry.uid === "code-fx:weather/cinder-drift"
-        ? { ...entry, preview: "offline", live: undefined, offline: { embedded: false, src: "gallery/media/test/offline.png", width: 320, height: 180, frames: 4, fps: 12, duration: 0.34, loop: false } }
-        : entry
+      entry.uid === "code-fx:weather/cinder-drift" ? { ...entry, preview: "offline", live: undefined, media: { embedded: false, ...realMedia } } : entry
     ),
     manifestEffects: null,
+    runtime: { ...baseRuntime, offline: {} },
   });
-  const offlineOkProblem = offlineOk.errors.find((item) => item.where === "code-fx:weather/cinder-drift");
-  assert(!offlineOkProblem, "valid offline frames must count as a playable asset: " + (offlineOkProblem && offlineOkProblem.message));
-  // 但「标记 offline 却没有真实帧」仍然必须失败。
-  const offlineBroken = validateEffectCoverage({
-    ...baseArgs,
-    effects: manifest.effects.map((entry) =>
-      entry.uid === "code-fx:weather/cinder-drift"
-        ? { ...entry, preview: "offline", live: undefined, offline: { embedded: false, src: "gallery/media/test/offline.png", width: 320, height: 180, frames: 0, fps: 0, duration: 0.34, loop: false } }
-        : entry
-    ),
-    manifestEffects: null,
-  });
-  const offlineBrokenProblem = offlineBroken.errors.find((item) => item.where === "code-fx:weather/cinder-drift" && item.code === "missing-playable-asset");
-  assert(offlineBrokenProblem, "offline entry without real frames must fail the gate");
-  return `${result.errors.length} errors · offline-frames accepted · empty offline frames rejected`;
+  expectCode(errorsFor(aliasOnly.errors, "code-fx:weather/cinder-drift"), "runtime-ref", "media alias without runtime asset");
+  return `external ${realMedia.frames}f @${realMedia.width}×${realMedia.height} · embedded ${realEmbedded.frames}f · 6 类反例`;
 });
 
-check("最终清单漏记 perspective / 横版原版关联必须失败", () => {
-  const effects = manifest.effects.map((entry) =>
-    entry.uid === "code-fx:oblique/afterimage-recall" ? { ...entry, perspective: undefined, referenceEffectId: undefined } : entry
+check("横版关联必须指向另一条可播放的非斜俯视条目（自引用/指向斜俯视/不可播都失败）", () => {
+  const healUid = "code-fx:oblique/heal-aoe";
+  expectCode(errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: healUid })).errors, healUid), "invalid-reference", "self reference");
+  const selfSamples = new Map(samplesById);
+  selfSamples.set("heal-aoe", { ...samplesById.get("heal-aoe"), referenceEffectId: healUid });
+  expectCode(
+    errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: healUid }, { samples: selfSamples })).errors, healUid),
+    "invalid-reference",
+    "self reference via sample export"
   );
-  const result = validateEffectCoverage({ ...baseArgs, manifestEffects: effects });
-  expectCode(result.errors, "missing-perspective", "missing perspective");
-  expectCode(result.errors, "missing-original", "missing original link");
-  return `${result.errors.length} errors`;
+  expectCode(
+    errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: OBLIQUE_UIDS[1] })).errors, healUid),
+    "invalid-reference",
+    "reference to another oblique entry"
+  );
+  const unplayable = manifest.effects.find((entry) => entry.preview === "link" || entry.preview === "index");
+  assert(unplayable, "需要一条不可播条目做反例");
+  expectCode(
+    errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: unplayable.uid })).errors, healUid),
+    "invalid-reference",
+    "reference to unplayable entry"
+  );
+  return `self / other-oblique / ${unplayable.uid} rejected`;
+});
+
+check("实时引用必须对应当前 UID 的实际播放器（串用其他播放器失败）", () => {
+  const cinder = manifest.effects.find((entry) => entry.uid === "code-fx:weather/cinder-drift");
+  const otherPixel = manifest.effects.find((entry) => entry.projectId === "code-fx" && entry.live && entry.live.kind === "pixelfx" && entry.uid !== cinder.uid);
+  expectCode(
+    errorsFor(validateEffectCoverage(mutate(cinder.uid, { live: { ...otherPixel.live } })).errors, cinder.uid),
+    "runtime-ref",
+    "pixel player cross-wired"
+  );
+  const cartoonUid = "code-fx:canvas2d:lightning-strike";
+  const otherCartoon = manifest.effects.find((entry) => entry.uid === "code-fx:canvas2d:fireball-throw");
+  expectCode(
+    errorsFor(validateEffectCoverage(mutate(cartoonUid, { live: { ...otherCartoon.live } })).errors, cartoonUid),
+    "runtime-ref",
+    "cartoon player cross-wired"
+  );
+  const healUid = "code-fx:oblique/heal-aoe";
+  const otherOblique = manifest.effects.find((entry) => entry.uid === OBLIQUE_UIDS[1]);
+  expectCode(
+    errorsFor(validateEffectCoverage(mutate(healUid, { live: { ...otherOblique.live } })).errors, healUid),
+    "missing-playable-asset",
+    "oblique player cross-wired"
+  );
+  return "pixel/cartoon/oblique cross-wired players rejected";
+});
+
+check("最终清单降级 / 删除引用 / live 引用不符必须失败", () => {
+  const cinder = "code-fx:weather/cinder-drift";
+  const downgraded = manifest.effects.map((entry) =>
+    entry.uid === cinder ? { ...entry, preview: "index", playback: undefined, live: undefined } : entry
+  );
+  expectCode(validateEffectCoverage({ ...baseArgs, manifestEffects: downgraded }).errors, "manifest-mismatch", "manifest downgraded");
+  const removedReference = manifest.effects.map((entry) =>
+    entry.uid === "code-fx:oblique/heal-aoe" ? { ...entry, referenceEffectId: undefined } : entry
+  );
+  expectCode(validateEffectCoverage({ ...baseArgs, manifestEffects: removedReference }).errors, "manifest-mismatch", "manifest reference removed");
+  const other = manifest.effects.find((entry) => entry.projectId === "code-fx" && entry.live && entry.live.kind === "pixelfx" && entry.uid !== cinder);
+  const wrongLive = manifest.effects.map((entry) => (entry.uid === cinder ? { ...entry, live: { ...other.live } } : entry));
+  expectCode(validateEffectCoverage({ ...baseArgs, manifestEffects: wrongLive }).errors, "manifest-mismatch", "manifest live reference mismatch");
+  const healUid = "code-fx:oblique/heal-aoe";
+  expectCode(
+    validateEffectCoverage({ ...baseArgs, manifestEffects: manifest.effects.map((entry) => (entry.uid === healUid ? { ...entry, referenceEffectId: healUid } : entry)) }).errors,
+    "invalid-reference",
+    "manifest self reference"
+  );
+  return "downgrade / removed reference / wrong live / manifest self-reference rejected";
 });
 
 check("注册表登记了不存在的样板源文件必须失败", () => {

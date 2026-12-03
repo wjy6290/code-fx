@@ -774,43 +774,6 @@ function sourceUrlFor(e) {
 }
 
 // ---------------------------------------------------------------------------
-// 3f2. 「新增特效必须同步接入画廊」交付覆盖门禁
-// ---------------------------------------------------------------------------
-// 校验 fx/（自研像素）、style/*/effects（卡通/写实）、work/oblique/samples/fx（斜俯视）的每个源文件：
-//   * 有且只有一个画廊条目（漏登记失败）；连接键 UID 唯一（重复失败）；
-//   * 有有效可播资产与运行时引用（没有失败）；
-//   * 斜俯视条目有 perspective="oblique" 与横版原版关联，原版条目仍可播；
-//   * 最终清单逐条覆盖。
-// 这是一条硬门禁：任何新增特效的交付若漏掉画廊条目，`node gallery/build.mjs` 直接失败。
-const deliverySources = discoverEffectSources({ root: ROOT });
-const styleRuntime = Object.fromEntries(styleInputs.map((s) => [s.key, s.entries]));
-const deliveryGate = validateEffectCoverage({
-  sources: deliverySources.sources,
-  registry: { path: obliqueRegistry.REGISTRY_PATH, entries: obliqueEntries },
-  effects,
-  samplesById: obliqueSamplesById,
-  runtime: {
-    pixelfx: { effects: pixelfxEffects },
-    style: styleRuntime,
-    oblique: { samplesById: obliqueSamplesById, createObliqueScene: obliqueSceneModule.createObliqueScene },
-  },
-  manifestEffects: effects.map(manifestEffect),
-  discoveryErrors: deliverySources.errors,
-  exclusions: deliverySources.exclusions,
-});
-if (deliveryGate.errors.length) {
-  die(
-    "特效交付覆盖校验失败（新增特效必须在同一交付中带上画廊条目/来源/风格/视角/可播放预览）:\n" +
-      deliveryGate.errors.slice(0, 40).map((item) => `  - [${item.code}] ${item.message}`).join("\n") +
-      (deliveryGate.errors.length > 40 ? `\n  …共 ${deliveryGate.errors.length} 项` : "")
-  );
-}
-log(
-  `effect delivery gate: ${deliveryGate.expected.length} sources · ${deliveryGate.summary.registryEntries} oblique registry · ` +
-    `${deliveryGate.summary.exclusions} research-only exclusions`
-);
-
-// ---------------------------------------------------------------------------
 // 3g. per-UID animation coverage ledger (one machine-readable conclusion per baseline UID)
 // ---------------------------------------------------------------------------
 const BASELINE_PATH = join(OUT, "coverage", "baseline-1751.json");
@@ -1056,6 +1019,46 @@ for (const [key, asset] of Object.entries(offlineAssets)) {
     bytes: asset.bytes || null,
   };
 }
+
+// ---------------------------------------------------------------------------
+// 5b. 「新增特效必须同步接入画廊」交付覆盖门禁
+// ---------------------------------------------------------------------------
+// 校验 fx/（自研像素）、style/*/effects（卡通/写实）、work/oblique/samples/fx（斜俯视）的每个源文件：
+//   * 有且只有一个画廊条目（漏登记失败）；连接键 UID 唯一（重复失败）；
+//   * 有有效可播资产与运行时引用：实时引用必须指向当前 UID 自己的播放器；离线必须核对实际存在的
+//     本地图集/有效内嵌帧，且与运行时 offlineData 一致；
+//   * 横版关联必须指向另一条可播放的非斜俯视（横版）条目；
+//   * 最终清单逐条覆盖且与构建期条目一致。
+// 这是一条硬门禁：任何新增特效的交付若漏掉画廊条目或引用不合法，`node gallery/build.mjs` 直接失败。
+const deliverySources = discoverEffectSources({ root: ROOT });
+const styleRuntime = Object.fromEntries(styleInputs.map((s) => [s.key, s.entries]));
+const deliveryGate = validateEffectCoverage({
+  sources: deliverySources.sources,
+  registry: { path: obliqueRegistry.REGISTRY_PATH, entries: obliqueEntries },
+  effects,
+  samplesById: obliqueSamplesById,
+  runtime: {
+    pixelfx: { effects: pixelfxEffects },
+    style: styleRuntime,
+    oblique: { samplesById: obliqueSamplesById, createObliqueScene: obliqueSceneModule.createObliqueScene },
+    offline: offlineData,
+  },
+  manifestEffects: effects.map(manifestEffect),
+  discoveryErrors: deliverySources.errors,
+  exclusions: deliverySources.exclusions,
+  root: ROOT,
+});
+if (deliveryGate.errors.length) {
+  die(
+    "特效交付覆盖校验失败（新增特效必须在同一交付中带上画廊条目/来源/风格/视角/可播放预览）:\n" +
+      deliveryGate.errors.slice(0, 40).map((item) => `  - [${item.code}] ${item.message}`).join("\n") +
+      (deliveryGate.errors.length > 40 ? `\n  …共 ${deliveryGate.errors.length} 项` : "")
+  );
+}
+log(
+  `effect delivery gate: ${deliveryGate.expected.length} sources · ${deliveryGate.summary.registryEntries} oblique registry · ` +
+    `${deliveryGate.summary.exclusions} research-only exclusions`
+);
 
 // ---------------------------------------------------------------------------
 // 6. runtime payloads + esbuild bundle

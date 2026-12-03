@@ -12,15 +12,19 @@ const EXPECTED = {
 };
 
 export async function run(h) {
-  h.check(samples.length === 3, `three samples exported (got ${samples.length})`);
-  h.check(new Set(samples.map((s) => s.id)).size === 3, "sample ids are unique");
-  h.check(samplesById.size === 3, "samplesById indexes all samples");
+  h.check(samples.length >= 3, `at least three samples exported (got ${samples.length})`);
+  h.check(new Set(samples.map((s) => s.id)).size === samples.length, "sample ids are unique");
+  h.check(samplesById.size === samples.length, "samplesById indexes all samples");
   h.check(sampleById("heal-aoe") === samplesById.get("heal-aoe"), "sampleById returns the same module");
 
   const scene = standardScene();
   for (const sample of samples) {
     const where = `[${sample.id}]`;
-    h.check(EXPECTED[sample.id] === sample.referenceEffectId, `${where} referenceEffectId = ${EXPECTED[sample.id]}`);
+    if (EXPECTED[sample.id]) {
+      h.check(EXPECTED[sample.id] === sample.referenceEffectId, `${where} referenceEffectId = ${EXPECTED[sample.id]}`);
+    } else {
+      h.check(typeof sample.referenceEffectId === "string" && sample.referenceEffectId.length > 0, `${where} declares a horizontal referenceEffectId`);
+    }
     h.check(typeof sample.name === "string" && sample.name.length > 0, `${where} has a display name`);
     h.check(Number.isFinite(sample.duration) && sample.duration > 0, `${where} duration is a positive number (${sample.duration}s)`);
     h.check(typeof sample.frameAt === "function", `${where} frameAt is a function`);

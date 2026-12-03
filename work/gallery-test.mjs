@@ -35,13 +35,9 @@ const WEBGL_MAX = 4;
 // The unmodified gallery manifest (commit 68ba18f) is the compatibility baseline: all 247 legacy effects
 // must still be present with identical machine-readable fields, regardless of how many new effects landed.
 const BASELINE_COMMIT = "68ba18f";
-// 任务 20 的 1,751 条历史覆盖账本保持不变；当前画廊总数按实际构建计算（本任务新增 3 条斜俯视）。
+// 任务 20 的 1,751 条历史覆盖账本保持不变；当前画廊总数按实际构建计算，斜俯视/新增条目数量从注册表与清单推导。
 const COVERAGE_BASELINE_TOTAL = 1751;
-const OBLIQUE_UIDS = [
-  "code-fx:oblique/heal-aoe",
-  "code-fx:oblique/fireball-throw",
-  "code-fx:oblique/afterimage-recall",
-];
+// 当前三个斜俯视 UID 的具体行为回归（未来新增样板时仍必须保持这些关联不变）。
 const OBLIQUE_ORIGINALS = {
   "code-fx:oblique/heal-aoe": "pixelfx:holy/heal-aoe",
   "code-fx:oblique/fireball-throw": "pixelfx:moves/fireball-throw",
@@ -121,6 +117,21 @@ if (!existsSync(MANIFEST_PATH)) {
 const manifest = JSON.parse(readFileSync(MANIFEST_PATH, "utf8"));
 const effects = manifest.effects;
 const byUid = new Map(effects.map((e) => [e.uid, e]));
+// 斜俯视条目/数量/分类一律从实际清单与注册表推导，不写死 3。
+const obliqueRegistry = await import(pathToFileURL(join(GALLERY, "sources", "oblique.mjs")).href);
+const OBLIQUE_ENTRIES = effects.filter((e) => e.perspective === "oblique");
+const OBLIQUE_UIDS = OBLIQUE_ENTRIES.map((e) => e.uid);
+const OBLIQUE_CATEGORY_COUNTS = {};
+const OBLIQUE_STYLES = new Set();
+for (const entry of OBLIQUE_ENTRIES) {
+  OBLIQUE_CATEGORY_COUNTS[entry.cat] = (OBLIQUE_CATEGORY_COUNTS[entry.cat] || 0) + 1;
+  OBLIQUE_STYLES.add(entry.style);
+}
+// 给“视角 + 类别/风格组合”测试选一个斜俯视没有的类别/风格（从完整清单推导）。
+const CATEGORY_COUNTS = {};
+for (const entry of effects) CATEGORY_COUNTS[entry.cat] = (CATEGORY_COUNTS[entry.cat] || 0) + 1;
+const NON_OBLIQUE_CATEGORY = Object.keys(CATEGORY_COUNTS).find((cat) => CATEGORY_COUNTS[cat] > 0 && !OBLIQUE_CATEGORY_COUNTS[cat]) || null;
+const NON_OBLIQUE_STYLE = manifest.styles.find((style) => style.count > 0 && !OBLIQUE_STYLES.has(style.id)) || null;
 const liveEffects = effects.filter((e) => e.preview === "live");
 const offlineEffects = effects.filter((e) => e.preview === "offline");
 const reuseEffects = effects.filter((e) => e.preview === "reuse");
@@ -391,7 +402,8 @@ await check("131 audited animation candidates each have a media-or-blocked concl
   return `${dispositions.summary.total} candidates · new-offline ${dispositions.summary.newOffline} / blocked ${dispositions.summary.blocked}`;
 });
 
-await check("斜俯视三张卡片：稳定 UID / 自研像素 / perspective / 横版原版关联", () => {
+await check("全部斜俯视卡片：稳定 UID / 自研 / perspective / 横版原版关联（数量由清单推导）", () => {
+  assert(OBLIQUE_UIDS.length >= Object.keys(OBLIQUE_ORIGINALS).length, `斜俯视条目 ${OBLIQUE_UIDS.length} 少于已知三个 UID`);
   for (const uid of OBLIQUE_UIDS) {
     const e = byUid.get(uid);
     assert(e, `missing oblique entry ${uid}`);
@@ -402,24 +414,31 @@ await check("斜俯视三张卡片：稳定 UID / 自研像素 / perspective / �
     assert(e.playback === "oblique", `${uid}: playback ${e.playback}`);
     assert(e.live && e.live.kind === "oblique" && typeof e.live.sampleId === "string", `${uid}: structured live ref missing`);
     assert(e.live.sampleId === uid.split("/")[1], `${uid}: live.sampleId ${e.live.sampleId}`);
-    assert(e.referenceEffectId === OBLIQUE_ORIGINALS[uid], `${uid}: referenceEffectId ${e.referenceEffectId} != ${OBLIQUE_ORIGINALS[uid]}`);
+    // 当前三个具体 UID 的横版原版关联回归；未来新增样板只要求关联另一条可播放横版条目。
+    if (OBLIQUE_ORIGINALS[uid]) {
+      assert(e.referenceEffectId === OBLIQUE_ORIGINALS[uid], `${uid}: referenceEffectId ${e.referenceEffectId} != ${OBLIQUE_ORIGINALS[uid]}`);
+    }
     const original = byUid.get(e.referenceEffectId);
     assert(original, `${uid}: horizontal original ${e.referenceEffectId} missing from gallery`);
+    assert(original.uid !== e.uid, `${uid}: horizontal original must not be itself`);
+    assert(!original.perspective, `${uid}: horizontal original ${original.uid} must be a horizontal entry`);
     assert(["live", "offline", "reuse"].includes(original.preview), `${uid}: horizontal original ${original.uid} is not playable (${original.preview})`);
     assert(e.duration > 0 && Array.isArray(e.size) && e.size.length === 2, `${uid}: invalid duration/size`);
     assert(typeof e.sourcePath === "string" && e.sourcePath.startsWith("work/oblique/samples/fx/"), `${uid}: sourcePath ${e.sourcePath}`);
     assert(e.capabilities && e.capabilities.seed === true && e.capabilities.palette === false, `${uid}: capabilities must be seed-only`);
   }
   assert(manifest.perspectives && manifest.perspectives.length === 1, `manifest.perspectives ${JSON.stringify(manifest.perspectives)}`);
-  assert(manifest.perspectives[0].id === "oblique" && manifest.perspectives[0].label === "斜俯视" && manifest.perspectives[0].count === 3, `manifest oblique perspective ${JSON.stringify(manifest.perspectives[0])}`);
-  assert(manifest.counts.perspectives.oblique === 3, `manifest counts.perspectives.oblique ${manifest.counts.perspectives.oblique}`);
+  const perspective = manifest.perspectives.find((item) => item.id === "oblique");
+  assert(perspective && perspective.label === "斜俯视", `manifest oblique perspective ${JSON.stringify(manifest.perspectives[0])}`);
+  assert(perspective.count === OBLIQUE_UIDS.length, `manifest oblique count ${perspective.count} != 清单 ${OBLIQUE_UIDS.length}`);
+  assert(manifest.counts.perspectives.oblique === OBLIQUE_UIDS.length, `manifest counts.perspectives.oblique ${manifest.counts.perspectives.oblique} != ${OBLIQUE_UIDS.length}`);
   assert(manifest.inputs.oblique, "manifest.inputs.oblique missing");
   assert(manifest.inputs.oblique.registry === "gallery/sources/oblique.mjs", `inputs.oblique.registry ${manifest.inputs.oblique.registry}`);
   assert(manifest.inputs.oblique.samples === "work/oblique/samples/index.mjs", `inputs.oblique.samples ${manifest.inputs.oblique.samples}`);
   assert(manifest.inputs.oblique.scene === "work/oblique/scene/index.mjs", `inputs.oblique.scene ${manifest.inputs.oblique.scene}`);
-  assert(manifest.inputs.oblique.entries === 3, `inputs.oblique.entries ${manifest.inputs.oblique.entries}`);
-  assert(manifest.counts.additions.uids.length === 3 && OBLIQUE_UIDS.every((uid) => manifest.counts.additions.uids.includes(uid)), `counts.additions ${JSON.stringify(manifest.counts.additions)}`);
-  return `${OBLIQUE_UIDS.length} oblique entries · originals kept · perspective=oblique`;
+  assert(manifest.inputs.oblique.entries === obliqueRegistry.entries.length, `inputs.oblique.entries ${manifest.inputs.oblique.entries} != 注册表 ${obliqueRegistry.entries.length}`);
+  assert(OBLIQUE_UIDS.every((uid) => manifest.counts.additions.uids.includes(uid)), `counts.additions 缺少斜俯视 UID: ${JSON.stringify(manifest.counts.additions)}`);
+  return `${OBLIQUE_UIDS.length} oblique entries（registry ${obliqueRegistry.entries.length}）· originals kept · perspective=oblique`;
 });
 
 await check("现有三风格对照与原版卡片保持不变，斜俯视不并入风格变体组", () => {
@@ -447,7 +466,8 @@ await check("交付覆盖门禁：源文件/注册表/播放器引用/清单全�
   assert(discovery.errors.length === 0, "source discovery errors: " + JSON.stringify(discovery.errors));
   const kinds = {};
   for (const source of discovery.sources) kinds[source.kind] = (kinds[source.kind] || 0) + 1;
-  assert(kinds.pixel === 7 && kinds.cartoon === 2 && kinds.realistic === 2 && kinds.oblique === 3, `source coverage ${JSON.stringify(kinds)}`);
+  assert(kinds.pixel >= 7 && kinds.cartoon >= 2 && kinds.realistic >= 2, `source coverage ${JSON.stringify(kinds)}`);
+  assert(kinds.oblique === registry.entries.length, `oblique source coverage ${kinds.oblique} != registry ${registry.entries.length}`);
   assert(discovery.exclusions.length === 1 && discovery.exclusions[0].sourcePath === "style/canvas2d/effects/ember-slash.js", `research-only exclusions ${JSON.stringify(discovery.exclusions)}`);
   const base = {
     sources: discovery.sources,
@@ -456,10 +476,11 @@ await check("交付覆盖门禁：源文件/注册表/播放器引用/清单全�
     manifestEffects: effects,
     discoveryErrors: discovery.errors,
     exclusions: discovery.exclusions,
+    root: ROOT,
   };
   const result = validateEffectCoverage(base);
   assert(result.errors.length === 0, "delivery gate on published manifest: " + result.errors.slice(0, 6).map((item) => item.code + ": " + item.message).join(" | "));
-  assert(result.expected.length === 14, `expected ${result.expected.length} delivered effects`);
+  assert(result.expected.length === discovery.sources.length, `expected ${result.expected.length} delivered effects != sources ${discovery.sources.length}`);
   // 故意漏登记：删掉一条斜俯视条目，门禁必须失败。
   const missing = validateEffectCoverage({ ...base, effects: effects.filter((e) => e.uid !== OBLIQUE_UIDS[0]), manifestEffects: null });
   assert(missing.errors.some((item) => item.code === "missing-registration"), "gate did not reject a missing oblique registration");
@@ -476,7 +497,7 @@ await check("交付覆盖门禁：源文件/注册表/播放器引用/清单全�
   // 测试入口：独立门禁测试包含全部「故意失败」用例，必须整体通过。
   const output = execFileSync(process.execPath, [join(GALLERY, "test", "effect-coverage.test.mjs")], { cwd: ROOT, encoding: "utf8", timeout: 180000 });
   assert(/\[effect-coverage\] ok 9\/9 checks/.test(output), "standalone delivery gate test failed:\n" + output.slice(-400));
-  return `14 sources · gate ok · deliberate-missing/duplicate/unplayable rejected · ${output.trim().split(/\r?\n/).pop()}`;
+  return `${result.expected.length} sources · gate ok · deliberate-missing/duplicate/unplayable rejected · ${output.trim().split(/\r?\n/).pop()}`;
 });
 
   await check("IDs and connection keys are unique", () => {
@@ -798,7 +819,7 @@ async function connect(port) {
   return { ws, send, events, errors };
 }
 
-async function openPage(cdp, url, { initScript } = {}) {
+async function openPage(cdp, url, { initScript, viewport = { width: 1680, height: 1400 } } = {}) {
   const { targetId } = await cdp.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const s = sessionId;
@@ -807,7 +828,7 @@ async function openPage(cdp, url, { initScript } = {}) {
   await cdp.send("Log.enable", {}, s);
   await cdp.send("Network.enable", {}, s);
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true }, s);
-  await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1680, height: 1400, deviceScaleFactor: 1, mobile: false }, s);
+  await cdp.send("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: viewport.width <= 560 }, s);
   if (initScript) await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: initScript }, s);
   await cdp.send("Page.navigate", { url }, s);
   const t0 = Date.now();
@@ -958,7 +979,7 @@ try {
     return { pixelfx: presence.pixelfx, animatedHash: a.hash };
   });
 
-  await check("三条斜俯视卡片：视角标签、稳定 UID、真实像素换帧", async () => {
+  await check("全部斜俯视卡片：视角标签、稳定 UID、真实像素换帧", async () => {
     const evidence = [];
     for (const uid of OBLIQUE_UIDS) {
       const name = uid.split("/")[1];
@@ -1020,9 +1041,17 @@ try {
     return evidence.map((item) => `${item.uid.split("/")[1]} frames ${item.hashA}→${item.hashB}`).join(" · ") + " · offscreen release ok";
   });
 
-  await check("斜俯视视角筛选与来源/风格/类别/搜索组合", async () => {
+  await check("斜俯视视角筛选与来源/风格/类别/搜索组合（期望值由清单推导）", async () => {
+    const expected = {
+      count: OBLIQUE_UIDS.length,
+      pixel: OBLIQUE_ENTRIES.filter((entry) => entry.style === "pixel").length,
+      categories: OBLIQUE_CATEGORY_COUNTS,
+      nonCategory: NON_OBLIQUE_CATEGORY,
+      nonStyle: NON_OBLIQUE_STYLE ? NON_OBLIQUE_STYLE.id : null,
+    };
     const r = await ev(`(() => {
       const api = window.__GALLERY__.api;
+      const expected = ${JSON.stringify(expected)};
       const click = (chip) => { const b = document.querySelector('.chip[data-chip="' + chip + '"]'); if (!b) return false; b.click(); return true; };
       const visible = () => api.visibleCards().length;
       api.resetFilters(); api.setSearch('');
@@ -1038,36 +1067,36 @@ try {
       const withPixel = visible();
       api.resetFilters(); click('perspective:oblique'); click('src:ours');
       const withOurs = visible();
-      api.resetFilters(); click('perspective:oblique'); click('cat:holy');
-      const withHoly = visible();
-      api.resetFilters(); click('perspective:oblique'); click('cat:moves');
-      const withMoves = visible();
-      api.resetFilters(); click('perspective:oblique'); click('cat:melee');
-      const withMelee = visible();
-      api.resetFilters(); click('perspective:oblique'); click('cat:impacts');
-      const withImpacts = visible();
+      const categoryCounts = {};
+      for (const cat of Object.keys(expected.categories)) {
+        api.resetFilters(); click('perspective:oblique'); click('cat:' + cat);
+        categoryCounts[cat] = visible();
+      }
+      api.resetFilters(); click('perspective:oblique'); click('cat:' + expected.nonCategory);
+      const withNonCategory = expected.nonCategory ? visible() : 0;
       api.resetFilters(); api.setSearch('斜俯视');
       const search = visible();
-      click('style:cartoon');
-      const searchCartoon = visible();
+      if (expected.nonStyle) click('style:' + expected.nonStyle);
+      const searchOtherStyle = expected.nonStyle ? visible() : 0;
       api.resetFilters(); api.setSearch('');
-      return { hasChip, chipText, groupLabel: perspectiveGroup ? perspectiveGroup.querySelector('.glabel').textContent : null, oblique, projects, styles, withPixel, withOurs, withHoly, withMoves, withMelee, withImpacts, search, searchCartoon };
+      return { hasChip, chipText, groupLabel: perspectiveGroup ? perspectiveGroup.querySelector('.glabel').textContent : null, oblique, projects, styles, withPixel, withOurs, categoryCounts, withNonCategory, search, searchOtherStyle };
     })()`);
     assert(r.hasChip, "missing perspective filter chip perspective:oblique");
     assert(r.groupLabel === "视角", `perspective filter group label ${r.groupLabel}`);
-    assert(r.chipText && /斜俯视/.test(r.chipText) && /3/.test(r.chipText), `perspective chip text ${r.chipText}`);
-    assert(r.oblique === 3, `perspective:oblique shows ${r.oblique} cards`);
+    assert(r.chipText && /斜俯视/.test(r.chipText) && new RegExp(String(expected.count)).test(r.chipText), `perspective chip text ${r.chipText}（应含数量 ${expected.count}）`);
+    assert(r.oblique === expected.count, `perspective:oblique shows ${r.oblique}, expected ${expected.count}`);
     assert(JSON.stringify(r.projects) === JSON.stringify(["code-fx"]), `perspective filter projects ${JSON.stringify(r.projects)}`);
-    assert(JSON.stringify(r.styles) === JSON.stringify(["pixel"]), `perspective filter styles ${JSON.stringify(r.styles)}`);
-    assert(r.withPixel === 3, `perspective + style:pixel shows ${r.withPixel}`);
-    assert(r.withOurs === 3, `perspective + src:ours shows ${r.withOurs}`);
-    assert(r.withHoly === 1, `perspective + cat:holy shows ${r.withHoly}`);
-    assert(r.withMoves === 1, `perspective + cat:moves shows ${r.withMoves}`);
-    assert(r.withMelee === 1, `perspective + cat:melee shows ${r.withMelee}`);
-    assert(r.withImpacts === 0, `perspective + cat:impacts shows ${r.withImpacts}`);
-    assert(r.search === 3, `search 斜俯视 shows ${r.search}`);
-    assert(r.searchCartoon === 0, `search 斜俯视 + style:cartoon shows ${r.searchCartoon}`);
-    return `视角筛选 3 · 风格 3 · 来源 3 · 类别 1/1/1 · 搜索 3 · 组合排除 0`;
+    const expectedStyles = [...new Set(OBLIQUE_ENTRIES.map((entry) => entry.style))].sort();
+    assert(JSON.stringify([...r.styles].sort()) === JSON.stringify(expectedStyles), `perspective filter styles ${JSON.stringify(r.styles)} != ${JSON.stringify(expectedStyles)}`);
+    assert(r.withPixel === expected.pixel, `perspective + style:pixel shows ${r.withPixel}, expected ${expected.pixel}`);
+    assert(r.withOurs === expected.count, `perspective + src:ours shows ${r.withOurs}, expected ${expected.count}`);
+    for (const [cat, n] of Object.entries(expected.categories)) {
+      assert(r.categoryCounts[cat] === n, `perspective + cat:${cat} shows ${r.categoryCounts[cat]}, expected ${n}`);
+    }
+    if (expected.nonCategory) assert(r.withNonCategory === 0, `perspective + cat:${expected.nonCategory} shows ${r.withNonCategory}`);
+    assert(r.search === expected.count, `search 斜俯视 shows ${r.search}, expected ${expected.count}`);
+    if (expected.nonStyle) assert(r.searchOtherStyle === 0, `search 斜俯视 + style:${expected.nonStyle} shows ${r.searchOtherStyle}`);
+    return `视角 ${expected.count} · 风格 ${JSON.stringify(expectedStyles)} · 来源 ${expected.count} · 类别 ${JSON.stringify(expected.categories)} · 搜索 ${expected.count} · 组合排除 0`;
   });
 
   await check("source/style/project filters, statistics and search narrow the catalogue", async () => {
@@ -1691,6 +1720,16 @@ await check("offline animation media plays deterministic source frames in cards 
       assert(initial.controls.detailTags.includes("斜俯视"), `${uid}: detail tags ${JSON.stringify(initial.controls.detailTags)} missing 斜俯视`);
       assert(/视角 斜俯视/.test(initial.controls.info || ""), `${uid}: detail info must show 视角 斜俯视`);
       assert(initial.canvas && initial.canvas.w === 640 && initial.canvas.h === 360, `${uid}: detail integer scale canvas ${JSON.stringify(initial.canvas)} != 640×360 (2× design)`);
+      const desktopLayout = await ev(`(() => {
+        const panel = document.querySelector('#detail .panel');
+        const canvas = document.querySelector('#detailCanvas');
+        const pr = panel.getBoundingClientRect();
+        const cr = canvas.getBoundingClientRect();
+        return { viewport: window.innerWidth, docScrollWidth: document.documentElement.scrollWidth, panelScroll: panel.scrollWidth, panelClient: panel.clientWidth, canvasRight: cr.right, panelRight: pr.right, canvasLeft: cr.left, panelLeft: pr.left };
+      })()`);
+      assert(desktopLayout.docScrollWidth <= desktopLayout.viewport + 1, `${uid}: desktop detail causes horizontal page scroll (${desktopLayout.docScrollWidth} > ${desktopLayout.viewport})`);
+      assert(desktopLayout.panelScroll <= desktopLayout.panelClient + 1, `${uid}: desktop detail panel scrolls horizontally (${desktopLayout.panelScroll} > ${desktopLayout.panelClient})`);
+      assert(desktopLayout.canvasRight <= desktopLayout.panelRight + 0.5 && desktopLayout.canvasLeft >= desktopLayout.panelLeft - 0.5, `${uid}: desktop canvas clipped by panel (${JSON.stringify(desktopLayout)})`);
       assert(/斜俯视/.test(initial.status), `${uid}: detail status ${initial.status}`);
       const stats = () => ev(`(() => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let o=0,h=0; for (let i=0;i<d.length;i+=4){ if(d[i+3])o++; h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; } return {o,h,w:el.width,hgt:el.height}; })()`);
       const a = await stats();
@@ -1782,6 +1821,84 @@ await check("offline animation media plays deterministic source frames in cards 
     assert(ne.tipId === "recall-sweep-front" && sw.tipId === "recall-sweep-back", `NE/SW tip owners ${ne.tipId}/${sw.tipId} != recall-sweep-front/back`);
     await ev("window.__GALLERY__.api.closeDetail()");
     return `NE tip ${ne.tipId} tier +1 after caster · SW tip ${sw.tipId} tier -1 before caster · exactly one tip per frame at 0.214/0.215/0.216s`;
+  });
+
+  await check("390px 窄屏详情：画布完整可见、无横向滚动、八方向与时间轴可操作", async () => {
+    const mobilePage = await openPage(cdp, fileUrl, { viewport: { width: 390, height: 844 } });
+    try {
+      const mev = mobilePage.evalJs;
+      await sleep(1400);
+      const boot = await mev(`({ errors: window.__GALLERY_ERRORS__ || [], total: window.__GALLERY__ ? window.__GALLERY__.data.effects.length : -1, width: window.innerWidth })`);
+      assert(boot.total === effects.length, `mobile page effects ${boot.total} != ${effects.length}`);
+      assert(boot.errors.length === 0, "mobile page errors: " + boot.errors.join(" | "));
+      assert(boot.width === 390, `mobile viewport width ${boot.width} != 390`);
+      const mobileUid = byUid.has("code-fx:oblique/afterimage-recall") ? "code-fx:oblique/afterimage-recall" : OBLIQUE_UIDS[0];
+      await mev(`window.__GALLERY__.api.openDetail(${JSON.stringify(mobileUid)})`);
+      await sleep(700);
+      const layout = await mev(`(() => {
+        const panel = document.querySelector('#detail .panel');
+        const canvas = document.querySelector('#detailCanvas');
+        const style = getComputedStyle(panel);
+        const padding = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+        const pr = panel.getBoundingClientRect();
+        const cr = canvas.getBoundingClientRect();
+        const state = window.__GALLERY__.api.detailState();
+        return {
+          viewport: window.innerWidth,
+          docScrollWidth: document.documentElement.scrollWidth,
+          bodyScrollWidth: document.body.scrollWidth,
+          panel: { left: pr.left, right: pr.right, clientWidth: panel.clientWidth, scrollWidth: panel.scrollWidth, padding },
+          canvas: { left: cr.left, right: cr.right, width: cr.width, height: cr.height, backingW: canvas.width, backingH: canvas.height, maxWidth: getComputedStyle(canvas).maxWidth },
+          state,
+        };
+      })()`);
+      assert(layout.docScrollWidth <= layout.viewport + 1, `390px: horizontal page scroll (${layout.docScrollWidth} > ${layout.viewport})`);
+      assert(layout.bodyScrollWidth <= layout.viewport + 1, `390px: body horizontal scroll (${layout.bodyScrollWidth})`);
+      assert(layout.panel.scrollWidth <= layout.panel.clientWidth + 1, `390px: detail panel scrolls horizontally (${layout.panel.scrollWidth} > ${layout.panel.clientWidth})`);
+      assert(layout.canvas.width <= layout.panel.clientWidth - layout.panel.padding + 1, `390px: canvas display width ${layout.canvas.width} exceeds available ${layout.panel.clientWidth - layout.panel.padding}`);
+      assert(layout.canvas.right <= layout.panel.right + 0.5 && layout.canvas.left >= layout.panel.left - 0.5, `390px: canvas clipped by panel (${JSON.stringify(layout.canvas)})`);
+      assert(layout.canvas.backingW === 320 && layout.canvas.backingH === 180, `390px: design backing canvas ${layout.canvas.backingW}×${layout.canvas.backingH} != 320×180`);
+      assert(layout.canvas.height > 0 && Math.abs(layout.canvas.width / layout.canvas.height - 320 / 180) < 0.05, `390px: canvas keeps 16:9 pixel aspect (${layout.canvas.width}×${layout.canvas.height})`);
+      assert(layout.state && layout.state.controls && layout.state.controls.visible, "390px: oblique controls hidden");
+      assert(layout.state.controls.directions.length === 8, `390px: direction buttons ${layout.state.controls.directions.length} != 8`);
+      // 真实 DOM 控件：八方向 + 拖轴 + 暂停后画面冻结。
+      const interaction = await mev(`(async () => {
+        const api = window.__GALLERY__.api;
+        const hash = () => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return h; };
+        const before = hash();
+        const dir = document.querySelector('#detailDirections .dir-chip[data-direction="ne"]');
+        if (!dir) return { error: 'missing NE direction button' };
+        dir.click();
+        const range = document.querySelector('#detailObliqueRange');
+        range.value = '600';
+        range.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((res) => setTimeout(res, 200));
+        const seekState = api.detailState();
+        const afterSeek = hash();
+        // 拖轴后详情自己的时钟处于暂停；点一次「继续」恢复，再点一次暂停并确认画面冻结。
+        document.querySelector('#detailObliquePause').click();
+        await new Promise((res) => setTimeout(res, 200));
+        document.querySelector('#detailObliquePause').click();
+        const pausedA = hash();
+        await new Promise((res) => setTimeout(res, 450));
+        const pausedB = hash();
+        const state = api.detailState();
+        return { before, afterSeek, pausedA, pausedB, seekState, state };
+      })()`);
+      assert(!interaction.error, interaction.error);
+      assert(interaction.seekState.directionId === "ne", `390px: direction button did not switch (${interaction.seekState.directionId})`);
+      assert(Math.abs(interaction.seekState.time - 0.6) < 0.02, `390px: timeline seek landed at ${interaction.seekState.time}, expected 0.6`);
+      assert(interaction.seekState.obliquePlaying === false, "390px: dragging the timeline should pause the detail clock");
+      assert(interaction.pausedA === interaction.pausedB, "390px: detail pause did not freeze the canvas");
+      assert(interaction.state.obliquePlaying === false && interaction.state.controls.pauseLabel === "继续", "390px: pause control state is inconsistent");
+      assert(interaction.before !== interaction.afterSeek, "390px: seek did not change the rendered frame");
+      const afterLayout = await mev(`(() => { const panel = document.querySelector('#detail .panel'); return { docScrollWidth: document.documentElement.scrollWidth, viewport: window.innerWidth, panelScroll: panel.scrollWidth, panelClient: panel.clientWidth }; })()`);
+      assert(afterLayout.docScrollWidth <= afterLayout.viewport + 1 && afterLayout.panelScroll <= afterLayout.panelClient + 1, "390px: interactions reintroduced horizontal scroll");
+      await mobilePage.shot("gallery-oblique-mobile-390.png");
+      return { viewport: 390, canvas: layout.canvas, controls: layout.state.controls.directions.length, seek: interaction.state.time, direction: interaction.state.directionId };
+    } finally {
+      await mobilePage.close();
+    }
   });
 
   await check("Jeff FX flies on native frames (live, size/duration, seed + palette)", async () => {
@@ -2033,29 +2150,35 @@ await check("offline animation media plays deterministic source frames in cards 
       const boot = await sev(`({ cards: document.querySelectorAll('.card').length, total: window.__GALLERY__.data.effects.length, errors: window.__GALLERY_ERRORS__ || [] })`);
       assert(boot.total === effects.length && boot.cards === effects.length, `HTTP sub-path cards ${boot.cards}/${boot.total}`);
       assert(boot.errors.length === 0, "HTTP sub-path page errors: " + boot.errors.join(" | "));
-      // 斜俯视三张卡片 + 详情在 HTTP 项目子路径下同样真实换帧（与 file:// 一轮对应）。
+      // 全部斜俯视卡片 + 详情在 HTTP 项目子路径下同样真实换帧（与 file:// 一轮对应）。
       const obliqueHttp = [];
       for (const uid of OBLIQUE_UIDS) {
         await sev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.cardFor(${JSON.stringify(uid)}).el.scrollIntoView({ block: 'center' }); })()`);
         const httpCard = await poll(async () => {
           const s = await sev(`window.__GALLERY__.api.cardState(${JSON.stringify(uid)})`);
-          return s && s.active && s.ready && s.clock > 0.1 ? s : null;
+          return s && s.active && s.ready ? s : null;
         }, 12000);
         assert(httpCard, `HTTP sub-path ${uid}: card did not start playing`);
         const cardA = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}))`);
-        await sleep(420);
-        const cardB = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}))`);
-        assert(cardA && cardA.opaque > 0 && cardA.hash !== cardB.hash, `HTTP sub-path ${uid}: card pixels did not change`);
+        assert(cardA && cardA.opaque > 0, `HTTP sub-path ${uid}: card has no opaque pixels`);
+        // 自动重播会回绕，按实际像素变化等待而不是单调时钟。
+        const cardChanged = await poll(async () => {
+          const b = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}))`);
+          return b && b.hash !== cardA.hash ? b : null;
+        }, 8000);
+        assert(cardChanged, `HTTP sub-path ${uid}: card pixels did not change`);
         await sev(`window.__GALLERY__.api.openDetail(${JSON.stringify(uid)})`);
-        await sleep(500);
+        await sleep(450);
         const detailA = await sev(`(() => { const api = window.__GALLERY__.api; const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return { h, w: el.width, hgt: el.height, state: api.detailState() }; })()`);
-        await sleep(420);
-        const detailB = await sev(`(() => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return { h }; })()`);
+        const detailChanged = await poll(async () => {
+          const next = await sev(`(() => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return h; })()`);
+          return next !== detailA.h ? next : null;
+        }, 8000);
         assert(detailA.state && detailA.state.perspective === "oblique" && detailA.state.controls && detailA.state.controls.visible, `HTTP sub-path ${uid}: detail controls/tags missing`);
         assert(detailA.w === 640 && detailA.hgt === 360, `HTTP sub-path ${uid}: detail integer canvas ${detailA.w}×${detailA.hgt} != 640×360`);
-        assert(detailA.h !== detailB.h, `HTTP sub-path ${uid}: detail pixels did not change`);
+        assert(detailChanged !== null, `HTTP sub-path ${uid}: detail pixels did not change`);
         await sev("window.__GALLERY__.api.closeDetail()");
-        obliqueHttp.push({ uid, card: [cardA.hash, cardB.hash], detail: [detailA.h, detailB.h] });
+        obliqueHttp.push({ uid, card: [cardA.hash, cardChanged.hash], detail: [detailA.h, detailChanged] });
       }
       await sev("window.scrollTo({ top: 0, behavior: 'instant' })");
       const sample = mediaSamples[0];

@@ -492,8 +492,36 @@ function loadContext(referenceDir, coveragePath) {
   assert(existsSync(coveragePath), `缺少构建覆盖数据 ${coveragePath}（先运行 node gallery/build.mjs）`);
   const coverage = readJson(coveragePath);
   assert(Array.isArray(coverage.records), "animation-coverage.json 缺少 records[]");
-  assert(coverage.records.length === EXPECTED_TOTAL, `animation-coverage records 必须为 ${EXPECTED_TOTAL}，实际 ${coverage.records.length}`);
-  assert(new Set(coverage.records.map((r) => r.uid)).size === EXPECTED_TOTAL, "animation-coverage records UID 不唯一");
+  assert(new Set(coverage.records.map((r) => r.uid)).size === coverage.records.length, "animation-coverage records UID 不唯一");
+  assert(existsSync(BASELINE_PATH), `缺少锁定基线 ${BASELINE_PATH}`);
+  const lockedBaseline = readJson(BASELINE_PATH);
+  assert(Array.isArray(lockedBaseline.effects) && lockedBaseline.effects.length === EXPECTED_TOTAL, `锁定基线必须正好 ${EXPECTED_TOTAL} 条，实际 ${lockedBaseline.effects && lockedBaseline.effects.length}`);
+  const baselineUids = new Set(lockedBaseline.effects.map((e) => e.uid));
+  assert(baselineUids.size === EXPECTED_TOTAL, `锁定基线 UID 数 ${baselineUids.size} != ${EXPECTED_TOTAL}`);
+  const recordUids = new Set(coverage.records.map((r) => r.uid));
+  const missingBaseline = [...baselineUids].filter((uid) => !recordUids.has(uid));
+  const additions = [...recordUids].filter((uid) => !baselineUids.has(uid)).sort();
+  assert(missingBaseline.length === 0, `animation-coverage 缺少 ${missingBaseline.length} 个锁定基线 UID：${missingBaseline.slice(0, 5).join(", ")}`);
+  // 完整清单可以包含基线之外的新增 UID：数量/身份必须与 summary.additions 一致，且必须可播。
+  const summary = coverage.summary || {};
+  if (Number.isFinite(summary.total)) assert(summary.total === coverage.records.length, `animation-coverage summary.total=${summary.total} != records ${coverage.records.length}`);
+  if (summary.baseline && Number.isFinite(summary.baseline.total)) assert(summary.baseline.total === EXPECTED_TOTAL, `animation-coverage summary.baseline.total=${summary.baseline.total} != ${EXPECTED_TOTAL}`);
+  const summaryAdditions = summary.additions || {};
+  if (Number.isFinite(summaryAdditions.total)) assert(summaryAdditions.total === additions.length, `summary.additions.total=${summaryAdditions.total} 与记录中的新增 UID 数 ${additions.length} 不一致`);
+  if (Array.isArray(summaryAdditions.uids)) {
+    const declared = [...summaryAdditions.uids].sort();
+    assert(JSON.stringify(declared) === JSON.stringify(additions), `summary.additions.uids 与实际新增 UID 不一致：${JSON.stringify(declared)} != ${JSON.stringify(additions)}`);
+  }
+  const additionsByUid = new Map();
+  for (const uid of additions) {
+    const record = coverage.records.find((r) => r.uid === uid);
+    assert(record.baselineMode === null || record.baselineMode === undefined, `新增 UID ${uid} 的 baselineMode 应为 null`);
+    assert(!baselineUids.has(uid), `新增 UID ${uid} 不应出现在锁定基线`);
+    assert(record.finalMode === "live" || record.finalMode === "offline", `新增 UID ${uid} 必须可播（finalMode=${record.finalMode}）`);
+    assert(record.disposition === "new-live" || record.disposition === "new-offline", `新增 UID ${uid} 的处置应为 new-live/new-offline（实际 ${record.disposition}）`);
+    assert(record.evidence && (record.evidence.kind === "live-player" || record.evidence.kind === "offline-media"), `新增 UID ${uid} 缺少可播证据`);
+    additionsByUid.set(uid, record);
+  }
 
   const finalCounts = { live: 0, offline: 0, reuse: 0, link: 0, index: 0 };
   for (const r of coverage.records) finalCounts[r.finalMode]++;
@@ -506,26 +534,30 @@ function loadContext(referenceDir, coveragePath) {
     }
   }
 
-  // 与 gallery/manifest.json 交叉校验，避免用旧构建数据生成 reasons。
+  // 与 gallery/manifest.json 交叉校验：完整清单（含新增 UID）必须与覆盖记录逐条一致。
   if (existsSync(MANIFEST_PATH)) {
     const manifest = readJson(MANIFEST_PATH);
-    if (Array.isArray(manifest.effects) && manifest.effects.length === EXPECTED_TOTAL) {
-      const manifestByUid = new Map(manifest.effects.map((e) => [e.uid, e]));
-      for (const r of coverage.records) {
-        const me = manifestByUid.get(r.uid);
-        assert(me, `gallery/manifest.json 缺少 ${r.uid}（构建产物不一致）`);
-        assert(me.preview === r.finalMode, `${r.uid} 的 manifest.preview 与 covereage.finalMode 不一致（先重建画廊）`);
-      }
-      const manifestCounts = previewCounts(manifest.effects.map((e) => ({ preview: e.preview })));
-      for (const mode of Object.keys(finalCounts)) {
-        assert(
-          (manifestCounts[mode] || 0) === finalCounts[mode],
-          `gallery/manifest.json 的 ${mode} 计数与 covereage 不一致（先重建画廊）`
-        );
-      }
-    } else {
-      log("警告：gallery/manifest.json 条目数非 1751，跳过交叉校验");
+    assert(Array.isArray(manifest.effects), "gallery/manifest.json 缺少 effects[]");
+    const manifestByUid = new Map(manifest.effects.map((e) => [e.uid, e]));
+    assert(manifestByUid.size === manifest.effects.length, "gallery/manifest.json UID 不唯一");
+    assert(manifest.effects.length === coverage.records.length, `gallery/manifest.json 条目数 ${manifest.effects.length} != animation-coverage records ${coverage.records.length}（先重建画廊）`);
+    for (const r of coverage.records) {
+      const me = manifestByUid.get(r.uid);
+      assert(me, `gallery/manifest.json 缺少 ${r.uid}（构建产物不一致）`);
+      assert(me.preview === r.finalMode, `${r.uid} 的 manifest.preview 与 coverage.finalMode 不一致（先重建画廊）`);
     }
+    const manifestUids = new Set(manifestByUid.keys());
+    const manifestAdditions = [...manifestUids].filter((uid) => !baselineUids.has(uid)).sort();
+    assert(JSON.stringify(manifestAdditions) === JSON.stringify(additions), `gallery/manifest.json 的新增 UID 与 animation-coverage 不一致：${JSON.stringify(manifestAdditions)} != ${JSON.stringify(additions)}`);
+    const manifestCounts = previewCounts(manifest.effects.map((e) => ({ preview: e.preview })));
+    for (const mode of Object.keys(finalCounts)) {
+      assert(
+        (manifestCounts[mode] || 0) === finalCounts[mode],
+        `gallery/manifest.json 的 ${mode} 计数与 coverage 不一致（先重建画廊）`
+      );
+    }
+  } else {
+    log("警告：没有 gallery/manifest.json，跳过完整清单交叉校验");
   }
 
   for (const r of coverage.records) {
@@ -534,7 +566,7 @@ function loadContext(referenceDir, coveragePath) {
     assert(/^[0-9a-f]{40}$/.test(String(project.commit || "")), `项目 ${r.projectId} 的固定 commit 不是 40 位 SHA`);
   }
 
-  return { catalog, projects, coverage, referenceDir, finalCounts };
+  return { catalog, projects, coverage, referenceDir, finalCounts, baselineUids, additions, additionsByUid };
 }
 
 function targetsOf(coverage) {
@@ -1293,7 +1325,9 @@ function renderReport({ baselineMeta, ctx, targets, entries, entriesMeta, common
   lines.push(`- detail 去重：${entriesMeta.length} 条 detail 互不相同；checkedInputs 共 ${entriesMeta.reduce((n, e) => n + e.checkedInputs.length, 0)} 项，主 sourcePath 存在 ${targets.filter((t) => entries[t.uid].checkedInputs[0].exists).length}/${targets.length}。`);
   lines.push(`- sourcePath 存在率：**${targets.filter((t) => entries[t.uid].checkedInputs[0].exists).length}/${targets.length}（100%）**；每条均记录固定 commit、类型、字节数、sha256（见 checkedInputs）。`);
   lines.push("");
-  lines.push("### 每项目汇总（全部 1,751 条与 link/index 目标）");
+  lines.push("### 每项目汇总（当前完整清单与 link/index 目标）");
+  lines.push("");
+  lines.push(`当前完整清单 ${ctx.coverage.records.length} 条 = 锁定基线 ${EXPECTED_TOTAL} 条 + 基线之外新增 ${ctx.additions.length} 条（新增 UID：${ctx.additions.map((uid) => `\`${uid}\``).join("、") || "无"}）。`);
   lines.push("");
   lines.push("| project | total | playable | link | index | 审计目标 | sourcePath 存在 |");
   lines.push("|---|---|---|---|---|---|---|");
@@ -1388,7 +1422,8 @@ function renderReport({ baselineMeta, ctx, targets, entries, entriesMeta, common
   lines.push("");
   lines.push("## 6. 产物");
   lines.push("");
-  lines.push("- `gallery/coverage/baseline-1751.json` — 4f497a7 基线（1,751 条；286/8/940/517）。");
+  lines.push("- `gallery/coverage/baseline-1751.json` — 4f497a7 锁定基线（1,751 条；286/8/940/517）。");
+  lines.push(`- 当前完整清单（gallery/manifest.json / animation-coverage.json）：${ctx.coverage.records.length} 条 = 锁定基线 1,751 + 新增 ${ctx.additions.length}（逐条核对）。`);
   lines.push("- `gallery/coverage/reasons.json` — 当前构建全部 link/index 的逐 UID 专用原因。");
   lines.push("- `work/tmp/coverage-audit/baseline-diff.json`、`by-project.json`、`common-blockers.json`、`sample-10.json`、`candidates.json`、`check-report.txt`。");
   lines.push("");
@@ -1486,15 +1521,22 @@ function runValidation(ctx, referenceDir, baselineData, reasonsData) {
     const baselineByUid = new Map(baselineData.baseline.effects.map((e) => [e.uid, e]));
     const currentByUid = new Map(ctx.coverage.records.map((r) => [r.uid, r]));
     need(baselineByUid.size === EXPECTED_TOTAL, `baseline UID 数 ${baselineByUid.size}`);
-    need(currentByUid.size === EXPECTED_TOTAL, `当前构建 UID 数 ${currentByUid.size}`);
+    need(currentByUid.size === ctx.coverage.records.length, `当前构建 UID 数 ${currentByUid.size} != records ${ctx.coverage.records.length}`);
     const missing = [...baselineByUid.keys()].filter((uid) => !currentByUid.has(uid));
-    const extra = [...currentByUid.keys()].filter((uid) => !baselineByUid.has(uid));
+    const extra = [...currentByUid.keys()].filter((uid) => !baselineByUid.has(uid)).sort();
     need(missing.length === 0, `基线条目在构建中消失：${missing.slice(0, 3).join(", ")}`);
-    need(extra.length === 0, `构建出现基线之外条目：${extra.slice(0, 3).join(", ")}`);
+    need(JSON.stringify(extra) === JSON.stringify(ctx.additions), `构建新增 UID 与锁定基线推导不一致：${JSON.stringify(extra)} != ${JSON.stringify(ctx.additions)}`);
     for (const r of ctx.coverage.records) {
       const base = baselineByUid.get(r.uid);
+      if (!base) {
+        need(r.baselineMode === null || r.baselineMode === undefined, `新增 UID ${r.uid} 的 baselineMode 应为 null`);
+        need(r.finalMode === "live" || r.finalMode === "offline", `新增 UID ${r.uid} 必须可播（finalMode=${r.finalMode}）`);
+        continue;
+      }
       if (base.preview === "live") need(r.finalMode === "live", `基线 live 条目不可降级：${r.uid} → ${r.finalMode}`);
       if (base.preview === "offline") need(r.finalMode === "offline", `基线 offline 条目不可降级：${r.uid} → ${r.finalMode}`);
+    }
+    for (const r of ctx.coverage.records) {
       if (r.finalMode === "link") need(/^https?:\/\//.test(String(r.previewUrl || "")), `link 条目缺少合法 HTTP(S) previewUrl：${r.uid}`);
     }
     const reasonEntries = committedReasons && committedReasons.entries ? committedReasons.entries : {};
@@ -1512,7 +1554,7 @@ function runValidation(ctx, referenceDir, baselineData, reasonsData) {
     need(unknown.length === 0, `reasons.entries 含构建之外的 UID：${unknown.slice(0, 3).join(", ")}`);
     if (passed) {
       ok(
-        `构建兼容：baseline/current 均 ${EXPECTED_TOTAL} UID 一致 · 保留 live/offline 无降级 · link 均合法 HTTP(S) · reasons entries ${reasonUids.length} 条均含 code/detail/evidence/checkedInputs`
+        `构建兼容：baseline ${EXPECTED_TOTAL} + additions ${extra.length} = ${currentByUid.size} UID（完整清单逐条核对）· 保留 live/offline 无降级 · link 均合法 HTTP(S) · reasons entries ${reasonUids.length} 条均含 code/detail/evidence/checkedInputs`
       );
     }
   } catch (err) {
@@ -1644,6 +1686,8 @@ function main() {
       diff: baselineData.meta.diffSummary,
     },
     currentBuild: ctx.finalCounts,
+    baselineUids: EXPECTED_TOTAL,
+    additions: { total: ctx.additions.length, uids: ctx.additions },
     audited: { targets: targets.length, entries: Object.keys(entries).length, detailUnique: new Set(Object.values(entries).map((e) => e.detail)).size },
     reasonCodes: commonBlockers.map((b) => ({ code: b.code, count: b.count, projects: b.projects })),
     sourcePathExists: targets.filter((t) => entries[t.uid].checkedInputs[0].exists).length,

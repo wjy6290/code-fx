@@ -138,14 +138,15 @@
     position: relative; width: min(980px, 100%); max-height: 94vh; overflow: auto;
     background: var(--panel); border: 1px solid #3a3350; border-radius: 14px; padding: 18px 20px 16px;
   }
-  #detail h2, #compare h2 { margin: 0 0 4px; font-size: 16px; }
-  #detailCanvas { display: block; width: 100%; max-height: 52vh; object-fit: contain; background: #07060b; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  #detail h2, #compare h2 { margin: 0 0 4px; font-size: 16px; overflow-wrap: anywhere; padding-right: 24px; }
+  #detailCanvas { display: block; width: 100%; max-width: 100%; max-height: 52vh; object-fit: contain; background: #07060b; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
   #detailPlaceholder { background: #07060b; border: 1px dashed #3a3350; border-radius: 10px; margin: 10px 0; padding: 22px; text-align: center; }
   .ph-title { font-size: 15px; margin-bottom: 6px; }
   .ph-text { color: var(--dim); font-size: 12px; margin-bottom: 12px; }
   .primary { border-color: var(--accent); color: #ffc9a6; }
-  #detailDesc { color: #b3acc7; margin: 6px 0 10px; font-size: 12.5px; }
+  #detailDesc { color: #b3acc7; margin: 6px 0 10px; font-size: 12.5px; overflow-wrap: anywhere; }
   #detailInfo { margin: 0 0 10px; padding-left: 18px; color: var(--dim); font-size: 12px; }
+  #detailInfo li { overflow-wrap: anywhere; }
   #detailTags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
   #detailLinks { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
   #detailVariants { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-bottom: 8px; }
@@ -159,7 +160,7 @@
   #detailDirections .dir-chip { min-width: 44px; text-align: center; }
   #detailDirections .dir-chip.on { background: #12302a; border-color: #4ec9a8; color: #b5f0e0; }
   .oblique-timeline { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--dim); }
-  #detailObliqueRange { flex: 1 1 260px; accent-color: #4ec9a8; }
+  #detailObliqueRange { flex: 1 1 260px; min-width: 120px; accent-color: #4ec9a8; }
   #detailObliqueTime { font-size: 12px; color: #9fd8c8; min-width: 190px; }
   #detailClose, #compareClose {
     position: absolute; right: 10px; top: 8px; border: none; background: transparent;
@@ -191,6 +192,17 @@
     .group { flex-direction: column; gap: 4px; }
     .group .glabel { padding-top: 0; }
     #grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+  }
+  /* 窄屏详情：画布/控件适应实际可用宽度，不出现横向滚动；画布由 JS 按可用宽度显示并保持最近邻像素。 */
+  @media (max-width: 560px) {
+    #detail, #compare { padding: 8px; }
+    #detail .panel, #compare .panel { padding: 12px 12px 12px; border-radius: 10px; }
+    #detail h2, #compare h2 { font-size: 14px; }
+    #detailCanvas { max-height: 46vh; }
+    #detailObliqueRange { flex-basis: 120px; }
+    #detailObliqueTime { min-width: 0; font-size: 11.5px; }
+    #detailDirections .dir-chip { min-width: 38px; padding: 3px 5px; }
+    .oblique-timeline { gap: 8px; }
   }
 </style>
 </head>

@@ -20,7 +20,7 @@ const effectPixels = (image) => {
 export async function run(h) {
   const dom = installDomStub();
   try {
-    h.check(samplesById.size === 3, "all three samples expose createReferencePlayer");
+    h.check(samplesById.size >= 3, "all samples expose createReferencePlayer");
 
     const cases = [
       { id: "heal-aoe", t: 0.66, seed: 6 },

@@ -15,8 +15,8 @@
 //
 // 零依赖，可在 Node 任意工作目录 import。
 
-import { existsSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { isAbsolute, join, relative } from "node:path";
 
 const posix = (value) => String(value).replace(/\\/g, "/");
 
@@ -45,9 +45,12 @@ export const COVERAGE_CODES = Object.freeze({
   MISSING_SOURCE: "missing-source",
   BAD_REGISTRY: "bad-registry",
   BAD_MANIFEST: "bad-manifest",
+  MANIFEST_MISMATCH: "manifest-mismatch",
   MISSING_MANIFEST: "missing-manifest",
   MISSING_PERSPECTIVE: "missing-perspective",
   MISSING_ORIGINAL: "missing-original",
+  INVALID_REFERENCE: "invalid-reference",
+  MISSING_MEDIA: "missing-media",
   RUNTIME_REF: "runtime-ref",
   STALE_EXCLUSION: "stale-exclusion",
   MISSING_SOURCE_DIR: "missing-source-dir",
@@ -222,6 +225,126 @@ function liveRefOf(effect) {
   return null;
 }
 
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
+
+/** 读 PNG 头（宽/高）。用于核对离线图集/内嵌帧是否真实存在且尺寸与清单一致。 */
+function pngInfo(buf) {
+  if (!buf || buf.length < 24) return null;
+  for (let i = 0; i < PNG_SIGNATURE.length; i++) if (buf[i] !== PNG_SIGNATURE[i]) return null;
+  try {
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), colorType: buf[25] };
+  } catch {
+    return null;
+  }
+}
+
+function decodePngDataUrl(src) {
+  if (typeof src !== "string") return null;
+  const match = /^data:image\/png;base64,([A-Za-z0-9+/=\s]+)$/i.exec(src.trim());
+  if (!match) return null;
+  try {
+    return Buffer.from(match[1].replace(/\s+/g, ""), "base64");
+  } catch {
+    return null;
+  }
+}
+
+/** 把 gallery 内相对媒体 URL 解析为绝对路径；拒绝外链、绝对路径和越出 gallery/ 的路径。 */
+function resolveLocalMedia(root, src) {
+  if (typeof src !== "string" || !src.trim()) return { error: "缺少离线媒体 src" };
+  const clean = src.replace(/\\/g, "/").trim();
+  if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(clean) || /^data:/i.test(clean)) return { error: "src 不能是外链或 data URL" };
+  if (/^[a-zA-Z]:/.test(clean) || clean.startsWith("/")) return { error: "src 必须是 gallery 内的相对路径" };
+  const galleryRoot = join(root, "gallery");
+  const abs = join(galleryRoot, clean);
+  const rel = relative(galleryRoot, abs);
+  if (rel.startsWith("..") || isAbsolute(rel)) return { error: "src 越出 gallery 目录" };
+  return { abs, rel: rel.split("\\").join("/") };
+}
+
+/**
+ * 离线预览校验：真实存在的本地图集（PNG 帧条）或有效内嵌 PNG data URL，且与运行时 offline 引用一致。
+ * @returns {object[]} errors
+ */
+function validateOfflineAsset({ effect, root, runtime }) {
+  const errors = [];
+  const where = effect.uid;
+  const logical = (effect.offline && typeof effect.offline === "object") ? effect.offline : (effect.media && typeof effect.media === "object" ? effect.media : null);
+  const strict = !!(effect.offline && typeof effect.offline === "object");
+  if (!logical) {
+    errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 标记为 offline 但没有离线媒体描述（offline/media）`, where));
+    return errors;
+  }
+  for (const field of ["frames", "fps", "width", "height"]) {
+    if (!(Number(logical[field]) > 0)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的离线媒体缺少有效 ${field}`, where));
+  }
+  if (!(Number.isFinite(effect.duration) && effect.duration > 0)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 缺少正数 duration`, where));
+  if (!playableSizeOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 缺少有效 size`, where));
+  if (!playableOriginOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 缺少有效 origin`, where));
+
+  if (logical.embedded === true) {
+    // 构建期记录必须带真实 PNG data URL；清单记录可以不重复携带 payload，但构建期已经核验过。
+    if (strict) {
+      const buf = decodePngDataUrl(logical.src);
+      if (!buf) {
+        errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的内嵌帧缺少有效 PNG data URL`, where));
+      } else {
+        const info = pngInfo(buf);
+        if (!info) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的内嵌帧 data URL 不是有效 PNG`, where));
+        else if (!(info.width === Number(logical.frames) * Number(logical.width) && info.height === Number(logical.height))) {
+          errors.push(
+            error(
+              COVERAGE_CODES.MISSING_MEDIA,
+              `${effect.uid} 的内嵌帧尺寸 ${info.width}×${info.height} != ${logical.frames}×${logical.width}×${logical.height}`,
+              where
+            )
+          );
+        }
+      }
+    }
+  } else {
+    const resolved = resolveLocalMedia(root, logical.src);
+    if (resolved.error) {
+      errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid}: ${resolved.error}`, where));
+    } else if (!existsSync(resolved.abs)) {
+      errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的本地图集不存在: gallery/${resolved.rel}`, where));
+    } else {
+      const info = pngInfo(readFileSync(resolved.abs));
+      if (!info) {
+        errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的本地图集 gallery/${resolved.rel} 不是 PNG`, where));
+      } else if (!(info.width === Number(logical.frames) * Number(logical.width) && info.height === Number(logical.height))) {
+        errors.push(
+          error(
+            COVERAGE_CODES.MISSING_MEDIA,
+            `${effect.uid} 的本地图集尺寸 ${info.width}×${info.height} != ${logical.frames}×${logical.width}×${logical.height}（gallery/${resolved.rel}）`,
+            where
+          )
+        );
+      }
+    }
+  }
+
+  // 运行时 offline 引用：构建后的 offlineData 必须按 UID 发布同一份可播资产。
+  if (runtime && runtime.offline && typeof runtime.offline === "object") {
+    const published = runtime.offline[effect.uid];
+    if (!published) {
+      errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的离线媒体没有发布到运行时 offline（offlineData 缺少该 UID）`, where));
+    } else {
+      if (Number(published.frames) !== Number(logical.frames)) {
+        errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的运行时 offline frames ${published.frames} != 媒体 ${logical.frames}`, where));
+      }
+      if (logical.embedded === true) {
+        if (typeof published.src !== "string" || !decodePngDataUrl(published.src)) {
+          errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的内嵌帧运行时引用缺少有效 PNG data URL`, where));
+        }
+      } else if (published.src !== logical.src) {
+        errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的运行时 offline src ${String(published.src)} != 媒体 ${String(logical.src)}`, where));
+      }
+    }
+  }
+  return errors;
+}
+
 function runtimeReferenceError(source, effect, runtime) {
   if (!runtime) return null;
   const live = liveRefOf(effect) || {};
@@ -233,6 +356,10 @@ function runtimeReferenceError(source, effect, runtime) {
     }
     const fx = list[index];
     if (!fx || (!fx.mod && !fx.draw) || !(fx.mod || {}).meta) return `pixelfx 运行时条目 ${index} 不完整`;
+    // UID 身份：实时引用必须指向当前条目自己的模块，不能串用其他特效的播放器。
+    if (String(fx.id) !== String(effect.sourceId)) {
+      return `pixelfx 运行时条目 ${index} 的 id=${String(fx.id)} 不是当前条目 ${effect.sourceId}（串用了其他播放器）`;
+    }
     return null;
   }
   if (source.kind === "cartoon" || source.kind === "realistic") {
@@ -243,17 +370,62 @@ function runtimeReferenceError(source, effect, runtime) {
     }
     const entry = list[index];
     if (!entry || typeof entry.create !== "function") return `${live.source} 风格条目 ${index} 缺少 create()`;
+    if (String(entry.id) !== String(effect.sourceId)) {
+      return `${live.source} 风格条目 ${index} 的 id=${String(entry.id)} 不是当前条目 ${effect.sourceId}（串用了其他播放器）`;
+    }
     return null;
   }
   if (source.kind === "oblique") {
+    if (live.sampleId !== source.sampleId) {
+      return `斜俯视 live.sampleId=${String(live.sampleId)} 不是当前样板 ${source.sampleId}（串用了其他播放器）`;
+    }
     const samplesById = runtime.oblique && runtime.oblique.samplesById;
     const sample = samplesById && typeof samplesById.get === "function" ? samplesById.get(live.sampleId) : null;
     if (!sample) return `斜俯视运行时缺少样板 ${String(live.sampleId)}`;
     if (typeof sample.frameAt !== "function") return `斜俯视样板 ${live.sampleId} 缺少 frameAt()`;
+    if (String(sample.id) !== String(live.sampleId)) return `斜俯视运行时样板 id=${String(sample.id)} != live.sampleId=${String(live.sampleId)}`;
     if (typeof runtime.oblique.createObliqueScene !== "function") return "缺少正式场景播放器 createObliqueScene()";
     return null;
   }
   return `未知特效来源类型 ${source.kind}`;
+}
+
+/**
+ * 横版关联（referenceEffectId）规则：必须是另一条、可播放、且非斜俯视的条目。
+ * 同时用于构建期 effects 与最终清单，避免自引用 / 指向另一条斜俯视 / 指向不可播条目。
+ */
+function validateReferenceLinks(effectMap, errors, whereLabel = "画廊") {
+  for (const effect of effectMap.values()) {
+    if (!effect || !effect.referenceEffectId) continue;
+    const target = effectMap.get(effect.referenceEffectId);
+    if (!target) {
+      errors.push(error(COVERAGE_CODES.MISSING_ORIGINAL, `${whereLabel}条目 ${effect.uid} 的横版关联 ${effect.referenceEffectId} 不存在`, effect.uid));
+      continue;
+    }
+    if (target.uid === effect.uid) {
+      errors.push(error(COVERAGE_CODES.INVALID_REFERENCE, `${whereLabel}条目 ${effect.uid} 的横版关联指向自身（必须指向另一条横版条目）`, effect.uid));
+      continue;
+    }
+    if (target.perspective) {
+      errors.push(
+        error(
+          COVERAGE_CODES.INVALID_REFERENCE,
+          `${whereLabel}条目 ${effect.uid} 的横版关联 ${effect.referenceEffectId} 是斜俯视条目（必须指向另一条横版条目）`,
+          effect.uid
+        )
+      );
+      continue;
+    }
+    if (!["live", "offline", "reuse"].includes(target.preview)) {
+      errors.push(
+        error(
+          COVERAGE_CODES.INVALID_REFERENCE,
+          `${whereLabel}条目 ${effect.uid} 的横版关联 ${effect.referenceEffectId} 不可播放（preview=${target.preview}）`,
+          effect.uid
+        )
+      );
+    }
+  }
 }
 
 const categoryOf = (effect) => effect.category || effect.cat || "other";
@@ -266,23 +438,17 @@ function validateOneSource(source, effect, context) {
     errors.push(error(COVERAGE_CODES.BAD_REGISTRY, `未知特效来源类型 ${source.kind}`, source.sourcePath));
     return errors;
   }
+  // 视角不受预览方式影响：斜俯视条目无论实时/离线都必须声明 perspective 与横版原版关联。
+  if (source.kind === "oblique") {
+    if (effect.perspective !== "oblique") errors.push(error(COVERAGE_CODES.MISSING_PERSPECTIVE, `${effect.uid} 缺少 perspective="oblique"`, where));
+    if (!effect.referenceEffectId) errors.push(error(COVERAGE_CODES.MISSING_ORIGINAL, `${effect.uid} 缺少横版原版关联 referenceEffectId`, where));
+  }
   // 可播资产两种合法形态：实时播放器（live），或依赖专用宿主时烘焙的真实离线帧（offline）。
   // 两者都没有（link/index）才算「没有有效可播资产」。
   if (effect.preview === "offline") {
-    const media = effect.offline || effect.media || null;
-    if (!media) {
-      errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 标记为 offline 但没有离线媒体描述`, where));
-    } else {
-      if (!(Number(media.frames) > 0)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的离线媒体缺少帧数`, where));
-      if (!(Number(media.fps) > 0)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的离线媒体缺少 fps`, where));
-      if (!media.embedded && typeof media.src !== "string") {
-        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的外置离线媒体缺少相对 URL`, where));
-      }
-      if (!playableSizeOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少有效 size`, where));
-      if (!playableOriginOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少有效 origin`, where));
-      if (!(Number.isFinite(effect.duration) && effect.duration > 0)) {
-        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少正数 duration`, where));
-      }
+    errors.push(...validateOfflineAsset({ effect, root: context.root, runtime: context.runtime }));
+    if (source.kind === "oblique") {
+      errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 是斜俯视样板，画廊有正式场景播放器，必须实时播放而不是离线帧`, where));
     }
     return errors;
   }
@@ -309,29 +475,8 @@ function validateOneSource(source, effect, context) {
   if (kind.styleSource && live.source !== kind.styleSource) {
     errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的风格注册表 ${String(live.source)} != ${kind.styleSource}`, where));
   }
-  if (source.kind === "oblique") {
-    if (live.sampleId !== source.sampleId) {
-      errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的 live.sampleId ${String(live.sampleId)} != 源样板 ${source.sampleId}`, where));
-    }
-    if (effect.perspective !== "oblique") {
-      errors.push(error(COVERAGE_CODES.MISSING_PERSPECTIVE, `${effect.uid} 缺少 perspective="oblique"`, where));
-    }
-    if (!effect.referenceEffectId) {
-      errors.push(error(COVERAGE_CODES.MISSING_ORIGINAL, `${effect.uid} 缺少横版原版关联 referenceEffectId`, where));
-    } else {
-      const original = context.effectByUid.get(effect.referenceEffectId);
-      if (!original) {
-        errors.push(error(COVERAGE_CODES.MISSING_ORIGINAL, `${effect.uid} 的横版原版 ${effect.referenceEffectId} 不在画廊`, where));
-      } else if (original.preview !== "live" && original.preview !== "offline" && original.preview !== "reuse") {
-        errors.push(
-          error(
-            COVERAGE_CODES.MISSING_ORIGINAL,
-            `${effect.uid} 的横版原版 ${effect.referenceEffectId} 不可播放（preview=${original.preview}），原版卡片必须保留`,
-            where
-          )
-        );
-      }
-    }
+  if (source.kind === "oblique" && live.sampleId !== source.sampleId) {
+    errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的 live.sampleId ${String(live.sampleId)} != 源样板 ${source.sampleId}`, where));
   }
   if (!(Number.isFinite(effect.duration) && effect.duration > 0)) {
     errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少正数 duration`, where));
@@ -351,9 +496,10 @@ function validateOneSource(source, effect, context) {
  * @param {object} options.registry        { path?, entries: [{sampleId, uid?, category?, tags?, aliases?}] }
  * @param {object[]} options.effects       构建期 effect 记录（normalizeEffect 结果，含 preview/live/duration/size/origin）
  * @param {Map<string,object>|null} [options.samplesById] 斜俯视样板模块表（构建期/测试期可传）
- * @param {object|null} [options.runtime]  运行时引用（pixelfx.effects / style.canvas2d / style.webgl2 / oblique.samplesById）
+ * @param {object|null} [options.runtime]  运行时引用（pixelfx.effects / style.canvas2d / style.webgl2 / oblique.samplesById / offline）
  * @param {object[]|null} [options.manifestEffects] 最终清单逐条记录（manifest.effects）；传入时校验清单覆盖
  * @param {object[]} [options.discoveryErrors] discoverEffectSources().errors
+ * @param {string|null} [options.root] 仓库根（核对离线图集/内嵌帧实际文件；构建/测试入口均应传入）
  * @returns {{ errors: object[], expected: object[], summary: object }}
  */
 export function validateEffectCoverage({
@@ -365,6 +511,7 @@ export function validateEffectCoverage({
   manifestEffects = null,
   discoveryErrors = [],
   exclusions = [],
+  root = null,
 } = {}) {
   if (!Array.isArray(sources)) throw new TypeError("validateEffectCoverage: sources 必须是数组");
   if (!Array.isArray(effects)) throw new TypeError("validateEffectCoverage: effects 必须是数组");
@@ -457,7 +604,9 @@ export function validateEffectCoverage({
     }
     effectByUid.set(effect.uid, effect);
   }
-  const context = { effectByUid, runtime };
+  const context = { effectByUid, runtime, root };
+  // 横版关联规则对全部条目生效（自引用 / 指向斜俯视 / 指向不可播条目都失败）。
+  validateReferenceLinks(effectByUid, errors, "画廊");
   for (const source of expected) {
     const effect = effectByUid.get(source.uid);
     if (!effect) {
@@ -515,7 +664,7 @@ export function validateEffectCoverage({
     }
   }
 
-  // 最终清单覆盖：逐条 UID、视角、横版原版关联。
+  // 最终清单覆盖：逐条 UID、视角、横版原版关联、播放器/离线媒体引用。
   let manifestSummary = null;
   if (Array.isArray(manifestEffects)) {
     const manifestByUid = new Map();
@@ -530,6 +679,8 @@ export function validateEffectCoverage({
       }
       manifestByUid.set(entry.uid, entry);
     }
+    // 清单自己的横版关联也必须满足「另一条、可播放、非斜俯视」规则。
+    validateReferenceLinks(manifestByUid, errors, "清单");
     for (const source of expected) {
       const entry = manifestByUid.get(source.uid);
       if (!entry) {
@@ -537,22 +688,63 @@ export function validateEffectCoverage({
         continue;
       }
       const effect = effectByUid.get(source.uid);
-      if (!effect || (effect.preview !== "live" && effect.preview !== "offline")) {
-        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `清单条目 ${source.uid} 没有可播放预览（实时播放器或真实离线帧）`, source.uid));
+      if (!effect) continue;
+      // 清单行必须与构建期条目一致：不允许只改清单把条目降级/删引用却保留源码播放器。
+      if (entry.preview !== effect.preview) {
+        errors.push(
+          error(
+            COVERAGE_CODES.MANIFEST_MISMATCH,
+            `清单条目 ${source.uid} 的 preview=${String(entry.preview)} 与构建期 ${effect.preview} 不一致`,
+            source.uid
+          )
+        );
       }
-      if (source.kind === "oblique") {
-        if (entry.perspective !== "oblique") {
-          errors.push(error(COVERAGE_CODES.MISSING_PERSPECTIVE, `清单条目 ${source.uid} 未记录 perspective="oblique"`, source.uid));
+      if ((entry.perspective || null) !== (effect.perspective || null)) {
+        errors.push(error(COVERAGE_CODES.MANIFEST_MISMATCH, `清单条目 ${source.uid} 的 perspective 与构建期不一致`, source.uid));
+      }
+      if ((entry.referenceEffectId || null) !== (effect.referenceEffectId || null)) {
+        errors.push(
+          error(
+            COVERAGE_CODES.MANIFEST_MISMATCH,
+            `清单条目 ${source.uid} 的 referenceEffectId 与构建期不一致（构建期 ${String(effect.referenceEffectId)}，清单 ${String(entry.referenceEffectId)}）`,
+            source.uid
+          )
+        );
+      }
+      if (effect.preview === "live") {
+        if (entry.preview !== "live" || !entry.live) {
+          errors.push(error(COVERAGE_CODES.MANIFEST_MISMATCH, `清单条目 ${source.uid} 缺少实时播放器引用`, source.uid));
+        } else {
+          const expectedLive = liveRefOf(effect) || {};
+          const manifestLive = liveRefOf(entry) || {};
+          const same =
+            manifestLive.kind === expectedLive.kind &&
+            (manifestLive.source || null) === (expectedLive.source || null) &&
+            (manifestLive.index ?? null) === (expectedLive.index ?? null) &&
+            (manifestLive.sampleId || null) === (expectedLive.sampleId || null);
+          if (!same) {
+            errors.push(
+              error(
+                COVERAGE_CODES.MANIFEST_MISMATCH,
+                `清单条目 ${source.uid} 的实时播放器引用与构建期不一致（${JSON.stringify(manifestLive)} != ${JSON.stringify(expectedLive)}）`,
+                source.uid
+              )
+            );
+          }
         }
-        if (effect && entry.referenceEffectId !== effect.referenceEffectId) {
-          errors.push(
-            error(
-              COVERAGE_CODES.MISSING_ORIGINAL,
-              `清单条目 ${source.uid} 未记录横版原版关联（期望 ${String(effect.referenceEffectId)}，实际 ${String(entry.referenceEffectId)}）`,
-              source.uid
-            )
-          );
+      } else if (effect.preview === "offline") {
+        if (entry.preview !== "offline" || entry.live) {
+          errors.push(error(COVERAGE_CODES.MANIFEST_MISMATCH, `清单条目 ${source.uid} 的离线预览模式/播放器引用不一致`, source.uid));
         }
+        // 清单里的 media 字段同样必须指向真实本地图集或有效内嵌帧。
+        errors.push(...validateOfflineAsset({ effect: entry, root, runtime: null }));
+      } else {
+        errors.push(
+          error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `清单条目 ${source.uid} 没有可播放预览（实时播放器或真实离线帧）`, source.uid)
+        );
+      }
+      if (source.kind === "oblique" && entry.perspective !== "oblique") {
+        errors.push(error(COVERAGE_CODES.MISSING_PERSPECTIVE, `清单条目 ${source.uid} 未记录 perspective="oblique"`, source.uid));
       }
     }
     for (const effect of effects) {

@@ -725,12 +725,18 @@ export function start(runtime) {
   function fitObliqueDetailCanvas(d) {
     if (!d || !d.player || typeof d.player.fit !== "function") return;
     const panel = $("#detail .panel");
-    const maxW = Math.max(320, Math.min(980, (panel ? panel.clientWidth : 960) - 40));
-    const maxH = Math.max(180, Math.floor((window.innerHeight || 800) * 0.52));
-    d.player.fit(maxW, maxH);
+    const styles = panel ? getComputedStyle(panel) : null;
+    const padX = styles ? (parseFloat(styles.paddingLeft) || 0) + (parseFloat(styles.paddingRight) || 0) : 40;
+    // 实际可用内容宽度（不含弹层 padding）；窄屏时画布按可用宽度显示，仍保持最近邻整数像素渲染。
+    const availW = Math.max(120, Math.floor((panel ? panel.clientWidth : 960) - padX - 2));
+    const availH = Math.max(120, Math.floor((window.innerHeight || 800) * 0.52));
+    d.player.fit(availW, availH);
     const canvas = $("#detailCanvas");
-    canvas.style.width = d.player.canvas.width + "px";
-    canvas.style.height = d.player.canvas.height + "px";
+    const cssWidth = Math.max(1, Math.min(d.player.canvas.width, availW));
+    const cssHeight = Math.max(1, Math.round((cssWidth * (d.player.canvas.height || 180)) / (d.player.canvas.width || 320)));
+    canvas.style.width = cssWidth + "px";
+    canvas.style.height = cssHeight + "px";
+    canvas.style.maxWidth = "100%";
   }
 
   function updateObliqueUi(d) {
