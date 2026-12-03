@@ -496,8 +496,19 @@ await check("交付覆盖门禁：源文件/注册表/播放器引用/清单全�
   assert(unplayable.errors.some((item) => item.code === "missing-playable-asset"), "gate did not reject an unplayable oblique entry");
   // 测试入口：独立门禁测试包含全部「故意失败」用例，必须整体通过。
   const output = execFileSync(process.execPath, [join(GALLERY, "test", "effect-coverage.test.mjs")], { cwd: ROOT, encoding: "utf8", timeout: 180000 });
-  assert(/\[effect-coverage\] ok 9\/9 checks/.test(output), "standalone delivery gate test failed:\n" + output.slice(-400));
+  assert(/\[effect-coverage\] ok \d+\/\d+ checks/.test(output), "standalone delivery gate test failed:\n" + output.slice(-400));
   return `${result.expected.length} sources · gate ok · deliberate-missing/duplicate/unplayable rejected · ${output.trim().split(/\r?\n/).pop()}`;
+});
+
+await check("离线媒体构建回归：真实两帧图集可构建并在浏览器换帧，坏图集/内嵌损坏被拦截", () => {
+  const output = execFileSync(process.execPath, [join(GALLERY, "test", "offline-media.test.mjs")], {
+    cwd: ROOT,
+    encoding: "utf8",
+    timeout: 300000,
+    env: { ...process.env },
+  });
+  assert(/\[offline-media\] ok \d+ checks/.test(output), "offline media build regression failed:\n" + output.slice(-800));
+  return output.trim().split(/\r?\n/).pop();
 });
 
   await check("IDs and connection keys are unique", () => {

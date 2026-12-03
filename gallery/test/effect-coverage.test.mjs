@@ -22,6 +22,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { registerHooks } from "node:module";
+import { deflateSync } from "node:zlib";
 
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), "..", ".."));
 const RUNTIME_CORE_URL = new URL("../../runtime/core/index.js", import.meta.url).href;
@@ -153,6 +154,57 @@ function offlineEffect(uid, offline, { runtimeOffline = null } = {}) {
   );
   return { ...baseArgs, effects, manifestEffects: null, runtime };
 }
+const runtimeOfflineFor = (asset) => ({
+  embedded: !!asset.embedded,
+  src: asset.src,
+  width: asset.width,
+  height: asset.height,
+  frames: asset.frames,
+  fps: asset.fps,
+  duration: asset.duration,
+});
+
+// 测试用确定性 PNG：纯色帧条（2 帧，帧宽/帧高可指定），用于同尺寸不同图像的资产身份校验。
+function makeTestPng({ frameWidth = 8, frameHeight = 4, frames = 2, rgb = [200, 30, 30] } = {}) {
+  const width = frameWidth * frames;
+  const height = frameHeight;
+  const rows = [];
+  for (let y = 0; y < height; y++) {
+    const row = Buffer.alloc(1 + width * 4);
+    for (let x = 0; x < width; x++) {
+      row[1 + x * 4] = rgb[0];
+      row[1 + x * 4 + 1] = rgb[1];
+      row[1 + x * 4 + 2] = rgb[2];
+      row[1 + x * 4 + 3] = 255;
+    }
+    rows.push(row);
+  }
+  const chunk = (type, data) => {
+    const body = Buffer.concat([Buffer.from(type), data]);
+    const output = Buffer.alloc(body.length + 8);
+    output.writeUInt32BE(data.length);
+    body.copy(output, 4);
+    let crc = 0xffffffff;
+    for (const byte of body) {
+      crc ^= byte;
+      for (let bit = 0; bit < 8; bit++) crc = crc & 1 ? 0xedb88320 ^ (crc >>> 1) : crc >>> 1;
+    }
+    output.writeUInt32BE((crc ^ 0xffffffff) >>> 0, body.length + 4);
+    return output;
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 6;
+  const png = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk("IHDR", ihdr),
+    chunk("IDAT", deflateSync(Buffer.concat(rows))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+  return { png, dataUrl: "data:image/png;base64," + png.toString("base64"), width: frameWidth, height: frameHeight, frames, fps: 2, duration: frames / 2, embedded: true };
+}
 
 const OBLIQUE_UIDS = obliqueRegistry.entries.map((entry) => obliqueRegistry.obliqueUid(entry.sampleId));
 const KNOWN_OBLIQUE = {
@@ -227,14 +279,14 @@ check("没有有效可播资产必须失败，真实本地图集/内嵌 PNG 帧�
   );
   expectCode(validateEffectCoverage({ ...baseArgs, effects: downgraded, manifestEffects: downgraded }).errors, "missing-playable-asset", "downgraded preview");
   const externalOk = offlineEffect("code-fx:weather/cinder-drift", { embedded: false, ...realMedia, loop: false }, {
-    runtimeOffline: { "code-fx:weather/cinder-drift": { src: realMedia.src, frames: realMedia.frames } },
+    runtimeOffline: { "code-fx:weather/cinder-drift": runtimeOfflineFor({ ...realMedia, embedded: false }) },
   });
   const externalProblem = errorsFor(validateEffectCoverage(externalOk).errors, "code-fx:weather/cinder-drift");
   assert(externalProblem.length === 0, "真实外置帧条应通过: " + externalProblem.map((item) => `${item.code}:${item.message}`).join(" | "));
   const embeddedOk = offlineEffect(
     "code-fx:weather/cinder-drift",
     { embedded: true, src: realEmbedded.dataUrl, width: realEmbedded.width, height: realEmbedded.height, frames: realEmbedded.frames, fps: realEmbedded.fps, duration: realEmbedded.duration, loop: false },
-    { runtimeOffline: { "code-fx:weather/cinder-drift": { src: realEmbedded.dataUrl, frames: realEmbedded.frames } } }
+    { runtimeOffline: { "code-fx:weather/cinder-drift": runtimeOfflineFor({ embedded: true, src: realEmbedded.dataUrl, width: realEmbedded.width, height: realEmbedded.height, frames: realEmbedded.frames, fps: realEmbedded.fps, duration: realEmbedded.duration }) } }
   );
   const embeddedProblem = errorsFor(validateEffectCoverage(embeddedOk).errors, "code-fx:weather/cinder-drift");
   assert(embeddedProblem.length === 0, "真实内嵌 PNG 帧应通过: " + embeddedProblem.map((item) => `${item.code}:${item.message}`).join(" | "));
@@ -263,6 +315,71 @@ check("没有有效可播资产必须失败，真实本地图集/内嵌 PNG 帧�
   });
   expectCode(errorsFor(aliasOnly.errors, "code-fx:weather/cinder-drift"), "runtime-ref", "media alias without runtime asset");
   return `external ${realMedia.frames}f @${realMedia.width}×${realMedia.height} · embedded ${realEmbedded.frames}f · 6 类反例`;
+});
+
+check("离线媒体按 UID 绑定构建条目/运行时/最终清单，PNG 必须真正可解码", () => {
+  const uid = "code-fx:weather/cinder-drift";
+  const buildEffects = (offline) =>
+    manifest.effects.map((entry) => (entry.uid === uid ? { ...entry, preview: "offline", live: undefined, playback: undefined, duration: offline.duration, offline } : entry));
+  const manifestEffectsFor = (media) =>
+    manifest.effects.map((entry) => (entry.uid === uid ? { ...entry, preview: "offline", live: undefined, playback: undefined, duration: media.duration, media } : entry));
+  const validate = (effects, manifestEffects, published) =>
+    validateEffectCoverage({ ...baseArgs, effects, manifestEffects, runtime: { ...baseRuntime, offline: { [uid]: published } } });
+  const problems = (result) => errorsFor(result.errors, uid).map((item) => `${item.code}:${item.message}`).join(" | ");
+
+  // 正例：构建条目 / 运行时 / 最终清单指向同一个真实图集。
+  const external = { embedded: false, ...realMedia };
+  const externalPublished = runtimeOfflineFor(external);
+  const externalOk = validate(buildEffects(external), manifestEffectsFor({ ...realMedia }), externalPublished);
+  assert(!errorsFor(externalOk.errors, uid).length, "同资产外置图集应通过: " + problems(externalOk));
+
+  // 反例：最终清单指向另一张合法图集（尺寸/帧数可能相同也必须失败）。
+  const otherMedia = manifest.effects.find(
+    (entry) => entry.projectId !== "code-fx" && entry.media && entry.media.src && !entry.media.embedded && entry.media.src !== realMedia.src
+  ).media;
+  const wrongManifest = validate(buildEffects(external), manifestEffectsFor(otherMedia), externalPublished);
+  expectCode(errorsFor(wrongManifest.errors, uid), "runtime-ref", "manifest points to another atlas");
+
+  // 反例：运行时尺寸/帧率与构建条目不一致。
+  const wrongRuntime = validate(buildEffects(external), manifestEffectsFor({ ...realMedia }), { ...externalPublished, width: externalPublished.width + 1, height: externalPublished.height + 2, fps: 1 });
+  expectCode(errorsFor(wrongRuntime.errors, uid), "runtime-ref", "runtime dimensions/fps mismatch");
+
+  // 正例：同尺寸内嵌 PNG 在构建条目/运行时/清单一致。
+  const embeddedA = makeTestPng({ rgb: [20, 200, 20] });
+  const embeddedB = makeTestPng({ rgb: [20, 20, 200] });
+  const embeddedBuild = { embedded: true, src: embeddedA.dataUrl, width: embeddedA.width, height: embeddedA.height, frames: embeddedA.frames, fps: embeddedA.fps, duration: embeddedA.duration, loop: false };
+  const embeddedManifest = { embedded: true, width: embeddedA.width, height: embeddedA.height, frames: embeddedA.frames, fps: embeddedA.fps, duration: embeddedA.duration, loop: false };
+  const embeddedPublished = runtimeOfflineFor({ embedded: true, src: embeddedA.dataUrl, width: embeddedA.width, height: embeddedA.height, frames: embeddedA.frames, fps: embeddedA.fps, duration: embeddedA.duration });
+  const embeddedOk = validate(buildEffects(embeddedBuild), manifestEffectsFor(embeddedManifest), embeddedPublished);
+  assert(!errorsFor(embeddedOk.errors, uid).length, "同资产内嵌 PNG 应通过: " + problems(embeddedOk));
+
+  // 反例：运行时内嵌 data URL 解码成另一张同尺寸有效图像。
+  const wrongEmbeddedPublished = runtimeOfflineFor({ embedded: true, src: embeddedB.dataUrl, width: embeddedB.width, height: embeddedB.height, frames: embeddedB.frames, fps: embeddedB.fps, duration: embeddedB.duration });
+  const wrongEmbedded = validate(buildEffects(embeddedBuild), manifestEffectsFor(embeddedManifest), wrongEmbeddedPublished);
+  expectCode(errorsFor(wrongEmbedded.errors, uid), "runtime-ref", "runtime embedded payload is a different image");
+
+  // 反例：内嵌 data URL 保留 PNG 签名/IHDR/IEND、删除 IDAT（只有文件头）。
+  const headerOnly = (() => {
+    const png = embeddedA.png;
+    const parts = [png.subarray(0, 8)];
+    let offset = 8;
+    while (offset + 12 <= png.length) {
+      const length = png.readUInt32BE(offset);
+      const type = png.toString("latin1", offset + 4, offset + 8);
+      if (type !== "IDAT") parts.push(png.subarray(offset, offset + 12 + length));
+      offset += 12 + length;
+      if (type === "IEND") break;
+    }
+    return Buffer.concat(parts);
+  })();
+  const headerOnlyDataUrl = "data:image/png;base64," + headerOnly.toString("base64");
+  const headerOnlyResult = validate(
+    buildEffects({ ...embeddedBuild, src: headerOnlyDataUrl }),
+    manifestEffectsFor(embeddedManifest),
+    { ...embeddedPublished, src: headerOnlyDataUrl }
+  );
+  expectCode(errorsFor(headerOnlyResult.errors, uid), "missing-media", "header-only embedded PNG without IDAT");
+  return `external ${realMedia.frames}f · embedded ${embeddedA.frames}f · another-atlas / dimension-drift / different-image / header-only all rejected`;
 });
 
 check("横版关联必须指向另一条可播放的非斜俯视条目（自引用/指向斜俯视/不可播都失败）", () => {

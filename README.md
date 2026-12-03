@@ -93,7 +93,7 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 - 实时卡片进入视口才创建播放器，离开时释放。详情显示出处和许可，按条目能力提供改 seed、换色和重播。
 - 雷击与火球投掷都可以并排对照像素、卡通、写实版本，共用同一时间轴。
 - 3 条斜俯视像素样板（治疗阵 / 火球投掷 / 残影回锋）构成独立于风格的视角轴：卡片实时播放，详情支持八方向、详情内暂停/重播和拖动时间轴，并可从「打开横版原版 →」跳到对应横版条目；场景为 320×180 设计分辨率，整数倍最近邻放大。
-- 新增特效必须走同一交付契约：源文件、画廊登记（稳定 UID + 来源/风格/视角）、可播放预览、manifest/覆盖记录与重建产物在同一交付中提交，`node gallery/build.mjs` 与 `node gallery/test/effect-coverage.test.mjs` 强制校验（详见 [gallery/README.md](gallery/README.md) 与 [AGENTS.md](AGENTS.md) §6）。新增自研像素特效时，在 `fx/<分类>/<名字>.js` 导出 pixelfx `meta`，然后重新运行 `node tools/setup.mjs` 并构建；卡通与写实资产通过对应的 `catalog.js` 注册；斜俯视样板另需注册 `work/oblique/samples/index.mjs` 与 `gallery/sources/oblique.mjs`。
+- 新增特效必须走同一交付契约：源文件、画廊登记（稳定 UID + 来源/风格/视角）、可播放预览、manifest/覆盖记录与重建产物在同一交付中提交，`node gallery/build.mjs` 与 `node gallery/test/effect-coverage.test.mjs` 强制校验（详见 [gallery/README.md](gallery/README.md) 与 [AGENTS.md](AGENTS.md) §6）。离线预览会在构建期真正解码外置/内嵌 PNG 并按 UID 核对构建条目、运行时与最终清单是同一资产（帧尺寸/帧数/帧率一致）。新增自研像素特效时，在 `fx/<分类>/<名字>.js` 导出 pixelfx `meta`，然后重新运行 `node tools/setup.mjs` 并构建；卡通与写实资产通过对应的 `catalog.js` 注册；斜俯视样板另需注册 `work/oblique/samples/index.mjs` 与 `gallery/sources/oblique.mjs`。
 
 ---
 
@@ -133,7 +133,8 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `work/end-pop-analysis.mjs` | 全库一次性特效的「最后一帧残留 vs 峰值」分析，用来校准 `--strict` 的 end-pop 阈值 |
 | `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误），含斜俯视卡片、视角筛选、详情控件与 HTTP 子路径 |
 | `gallery/build.mjs` | 构建单文件画廊；3f2 段执行「新增特效交付覆盖」门禁，漏登记/重复 UID/无可播资产直接失败 |
-| `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：14 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，9 项检查（含故意漏登记/重复 UID/无可播资产/无效引用等必须失败的反例） |
+| `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：14 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，10 项检查（含故意漏登记/重复 UID/无可播资产/无效引用/离线资产 UID 不一致等必须失败的反例） |
+| `gallery/test/offline-media.test.mjs` | 正式构建回归：真实两帧 PNG 离线条目可构建并在 headless Chrome 换帧；只有文件头的坏图集、损坏内嵌 PNG 必须构建失败 |
 | `gallery/tools/audit-coverage.mjs --check` | 历史覆盖审计：锁定 1,751 条基线 UID 与完整清单新增 UID 逐条核对（理由/来源/校验和），漏基线/伪造新增/不可播新增失败 |
 | `work/oblique/samples/test.mjs` | 3 个斜俯视像素样板的接口/渲染/横版原版播放器验收（217 checks） |
 | `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具（32 checks） |

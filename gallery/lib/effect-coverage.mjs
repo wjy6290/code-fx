@@ -15,8 +15,10 @@
 //
 // 零依赖，可在 Node 任意工作目录 import。
 
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, relative } from "node:path";
+import { inflateSync } from "node:zlib";
 
 const posix = (value) => String(value).replace(/\\/g, "/");
 
@@ -225,17 +227,135 @@ function liveRefOf(effect) {
   return null;
 }
 
-const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47];
-
-/** 读 PNG 头（宽/高）。用于核对离线图集/内嵌帧是否真实存在且尺寸与清单一致。 */
-function pngInfo(buf) {
-  if (!buf || buf.length < 24) return null;
-  for (let i = 0; i < PNG_SIGNATURE.length; i++) if (buf[i] !== PNG_SIGNATURE[i]) return null;
-  try {
-    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), colorType: buf[25] };
-  } catch {
-    return null;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const PNG_CHANNELS = Object.freeze({ 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 });
+const PNG_BIT_DEPTHS = Object.freeze({ 0: [1, 2, 4, 8, 16], 2: [8, 16], 3: [1, 2, 4, 8], 4: [8, 16], 6: [8, 16] });
+const ADAM7_PASSES = Object.freeze([
+  [0, 0, 8, 8],
+  [4, 0, 8, 8],
+  [0, 4, 4, 8],
+  [2, 0, 4, 4],
+  [0, 2, 2, 4],
+  [1, 0, 2, 2],
+  [0, 1, 1, 2],
+]);
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
   }
+  return table;
+})();
+function crc32(buf) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) crc = CRC_TABLE[(crc ^ buf[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+/** 计算 PNG 每行解压后字节数与总尺寸（支持 Adam7 隔行扫描）。 */
+function pngScanlineLayout(width, height, bitsPerPixel, interlace) {
+  const passes = interlace === 1 ? ADAM7_PASSES : [[0, 0, 1, 1]];
+  const rows = [];
+  for (const [x0, y0, dx, dy] of passes) {
+    const passWidth = Math.ceil((width - x0) / dx);
+    const passHeight = Math.ceil((height - y0) / dy);
+    if (!(passWidth > 0) || !(passHeight > 0)) continue;
+    const rowBytes = Math.ceil((passWidth * bitsPerPixel) / 8);
+    rows.push({ count: passHeight, rowBytes });
+  }
+  const total = rows.reduce((n, row) => n + row.count * (1 + row.rowBytes), 0);
+  return { rows, total };
+}
+
+/**
+ * 真正解压并校验 PNG：签名/Chunk/CRC/IHDR/PLTE/IDAT/IEND、zlib 解压、扫描线长度与过滤字节。
+ * 只保留文件头（有效签名+IHDR+IEND、删除图像数据）或截断 IDAT 会在此失败——与 Chrome 解码一致。
+ * 返回 { width, height, bitDepth, colorType, interlace, rawBytes, rawHash }；失败抛出可读 Error。
+ * @param {Buffer} buf
+ * @param {string} [label]
+ */
+export function decodePng(buf, label = "PNG") {
+  if (!Buffer.isBuffer(buf) || buf.length < 8) throw new Error(`${label}: 文件为空或不是 PNG`);
+  if (!buf.subarray(0, 8).equals(PNG_SIGNATURE)) throw new Error(`${label}: PNG 签名无效`);
+  let offset = 8;
+  let ihdr = null;
+  let hasPlte = false;
+  let sawIend = false;
+  const idat = [];
+  while (offset + 12 <= buf.length) {
+    const length = buf.readUInt32BE(offset);
+    if (offset + 12 + length > buf.length) throw new Error(`${label}: PNG chunk 截断（偏移 ${offset}）`);
+    const type = buf.toString("latin1", offset + 4, offset + 8);
+    const data = buf.subarray(offset + 8, offset + 8 + length);
+    const expectedCrc = buf.readUInt32BE(offset + 8 + length);
+    const actualCrc = crc32(buf.subarray(offset + 4, offset + 8 + length));
+    if (actualCrc !== expectedCrc) throw new Error(`${label}: ${type} chunk CRC 校验失败`);
+    if (offset === 8 && type !== "IHDR") throw new Error(`${label}: 第一个 chunk 必须是 IHDR`);
+    if (type === "IHDR") {
+      if (ihdr) throw new Error(`${label}: 重复 IHDR`);
+      if (length !== 13) throw new Error(`${label}: IHDR 长度 ${length} != 13`);
+      ihdr = {
+        width: data.readUInt32BE(0),
+        height: data.readUInt32BE(4),
+        bitDepth: data[8],
+        colorType: data[9],
+        compression: data[10],
+        filter: data[11],
+        interlace: data[12],
+      };
+    } else if (type === "PLTE") {
+      if (!(length > 0 && length % 3 === 0 && length / 3 <= 256)) throw new Error(`${label}: PLTE 长度非法`);
+      hasPlte = true;
+    } else if (type === "IDAT") {
+      if (!ihdr) throw new Error(`${label}: IDAT 出现在 IHDR 之前`);
+      idat.push(data);
+    } else if (type === "IEND") {
+      sawIend = true;
+      break;
+    }
+    offset += 12 + length;
+  }
+  if (!ihdr) throw new Error(`${label}: 缺少 IHDR`);
+  if (!sawIend) throw new Error(`${label}: 缺少 IEND（文件被截断）`);
+  if (!idat.length) throw new Error(`${label}: 缺少 IDAT 图像数据（只有文件头的坏图集）`);
+  if (!(ihdr.width > 0 && ihdr.height > 0)) throw new Error(`${label}: IHDR 尺寸非法`);
+  if (!PNG_CHANNELS[ihdr.colorType]) throw new Error(`${label}: 不支持的 colorType ${ihdr.colorType}`);
+  if (!(PNG_BIT_DEPTHS[ihdr.colorType] || []).includes(ihdr.bitDepth)) {
+    throw new Error(`${label}: colorType ${ihdr.colorType} 不支持 bitDepth ${ihdr.bitDepth}`);
+  }
+  if (ihdr.compression !== 0 || ihdr.filter !== 0) throw new Error(`${label}: 不支持的压缩/过滤方法`);
+  if (ihdr.interlace !== 0 && ihdr.interlace !== 1) throw new Error(`${label}: 不支持的 interlace ${ihdr.interlace}`);
+  if (ihdr.colorType === 3 && !hasPlte) throw new Error(`${label}: 调色板 PNG 缺少 PLTE`);
+  const channels = PNG_CHANNELS[ihdr.colorType];
+  const layout = pngScanlineLayout(ihdr.width, ihdr.height, channels * ihdr.bitDepth, ihdr.interlace);
+  let raw;
+  try {
+    raw = inflateSync(Buffer.concat(idat), { maxOutputLength: layout.total + 1024 });
+  } catch (err) {
+    throw new Error(`${label}: IDAT 解压失败（图像数据损坏/截断）：${err && err.message ? err.message : err}`);
+  }
+  if (raw.length !== layout.total) {
+    throw new Error(`${label}: 解压后扫描线 ${raw.length} B != 按声明尺寸期望 ${layout.total} B（帧布局不一致）`);
+  }
+  let cursor = 0;
+  for (const row of layout.rows) {
+    for (let i = 0; i < row.count; i++) {
+      const filter = raw[cursor];
+      if (filter > 4) throw new Error(`${label}: 非法扫描线过滤字节 ${filter}`);
+      cursor += 1 + row.rowBytes;
+    }
+  }
+  return {
+    width: ihdr.width,
+    height: ihdr.height,
+    bitDepth: ihdr.bitDepth,
+    colorType: ihdr.colorType,
+    interlace: ihdr.interlace,
+    rawBytes: raw.length,
+    rawHash: createHash("sha256").update(raw).digest("hex"),
+  };
 }
 
 function decodePngDataUrl(src) {
@@ -262,43 +382,60 @@ function resolveLocalMedia(root, src) {
   return { abs, rel: rel.split("\\").join("/") };
 }
 
+const normalizeOfflineSrc = (src) => String(src || "").replace(/\\/g, "/").replace(/^\.\//, "").trim();
+const positiveInteger = (value) => Number.isInteger(Number(value)) && Number(value) > 0;
+
 /**
- * 离线预览校验：真实存在的本地图集（PNG 帧条）或有效内嵌 PNG data URL，且与运行时 offline 引用一致。
- * @returns {object[]} errors
+ * 读取并真正解码一个离线资产描述（构建期 effect.offline 或最终清单 effect.media）。
+ * strict=true（构建期）时内嵌资产必须携带可解码的 PNG data URL；清单行可以不重复 payload，
+ * 但构建期 gate 已对同一 UID 的 data URL 解码并核对过。
+ * @returns {{errors: object[], asset: null|object}}
  */
-function validateOfflineAsset({ effect, root, runtime }) {
+function inspectOfflineAsset({ effect, root, strict }) {
   const errors = [];
   const where = effect.uid;
-  const logical = (effect.offline && typeof effect.offline === "object") ? effect.offline : (effect.media && typeof effect.media === "object" ? effect.media : null);
-  const strict = !!(effect.offline && typeof effect.offline === "object");
+  const logical = effect.offline && typeof effect.offline === "object" ? effect.offline : effect.media && typeof effect.media === "object" ? effect.media : null;
   if (!logical) {
     errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 标记为 offline 但没有离线媒体描述（offline/media）`, where));
-    return errors;
+    return { errors, asset: null };
   }
-  for (const field of ["frames", "fps", "width", "height"]) {
-    if (!(Number(logical[field]) > 0)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的离线媒体缺少有效 ${field}`, where));
+  for (const field of ["frames", "width", "height"]) {
+    if (!positiveInteger(logical[field])) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的离线媒体缺少有效整数 ${field}`, where));
   }
+  if (!(Number(logical.fps) > 0 && Number.isFinite(Number(logical.fps)))) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的离线媒体缺少有效 fps`, where));
   if (!(Number.isFinite(effect.duration) && effect.duration > 0)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 缺少正数 duration`, where));
+  if (!(Number.isFinite(Number(logical.duration)) && Number(logical.duration) > 0)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的离线媒体缺少有效 duration`, where));
   if (!playableSizeOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 缺少有效 size`, where));
   if (!playableOriginOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 缺少有效 origin`, where));
 
-  if (logical.embedded === true) {
-    // 构建期记录必须带真实 PNG data URL；清单记录可以不重复携带 payload，但构建期已经核验过。
-    if (strict) {
+  const asset = {
+    uid: effect.uid,
+    embedded: logical.embedded === true,
+    src: typeof logical.src === "string" ? normalizeOfflineSrc(logical.src) : null,
+    width: Number(logical.width),
+    height: Number(logical.height),
+    frames: Number(logical.frames),
+    fps: Number(logical.fps),
+    duration: Number(logical.duration),
+    loop: !!logical.loop,
+    identity: null,
+    payloadHash: null,
+    png: null,
+    strict,
+  };
+
+  if (asset.embedded) {
+    if (strict || typeof logical.src === "string") {
       const buf = decodePngDataUrl(logical.src);
       if (!buf) {
         errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的内嵌帧缺少有效 PNG data URL`, where));
       } else {
-        const info = pngInfo(buf);
-        if (!info) errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的内嵌帧 data URL 不是有效 PNG`, where));
-        else if (!(info.width === Number(logical.frames) * Number(logical.width) && info.height === Number(logical.height))) {
-          errors.push(
-            error(
-              COVERAGE_CODES.MISSING_MEDIA,
-              `${effect.uid} 的内嵌帧尺寸 ${info.width}×${info.height} != ${logical.frames}×${logical.width}×${logical.height}`,
-              where
-            )
-          );
+        try {
+          asset.png = decodePng(buf, `${effect.uid} 内嵌帧`);
+          asset.identity = `embedded:${asset.png.rawHash}`;
+          asset.payloadHash = asset.png.rawHash;
+        } catch (err) {
+          errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的内嵌帧无法解码：${err.message}`, where));
         }
       }
     }
@@ -309,38 +446,141 @@ function validateOfflineAsset({ effect, root, runtime }) {
     } else if (!existsSync(resolved.abs)) {
       errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的本地图集不存在: gallery/${resolved.rel}`, where));
     } else {
-      const info = pngInfo(readFileSync(resolved.abs));
-      if (!info) {
-        errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的本地图集 gallery/${resolved.rel} 不是 PNG`, where));
-      } else if (!(info.width === Number(logical.frames) * Number(logical.width) && info.height === Number(logical.height))) {
-        errors.push(
-          error(
-            COVERAGE_CODES.MISSING_MEDIA,
-            `${effect.uid} 的本地图集尺寸 ${info.width}×${info.height} != ${logical.frames}×${logical.width}×${logical.height}（gallery/${resolved.rel}）`,
-            where
-          )
-        );
+      try {
+        asset.png = decodePng(readFileSync(resolved.abs), `${effect.uid} 本地图集 gallery/${resolved.rel}`);
+        asset.identity = `external:${resolved.rel}`;
+      } catch (err) {
+        errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${effect.uid} 的本地图集无法解码：${err.message}`, where));
       }
     }
   }
 
-  // 运行时 offline 引用：构建后的 offlineData 必须按 UID 发布同一份可播资产。
-  if (runtime && runtime.offline && typeof runtime.offline === "object") {
-    const published = runtime.offline[effect.uid];
-    if (!published) {
-      errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的离线媒体没有发布到运行时 offline（offlineData 缺少该 UID）`, where));
+  if (asset.png && !(asset.png.width === asset.frames * asset.width && asset.png.height === asset.height)) {
+    errors.push(
+      error(
+        COVERAGE_CODES.MISSING_MEDIA,
+        `${effect.uid} 的 PNG 尺寸 ${asset.png.width}×${asset.png.height} != 帧布局 ${asset.frames}×${asset.width}×${asset.height}`,
+        where
+      )
+    );
+  }
+  return { errors, asset };
+}
+
+/** 运行时 offlineData 的 UID 引用：字段 + 内嵌 payload 解码（外置只比对相对 URL 身份）。 */
+function inspectPublishedOffline(uid, published) {
+  const errors = [];
+  if (!published || typeof published !== "object") {
+    return { errors: [error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 条目不是对象`, uid)], asset: null };
+  }
+  for (const field of ["frames", "width", "height"]) {
+    if (!positiveInteger(published[field])) errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 缺少有效整数 ${field}`, uid));
+  }
+  if (!(Number(published.fps) > 0 && Number.isFinite(Number(published.fps)))) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 缺少有效 fps`, uid));
+  }
+  const asset = {
+    uid,
+    embedded: published.embedded === true,
+    src: typeof published.src === "string" ? normalizeOfflineSrc(published.src) : null,
+    width: Number(published.width),
+    height: Number(published.height),
+    frames: Number(published.frames),
+    fps: Number(published.fps),
+    duration: Number(published.duration),
+    identity: null,
+    payloadHash: null,
+    png: null,
+  };
+  if (asset.embedded) {
+    const buf = decodePngDataUrl(published.src);
+    if (!buf) {
+      errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的内嵌帧运行时引用缺少有效 PNG data URL`, uid));
     } else {
-      if (Number(published.frames) !== Number(logical.frames)) {
-        errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的运行时 offline frames ${published.frames} != 媒体 ${logical.frames}`, where));
-      }
-      if (logical.embedded === true) {
-        if (typeof published.src !== "string" || !decodePngDataUrl(published.src)) {
-          errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的内嵌帧运行时引用缺少有效 PNG data URL`, where));
-        }
-      } else if (published.src !== logical.src) {
-        errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的运行时 offline src ${String(published.src)} != 媒体 ${String(logical.src)}`, where));
+      try {
+        asset.png = decodePng(buf, `${uid} 运行时内嵌帧`);
+        asset.payloadHash = asset.png.rawHash;
+        asset.identity = `embedded:${asset.payloadHash}`;
+      } catch (err) {
+        errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时内嵌帧无法解码：${err.message}`, uid));
       }
     }
+  } else {
+    if (!asset.src) errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时 offline 缺少相对 src`, uid));
+    asset.identity = asset.src ? `external:${asset.src}` : null;
+  }
+  if (asset.png && !(asset.png.width === asset.frames * asset.width && asset.png.height === asset.height)) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的运行时内嵌 PNG 尺寸 ${asset.png.width}×${asset.png.height} 与声明帧布局不一致`, uid));
+  }
+  return { errors, asset };
+}
+
+/** 比对构建条目 / 运行时 / 最终清单是否指向同一资产（尺寸、帧数、帧率与资产身份）。 */
+function compareOfflineAssets(reference, candidate, label, errors, { requirePayload = false } = {}) {
+  const uid = reference.uid;
+  const fields = ["width", "height", "frames", "fps"];
+  for (const field of fields) {
+    if (Number(reference[field]) !== Number(candidate[field])) {
+      errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label} ${field}=${candidate[field]} 与构建条目 ${reference[field]} 不一致`, uid));
+    }
+  }
+  if (reference.embedded !== candidate.embedded) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label} embedded=${candidate.embedded} 与构建条目 ${reference.embedded} 不一致`, uid));
+  }
+  if (reference.embedded) {
+    if (requirePayload && reference.payloadHash && candidate.payloadHash && reference.payloadHash !== candidate.payloadHash) {
+      errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label}内嵌 PNG 解码图像与构建条目不是同一资产`, uid));
+    }
+  } else if (reference.identity && candidate.identity && reference.identity !== candidate.identity) {
+    errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${uid} 的${label}外置图集 ${candidate.src} 与构建条目 ${reference.src} 不是同一资产`, uid));
+  }
+}
+
+/**
+ * 离线预览校验：真实存在且可解码的本地图集/内嵌 PNG，帧布局与声明一致，
+ * 并与运行时 offline 引用（src/尺寸/帧数/帧率/资产身份）一致。
+ * @returns {{errors: object[], asset: object|null}}
+ */
+function validateOfflineAsset({ effect, root, runtime }) {
+  const inspected = inspectOfflineAsset({ effect, root, strict: !!(effect.offline && typeof effect.offline === "object") });
+  const errors = [...inspected.errors];
+  const asset = inspected.asset;
+  if (asset && runtime && runtime.offline && typeof runtime.offline === "object") {
+    const published = runtime.offline[effect.uid];
+    if (!published) {
+      errors.push(error(COVERAGE_CODES.RUNTIME_REF, `${effect.uid} 的离线媒体没有发布到运行时 offline（offlineData 缺少该 UID）`, effect.uid));
+    } else {
+      const runtimeInspected = inspectPublishedOffline(effect.uid, published);
+      errors.push(...runtimeInspected.errors);
+      if (runtimeInspected.asset) compareOfflineAssets(asset, runtimeInspected.asset, "运行时", errors, { requirePayload: true });
+    }
+  }
+  return { errors, asset };
+}
+
+/**
+ * 构建期一次性核对所有已发布 offlineData（外置帧条 + 内嵌 data URL）：
+ * 真正解码 PNG、校验帧布局与声明一致。返回 errors（build.mjs 遇错直接失败）。
+ */
+export function validatePublishedOfflineData(offlineData, { root } = {}) {
+  const errors = [];
+  for (const [uid, asset] of Object.entries(offlineData || {})) {
+    if (!asset || typeof asset !== "object") {
+      errors.push(error(COVERAGE_CODES.MISSING_MEDIA, `${uid}: offlineData 条目不是对象`, uid));
+      continue;
+    }
+    const check = inspectOfflineAsset({
+      effect: {
+        uid,
+        offline: asset,
+        duration: Number(asset.duration),
+        size: [Number(asset.width), Number(asset.height)],
+        origin: [0, 0],
+      },
+      root,
+      strict: true,
+    });
+    errors.push(...check.errors);
   }
   return errors;
 }
@@ -446,7 +686,9 @@ function validateOneSource(source, effect, context) {
   // 可播资产两种合法形态：实时播放器（live），或依赖专用宿主时烘焙的真实离线帧（offline）。
   // 两者都没有（link/index）才算「没有有效可播资产」。
   if (effect.preview === "offline") {
-    errors.push(...validateOfflineAsset({ effect, root: context.root, runtime: context.runtime }));
+    const offlineCheck = validateOfflineAsset({ effect, root: context.root, runtime: context.runtime });
+    errors.push(...offlineCheck.errors);
+    if (offlineCheck.asset) context.offlineAssets.set(effect.uid, offlineCheck.asset);
     if (source.kind === "oblique") {
       errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 是斜俯视样板，画廊有正式场景播放器，必须实时播放而不是离线帧`, where));
     }
@@ -604,7 +846,7 @@ export function validateEffectCoverage({
     }
     effectByUid.set(effect.uid, effect);
   }
-  const context = { effectByUid, runtime, root };
+  const context = { effectByUid, runtime, root, offlineAssets: new Map() };
   // 横版关联规则对全部条目生效（自引用 / 指向斜俯视 / 指向不可播条目都失败）。
   validateReferenceLinks(effectByUid, errors, "画廊");
   for (const source of expected) {
@@ -737,7 +979,13 @@ export function validateEffectCoverage({
           errors.push(error(COVERAGE_CODES.MANIFEST_MISMATCH, `清单条目 ${source.uid} 的离线预览模式/播放器引用不一致`, source.uid));
         }
         // 清单里的 media 字段同样必须指向真实本地图集或有效内嵌帧。
-        errors.push(...validateOfflineAsset({ effect: entry, root, runtime: null }));
+        // 清单媒体字段也要解码核对，并与构建期同 UID 资产比对（src/内嵌、帧尺寸/帧数/帧率）。
+        const manifestOffline = inspectOfflineAsset({ effect: entry, root, strict: false });
+        errors.push(...manifestOffline.errors);
+        const buildAsset = context.offlineAssets.get(source.uid);
+        if (buildAsset && manifestOffline.asset) {
+          compareOfflineAssets(buildAsset, manifestOffline.asset, "最终清单", errors, { requirePayload: false });
+        }
       } else {
         errors.push(
           error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `清单条目 ${source.uid} 没有可播放预览（实时播放器或真实离线帧）`, source.uid)

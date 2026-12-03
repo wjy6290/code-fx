@@ -28,7 +28,7 @@ import {
   CATEGORY_CN, PERSPECTIVE_CN, PERSPECTIVES, PREVIEW_CN, PROJECT_LABELS, STYLE_CN, STYLES, BASE_CATEGORIES,
   buildVariantGroups, computeCounts, decidePreviewMode, decorateEffect, manifestEffect, normalizeEffect, validateGallery, validHttpUrl, uid,
 } from "./lib/model.mjs";
-import { discoverEffectSources, validateEffectCoverage } from "./lib/effect-coverage.mjs";
+import { discoverEffectSources, validateEffectCoverage, validatePublishedOfflineData } from "./lib/effect-coverage.mjs";
 import { readCatalog } from "./lib/catalog.mjs";
 
 // 任务 23 的 afterimage 样板 import 仓库 fx/ 时使用沙箱布局 "../../core/index.js"；构建期在 Node 里
@@ -1019,6 +1019,18 @@ for (const [key, asset] of Object.entries(offlineAssets)) {
     bytes: asset.bytes || null,
   };
 }
+
+// 5a. 真正解码所有已发布离线媒体（外置帧条 PNG + 内嵌 data URL），校验图像可解码且帧布局与声明一致。
+//     只检查 PNG 文件头不够：保留签名/IHDR/IEND、删掉 IDAT 的坏图集会让 Chrome 解码失败。
+const offlineMediaErrors = validatePublishedOfflineData(offlineData, { root: ROOT });
+if (offlineMediaErrors.length) {
+  die(
+    "离线媒体解码校验失败（PNG 必须可真正解码且有像素数据，帧布局=frames×width×height）：\n" +
+      offlineMediaErrors.slice(0, 30).map((item) => `  - [${item.code}] ${item.message}`).join("\n") +
+      (offlineMediaErrors.length > 30 ? `\n  …共 ${offlineMediaErrors.length} 项` : "")
+  );
+}
+log(`offline media decode: ${Object.keys(offlineData).length} assets decoded (PNG scanline layout + filter bytes verified)`);
 
 // ---------------------------------------------------------------------------
 // 5b. 「新增特效必须同步接入画廊」交付覆盖门禁
