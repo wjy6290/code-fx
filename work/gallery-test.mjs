@@ -550,6 +550,9 @@ await check("published animation media exists, matches offline entries and stays
   }
   assert(indexedUids.size + embeddedUids.size === manifest.counts.offline, `media-backed ${indexedUids.size} + embedded ${embeddedUids.size} != offline ${manifest.counts.offline}`);
   const html = readFileSync(INDEX, "utf8");
+  for (const credit of ["Generated UV-sphere", "Generated water texture", "Generated browser-icon", "Lee Perry-Smith", "Saepul Nahwan"]) {
+    assert(html.includes(credit), `published HTML licence area must show third-party credit: ${credit}`);
+  }
   const embeddedUrls = (html.match(/data:image\/png;base64,/g) || []).length;
   assert(embeddedUrls === 8, `single HTML must embed exactly the 8 original Codex previews, found ${embeddedUrls}`);
   assert(!readFileSync(MANIFEST_PATH, "utf8").includes("data:image/png;base64"), "manifest must not duplicate embedded preview payloads");
@@ -1281,9 +1284,20 @@ await check("offline animation media plays deterministic source frames in cards 
       card.el.scrollIntoView({ block: 'center' });
       await new Promise((res) => setTimeout(res, 600));
       api.replayCard(uid);
-      await new Promise((res) => setTimeout(res, 130));
+      if (!window.__GALLERY__.state.playing) document.querySelector('#play').click();
+      const waitClock = async (target) => {
+        const start = performance.now();
+        while (performance.now() - start < 5000) {
+          if (card.clock >= target) return card.clock;
+          await new Promise((res) => setTimeout(res, 16));
+        }
+        return card.clock;
+      };
+      // pixelfx:moves/arrow-shot fires at ~0.56 s. Sample explicitly before and after the shot instead of relying
+      // on two wall-clock delays that could both land before it.
+      const clockA = await waitClock(0.25);
       const a = api.pixelStats(card);
-      await new Promise((res) => setTimeout(res, 420));
+      const clockB = await waitClock(0.85);
       const b = api.pixelStats(card);
       api.openDetail(uid);
       await new Promise((res) => setTimeout(res, 500));
@@ -1296,18 +1310,19 @@ await check("offline animation media plays deterministic source frames in cards 
       const canonicalCanvas = document.querySelector('#detailCanvas');
       const stats = canonicalCanvas ? (() => { const ctx = canonicalCanvas.getContext('2d'); const d = ctx.getImageData(0,0,canonicalCanvas.width,canonicalCanvas.height).data; let o=0; for (let i=0;i<d.length;i+=4) if (d[i+3]) o++; return o; })() : 0;
       api.closeDetail();
-      return { cardState: { preview: card.el.dataset.preview, project: card.el.dataset.project, id: card.el.dataset.id }, a, b, info, buttons, canonicalDetail, canonicalOpaque: stats };
+      return { cardState: { preview: card.el.dataset.preview, project: card.el.dataset.project, id: card.el.dataset.id }, a, b, clockA, clockB, info, buttons, canonicalDetail, canonicalOpaque: stats };
     })()`);
     assert(!r.error, r.error);
     assert(r.cardState.preview === "reuse", `reuse card preview=${r.cardState.preview}`);
     assert(r.cardState.project === "pixelforge-ai", `reuse card project=${r.cardState.project}`);
     assert(r.cardState.id === reuseSample.uid, `reuse card id=${r.cardState.id} != ${reuseSample.uid}`);
-    assert(r.a && r.a.opaque > 0 && r.a.hash !== r.b.hash, "reuse card must play the canonical animation");
+    assert(r.clockA >= 0.24 && r.clockB >= 0.84, `reuse sampling clocks ${r.clockA}/${r.clockB} did not reach the pre/post-shot points`);
+    assert(r.a && r.a.opaque > 0 && r.a.hash !== r.b.hash, `reuse card must change across the actual shot (${r.clockA}s → ${r.clockB}s)`);
     assert(/复用规范条目/.test(r.info), "detail must explain the canonical reuse");
     assert(r.buttons.some((t) => /打开规范条目/.test(t)), "detail must link to the canonical entry");
     assert(r.canonicalDetail && r.canonicalDetail.uid === reuseSample.reuseOf, `canonical detail uid ${r.canonicalDetail && r.canonicalDetail.uid} != ${reuseSample.reuseOf}`);
     assert(r.canonicalOpaque > 0, "canonical detail must render pixels");
-    return { uid: reuseSample.uid, canonical: reuseSample.reuseOf };
+    return { uid: reuseSample.uid, canonical: reuseSample.reuseOf, clocks: [r.clockA, r.clockB] };
   });
 
   await check("missing offline media reports a clear state while other playback continues", async () => {
@@ -1653,6 +1668,7 @@ await check("offline animation media plays deterministic source frames in cards 
     const slowEffect = mediaSamples.map((s) => byUid.get(s.uid)).find((e) => e && e.media && !e.media.embedded && e.preview === "offline");
     assert(slowEffect, "no external media sample for slow-loading test");
     const slowSrc = slowEffect.media.src;
+    const slowSrcDelayed = slowSrc + "?slow-load-test=1";
     const slashHit = byUid.get("pixelbolt:slash-hit");
     assert(slashHit && slashHit.preview === "offline" && slashHit.media && slashHit.media.src, "slash-hit must be an external offline entry");
     const slashHitSrc = slashHit.media.src;
@@ -1687,6 +1703,9 @@ await check("offline animation media plays deterministic source frames in cards 
       // Slow loading: open the detail while the delayed atlas request is still pending, then destroy it before it
       // arrives; the cache must not keep the pending entry alive.
       await sev("window.__GALLERY__.api.closeDetail(); window.scrollTo(0, 0)");
+      // Force a URL that is not already cached, so the loading-status assertion is deterministic even if this
+      // asset happened to be loaded during the initial viewport paint.
+      await sev(`window.__GALLERY__.runtime.offline[${JSON.stringify(slowEffect.uid)}].src = ${JSON.stringify(slowSrcDelayed)}`);
       await sev(`window.__GALLERY__.api.openDetail(${JSON.stringify(slowEffect.uid)})`);
       await sleep(180);
       const loadingStatus = await sev("window.__GALLERY__.api.detailState().status");
@@ -1694,7 +1713,7 @@ await check("offline animation media plays deterministic source frames in cards 
       await sev("window.__GALLERY__.api.closeDetail()");
       const pendingGone = await poll(async () => {
         const st = await sev("window.__GALLERY__.api.atlasStats()");
-        return !st.entries.some((x) => x.src === slowSrc) ? st : null;
+        return !st.entries.some((x) => x.src === slowSrcDelayed) ? st : null;
       }, 5000);
       assert(pendingGone, "loading atlas was not evicted after detail was destroyed mid-load");
       // Same for an offscreen card destroyed before its media is ready.
@@ -1703,7 +1722,7 @@ await check("offline animation media plays deterministic source frames in cards 
       await sev("window.scrollTo(0, 0)");
       const cardPendingGone = await poll(async () => {
         const st = await sev("window.__GALLERY__.api.atlasStats()");
-        return !st.entries.some((x) => x.src === slowSrc) ? st : null;
+        return !st.entries.some((x) => x.src === slowSrcDelayed) ? st : null;
       }, 5000);
       assert(cardPendingGone, "loading atlas was not evicted after card left viewport mid-load");
       // Reopen after both aborted loads: the slow media must reload, show a ready state and animate.
