@@ -15,6 +15,12 @@
 | [SpriteFX](https://github.com/LongNguyenDev/spritefx)（34 条 recipe） | `spritefx` | `e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a` | 28 条 official gallery GIF + 6 条仓库 Python pipeline 渲染，全部离线 |
 | [BeanFX](https://github.com/baenv/beanfx)（8 条） | `beanfx` | `b5b98c6255dcc04c361815e1b6b5070bd44500e5` | 5 条离线（3 条 README GIF + 2 条 docs runtime 原生渲染）；3 条 prompt brief 索引 |
 | [Canvas Confetti](https://github.com/catdad/canvas-confetti)（10 个官方 demo 模式） | `canvas-confetti` | `20eebad51dde793070c373d594099a7ed8d96e22` | 10 条确定性 headless Chrome 烘焙离线帧；paths 图标的 CC BY 3.0 署名见 NOTICE |
+| [OGL](https://github.com/oframe/ogl)（8 条） | `ogl` | `385ce65c352c70734a36dc98c787fdd1d30ddb3b` | 8/8 离线（本地 examples + headless Chrome 采样；鼠标交互合成并记录） |
+| [Proton](https://github.com/drawcall/Proton)（36 条） | `proton` | `b4fdef5e5416d70a788978bec0fb4a1be26514b4` | 36/36 离线（本地 examples，15 条合成鼠标输入） |
+| [Three.js](https://github.com/mrdoob/three.js)（46 条） | `three` | `8c808ac855be78ef06f37f28f4ef5465254e03c9` | 37 条离线；9 条有具体阻塞证据（静态画面/WebGPU 不可用/CC BY-NC 素材/CDN import） |
+| [Shader Particle Engine](https://github.com/squarefeet/ShaderParticleEngine)（14 条） | `shader-particle-engine` | `05c3cbfdb44dff33b7b597452f81c0216da96e59` | 13 条候选全部离线；1 条裸 Emitter 预设无页面入口，保留索引并记录证据 |
+| [Lottie](https://github.com/airbnb/lottie-web)（8 条） | `lottie` | `bede03d25d232826e0c9dca1733d542d8a7754fb` | 8/8 离线（固定 build/player/lottie.js + `goToAndStop` 精确采样） |
+| [Particle Editor](https://github.com/pixijs-userland/particle-emitter-editor)（20 条） | `particle-editor` | `b61b1e7b66e79ea2002cda514f2fd0609121f40e` | 20/20 离线（`deploy/index.html#<id>` 深链，只截粒子画布） |
 | PixelForge 重复记录（244 条） | `pixelforge-ai` | 见参考目录 | **复用 pixelfx 规范条目的播放器**，保留自身名称/来源/许可 |
 | [参考目录](../catalog/references.json)中的其他项目 | 各自项目 ID | 见目录 | 官方链接或仅索引（逐条原因写入 `coverage/animation-coverage.json`） |
 
@@ -59,20 +65,23 @@ node work/gallery-test.mjs
 | 项 | 值 |
 |---|---|
 | 条目总数 | 1,751 |
-| 播放方式 | 实时 286 · 离线预览 263 · 复用规范动画 244 · 官方链接 770 · 仅索引 188 |
+| 播放方式 | 实时 286 · 离线预览 385 · 复用规范动画 244 · 官方链接 657 · 仅索引 179 |
 | 项目入口 | 47 个项目，可查看固定版本、许可、状态和条目数 |
 | 自研实时特效 | 7 个像素、2 个卡通、2 个写实 |
 | 参考目录覆盖 | `catalog/references.json` 中的 1,743 条均有画廊入口 |
-| 动画覆盖 | 唯一可播放资产 549 条（286 实时 + 263 离线）；含复用共 793 条卡片/详情有真实动画 |
+| 动画覆盖 | 唯一可播放资产 671 条（286 实时 + 385 离线）；含复用共 915 条卡片/详情有真实动画 |
 | 内嵌预览 | 原 8 条 Codex 代表预览以 data URL 内嵌，复制 `index.html` 到空目录仍可播放 |
-| 发布媒体 | 255 个横向帧条 PNG，相对 URL 懒加载，不内联进 HTML |
+| 发布媒体 | 377 个横向帧条 PNG（10,866 帧，约 28.0 MB），相对 URL 懒加载，不内联进 HTML |
+| 131 条候选 | 122 条新离线 + 9 条 blocked（three 静态/WebGPU/第三方许可/CDN），逐 UID 见 `coverage/candidate-dispositions.json` |
 | 同技能关联 | 2 组（`pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw`，各含像素/卡通/写实三版） |
 | 正式输入核对 | `manifest.inputs.catalog.kind` 为 `delivered`，两个风格注册表均为 `fixture: false`。各来源提交 SHA 也记录在 `manifest.inputs` |
 
 逐条处置记录在 [`coverage/animation-coverage.json`](coverage/animation-coverage.json)：基线 1,751 个 UID 每个恰好一条记录，
-包含基线模式、最终模式、处置类别、来源路径、固定 commit、媒体/复用证据；仍留外链或索引的每一条都有专用
-`reasons.json` 记录（固定版本文件/播放入口/素材/许可核查），不是项目级概括。可重复校验入口在
-`node work/gallery-test.mjs` 的 “animation coverage ledger…” 用例。
+包含基线模式、最终模式、处置类别、来源路径、固定 commit、媒体/复用证据；仍留外链或索引的 836 条都有专用
+`reasons.json` 记录（固定版本文件/播放入口/素材/许可核查），不是项目级概括。131 条候选另有
+[`coverage/candidate-dispositions.json`](coverage/candidate-dispositions.json) 逐 UID 结果与按来源汇总，
+由 `gallery/tools/aggregate-candidates.mjs` 生成并可 `--check`。可重复校验入口在 `node work/gallery-test.mjs`
+的 “animation coverage ledger…” 与 “131 audited animation candidates…” 用例。
 
 清单兼容：旧 247 条对外字段与 `68ba18f` 清单逐项一致——模拟型 `form: "simulated"`、纯函数型 `"pure"`，
 `tags` 只含上游原始内容标签且顺序不变，`size/origin/duration/fps/loop/act/actor/source/lines` 不变；
@@ -104,11 +113,24 @@ node gallery/test/canvas-confetti.test.mjs --checkout work/reference # Canvas Co
 node gallery/test/codex-media.test.mjs      # Codex 130 条外部媒体
 node gallery/test/pixelbolt-native.test.mjs --checkout work/reference # Pixelbolt 27 条原生 CLI
 node gallery/test/beanfx-native.test.mjs --checkout work/reference   # BeanFX 2 条 docs runtime
+node gallery/test/ogl-media.test.mjs --checkout work/reference       # OGL 8 条候选
+node gallery/test/proton-media.test.mjs --checkout work/reference    # Proton 36 条候选
+node gallery/test/three-media.test.mjs --checkout work/reference     # Three 46 条候选（37 media + 9 blocked）
+node gallery/test/spe-media.test.mjs --checkout work/reference       # SPE 13 条候选
+node gallery/test/lottie-media.test.mjs --checkout work/reference    # Lottie 8 条候选
+node gallery/test/particle-editor-media.test.mjs --checkout work/reference # Particle Editor 20 条候选
+node gallery/tools/aggregate-candidates.mjs --check                  # 131 条候选逐 UID 处置
 # 只读复验烘焙（任一失败 exit 1）
 node gallery/tools/bake-codex-media.mjs --check --checkout work/reference
 node gallery/tools/bake-canvas-confetti.mjs --check --checkout work/reference
 node gallery/tools/bake-pixelbolt-native.mjs --check --checkout work/reference
 node gallery/tools/bake-beanfx-native.mjs --check --checkout work/reference
+node gallery/tools/bake-ogl-media.mjs --check --checkout work/reference
+node gallery/tools/bake-proton-media.mjs --check --checkout work/reference
+node gallery/tools/bake-three-media.mjs --check --checkout work/reference
+node gallery/tools/bake-spe-media.mjs --check --checkout work/reference
+node gallery/tools/bake-lottie-media.mjs --check --checkout work/reference
+node gallery/tools/bake-particle-editor-media.mjs --check --checkout work/reference
 python gallery/tools/bake-gif-previews.py --check --checkout work/reference
 node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pixel-vfx-codex
 ```
@@ -120,6 +142,11 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
 | `gallery/tools/bake-canvas-confetti.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | Canvas Confetti 10 条确定性 headless Chrome 烘焙 |
 | `gallery/tools/bake-pixelbolt-native.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | Pixelbolt 27 条原生 CLI 编译/渲染帧条 |
 | `gallery/tools/bake-beanfx-native.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | BeanFX 2 条 docs runtime 帧条 |
+| `gallery/tools/bake-ogl-media.mjs` / `bake-proton-media.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | OGL 8 / Proton 36 候选离线帧 |
+| `gallery/tools/bake-three-media.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | Three 46 候选（37 离线 + 9 blocked 证据） |
+| `gallery/tools/bake-spe-media.mjs` / `bake-lottie-media.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | SPE 13 / Lottie 8 候选离线帧 |
+| `gallery/tools/bake-particle-editor-media.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | Particle Editor 20 候选离线帧 |
+| `gallery/tools/aggregate-candidates.mjs` | `--check` | 131 候选逐 UID 处置（media 或具体 blocked 证据） |
 | `gallery/tools/bake-gif-previews.py` | `--check` / `--checkout <dir>` / `--out <dir>` / `--project <id>` | GIF 来源（Pixelbolt/SpriteFX/BeanFX）帧条；Pillow 12 |
 | `gallery/tools/bake-codex-previews.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | 内嵌 8 条 Codex 代表预览的生成/校验入口 |
 | `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 绝对或相对路径（相对路径从调用目录解析，与 Node `path.resolve` 一致）；选中目录必须存在且 HEAD 为固定 SHA，测试把同一绝对路径显式传给适配器并核对生成入口确实从该检出导入 `src/core/renderer.js` |
@@ -213,9 +240,12 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
 - 画廊统一以 30fps 推进；极快的效果按自身 fps/时长正确计时，但采样帧率受此上限影响。
 - 全局换色只对声明支持 palette 的条目生效；固定配色条目在详情里标注「换色 不支持」。
 - Jeff FX 为原生帧播放：`job.frame(f)` 按需逐帧渲染，缩略图只在帧号变化时重绘。
-- Pixel VFX Codex 原 8 条内嵌、其余 130 条离线；Pixelbolt 76/76、SpriteFX 34/34、BeanFX 5/8、
-  Canvas Confetti 10/10 已接；PixelForge 244 条复用 pixelfx 规范条目。其余 770 条官方链接 + 188 条仅索引，
-  每条原因与核查证据在 `coverage/animation-coverage.json` / `coverage/reasons.json`。
+- Pixel VFX Codex 原 8 条内嵌、其余 130 条外置；Pixelbolt 76/76、SpriteFX 34/34、BeanFX 5/8、
+  Canvas Confetti 10/10、OGL 8/8、Proton 36/36、Three 37/46、SPE 13/13、Lottie 8/8、Particle Editor 20/20 已接；
+  PixelForge 244 条复用 pixelfx 规范条目。剩余 657 条官方链接 + 179 条仅索引，每条原因与核查证据在
+  `coverage/animation-coverage.json` / `coverage/reasons.json`。
+- 短一次性特效的离线图集延迟加载时，卡片/详情在媒体就绪前不推进计时、不标记结束；图集到达后从 0 正常播放。
+  该行为由 HTTP 子路径的 `pixelbolt:slash-hit`（0.486s，图集延迟 2s）回归测试覆盖。
 - 动画图集按需加载；首屏只请求当前可见卡片的图集（HTTP 子路径实测会随视口变化，见测试证据）。
 - 外部链接不会自动加载，只有用户点击才会打开。
 - Canvas Confetti `paths` 图标的 CC BY 3.0 署名见 `NOTICE.md` 与媒体索引；如后续无法核实署名，可撤下该图集并保留官方入口。

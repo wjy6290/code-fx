@@ -113,6 +113,33 @@
 - 上述媒体许可全文、固定 SHA 与署名随 `gallery/sources/media-*.json` 索引，并在 `gallery/index.html` 的
   「许可与署名」区完整展示。
 
+### 131 条候选新增来源（2026-12 返修）
+
+以下来源的离线帧条均由固定版本本地 examples 在 headless Chrome 中离线采样，不联网；媒体索引保存完整 LICENSE
+正文、固定 commit、源文件 SHA256、逐帧哈希、入口页与采样参数。
+
+- [OGL](https://github.com/oframe/ogl) —— **Unlicense**（README「## Unlicense」全文写入
+  `gallery/sources/media-ogl.json`；仓库无独立 LICENSE 文件，package.json 亦声明 Unlicense）；固定版本
+  `385ce65c352c70734a36dc98c787fdd1d30ddb3b`。8/8 离线；鼠标交互示例以合成事件采样。指数/水纹理/模型等
+  第三方资产署名记录在索引 `assetCredits`。
+- [Proton](https://github.com/drawcall/Proton) —— **MIT License**；固定版本
+  `b4fdef5e5416d70a788978bec0fb4a1be26514b4`。36/36 离线；15 条鼠标交互示例以 CDP 合成事件采样。
+- [Three.js](https://github.com/mrdoob/three.js) —— **MIT License, Copyright © 2010-2026 three.js authors**；
+  固定版本 `8c808ac855be78ef06f37f28f4ef5465254e03c9`。37 条离线；9 条 blocked 的具体证据（静态无时间维、
+  WebGPU adapter 不可用、CC BY-NC 的 DamagedHelmet/Lensflare 素材、jsDelivr import 被离线拦截）写入
+  `gallery/coverage/candidates-three.json`。部分示例的第三方资产声明记录在媒体索引 `assetLicenses`/`credits`。
+- [Shader Particle Engine](https://github.com/squarefeet/ShaderParticleEngine) —— **MIT License**；固定版本
+  `05c3cbfdb44dff33b7b597452f81c0216da96e59`。13 条候选全部离线；第 14 条裸 Emitter 预设
+  `presets/wheres-the-floor` 没有页面入口，保留索引并记录实测缺失证据。
+- [Lottie](https://github.com/airbnb/lottie-web) —— **MIT License**；固定版本
+  `bede03d25d232826e0c9dca1733d542d8a7754fb`。8/8 离线，使用固定版本 `build/player/lottie.js` 与
+  `goToAndStop` 精确取样；动画数据来自该仓库 demo。
+- [Particle Editor](https://github.com/pixijs-userland/particle-emitter-editor) —— **MIT License,
+  Copyright © 2015 CloudKid**；固定版本 `b61b1e7b66e79ea2002cda514f2fd0609121f40e`。20/20 离线，使用
+  `deploy/index.html#<preset>` 深链，只截取粒子画布；页面自身 analytics 请求在烘焙时被拦截，未联网。
+- 以上来源的完整许可正文与署名均随 `gallery/sources/media-*.json` 发布，并在 `gallery/index.html` 的
+  「许可与署名」区展示。
+
 ### 参考目录夹具
 
 参考目录会话（`codex/fx-reference-intake`）合入前，构建使用
