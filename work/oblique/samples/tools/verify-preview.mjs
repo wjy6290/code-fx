@@ -228,6 +228,9 @@ async function main() {
           const expected = [...scenario.expectSweep].sort((a, b) => a - b);
           if (JSON.stringify(orders) !== JSON.stringify(expected)) fail(`live sweep orders ${JSON.stringify(orders)} (wanted ${JSON.stringify(expected)})`);
           else pass(`live sweep layers ${JSON.stringify(orders)}`);
+          const tipItems = (state.sweep ?? []).filter((item) => item.tip);
+          if (tipItems.length !== 1) fail(`live sweep tip owners ${tipItems.length} (wanted exactly 1)`);
+          else pass(`single live-sweep tip owner ${tipItems[0].id}`);
         }
         if (scenario.t > state.duration + 0.01) {
           // after the oblique sample ends the shared timeline must keep running on the original reference
