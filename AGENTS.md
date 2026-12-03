@@ -60,9 +60,10 @@ git push origin main
 ```bash
 node tools/apply-patches.mjs --check                      # 补丁完好（任何改动都建议跑）
 node work/pixelfx-sandbox/tools/check.mjs --strict <id>   # 改动涉及的特效逐个过质量门
-node gallery/build.mjs                                    # 涉及 fx/ 或画廊时必须构建成功（含 3f2 交付覆盖门禁）
-node gallery/test/effect-coverage.test.mjs                # 新增特效交付覆盖门禁（9 checks，含故意漏登记等失败用例）
-node work/oblique/samples/test.mjs                        # 斜俯视样板接口/渲染/横版原版播放器（217 checks）
+node gallery/build.mjs                                    # 涉及 fx/ 或画廊时必须构建成功（含 5b 交付覆盖门禁）
+node gallery/test/effect-coverage.test.mjs                # 新增特效交付覆盖门禁（9 checks，含故意漏登记/无效引用等失败用例）
+node gallery/tools/audit-coverage.mjs --check             # 历史覆盖审计：锁定 1,751 条基线 UID + 当前完整清单的新增 UID（逐条理由/来源/哈希）
+node work/oblique/samples/test.mjs                        # 斜俯视样板接口/渲染/横版原版播放器（217+ checks，数量随 samples 数组增长）
 node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向（32 checks）
 node work/verify-core-node.mjs                            # 动了 core/ 或补丁时
 ```
@@ -108,8 +109,12 @@ node work/verify-core-node.mjs                            # 动了 core/ 或补�
 
 **强制门禁**（`gallery/lib/effect-coverage.mjs`）：
 
-- 构建期接在 `node gallery/build.mjs`（3f2 段）：源文件漏登记、UID 重复、没有可播资产、斜俯视缺 `perspective`/横版原版关联、清单未逐条覆盖，任一情况**构建直接失败**；
-- 测试入口 `node gallery/test/effect-coverage.test.mjs` 固定 9 项检查，「故意漏登记 / 重复 UID / 无可播资产 / 清单缺字段」是**必须失败**的反例；`node work/gallery-test.mjs` 也回归同一批不变量。
+- 构建期接在 `node gallery/build.mjs`（5b 段）：源文件漏登记、UID 重复、没有可播资产、斜俯视缺 `perspective`/横版原版关联、清单未逐条覆盖，任一情况**构建直接失败**；
+- 引用完整性：横版关联（`referenceEffectId`）必须指向**另一条**、可播放、**非斜俯视**的横版条目（自引用、指向另一条斜俯视、指向不可播条目都失败）；实时引用必须对应当前 UID 自己的播放器（pixelfx 模块/风格注册表条目/斜俯视样板 id 必须匹配，串用其他播放器失败）；
+- 离线预览：必须核对 `gallery/media/**` 下真实存在且尺寸匹配的本地帧条 PNG，或有效内嵌 PNG data URL（帧数/尺寸校验），并核对构建产物 `offlineData` 有对应 UID 的可播引用；空 src、外链 src、空内嵌、缺文件、运行时未发布都失败；
+- 最终清单行必须与构建期条目一致：不允许只改清单降级 preview、删除/改写引用或播放器引用；
+- 测试入口 `node gallery/test/effect-coverage.test.mjs` 固定 9 项检查，覆盖上述正反例（含真实外置帧条/真实内嵌 PNG 正例）；`node work/gallery-test.mjs` 也回归同一批不变量；
+- 历史审计 `node gallery/tools/audit-coverage.mjs --check`：按锁定基线 UID 核对原 1,751 条记录，并核对完整清单中基线之外的新增 UID（`additions`，必须可播）；原有逐条 reasons/来源/哈希校验保持不变。归档账本的解释见 §3；
 - 新增视角时，在 `gallery/lib/model.mjs` 增加 `PERSPECTIVES` / `PERSPECTIVE_CN`，并在注册表、构建与门禁中接线；视角与风格正交，不并入风格变体组。
 
 **研究原型**不是交付特效，可以不进画廊，但必须在 `RESEARCH_ONLY_SOURCES`（`gallery/lib/effect-coverage.mjs`）中逐条写出 `sourcePath` 与理由；排除项指向不存在的文件同样会让门禁失败。研究原型转正时按上面四项补齐。

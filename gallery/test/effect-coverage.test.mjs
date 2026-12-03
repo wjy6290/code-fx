@@ -267,6 +267,7 @@ check("没有有效可播资产必须失败，真实本地图集/内嵌 PNG 帧�
 
 check("横版关联必须指向另一条可播放的非斜俯视条目（自引用/指向斜俯视/不可播都失败）", () => {
   const healUid = "code-fx:oblique/heal-aoe";
+  const otherObliqueUid = manifest.effects.find((entry) => entry.perspective === "oblique" && entry.uid !== healUid).uid;
   expectCode(errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: healUid })).errors, healUid), "invalid-reference", "self reference");
   const selfSamples = new Map(samplesById);
   selfSamples.set("heal-aoe", { ...samplesById.get("heal-aoe"), referenceEffectId: healUid });
@@ -276,7 +277,7 @@ check("横版关联必须指向另一条可播放的非斜俯视条目（自引�
     "self reference via sample export"
   );
   expectCode(
-    errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: OBLIQUE_UIDS[1] })).errors, healUid),
+    errorsFor(validateEffectCoverage(mutate(healUid, { referenceEffectId: otherObliqueUid })).errors, healUid),
     "invalid-reference",
     "reference to another oblique entry"
   );
@@ -306,7 +307,7 @@ check("实时引用必须对应当前 UID 的实际播放器（串用其他播�
     "cartoon player cross-wired"
   );
   const healUid = "code-fx:oblique/heal-aoe";
-  const otherOblique = manifest.effects.find((entry) => entry.uid === OBLIQUE_UIDS[1]);
+  const otherOblique = manifest.effects.find((entry) => entry.perspective === "oblique" && entry.uid !== healUid);
   expectCode(
     errorsFor(validateEffectCoverage(mutate(healUid, { live: { ...otherOblique.live } })).errors, healUid),
     "missing-playable-asset",

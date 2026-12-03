@@ -133,7 +133,8 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `work/end-pop-analysis.mjs` | 全库一次性特效的「最后一帧残留 vs 峰值」分析，用来校准 `--strict` 的 end-pop 阈值 |
 | `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误），含斜俯视卡片、视角筛选、详情控件与 HTTP 子路径 |
 | `gallery/build.mjs` | 构建单文件画廊；3f2 段执行「新增特效交付覆盖」门禁，漏登记/重复 UID/无可播资产直接失败 |
-| `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：14 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，9 项检查（含故意漏登记/重复 UID/无可播资产等必须失败的反例） |
+| `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：14 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，9 项检查（含故意漏登记/重复 UID/无可播资产/无效引用等必须失败的反例） |
+| `gallery/tools/audit-coverage.mjs --check` | 历史覆盖审计：锁定 1,751 条基线 UID 与完整清单新增 UID 逐条核对（理由/来源/校验和），漏基线/伪造新增/不可播新增失败 |
 | `work/oblique/samples/test.mjs` | 3 个斜俯视像素样板的接口/渲染/横版原版播放器验收（217 checks） |
 | `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具（32 checks） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |

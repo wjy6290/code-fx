@@ -111,8 +111,9 @@ node work/gallery-test.mjs
 
 ```bash
 node work/gallery-test.mjs                  # 画廊总验收：清单不变量 + file:// 浏览器交互（自动启动本机 Chrome）
-node gallery/test/effect-coverage.test.mjs  # 新增特效交付覆盖门禁：9 checks，含故意漏登记/重复 UID/无可播资产必须失败
-node work/oblique/samples/test.mjs          # 斜俯视三样板：接口/渲染/横版原版播放器（217 checks）
+node gallery/test/effect-coverage.test.mjs  # 新增特效交付覆盖门禁：9 checks，含故意漏登记/重复 UID/无可播资产/无效引用必须失败
+node gallery/tools/audit-coverage.mjs --check # 历史覆盖审计：锁定 1,751 条基线 UID + 完整清单新增 UID，保留逐条理由/来源/哈希
+node work/oblique/samples/test.mjs          # 斜俯视三样板：接口/渲染/横版原版播放器（217 checks，数量随样板数组增长）
 node work/oblique/scene/test.mjs            # 斜俯视场景播放器：排序/挂点/八方向/夹具（32 checks）
 node gallery/test/jeff.test.mjs             # Jeff FX 31 preset（JEFF_FX_CHECKOUT 指定共享检出）
 node gallery/test/codex.test.mjs            # Codex 138 条（CODEX_CHECKOUT 指定共享检出）
@@ -162,6 +163,7 @@ node gallery/tools/aggregate-candidates.mjs --check              # 131 候选；
 | `gallery/tools/aggregate-candidates.mjs` | `--check` | 131 候选逐 UID 处置（media 或具体 blocked 证据） |
 | `gallery/tools/verify-rebake.mjs` | `--checkout <dir>` / `--keep` | OGL 8/8 + Proton 36/36 两次独立重烘，对比已发布 PNG/帧哈希；并实际请求 6 条替代素材校验字节/哈希；不改 gallery/ |
 | `gallery/tools/bake-gif-previews.py` | `--check` / `--checkout <dir>` / `--out <dir>` / `--project <id>` | GIF 来源（Pixelbolt/SpriteFX/BeanFX）帧条；Pillow 12 |
+| `gallery/tools/audit-coverage.mjs` | `--check` / `--baseline-only` / `--reasons-only` / `--coverage <file>` | 历史覆盖审计：锁定基线 1,751 UID + 完整清单新增 UID；逐条核对 reasons/来源/哈希；漏基线/伪造新增/不可播新增失败 |
 | `gallery/tools/bake-codex-previews.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | 内嵌 8 条 Codex 代表预览的生成/校验入口 |
 | `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 绝对或相对路径（相对路径从调用目录解析，与 Node `path.resolve` 一致）；选中目录必须存在且 HEAD 为固定 SHA，测试把同一绝对路径显式传给适配器并核对生成入口确实从该检出导入 `src/core/renderer.js` |
 | `gallery/test/codex.test.mjs` | 环境变量 `CODEX_CHECKOUT` | 同上；离线资产 JSON 比较按 LF 换行契约（Windows CRLF 检出可复验） |
@@ -208,7 +210,7 @@ node gallery/build.mjs --no-minify    # 调试：不压缩，报错栈可读
 | 搜索框（`/` 聚焦） | 匹配名称、英文名、ID、标签、来源项目、别名、固定源码路径 |
 | 筛选 chip | 风格 / 视角 / 来源 / 来源项目 / 分类 / 预览方式 / 形态 / 循环 / 特性 / 内容标签；同组 OR、跨组 AND |
 | 点击卡片 | 详情：大图播放、完整来源与许可、seed/换色（按条目能力）、同技能风格切换；斜俯视条目显示「打开横版原版 →」；离线/链接/索引条目显示对应操作 |
-| 斜俯视详情 | 八方向（东 / 东南 / 南 / 西南 / 西 / 西北 / 北 / 东北）、详情内暂停/继续、重播、拖动时间轴 seek（拖动会暂停详情自己的时钟）；画布按整数倍最近邻放大（验收视口 640×360 = 2× 设计分辨率 320×180） |
+| 斜俯视详情 | 八方向（东 / 东南 / 南 / 西南 / 西 / 西北 / 北 / 东北）、详情内暂停/继续、重播、拖动时间轴 seek（拖动会暂停详情自己的时钟）；桌面按整数倍最近邻放大（验收视口 640×360 = 2× 设计分辨率 320×180）；390px 窄屏按实际可用宽度显示，画布完整可见且弹层不出现横向滚动 |
 | 「并排对照」 | 同技能像素/卡通/写实三版共用**同一绝对时间轴**（雷击 0.76/1.04/1.26s，火球 0.08/0.95/1.41s），各自按自身时长/循环收尾 |
 | 顶部下拉 | 全局换色（6 套 palette，仅对声明支持的条目生效）、显示倍率 1x–4x |
 | 复选框 | 替身角色（pixelfx 的 `meta.actor`）、自动重播 |
@@ -257,8 +259,13 @@ node gallery/build.mjs --no-minify    # 调试：不压缩，报错栈可读
 
 **门禁位置与失败条件**：
 
-- 构建期：`node gallery/build.mjs` 的 3f2 段执行 `validateEffectCoverage()`。源文件漏登记、UID 重复、实时条目没有可播播放器引用、离线条目没有真实帧、斜俯视缺 `perspective`/`referenceEffectId` 或原版条目不可播、清单未逐条覆盖、研究原型排除项失效，任一情况直接构建失败；
-- 测试：`node gallery/test/effect-coverage.test.mjs` 固定 9 项检查，其中「故意漏登记 / 重复 UID / 无可播资产 / 清单缺字段」是**必须失败**的反例；
+- 构建期：`node gallery/build.mjs` 的 5b 段执行 `validateEffectCoverage()`。源文件漏登记、UID 重复、实时条目没有可播播放器引用、离线没有真实帧、斜俯视缺 `perspective`/`referenceEffectId` 或原版条目不可播、清单未逐条覆盖、研究原型排除项失效，任一情况直接构建失败；
+- 引用完整性：横版关联必须指向**另一条**可播放的非斜俯视横版条目（自引用/指向另一条斜俯视/指向不可播条目失败）；实时引用必须对应当前 UID 自己的播放器（pixelfx 模块 id、风格注册表条目 id、斜俯视 sampleId 必须匹配；串用其他播放器失败）；
+- 离线预览：必须核对 `gallery/media/**` 真实存在的帧条 PNG（帧数/尺寸匹配）或有效内嵌 PNG data URL，并核对构建产物 `offlineData` 的运行时引用；空 src、外链 src、空内嵌、缺文件、运行时未发布都失败；
+- 最终清单行必须与构建期条目一致（不允许只改清单降级 preview、删除/改写横版关联或播放器引用）；
+- 数量由实际输入推导：新增第四斜俯视样板/新增自研像素的验收中，源文件数、斜俯视条目数、筛选结果与清单 additions 均由注册表和 manifest 计算；三个既有 UID 的具体关联作为回归保留；
+- 测试：`node gallery/test/effect-coverage.test.mjs` 固定 9 项检查，其中「故意漏登记 / 重复 UID / 无可播资产 / 无效引用 / 清单不一致」均有必须失败的反例，并用真实本地帧条与真实内嵌 PNG 做正例；
+- 历史审计：`node gallery/tools/audit-coverage.mjs --check` 按锁定基线 UID 核对 1,751 条历史记录 + 完整清单新增 UID，保留原有逐条理由/来源/哈希校验；漏基线、伪造新增、不可播新增都会失败；
 - 总验收：`node work/gallery-test.mjs` 回归同一批不变量（含 `file://` 与 HTTP 子路径下的斜俯视筛选/详情交互）。
 
 新增视角时，在 `gallery/lib/model.mjs` 的 `PERSPECTIVES` / `PERSPECTIVE_CN` 加机器值与中文标签，并在注册表、构建和门禁里接线；视角与风格正交，不并入 `style:` 变体组。
@@ -306,6 +313,7 @@ node gallery/tools/bake-codex-previews.mjs --check --checkout work/reference/pix
   作者/来源/许可已随媒体索引、NOTICE 与 HTML 许可区展示。Three `webgl_postprocessing_3dlut` 与
   `webgl_lensflares` 因 CC BY-NC 素材/静态画面保留 blocked。
 - 动画图集按需加载；首屏只请求当前可见卡片的图集（HTTP 子路径实测会随视口变化，见测试证据）。
+- 390px 窄屏下斜俯视详情按可用宽度显示（设计画布 320×180 最近邻缩放），不再出现画布裁切/横向滚动；桌面仍取整数倍（验收 2×=640×360）。
 - 外部链接不会自动加载，只有用户点击才会打开。
 - Canvas Confetti `paths` 图标的 CC BY 3.0 署名见 `NOTICE.md` 与媒体索引；如后续无法核实署名，可撤下该图集并保留官方入口。
 - 斜俯视场景固定 320×180 设计分辨率：卡片用 1× 设计画布 + CSS `pixelated`；详情按可用空间取 1–3 倍整数最近邻放大（默认 1680×1400 验收视口断言 640×360 = 2×），不支持非整数缩放。
