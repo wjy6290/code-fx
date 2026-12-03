@@ -14,7 +14,7 @@
 // 截图默认写到 work/tmp/oblique-scene/（.gitignore 覆盖 work/tmp/）。
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -131,6 +131,16 @@ const CASES = [
     name: "direction-sw",
     url: "?sample=fixture-direction&facing=sw&t=0.75&paused=1&debug=0&hash=1",
     expect: { sampleId: "fixture-direction", t: 0.75, facingId: "sw" },
+  },
+  {
+    name: "pose-north",
+    url: "?sample=fixture-direction&facing=n&t=0.38&paused=1&debug=1&hash=1",
+    expect: { sampleId: "fixture-direction", t: 0.38, facingId: "n", debug: true },
+  },
+  {
+    name: "pose-nw",
+    url: "?sample=fixture-direction&facing=nw&t=0.38&paused=1&debug=1&hash=1",
+    expect: { sampleId: "fixture-direction", t: 0.38, facingId: "nw", debug: true },
   },
   {
     name: "seek-a",
@@ -264,9 +274,13 @@ async function main() {
 
       if (item.expect.selftest) {
         check(`${item.name}: 浏览器内自检全部通过`, () => {
-          if (!Array.isArray(state.selftest) || state.selftest.length < 8) throw new Error(`selftest 数量=${state.selftest?.length}`);
+          if (!Array.isArray(state.selftest) || state.selftest.length < 16) throw new Error(`selftest 数量=${state.selftest?.length}`);
           const failed = state.selftest.filter((entry) => !entry.ok);
           if (failed.length > 0) throw new Error(failed.map((entry) => `${entry.name}: ${entry.detail}`).join("; "));
+          const names = state.selftest.map((entry) => entry.name).join(" | ");
+          for (const keyword of ["手部/胸口", "靴底与脚点", "历史帧重绘", "路径隔离", "异步原版播放器生命周期"]) {
+            if (!names.includes(keyword)) throw new Error(`自检缺少「${keyword}」回归项`);
+          }
           return `${state.selftest.length}/${state.selftest.length} pass`;
         });
         check(`${item.name}: 调试叠层标记存在`, () => {
@@ -279,6 +293,14 @@ async function main() {
         if (typeof state.hash !== "string" || state.hash.length !== 8) throw new Error(`hash=${state.hash}`);
         if (item.expect.sampleId === "fixture-fireball" && !state.referenceHash) throw new Error("缺少横版原版 hash");
         return `oblique=${state.hash} reference=${state.referenceHash}`;
+      });
+      check(`${item.name}: 首屏原版播放器只创建一次且已就绪`, () => {
+        const reference = state.reference;
+        if (!reference) throw new Error("state 缺少 reference 统计");
+        if (reference.creates !== 1) throw new Error(`reference.creates=${reference.creates}（应只创建一次）`);
+        if (reference.disposes !== 0) throw new Error(`reference.disposes=${reference.disposes}`);
+        if (reference.status !== "ready" || reference.ready !== true) throw new Error(`reference.status=${reference.status}`);
+        return `creates=${reference.creates} ready=${reference.ready}`;
       });
     }
 
@@ -317,17 +339,50 @@ async function main() {
       "occlusion-front",
       "direction-ne",
       "direction-sw",
+      "pose-north",
+      "pose-nw",
     ];
+    const screenshots = [];
     for (const name of shotNames) {
       const item = CASES.find((entry) => entry.name === name);
       const file = join(options.out, `${name}.png`);
       screenshot(chrome, profileDir, base + item.url, file);
       const size = statSync(file).size;
       console.log(`  ${file} (${Math.round(size / 1024)} KB)`);
+      screenshots.push({ name, file, bytes: size });
       checks.push({ name: `截图 ${name}`, ok: true, detail: file });
     }
 
     const failed = checks.filter((entry) => !entry.ok);
+    const report = {
+      generatedAt: new Date().toISOString(),
+      chrome,
+      port: options.port,
+      base,
+      checks,
+      failures: failed.map((entry) => ({ name: entry.name, detail: entry.detail })),
+      states: [...stateByCase.entries()].map(([name, state]) => ({
+        name,
+        sampleId: state.sampleId,
+        sampleSource: state.sampleSource,
+        t: state.t,
+        duration: state.duration,
+        facingId: state.facingId,
+        debug: state.debug,
+        errorsCount: state.errorsCount,
+        reference: state.reference,
+        worldOrder: state.worldOrder,
+        debugMarkers: state.debugMarkers,
+        selftest: state.selftest,
+        hash: state.hash,
+        referenceHash: state.referenceHash,
+      })),
+      screenshots,
+    };
+    const reportFile = join(options.out, "verify-report.json");
+    writeFileSync(reportFile, JSON.stringify(report, null, 2), "utf8");
+    console.log(`\n报告：${reportFile}`);
+
     console.log(`\n${failed.length === 0 ? "✓" : "✗"} ${checks.length - failed.length}/${checks.length} checks passed`);
     if (failed.length > 0) process.exitCode = 1;
     console.log(`截图目录：${options.out}`);

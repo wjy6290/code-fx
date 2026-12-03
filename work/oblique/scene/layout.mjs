@@ -180,24 +180,26 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
 
   if (hook === "hand") {
     // 手部：面向前方 + 侧向偏移；轻微呼吸/施法抬手的连续函数，任意时刻可求值。
+    // 与 art.mjs 的 drawCharacter 共用：角色手掌/武器握点直接画在这个挂点的投影上。
     const sway = Math.sin(time * 1.9 + phase);
-    const reach = 6.4 + 1.1 * sway;
-    const side = 2.6;
-    const breathe = 1.2 * Math.sin(time * 2.3 + phase * 1.3);
-    const cast = 2.6 * bump01(Math.min(1, Math.max(0, time / 0.85)));
+    const reach = 5.6 + 0.9 * sway;
+    const side = 2.4;
+    const breathe = 1.0 * Math.sin(time * 2.3 + phase * 1.3);
+    const cast = 2.4 * bump01(Math.min(1, Math.max(0, time / 0.85)));
     return {
       x: base.x + direction.x * reach + right.x * side,
       y: base.y + direction.y * reach + right.y * side,
-      z: 20.5 + breathe + cast,
+      z: 16.2 + breathe + cast,
     };
   }
 
   // hit：受击点 / 命中点（胸口高度），有轻微呼吸，方便样板按指定时刻取样。
-  const breath = 0.8 * Math.sin(time * 1.7 + phase);
+  // art.mjs 的胸口标记直接画在这个挂点的投影上。
+  const breath = 0.9 * Math.sin(time * 1.7 + phase);
   return {
     x: base.x + direction.x * 1.2,
     y: base.y + direction.y * 1.2,
-    z: 14.5 + breath,
+    z: 13.2 + breath,
   };
 }
 

@@ -20,17 +20,23 @@ import { createHash } from "node:crypto";
 
 import {
   ACTORS,
+  CHARACTER_PALETTES,
   DEBUG_LEGEND,
   DESIGN,
   DIRECTIONS,
   PILLAR,
   PROJECTION,
   SCENE_COLORS,
+  actorFacing,
   assertSampleContract,
+  bootBottomY,
+  characterPose,
   createFixtureReferencePlayer,
   createObliqueScene,
+  createReferenceView,
   createScene,
   createScenePlayer,
+  drawCharacter,
   fanDirection,
   fixtureSamples,
   normalizeFacing,
@@ -67,6 +73,7 @@ class MockCtx {
     this.stack = [];
     this.depth = 0;
     this.maxDepth = 0;
+    this.path = [];
   }
 
   save() {
@@ -79,6 +86,24 @@ class MockCtx {
     const state = this.stack.pop();
     if (state) Object.assign(this, state);
     this.depth -= 1;
+  }
+
+  beginPath() {
+    this.path = [];
+    this.ops.push({ op: "beginPath" });
+  }
+
+  rect(x, y, w, h) {
+    this.path.push({ x, y, w, h });
+    this.ops.push({ op: "rect", x, y, w, h });
+  }
+
+  isPointInPath(x, y) {
+    return this.path.some((item) => x >= item.x && x <= item.x + item.w && y >= item.y && y <= item.y + item.h);
+  }
+
+  fill() {
+    this.ops.push({ op: "fill", path: this.path.map((item) => ({ ...item })), style: this.fillStyle });
   }
 
   pickState() {
@@ -130,6 +155,80 @@ function makeCanvas() {
 
 function hashOps(ops) {
   return createHash("sha256").update(JSON.stringify(ops)).digest("hex");
+}
+
+function fillOpsOfStyle(ops, style) {
+  return ops.filter((op) => op.op === "fillRect" && op.style === style);
+}
+
+function hasFillAt(ops, style, x, y, slack = 0) {
+  return fillOpsOfStyle(ops, style).some(
+    (op) => x >= op.x - slack && x <= op.x + op.w - 1 + slack && y >= op.y - slack && y <= op.y + op.h - 1 + slack,
+  );
+}
+
+function bottomOfStyle(ops, style) {
+  const rects = fillOpsOfStyle(ops, style);
+  if (rects.length === 0) return -1;
+  return Math.max(...rects.map((op) => op.y + op.h - 1));
+}
+
+function deferred() {
+  let resolve;
+  const promise = new Promise((resolvePromise) => {
+    resolve = resolvePromise;
+  });
+  return { promise, resolve };
+}
+
+function makeAsyncReferenceSample(id, color) {
+  const state = { created: 0, players: [] };
+  const gates = [];
+  const sample = {
+    id,
+    name: id,
+    referenceEffectId: "pixelfx:test",
+    duration: 2,
+    frameAt() {
+      return [];
+    },
+    createReferencePlayer({ canvas: targetCanvas }) {
+      const gate = deferred();
+      gates.push(gate);
+      state.created += 1;
+      let playerDisposed = false;
+      let lastT = -1;
+      const targetCtx = targetCanvas.getContext("2d");
+      const player = {
+        ready: gate.promise,
+        get disposed() {
+          return playerDisposed;
+        },
+        get lastT() {
+          return lastT;
+        },
+        render(t) {
+          if (playerDisposed) return;
+          lastT = t;
+          targetCtx.fillStyle = color;
+          targetCtx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+        },
+        dispose() {
+          playerDisposed = true;
+        },
+      };
+      state.players.push(player);
+      return player;
+    },
+  };
+  return {
+    sample,
+    state,
+    gates,
+    get gate() {
+      return gates[gates.length - 1];
+    },
+  };
 }
 
 function play(sample, t, options = {}) {
@@ -202,16 +301,23 @@ function groundMarker(color, groundPoint) {
 }
 
 const results = { passed: 0, failed: 0, failures: [] };
+const tests = [];
 
 function test(name, fn) {
-  try {
-    fn();
-    results.passed += 1;
-    console.log(`ok ${results.passed} - ${name}`);
-  } catch (error) {
-    results.failed += 1;
-    results.failures.push({ name, error });
-    console.error(`FAIL - ${name}\n${error?.stack ?? error}`);
+  tests.push({ name, fn });
+}
+
+async function runAllTests() {
+  for (const { name, fn } of tests) {
+    try {
+      await fn();
+      results.passed += 1;
+      console.log(`ok ${results.passed} - ${name}`);
+    } catch (error) {
+      results.failed += 1;
+      results.failures.push({ name, error });
+      console.error(`FAIL - ${name}\n${error?.stack ?? error}`);
+    }
   }
 }
 
@@ -661,8 +767,243 @@ test("夹具与调试图层只产生整数像素绘制（最近邻放大后边�
 });
 
 // ---------------------------------------------------------------------------
+// 9. 姿态共享 / 历史帧 / 路径隔离 / 原版播放器生命周期（任务 22 返修）
+// ---------------------------------------------------------------------------
+
+test("八方向 × 多时刻：绘制的手部/胸口像素与挂点投影对齐（≤1px）", () => {
+  const times = [0, 0.38, 0.9, 1.6, 2.3];
+  for (const actorId of ["caster", "target"]) {
+    const palette = CHARACTER_PALETTES[actorId];
+    for (const direction of DIRECTIONS) {
+      const facing = actorId === "caster" ? direction.facing : actorFacing("target", direction.facing);
+      for (const time of times) {
+        const ctx = new MockCtx();
+        drawCharacter(ctx, { actorId, facing, time });
+        const pose = characterPose(actorId, facing, time);
+        assert.ok(
+          hasFillAt(ctx.ops, palette.hand, pose.handPx.x, pose.handPx.y, 1) ||
+            hasFillAt(ctx.ops, palette.handLight, pose.handPx.x, pose.handPx.y, 1),
+          `${actorId}/${direction.id}/t=${time}: 手部像素应落在挂点投影 (${pose.handPx.x},${pose.handPx.y}) ±1px`,
+        );
+        assert.ok(
+          hasFillAt(ctx.ops, palette.chest, pose.hitPx.x, pose.hitPx.y, 1),
+          `${actorId}/${direction.id}/t=${time}: 胸口像素应落在受击挂点投影 (${pose.hitPx.x},${pose.hitPx.y}) ±1px`,
+        );
+        // 手部挂点投影 == 武器握点（同一份 pose 数据）
+        assert.deepEqual(pose.weaponGripPx, pose.handPx);
+        const projectedAnchor = project(pose.anchors.hand);
+        assert.ok(
+          Math.abs(pose.hand.x - projectedAnchor.x) < 1e-9 && Math.abs(pose.hand.y - projectedAnchor.y) < 1e-9,
+          "characterPose.hand 应由 resolveAnchor 的世界挂点投影得到",
+        );
+      }
+    }
+  }
+});
+
+test("呼吸只动上身：任意时刻靴底与脚点投影对齐", () => {
+  const times = [0, 0.05, 0.15, 0.3, 0.45, 0.9, 1.6, 2.3];
+  for (const actorId of ["caster", "target"]) {
+    const palette = CHARACTER_PALETTES[actorId];
+    for (const direction of DIRECTIONS) {
+      const facing = actorId === "caster" ? direction.facing : actorFacing("target", direction.facing);
+      let expectedBottom = null;
+      for (const time of times) {
+        const ctx = new MockCtx();
+        drawCharacter(ctx, { actorId, facing, time });
+        const pose = characterPose(actorId, facing, time);
+        const expected = pose.feetPx.y - 1;
+        if (expectedBottom === null) expectedBottom = expected;
+        assert.equal(expected, expectedBottom, `${actorId}/${direction.id}: 脚点投影不应随时间/呼吸移动`);
+        assert.equal(bottomOfStyle(ctx.ops, palette.boot), expected, `${actorId}/${direction.id}/t=${time}: 靴底应与脚点对齐`);
+        assert.equal(bootBottomY(actorId, facing, time), expected);
+      }
+    }
+  }
+});
+
+test("历史帧重绘：切换场景现行朝向前后同一 plan 像素一致，调试用帧内挂点", () => {
+  const scene = createScene({ facing: EAST });
+  const plan = scene.buildPlan(FIREBALL_SAMPLE, 0.9, { seed: 5, debug: true });
+  const anchorsBefore = JSON.stringify(plan.anchors);
+  const first = makeCanvas();
+  scene.renderPlan(first.ctx, plan);
+  const hashEast = hashOps(first.ctx.ops);
+  const west = DIRECTIONS.find((direction) => direction.id === "w").facing;
+  scene.setFacing(west);
+  const second = makeCanvas();
+  scene.renderPlan(second.ctx, plan);
+  const hashWest = hashOps(second.ctx.ops);
+  assert.equal(hashWest, hashEast, "旧 plan 在场景切朝向后重绘应逐像素一致");
+  assert.equal(JSON.stringify(plan.anchors), anchorsBefore, "plan 内挂点快照不应被当前朝向改写");
+  const handAnchor = plan.anchors.find((entry) => entry.actor === "caster" && entry.hook === "hand");
+  const handScreen = project(handAnchor.world);
+  assert.ok(
+    hasFillAt(second.ctx.ops, SCENE_COLORS.debugHand, Math.round(handScreen.x), Math.round(handScreen.y), 1),
+    "调试手部标记应使用帧内保存的挂点",
+  );
+});
+
+test("Canvas 路径隔离：后续 fill() 不重复填充上一项路径（Node mock）", () => {
+  let secondSawPreviousPath = false;
+  const pathSample = {
+    id: "path-isolation",
+    name: "path-isolation",
+    referenceEffectId: "pixelfx:test",
+    duration: 10,
+    frameAt() {
+      return [
+        {
+          layer: "ground",
+          draw(ctx) {
+            ctx.beginPath();
+            ctx.rect(8, 8, 24, 24);
+          },
+        },
+        {
+          layer: "ground",
+          draw(ctx) {
+            if (ctx.isPointInPath(20, 20)) secondSawPreviousPath = true;
+            ctx.beginPath();
+            ctx.rect(80, 8, 24, 24);
+            ctx.fillStyle = "#123456";
+            ctx.fill();
+          },
+        },
+      ];
+    },
+    createReferencePlayer() {
+      return { render() {}, dispose() {} };
+    },
+  };
+  const { ctx } = play(pathSample, 0.5);
+  assert.equal(secondSawPreviousPath, false, "第二项不应读到上一项留下的路径");
+  const fills = ctx.ops.filter((op) => op.op === "fill");
+  assert.equal(fills.length, 1);
+  assert.equal(fills[0].path.length, 1);
+  assert.equal(fills[0].path[0].x, 80, "fill() 只应填充第二项自己的矩形");
+  assert.ok(ctx.ops.filter((op) => op.op === "beginPath").length >= 5, "宿主应在每项前后清理路径");
+  assert.equal(ctx.path.length, 0, "渲染结束后不应留下路径");
+});
+
+test("plan.ground 公开 groundPoint 字段，同时保留 item.groundPoint 访问方式", () => {
+  const { plan } = play(FIREBALL_SAMPLE, 0.3, { facing: EAST });
+  const withGroundPoint = plan.ground.find((entry) => entry.groundPoint);
+  assert.ok(withGroundPoint, "plan.ground 应公开 groundPoint");
+  assert.deepEqual(withGroundPoint.groundPoint, withGroundPoint.item.groundPoint);
+  assert.equal(plan.ground.every((entry) => entry.item && typeof entry.item.draw === "function"), true);
+});
+
+test("夹具地面椭圆经宿主 project 投影：不同纵深压缩得到不同屏幕高度", () => {
+  const args = {
+    seed: 1,
+    facing: EAST,
+    resolveAnchor: (actor, hook, time) => resolveAnchor(actor, hook, time, { facing: EAST }),
+  };
+  const items = FIREBALL_SAMPLE.frameAt(0.3, args);
+  const groundItem = items.find((item) => item.layer === "ground");
+  assert.ok(groundItem, "蓄力阶段应有贴地椭圆");
+  const ellipseColor = "rgba(255,190,90,0.10)";
+  function renderWith(projectFn) {
+    const ctx = new MockCtx();
+    groundItem.draw(ctx, projectFn);
+    return ctx.ops;
+  }
+  const bounds = (ops) => {
+    const rects = fillOpsOfStyle(ops, ellipseColor);
+    assert.ok(rects.length > 0, "应绘制地面椭圆填充");
+    return {
+      minX: Math.min(...rects.map((op) => op.x)),
+      maxX: Math.max(...rects.map((op) => op.x + op.w - 1)),
+      minY: Math.min(...rects.map((op) => op.y)),
+      maxY: Math.max(...rects.map((op) => op.y + op.h - 1)),
+    };
+  };
+  const shallow = bounds(renderWith((point) => ({ x: PROJECTION.originX + point.x, y: PROJECTION.originY + point.y * 0.3 - (point.z ?? 0) * PROJECTION.heightZ })));
+  const normal = bounds(renderWith((point) => project(point)));
+  const heightRatio = (shallow.maxY - shallow.minY + 1) / (normal.maxY - normal.minY + 1);
+  const widthRatio = (shallow.maxX - shallow.minX + 1) / (normal.maxX - normal.minX + 1);
+  assert.ok(Math.abs(heightRatio - 0.3 / PROJECTION.depthY) < 0.12, `屏幕高度比例应随纵深压缩变化，实际 ${heightRatio}`);
+  assert.ok(Math.abs(widthRatio - 1) < 0.1, `x 方向宽度不随纵深压缩改变，实际 ${widthRatio}`);
+});
+
+test("倒序/乱序拖时间轴：同一时间、朝向、角色的挂点结果可复现", () => {
+  const scene = createScene({ facing: DIRECTIONS.find((direction) => direction.id === "nw").facing });
+  const times = [2.1, 0.38, 1.7, 0, 0.38, 2.1];
+  const seen = new Map();
+  for (const time of times) {
+    const key = String(time);
+    const value = JSON.stringify({
+      hand: scene.resolveAnchor("caster", "hand", time),
+      hit: scene.resolveAnchor("target", "hit", time),
+    });
+    if (seen.has(key)) assert.equal(value, seen.get(key), `t=${time} 重复查询应一致`);
+    else seen.set(key, value);
+  }
+});
+
+test("异步原版播放器生命周期：单次创建 / 快速切换 / 过期 ready / 加载期间无旧帧 / 共享时间轴", async () => {
+  const { canvas, ctx } = makeCanvas();
+  canvas.width = 64;
+  canvas.height = 36;
+  const statuses = [];
+  const view = createReferenceView({ canvas, onStatus: (status) => statuses.push(status) });
+  const fillCount = () => ctx.ops.filter((op) => op.op === "fillRect").length;
+
+  const sampleA = makeAsyncReferenceSample("mock-a", "#ff0000");
+  const loadA = view.load(sampleA.sample, { seed: 1, time: 0.4 });
+  assert.equal(view.status, "loading");
+  assert.equal(view.ready, false);
+  const fillsBeforeReady = fillCount();
+  view.render(0.7); // 加载中拖时间轴：只记录共享时间，不画旧帧
+  assert.equal(fillCount(), fillsBeforeReady, "加载期间不应绘制原版帧");
+  assert.equal(ctx.ops.at(-1)?.op, "clearRect", "进入 loading 时应先清空旧帧");
+  sampleA.gate.resolve();
+  await loadA;
+  assert.equal(view.ready, true);
+  assert.equal(view.status, "ready");
+  assert.equal(sampleA.state.created, 1, "首次加载应只创建一次播放器");
+  assert.equal(sampleA.state.players[0].lastT, 0.7, "就绪后应使用加载期间最终共享时间补渲染");
+  assert.equal(view.lastTime, 0.7);
+
+  const sampleB = makeAsyncReferenceSample("mock-b", "#00ff00");
+  const loadB = view.load(sampleB.sample, { seed: 1, time: 0.2 });
+  const playerB = sampleB.state.players[0];
+  assert.equal(playerB.disposed, false);
+  assert.equal(view.status, "loading");
+  const fillsAfterSwitch = fillCount();
+  assert.equal(ctx.ops.at(-1)?.op, "clearRect", "切换样板时应立即清空旧帧");
+  const sampleC = makeAsyncReferenceSample("mock-c", "#0000ff");
+  const loadC = view.load(sampleC.sample, { seed: 1, time: 0.2 });
+  const playerC = sampleC.state.players[0];
+  assert.equal(playerB.disposed, true, "快速切换后旧播放器应立即释放");
+  assert.equal(fillCount(), fillsAfterSwitch, "旧 ready 之前不应绘制任何一帧");
+  view.render(1.05);
+  sampleC.gate.resolve();
+  await loadC;
+  assert.equal(view.ready, true);
+  assert.equal(playerC.lastT, 1.05, "就绪后应补渲染共享时间 1.05");
+  sampleB.gate.resolve();
+  await loadB; // 过期 ready
+  assert.equal(view.ready, true, "过期 ready 不应改变当前播放器状态");
+  assert.equal(view.status, "ready");
+  assert.equal(view.player, playerC, "当前播放器仍应是最新样板");
+  assert.equal(playerB.disposed, true, "过期播放器应被释放");
+  assert.equal(playerC.lastT, 1.05, "过期 ready 不应覆盖最新样板帧");
+  view.render(0.6);
+  assert.equal(playerC.lastT, 0.6, "两栏共享时间轴应恢复同步");
+  assert.equal(view.creates, 3);
+  view.dispose();
+  assert.equal(view.status, "disposed");
+  assert.equal(playerC.disposed, true, "dispose 应释放当前播放器");
+  assert.ok(statuses.includes("loading") && statuses.at(-1) === "disposed");
+});
+
+// ---------------------------------------------------------------------------
 // 汇总
 // ---------------------------------------------------------------------------
+
+await runAllTests();
 
 console.log("");
 if (results.failed > 0) {
