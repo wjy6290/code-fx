@@ -53,16 +53,23 @@ git push origin main
 
 判断上游是否带来新特效：对比构建日志的特效数与已提交 `gallery/manifest.json` 的 `effects.length`。
 
+新增特效的交付要求（源文件 + 画廊条目 + 可播预览 + 清单/覆盖记录 + 重建产物）见第 6 节，并由构建与测试强制校验。
+
 ## 3. 提交前的最小验证（按改动面选择）
 
 ```bash
 node tools/apply-patches.mjs --check                      # 补丁完好（任何改动都建议跑）
 node work/pixelfx-sandbox/tools/check.mjs --strict <id>   # 改动涉及的特效逐个过质量门
-node gallery/build.mjs                                    # 涉及 fx/ 或画廊时必须构建成功
+node gallery/build.mjs                                    # 涉及 fx/ 或画廊时必须构建成功（含 3f2 交付覆盖门禁）
+node gallery/test/effect-coverage.test.mjs                # 新增特效交付覆盖门禁（9 checks，含故意漏登记等失败用例）
+node work/oblique/samples/test.mjs                        # 斜俯视样板接口/渲染/横版原版播放器（217 checks）
+node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向（32 checks）
 node work/verify-core-node.mjs                            # 动了 core/ 或补丁时
 ```
 
 验证不通过 → 修到通过再提交；确实无法通过时，在提交信息与给用户的回复中写明原因。
+
+覆盖账本以 `gallery/coverage/baseline-1751.json` 的 1,751 条历史记录为基线（`animation-coverage.json` 的 `baseline` 记录），**不得改写、减少或重排**；之后交付的新特效作为 `additions` 追加（当前 3 条斜俯视，合计 1,754），当前总数以实际构建的 `manifest.counts.total` 为准。
 
 ## 4. 可再生内容与禁止事项
 
@@ -81,3 +88,28 @@ node work/verify-core-node.mjs                            # 动了 core/ 或补�
 1. `git fetch origin` → 落后就 `git pull --rebase origin main`。
 2. 确认 `git status` 干净；若有不是自己造成的改动，先问用户再动。
 3. 开始改动；改完按第 1.2 节提交并推送。
+
+## 6. 新增特效必须同步接入画廊（强制）
+
+任何「新增特效」的交付（同一提交，或与重建产物紧邻的提交）都必须同时包含以下四项；缺任一项即视为未完成：
+
+1. **源文件**：特效实现本身，放在对应的自研源文件根目录。
+2. **画廊登记**：以稳定 UID 登记为画廊条目，带来源（自研 `code-fx`）、风格、适用视角（机器值 + 中文标签）与分类/标签。**视角独立于风格**：斜俯视条目的 `style` 仍是 `"pixel"`，另带 `perspective: "oblique"`；没有视角字段的条目是普通横版。
+3. **可播放预览**：实时可跑的特效接实时播放器；依赖特殊宿主、无法实时运行的特效，必须在同一交付中烘焙真实离线帧（画廊预览方式 `offline` / 离线预览），不能只留官方链接或源码索引。
+4. **清单与覆盖记录 + 重建产物**：`gallery/manifest.json` 的逐条记录、`gallery/coverage/animation-coverage.json`（1,751 条基线之外的 `additions`），以及和源码一起提交的 `gallery/index.html`、`gallery/manifest.json`。
+
+当前与今后必须覆盖的三类自研源文件根：
+
+| 类型 | 源文件位置 | 画廊登记 | 稳定 UID |
+|---|---|---|---|
+| 自研像素 | `fx/<分类>/<名字>.js` | pixelfx 扫描自动收录 | `code-fx:<分类>/<名字>` |
+| 自研卡通 / 写实 | `style/canvas2d/effects/*.js` 与 `style/webgl2/effects/*.js` | 对应 `catalog.js` 注册表 | `code-fx:canvas2d:<名字>` / `code-fx:webgl2:<名字>` |
+| 自研斜俯视 | `work/oblique/samples/fx/*.mjs` | `work/oblique/samples/index.mjs` 的 `samples` + `gallery/sources/oblique.mjs` 的 `entries` | `code-fx:oblique/<sampleId>` |
+
+**强制门禁**（`gallery/lib/effect-coverage.mjs`）：
+
+- 构建期接在 `node gallery/build.mjs`（3f2 段）：源文件漏登记、UID 重复、没有可播资产、斜俯视缺 `perspective`/横版原版关联、清单未逐条覆盖，任一情况**构建直接失败**；
+- 测试入口 `node gallery/test/effect-coverage.test.mjs` 固定 9 项检查，「故意漏登记 / 重复 UID / 无可播资产 / 清单缺字段」是**必须失败**的反例；`node work/gallery-test.mjs` 也回归同一批不变量。
+- 新增视角时，在 `gallery/lib/model.mjs` 增加 `PERSPECTIVES` / `PERSPECTIVE_CN`，并在注册表、构建与门禁中接线；视角与风格正交，不并入风格变体组。
+
+**研究原型**不是交付特效，可以不进画廊，但必须在 `RESEARCH_ONLY_SOURCES`（`gallery/lib/effect-coverage.mjs`）中逐条写出 `sourcePath` 与理由；排除项指向不存在的文件同样会让门禁失败。研究原型转正时按上面四项补齐。

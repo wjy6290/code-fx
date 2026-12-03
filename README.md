@@ -1,8 +1,8 @@
 # code-fx —— 纯代码特效研究 + 单文件画廊
 
-研究开源与自研的纯代码特效，涵盖像素、Canvas2D 卡通和 WebGL2 写实风格。单 HTML 画廊收录 **47 个项目的 1,751 条特效**，包括 **286 条实时播放、392 条离线动画、244 条复用规范动画、651 条官方链接和 178 条仅索引**；每条另有固定版本的机器可读处置记录与证据，原 8 条 Codex 代表预览内嵌在单文件 HTML 中。
+研究开源与自研的纯代码特效，涵盖像素、Canvas2D 卡通和 WebGL2 写实风格，并用独立的「视角」轴收录固定镜头斜俯视样板。单 HTML 画廊收录 **47 个项目的 1,754 条特效**，包括 **289 条实时播放、392 条离线动画、244 条复用规范动画、651 条官方链接和 178 条仅索引**；每条另有固定版本的机器可读处置记录与证据，原 8 条 Codex 代表预览内嵌在单文件 HTML 中。
 
-画廊内有 **7 个自研像素特效、2 个卡通特效和 2 个写实特效**。像素运行时基于 [`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（MIT），`patches/` 包含内核修复和质检补丁。
+画廊内有 **7 个自研像素特效、2 个卡通特效、2 个写实特效和 3 个斜俯视像素样板**（斜俯视只改变视角、风格仍是像素，共 14 个自研条目）。像素运行时基于 [`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（MIT），`patches/` 包含内核修复和质检补丁。
 
 - **在线画廊**：<https://wjy6290.github.io/code-fx/>（GitHub Pages，push 到 `main` 自动更新）
 - **仓库**：<https://github.com/wjy6290/code-fx>（Public）
@@ -19,8 +19,12 @@
 code-fx/
 ├─ index.html                   Pages 首页（1 秒跳转到画廊）
 ├─ gallery/                    单文件画廊
-│  ├─ build.mjs                读取参考目录和播放器输入，构建单文件输出
+│  ├─ build.mjs                读取参考目录和播放器输入，构建单文件输出（含交付覆盖门禁）
 │  ├─ app/main.js              画廊前端（懒加载渲染、搜索、筛选、换色、详情）
+│  ├─ app/players/oblique.js   斜俯视实时播放器（复用任务 22 场景 / 任务 23 样板）
+│  ├─ sources/oblique.mjs      斜俯视样板 → 画廊稳定 UID 注册表
+│  ├─ lib/effect-coverage.mjs  新增特效交付覆盖门禁（构建 + 测试共用）
+│  ├─ test/                    来源/风格/覆盖率测试（含 effect-coverage.test.mjs 交付门禁）
 │  ├─ template.html            HTML/CSS 模板
 │  ├─ index.html               ← 构建产物（已提交，可直接打开/放 GitHub Pages）
 │  └─ manifest.json            构建产物：元数据、输入版本和覆盖统计
@@ -42,6 +46,8 @@ code-fx/
 │  └─ …                        见「验证脚本」
 ├─ docs/                       研究文档与用图（01–10）
 ├─ work/                       实验与验证（sandbox 与渲染产物不入库，脚本入库）
+│  ├─ oblique/                 任务 22 斜俯视场景播放器 + 任务 23 斜俯视像素样板（画廊内联）
+│  └─ …                        其余实验、验收脚本与产物
 └─ references/pixelfx/         上游 checkout（不入库，由 setup 生成）
 ```
 
@@ -83,10 +89,11 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 
 ## 画廊（`gallery/index.html`）
 
-- 按风格、项目、预览方式、分类和内容标签筛选。按 `/` 聚焦搜索，支持名称、ID、来源项目与源码路径。
+- 按风格、视角、项目、预览方式、分类和内容标签筛选。按 `/` 聚焦搜索，支持名称、ID、来源项目与源码路径。
 - 实时卡片进入视口才创建播放器，离开时释放。详情显示出处和许可，按条目能力提供改 seed、换色和重播。
 - 雷击与火球投掷都可以并排对照像素、卡通、写实版本，共用同一时间轴。
-- 新增自研像素特效时，在 `fx/<分类>/<名字>.js` 导出 pixelfx `meta`，然后重新运行 `node tools/setup.mjs` 并构建。卡通与写实资产通过对应的 `catalog.js` 注册。
+- 3 条斜俯视像素样板（治疗阵 / 火球投掷 / 残影回锋）构成独立于风格的视角轴：卡片实时播放，详情支持八方向、详情内暂停/重播和拖动时间轴，并可从「打开横版原版 →」跳到对应横版条目；场景为 320×180 设计分辨率，整数倍最近邻放大。
+- 新增特效必须走同一交付契约：源文件、画廊登记（稳定 UID + 来源/风格/视角）、可播放预览、manifest/覆盖记录与重建产物在同一交付中提交，`node gallery/build.mjs` 与 `node gallery/test/effect-coverage.test.mjs` 强制校验（详见 [gallery/README.md](gallery/README.md) 与 [AGENTS.md](AGENTS.md) §6）。新增自研像素特效时，在 `fx/<分类>/<名字>.js` 导出 pixelfx `meta`，然后重新运行 `node tools/setup.mjs` 并构建；卡通与写实资产通过对应的 `catalog.js` 注册；斜俯视样板另需注册 `work/oblique/samples/index.mjs` 与 `gallery/sources/oblique.mjs`。
 
 ---
 
@@ -124,7 +131,11 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `work/palette-swap.mjs` | 绕开 Windows 命令行 JSON 引号问题，直接调 fxlib 做换色/换 seed 验证 |
 | `work/line-nan-*.mjs` | 复现上游 core 的 `Painter.line(NaN)` 死循环，并验证 `patches/painter.js` 修复后变成可诊断错误 |
 | `work/end-pop-analysis.mjs` | 全库一次性特效的「最后一帧残留 vs 峰值」分析，用来校准 `--strict` 的 end-pop 阈值 |
-| `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误） |
+| `work/gallery-test.mjs` | 通过 CDP 对画廊做交互冒烟测试（数量/筛选/搜索/详情/真实像素/控制台错误），含斜俯视卡片、视角筛选、详情控件与 HTTP 子路径 |
+| `gallery/build.mjs` | 构建单文件画廊；3f2 段执行「新增特效交付覆盖」门禁，漏登记/重复 UID/无可播资产直接失败 |
+| `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：14 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，9 项检查（含故意漏登记/重复 UID/无可播资产等必须失败的反例） |
+| `work/oblique/samples/test.mjs` | 3 个斜俯视像素样板的接口/渲染/横版原版播放器验收（217 checks） |
+| `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具（32 checks） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
 | `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |
 | `tools/sprite-sheets.mjs` | **三图导出（P0）**：每个特效输出 color / light / index 三张对齐图 + `palette.json` + 扩展 Aseprite JSON，并对索引重放、`composite` 等价做逐像素自检；跑完全量出 `report.md` |
@@ -162,6 +173,7 @@ node work/pixelfx-sandbox/tools/check.mjs --strict ice/frost-nova
 > **强制协作规则**（细则见 [AGENTS.md](AGENTS.md)）：本仓库在多台设备上并行开发。
 > **改动前必须先 `git pull`**（远端有新提交时先拉取再改）；**改动后必须提交并 `git push`**，始终保持双端同步。
 > 上游更新带来新特效时，`gallery/` 的重建产物（`index.html` + `manifest.json`）要**与改动一起提交**。
+> 新增特效还必须遵守**交付契约**（[AGENTS.md](AGENTS.md) §6）：源文件、画廊登记、可播放预览、manifest/覆盖记录与重建产物在同一次交付完成，并通过 `node gallery/build.mjs` 与 `node gallery/test/effect-coverage.test.mjs`。
 
 上游检出 `references/pixelfx/`、参考项目检出 `work/reference/` 和沙箱 `work/pixelfx-sandbox/` 是本地可再生内容。新设备克隆仓库后，按 [构建说明](gallery/README.md) 准备沙箱、构建依赖和两个固定版本的外部来源。
 
