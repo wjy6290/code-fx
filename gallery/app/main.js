@@ -410,6 +410,13 @@ export function start(runtime) {
       return;
     }
     const dur = Math.max(0.0001, Number(e.duration) || 1);
+    // Offline media: never advance the clock/progress/ended state before the atlas has painted a frame.
+    // Otherwise a short one-shot can "finish" while its media is still loading and then freeze at the poster.
+    if (card.player.ready === false) {
+      card.prog.style.width = "0%";
+      if (card.mediaState === "loading" && !/预览媒体缺失/.test(card.statusEl.textContent || "")) setCardStatus(card, "加载离线预览媒体…");
+      return;
+    }
     let prog = 0;
     if (state.playing && !card.ended) {
       card.clock += dt;
@@ -646,13 +653,13 @@ export function start(runtime) {
     if (!d || !d.player) return;
     const e = d.e;
     const dur = Math.max(0.0001, Number(e.duration) || 1);
-    if (state.playing && !d.ended) d.time += dt;
     if (d.mediaFailed) return; // persistent missing-media message, never overwritten by frame ticks
-    if (!force && !state.playing) return;
     if (d.player.ready === false) {
       $("#detailStatus").textContent = "加载离线预览媒体…";
-      return;
+      return; // do not advance d.time or mark ended before the first frame is ready
     }
+    if (state.playing && !d.ended) d.time += dt;
+    if (!force && !state.playing) return;
     if (d.time >= dur && !e.loop) {
       if (!d.ended) {
         d.player.render(dur - 1e-4);
@@ -1127,6 +1134,8 @@ export function start(runtime) {
         return {
           active: !!card.active,
           preview: e.preview,
+          clock: card.clock || 0,
+          ended: !!card.ended,
           mediaState: card.mediaState || null,
           status: card.statusEl ? card.statusEl.textContent : "",
           ready: p && typeof p.ready === "boolean" ? p.ready : null,
