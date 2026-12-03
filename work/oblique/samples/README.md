@@ -8,7 +8,7 @@
 
 三个样板都按「世界坐标定义 + 场景投影绘制」重写：`heal-aoe`（Pixelfx 治疗阵）、`fireball-throw`（Pixelfx 火球投掷）、
 `afterimage-recall`（自研残影回锋）。每个样板同时交付**可播放的横版原版对照**（上游/本仓库原特效经 `runtime/player.js`
-回放）和**关键时点说明**，并有 213 条 Node 断言 + 34 个静态 headless Chrome 场景 + 27 条真实控件交互断言（任务 23 返修补齐，含实时刀光分层）。
+回放）和**关键时点说明**，并有 217 条 Node 断言 + 34 个静态 headless Chrome 场景 + 28 条真实控件交互断言（任务 23 返修补齐，含实时刀光分层与刀尖跨深度线修复）。
 
 ---
 
@@ -22,10 +22,10 @@
 | 绘制项 | `layer: "ground" \| "world"`、`groundPoint: {x,y}`、`draw(ctx, project)`；贴身项带 `actor` + `relativeOrder` |
 | 层语义 | `relativeOrder: -1` = 在角色**之前**绘制（角色后层，被角色遮挡）；`+1` = 在角色**之后**绘制（角色前层，覆盖角色） |
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
-| 运行测试 | `node work/oblique/samples/test.mjs` → `ok 7 suites, 213 checks, 0 failures` |
+| 运行测试 | `node work/oblique/samples/test.mjs` → `ok 7 suites, 217 checks, 0 failures` |
 | 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html> |
 | 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs`（Chrome）→ 34 场景，截图与 `verify-report.json` 在 `work/tmp/oblique-shots/` |
-| 真实控件交互验证 | `node work/oblique/samples/tools/verify-interactive.mjs`（Chrome/CDP）→ 27 条断言，`interactive-report.json` |
+| 真实控件交互验证 | `node work/oblique/samples/tools/verify-interactive.mjs`（Chrome/CDP）→ 28 条断言，`interactive-report.json` |
 | 像素边缘 | 设计分辨率 480×270（横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
 
 ---
@@ -65,7 +65,7 @@ work/oblique/samples/
 
 ```bash
 node work/oblique/samples/test.mjs
-# ok 7 suites, 213 checks, 0 failures (0.4s)
+# ok 7 suites, 217 checks, 0 failures (0.4s)
 ```
 
 覆盖：接口字段、绘制项契约、同 seed 复现、从任意时间跳帧（乱序求值一致）、一次性结束清空、整数像素；
@@ -128,7 +128,7 @@ work/tmp/oblique-shots/*.png              # 每个关键时点/方向/原版尾�
 work/tmp/oblique-shots/verify-report.json # 场景、URL、断言与页面内 state 快照
 ```
 
-#### 2.3.2 真实控件交互回归（27 条断言）
+#### 2.3.2 真实控件交互回归（28 条断言）
 
 ```bash
 node work/oblique/samples/tools/verify-interactive.mjs
@@ -323,6 +323,12 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
   角色精灵夹在两段之间。已凝固六道残影的出生锚点/凝固位置/回收顺序/落手行为保持不变。
   真实像素回归（西北向 0.215s、投影 depth=0.15/height=0.7）：旧整段 `+1` 渲染覆盖 17 个角色像素，修复后
   后层刀光与角色的重叠像素全部保留角色颜色（16/16）；南向 0.20s 前方刀光仍正常覆盖角色（42/42）。
+- **刀尖跨深度线（返修三轮）**：刀尖闪光/辉光原来沿用 `splitArcSpanByDepth` 末段的 `layer.tip`；当末段短于
+  拆分阈值时（东北/西南 0.215s 恰好刀尖贴脚点深度线），tip 从前后两层同时消失。现在刀尖**独立按
+  `arc.atS(sHead).p` 的世界深度归层**，每个有效挥砍帧只有一层持有 `tip=true` 并只绘制一次：
+  NE/SW 的 0.214/0.215/0.216s 实测 tip 顺序分别为 NE `[-1,1,1]`、SW `[1,-1,-1]`，0.215s 在正确层出现；
+  任务 22 联合页（324b191 previewer）真实时间轴复测：NE 0.215s 刀尖附近亮点 18→34、SW 15→31，
+  0.214/0.216s 的画布 hash 与修复前完全一致（见 §6.1）。
 
 | t | 关键时点 |
 |---:|---|
@@ -379,9 +385,9 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 
 | 验证 | 命令 | 结果 |
 |---|---|---|
-| Node 验收 | `node work/oblique/samples/test.mjs` | **ok 7 suites, 213 checks, 0 failures**（0.4s） |
+| Node 验收 | `node work/oblique/samples/test.mjs` | **ok 7 suites, 217 checks, 0 failures**（0.4s） |
 | 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs` | **34 scenarios, 0 failures**；含 `afterimage-09/10/11-live-sweep-*` |
-| 真实控件交互 | `node work/oblique/samples/tools/verify-interactive.mjs` | **ok 27 interactive checks, 0 failures**（Chrome/CDP 真实鼠标输入） |
+| 真实控件交互 | `node work/oblique/samples/tools/verify-interactive.mjs` | **ok 28 interactive checks, 0 failures**（Chrome/CDP 真实鼠标输入） |
 | 截图/遥测证据 | 同上 | `work/tmp/oblique-shots/*.png`、`verify-report.json`、`interactive-report.json` |
 
 已覆盖的验收场景：
@@ -405,9 +411,33 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 - **真实控件交互（任务 23）**：Play 0.7s 内时间连续推进；Pause 冻结；拖时间轴 seek；切样板/方向/双栏同步；
   快速开关原版与切换样板期间的延迟加载 race 无残留错误；路径隔离（后一项 `fill()` 不再复用前一项路径）；
   `relativeOrder` 前后层的真实像素遮挡。
+- **刀尖跨深度线（返修三轮）**：`test/afterimage.test.mjs` 用任务 22 的 `layout.mjs` 挂点公式复刻 NE/SW
+  0.214/0.215/0.216s：每帧 `sweepSplit.layers` 中恰好一层 `tip=true`，tip 顺序 NE `[-1,1,1]`、SW `[1,-1,-1]`，
+  且 tip owner 的 draw 在投影刀尖位置实际画出闪光/辉光；静态场景 `state.sweep[].tip` 也断言每帧只有 1 个 tip owner。
 
 > 产物路径为 worktree 内 `work/tmp/`（ `.gitignore` 忽略，不入库）；`verify-report.json` / `interactive-report.json`
 > 记录每个场景/操作的 URL、断言与页面内 state 快照，可用于复跑对账。
+
+### 6.1 任务 22 联合页复测（324b191 previewer + 本分支 samples）
+
+在临时 joint worktree（`origin/main@324b191` 的 `work/oblique/scene` + 本分支 `work/oblique/samples`）用真实
+时间轴逐帧复测；URL 形如
+`/work/oblique/scene/preview.html?sample=afterimage-recall&facing=ne&t=0.215&paused=1&hash=1`。
+用页面内真实 Canvas 读取刀尖投影点半径 6 设计像素的亮点数，并记录整帧 hash / sweep 排序：
+
+| 朝向 / 时间 | 修复前刀尖亮点 | 修复后刀尖亮点 | 画布 hash（前→后） |
+|---|---:|---:|---|
+| NE 0.214s | 32 | 32 | `a098f9a5`（不变） |
+| **NE 0.215s** | **18** | **34** | `84201d64 → c87f3228` |
+| NE 0.216s | 33 | 33 | `f84ee9a8`（不变） |
+| SW 0.214s | 27 | 27 | `df919d3e`（不变） |
+| **SW 0.215s** | **15** | **31** | `e7c319d9 → 31a157d4` |
+| SW 0.216s | 28 | 28 | `35ad93a6`（不变） |
+
+0.215s 两种朝向的刀尖层分别从「两层都没有 tip」恢复为 NE `+1`、SW `-1`；0.214/0.216s 前后帧像素 hash 完全
+不变，说明只修了跨线帧，未改正常刀光/残影表现。证据：`joint-22-before/after-{ne,sw}-{0214,0215,0216}.png`、
+`joint-22-tip-before.json`、`joint-22-tip-after.json`（均在本 worktree `work/tmp/oblique-shots/`，并同步到主仓库
+`work/tmp/oblique-samples-evidence/`）。
 
 ---
 
@@ -456,11 +486,12 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 |---|---|---|---|
 | 1 | 预览状态发布中断动画/拖轴/切方向切移动报错 | `render()` 写只读 getter → TypeError；改为内部 `lastSummary` + getter，`pause/play` 立即发布状态；tick/render 捕获异常不中断循环 | 交互：Play 0.7s 内 t 0→0.8 连续；Pause 冻结；拖轴 1.25→1.9；全程 `JS errors: 0` |
 | 1 | 横版延迟加载竞态 | 每次加载 generation token，过期回调忽略；关闭/切样板/重开原版不会访问已清空的 reference | 交互：快速开关原版、切样板后立即开关，`refReady=true`、无 stale 报错 |
-| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 27 条断言全过；path 探针 white=64/red=0 |
+| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 28 条断言全过；path 探针 white=64/red=0 |
 | 2 | 参考场景姿态/挂点对齐 | `createActor` hand=`+facing*6,z=10`、hit=`+facing*3,z=10`；pawn 在 `project(hand)` 画握把、`project(hit)` 画胸口 | `test/anchor.test.mjs` + `anchorEvidence` 八方向 8/8；握点/胸口 ≤2.5px、蓄力/收束/回收 ≤4.5px |
 | 3 | 残影出生位置 | 每道在 `ap` 查询手部、重建自身弧并锁世界中点；扫掠边缘跟当前手、命中用 `hand@HIT_T` | 挥砍期间移动 60 单位：六道锚点全部改变（6.78/20.83/24.78/27.58/31.02/31.92）；凝固后移动/0.33→0.42/跳帧均保持一致 |
 | 3 | 扫掠分层 | 按弧段相对角色当前脚点的深度分 -1/+1；朝北全后层、朝东跨越前后；真实像素遮挡探针 | 交互：`north=[-1×6]`、`east=[-1,-1,-1,1,1,1]`、层遮挡 probe ok |
 | 3 | 实时刀光分层（返修二轮） | `recall-sweep` 不再整段 `+1`：刀锋 span 按当前脚点深度二分拆分，短尾迹/火星按各自位置归层；六道残影逻辑不变 | Node：north 0.205s 单后层且在 actor 前；east 0.20s 前后层 boundary=0 且夹住 actor；浏览器：legacy 覆盖 17 像素→修复后 16/16 恢复、前方 42/42 正常覆盖；静态 34 场景含 3 个 live-sweep |
+| 3 | 刀尖跨深度线漏画（返修三轮） | tip 不再由 `splitArcSpanByDepth` 末段决定；按 `arc.atS(sHead).p` 的世界深度独立归层，每个有效挥砍帧只在一层绘制一次 | Node：NE/SW 0.214/0.215/0.216 每帧 1 个 tip，NE `[-1,1,1]`、SW `[1,-1,-1]`，tip owner 在投影点实际出像素；22 联合页真实时间轴 NE/SW 0.215s 亮点 18→34 / 15→31，0.214/0.216 hash 不变 |
 | 4 | 治疗阵光丝 | 步数用投影后的实际距离，位置用 `project(世界点@z)` 采样；不再依赖负的屏幕 Y 差值 | `test/heal.test.mjs` 在上升 plus 上采样 3 个投影点 ≥2 命中；等距环到达断言保留 |
 | 4 | 火球原版尾部入口 | 共享时间轴覆盖原版全长 + 尾部按钮/关键帧/URL t>样板；左侧结束提示 | 静态场景 `fireball-09-original-tail` t=3.5s 通过；交互 `refT=3.5 / nonBackground=22923` + 截图 |
 

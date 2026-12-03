@@ -437,7 +437,7 @@ function render() {
     showRef: state.showRef,
     items: items.length,
     layers: { ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors },
-    sweep: items.filter((item) => item.id.startsWith("recall-sweep")).map((item) => ({ id: item.id, order: item.relativeOrder })),
+    sweep: items.filter((item) => item.id.startsWith("recall-sweep")).map((item) => ({ id: item.id, order: item.relativeOrder, tip: item.tip === true })),
     refReady: !!(reference && reference.player),
     refT: reference && reference.player ? round3(reference.player.time) : null,
     refDuration: round3(refDuration()),
@@ -826,13 +826,13 @@ function sweepEvidence() {
   return {
     north: {
       t: 0.205,
-      sweepItems: northSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
+      sweepItems: northSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder, tip: item.tip === true })),
       sweepBeforeActor: northSweepIdx >= 0 && northActorIdx >= 0 && northSweepIdx < northActorIdx,
       planOrder: northRender.plan.order,
     },
     east: {
       t: 0.2,
-      sweepItems: eastSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
+      sweepItems: eastSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder, tip: item.tip === true })),
       bothLayers: eastSweep.some((i) => i.relativeOrder === -1) && eastSweep.some((i) => i.relativeOrder === 1),
       splitBoundary: eastSplit && eastSplit.layers.length === 2 ? round3(eastSplit.layers[0].spans.at(-1).s1 - eastSplit.layers[1].spans[0].s0) : null,
       backBeforeActor: backId ? eastRender.plan.order.indexOf(backId) < eastActorIdx : false,

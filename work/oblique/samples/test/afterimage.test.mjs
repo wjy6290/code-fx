@@ -17,6 +17,35 @@ const ghostsIn = (items) => items.filter((item) => /^recall-ghost-\d+$/.test(ite
 const ghostFlashes = (items) => items.filter((item) => /^recall-ghost-\d+-flash$/.test(item.id));
 const beadIn = (items, j) => items.find((item) => item.id === `recall-bead-${j}`);
 
+/**
+ * Task-22 scene anchors (work/oblique/scene/layout.mjs @ 324b191), replicated here so the sample regression exercises
+ * the same hand/feet depth motion that exposed the disappearing tip: caster base (-70, 34), hand = base + facing*reach
+ * + right*side with breathing/cast raise, feet fixed. The tip crosses the caster depth line around t=0.215 for NE/SW.
+ */
+function task22Resolver(facing) {
+  const base = { caster: { x: -70, y: 34 }, target: { x: 82, y: -30 } };
+  const directions = { caster: facing, target: { x: -facing.x, y: -facing.y } };
+  const bump01 = (x) => (x <= 0 || x >= 1 ? 0 : Math.sin(Math.PI * x));
+  return (actor, hook, time = 0) => {
+    const b = base[actor];
+    const d = directions[actor];
+    const right = { x: -d.y, y: d.x };
+    const phase = actor === "caster" ? 0 : 1.7;
+    if (hook === "feet") return { x: b.x, y: b.y, z: 0 };
+    if (hook === "hand") {
+      const sway = Math.sin(time * 1.9 + phase);
+      const reach = 5.6 + 0.9 * sway;
+      const side = 2.4;
+      const breathe = 1.0 * Math.sin(time * 2.3 + phase * 1.3);
+      const cast = 2.4 * bump01(Math.min(1, Math.max(0, time / 0.85)));
+      return { x: b.x + d.x * reach + right.x * side, y: b.y + d.y * reach + right.y * side, z: 16.2 + breathe + cast };
+    }
+    const breath = 0.9 * Math.sin(time * 1.7 + phase);
+    return { x: b.x + d.x * 1.2, y: b.y + d.y * 1.2, z: 13.2 + breath };
+  };
+}
+const task22Project = ({ x, y, z = 0 }) => ({ x: 160 + x, y: 112 + y * 0.55 - z * 0.85 });
+
 export async function run(h) {
   h.check(timeline.sw0 < timeline.sw1 && timeline.sw1 < timeline.hold && timeline.hold <= timeline.r0, `timeline: sweep ${timeline.sw0}-${timeline.sw1}s, hold until ${timeline.hold}s, recall from ${timeline.r0}s`);
   h.check(h.approx(timeline.burst, 1.25, 1e-12) && h.approx(timeline.clear, 1.5, 1e-12), "burst at 1.25s, clear at 1.5s (duration 1.6s)");
@@ -281,6 +310,55 @@ export async function run(h) {
     if (debug.relativeOrderFor(walkGhosts[j].mid, walkFeet0) !== expected) crossed++;
   }
   h.check(walkLayersOk && crossed > 0, `layer split follows the actor's current feet slot while it walks (${crossed} crescents crossed the depth line at 0.6s)`);
+
+  // ---- blade tip around the depth crossing (task-22 joint frames): NE/SW at 0.214/0.215/0.216 ---------------
+  // Bug: buildSweepLayers derived the tip from the last retained split run; when that run was shorter than the split
+  // threshold the tip vanished from BOTH layers exactly while it crossed the feet depth (NE/SW @ 0.215 with task-22
+  // anchors). The tip must be layered independently from arc.atS(sHead).p and drawn exactly once per valid frame.
+  const tipFrames = [
+    { id: "ne", facing: { x: Math.SQRT1_2, y: -Math.SQRT1_2 } },
+    { id: "sw", facing: { x: -Math.SQRT1_2, y: Math.SQRT1_2 } },
+  ];
+  let tipOk = true;
+  let tipDrawOk = true;
+  const tipOrders = {};
+  for (const { id, facing } of tipFrames) {
+    const resolve = task22Resolver(facing);
+    tipOrders[id] = [];
+    for (const t of [0.214, 0.215, 0.216]) {
+      const split = debug.sweepSplit(resolve, facing, t);
+      if (!split) {
+        tipOk = false;
+        continue;
+      }
+      const tipLayers = split.layers.filter((layer) => layer.tip);
+      const expectedOrder = split.tip.world.y >= split.feet.y ? 1 : -1;
+      if (tipLayers.length !== 1) tipOk = false;
+      if (split.tip.order !== expectedOrder) tipOk = false;
+      if (tipLayers[0]?.order !== expectedOrder) tipOk = false;
+      tipOrders[id].push(split.tip.order);
+      const items = frameAt(t, { seed: afterimageSample.defaultSeed, facing, resolveAnchor: resolve });
+      const sweep = items.filter((item) => item.id.startsWith("recall-sweep"));
+      const tipItems = sweep.filter((item) => item.tip === true);
+      if (tipItems.length !== 1) tipOk = false;
+      if (tipItems[0]?.relativeOrder !== expectedOrder) tipOk = false;
+      // the one tip owner really paints the tip sparkle/glow at the projected tip anchor
+      const tipItem = tipItems[0];
+      if (!tipItem) {
+        tipDrawOk = false;
+        continue;
+      }
+      const probe = createFakeCtx();
+      tipItem.draw(probe, task22Project);
+      const tipPx = task22Project(split.tip.world);
+      const nearTip = probe.calls.some((call) => call.op === "fillRect" && Math.abs(call.x + (call.w - 1) / 2 - tipPx.x) <= 2.5 && Math.abs(call.y + (call.h - 1) / 2 - tipPx.y) <= 2.5);
+      if (!nearTip) tipDrawOk = false;
+    }
+  }
+  h.check(tipOk, `NE/SW 0.214/0.215/0.216: exactly one tip layer per frame, correctly layered by arc.atS(sHead).p (NE ${JSON.stringify(tipOrders.ne)}, SW ${JSON.stringify(tipOrders.sw)})`);
+  h.check(tipDrawOk, "the single tip owner actually draws the tip flash/glow at the projected tip anchor in every frame");
+  h.check(tipOrders.ne?.[0] === -1 && tipOrders.ne?.[1] === 1 && tipOrders.ne?.[2] === 1, "NE tip switches from the back layer to the front layer between 0.214s and 0.215s");
+  h.check(tipOrders.sw?.[0] === 1 && tipOrders.sw?.[1] === -1 && tipOrders.sw?.[2] === -1, "SW tip switches from the front layer to the back layer between 0.214s and 0.215s");
 
   // ---- facing switch changes the emitted arc ----------------------------------------------------
   const sceneA = createMockScene({ caster: { x: 0, y: 0, facing: { x: 1, y: 0 } }, target: { x: 50, y: 0, facing: { x: -1, y: 0 } } });

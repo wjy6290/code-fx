@@ -335,7 +335,6 @@ function buildSweepLayers(t, arc, feet, seed) {
   for (const run of splitArcSpanByDepth(arc, feet, Math.max(0, sHead - 8), sHead)) {
     const layer = ensure(run.order);
     layer.spans.push(run);
-    if (run.s1 >= sHead - 1e-6) layer.tip = true;
     rememberPoint(layer, arc.atS((run.s0 + run.s1) / 2).p);
   }
   // wake dashes: each dash sits at its own arc position
@@ -366,7 +365,14 @@ function buildSweepLayers(t, arc, feet, seed) {
     layer.sparks.push({ wp, life, age });
     rememberPoint(layer, wp);
   }
-  return { fade, sHead, layers };
+  // The tip is layered on its own anchor (`arc.atS(sHead).p`), NOT on whether the split retained a last arc run.
+  // A run shorter than the split threshold used to take the tip with it, so it vanished from both layers when the
+  // blade tip was right on the depth crossing; now exactly one layer owns the tip in every valid sweep frame.
+  const tipWorld = arc.atS(sHead).p;
+  const tipLayer = ensure(sweepSide(tipWorld, feet));
+  tipLayer.tip = true;
+  rememberPoint(tipLayer, tipWorld);
+  return { fade, sHead, layers, tipWorld, tipOrder: tipLayer.order };
 }
 
 /** Draw exactly one depth layer of the live sweep (edge spans + tip + that layer's wake dashes + sparks). */
@@ -629,6 +635,7 @@ export function frameAt(t, options = {}) {
           groundPoint: { x: gp.x, y: gp.y },
           actor: "caster",
           relativeOrder: layer.order,
+          tip: layer.tip, // diagnostic: exactly one live-sweep item owns the blade tip per frame
           draw(ctx, project) {
             drawSweepLayer(ctx, project, sweepArc, layer, sweep.fade, sweep.sHead);
           },
@@ -714,6 +721,11 @@ export const debug = Object.freeze({
       sHead: sweep.sHead,
       fade: sweep.fade,
       feet: { x: feet.x, y: feet.y },
+      tip: {
+        world: { x: sweep.tipWorld.x, y: sweep.tipWorld.y, z: sweep.tipWorld.z ?? 0 },
+        order: sweep.tipOrder,
+        expectedOrder: sweep.tipWorld.y >= feet.y ? 1 : -1,
+      },
       layers: [...sweep.layers.values()]
         .sort((a, b) => a.order - b.order)
         .map((layer) => ({

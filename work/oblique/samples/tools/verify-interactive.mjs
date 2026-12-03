@@ -335,6 +335,9 @@ async function main() {
     check("live sweep north 0.205s: only the back layer, drawn before the caster sprite", sweepEv.north.sweepItems.length === 1 && sweepEv.north.sweepItems[0].relativeOrder === -1 && sweepEv.north.sweepBeforeActor === true, JSON.stringify(sweepEv.north.sweepItems));
     check("live sweep east 0.20s: the arc crossing splits into front+back layers", sweepEv.east.bothLayers === true && Math.abs(sweepEv.east.splitBoundary ?? 1) < 1e-6, `items=${JSON.stringify(sweepEv.east.sweepItems)} boundary=${sweepEv.east.splitBoundary}`);
     check("live sweep east: back segment before actor, front segment after actor", sweepEv.east.backBeforeActor === true && sweepEv.east.frontAfterActor === true, sweepEv.east.planOrder.join(" > "));
+    const northTips = sweepEv.north.sweepItems.filter((item) => item.tip).length;
+    const eastTips = sweepEv.east.sweepItems.filter((item) => item.tip).length;
+    check("live sweep tip is owned exactly once per frame", northTips === 1 && eastTips === 1, `northTips=${northTips} eastTips=${eastTips}`);
     const occlusion = await cdp.eval("window.__OBLIQUE__.sweepOcclusion()");
     report.probes.sweepOcclusion = occlusion;
     check("live blade pixel occlusion (NW 0.215s, depth 0.15/height 0.7)", occlusion.ok === true, `legacyCovered=${occlusion.legacyCoveredPixels} (wanted 17) backOverlap=${occlusion.backOverlap} backVisibleFixed=${occlusion.backVisibleInFixedFrame} frontOverlap=${occlusion.front.frontOverlap} frontStillCovers=${occlusion.front.frontStillCoversActor}`);
