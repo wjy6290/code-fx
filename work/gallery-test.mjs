@@ -35,6 +35,18 @@ const WEBGL_MAX = 4;
 // The unmodified gallery manifest (commit 68ba18f) is the compatibility baseline: all 247 legacy effects
 // must still be present with identical machine-readable fields, regardless of how many new effects landed.
 const BASELINE_COMMIT = "68ba18f";
+// 任务 20 的 1,751 条历史覆盖账本保持不变；当前画廊总数按实际构建计算（本任务新增 3 条斜俯视）。
+const COVERAGE_BASELINE_TOTAL = 1751;
+const OBLIQUE_UIDS = [
+  "code-fx:oblique/heal-aoe",
+  "code-fx:oblique/fireball-throw",
+  "code-fx:oblique/afterimage-recall",
+];
+const OBLIQUE_ORIGINALS = {
+  "code-fx:oblique/heal-aoe": "pixelfx:holy/heal-aoe",
+  "code-fx:oblique/fireball-throw": "pixelfx:moves/fireball-throw",
+  "code-fx:oblique/afterimage-recall": "code-fx:melee/afterimage-recall",
+};
 const LEGACY_SELF_IDS = ["impacts/splinter-burst", "weather/cinder-drift", "moves/thousand-swords"];
 const NEW_PIXEL_IDS = ["arcane/rift-pincer", "melee/afterimage-recall", "moves/chakram-return", "projectiles/bank-shot"];
 // Published 1751-entry integration inputs: catalogue entries whose recommendedUse is offline-preview but
@@ -252,15 +264,21 @@ await check("manifest preview modes are internally valid and match the published
     return `fixture inputs: ${validLinks.length} valid links / ${nonLinkWithUrl.length} detail-preview candidates / ${affected.length} demoted entries（精确发布计数在真实目录构建验证）`;
   }
   // 5. Published input is validated against the generated per-UID coverage ledger below.
-  assert(manifest.counts.total === 1751 && effects.length === 1751, `published total ${effects.length} != 1751`);
+  //    Task-20's 1,751-entry historical ledger is preserved; the current total follows the actual build.
+  assert(manifest.counts.total === effects.length, `counts.total ${manifest.counts.total} != effects.length ${effects.length}`);
+  assert(effects.length === COVERAGE_BASELINE_TOTAL + manifest.counts.additions.total, `published total ${effects.length} != baseline ${COVERAGE_BASELINE_TOTAL} + additions ${manifest.counts.additions.total}`);
+  assert(manifest.counts.additions.total === OBLIQUE_UIDS.length, `additions ${manifest.counts.additions.total} != ${OBLIQUE_UIDS.length}`);
   assert(manifest.animationCoverage.media.assets + manifest.animationCoverage.media.embeddedAssets === manifest.counts.offline, `coverage media assets ${manifest.animationCoverage.media.assets} + embedded ${manifest.animationCoverage.media.embeddedAssets} != offline ${manifest.counts.offline}`);
-  return `${effects.length} entries · ${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.reuse || 0} reuse / ${manifest.counts.link} link / ${manifest.counts.index} index · ${affected.length} demoted entries`;
+  return `${effects.length} entries（baseline ${COVERAGE_BASELINE_TOTAL} + additions ${manifest.counts.additions.total}）· ${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.reuse || 0} reuse / ${manifest.counts.link} link / ${manifest.counts.index} index · ${affected.length} demoted entries`;
 });
 await check("animation coverage ledger gives exactly one machine-readable conclusion per baseline UID", () => {
   assert(coverageSummary && Array.isArray(coverageLedger.records), "coverage ledger missing summary/records");
-  assert(coverageLedger.records.length === 1751, `coverage records ${coverageLedger.records.length} != 1751`);
+  assert(coverageLedger.records.length === effects.length, `coverage records ${coverageLedger.records.length} != effects.length ${effects.length}`);
+  assert(coverageSummary.total === effects.length, `coverage summary.total ${coverageSummary.total} != effects.length`);
+  assert(coverageSummary.baseline && coverageSummary.baseline.total === COVERAGE_BASELINE_TOTAL, `coverage summary baseline.total ${coverageSummary.baseline && coverageSummary.baseline.total} != ${COVERAGE_BASELINE_TOTAL}`);
+  assert(coverageSummary.additions && coverageSummary.additions.total === OBLIQUE_UIDS.length, `coverage additions ${coverageSummary.additions && coverageSummary.additions.total} != ${OBLIQUE_UIDS.length}`);
   const baselineUids = new Set(baselineUidManifest.effects.map((e) => e.uid));
-  assert(baselineUids.size === 1751, `baseline UID list ${baselineUids.size} != 1751`);
+  assert(baselineUids.size === COVERAGE_BASELINE_TOTAL, `baseline UID list ${baselineUids.size} != ${COVERAGE_BASELINE_TOTAL}`);
   assert(baselineUidManifest.commit === "4f497a7" && /4f497a7:gallery\/manifest\.json/.test(baselineUidManifest.source), `baseline must be 4f497a7, got ${baselineUidManifest.source}`);
   assert(baselineUidManifest.counts.live === 286 && baselineUidManifest.counts.offline === 8 && baselineUidManifest.counts.link === 940 && baselineUidManifest.counts.index === 517, `baseline counts ${JSON.stringify(baselineUidManifest.counts)} != prompt-19 corrected 286/8/940/517`);
   const recordUids = new Set(coverageLedger.records.map((r) => r.uid));
@@ -268,9 +286,20 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   const missing = [...baselineUids].filter((u) => !recordUids.has(u));
   const extra = [...recordUids].filter((u) => !baselineUids.has(u));
   assert(missing.length === 0, `coverage ledger missing ${missing.length} baseline UIDs: ${missing.slice(0, 5).join(", ")}`);
-  assert(extra.length === 0, `coverage ledger has ${extra.length} non-baseline UIDs: ${extra.slice(0, 5).join(", ")}`);
+  assert(extra.length === OBLIQUE_UIDS.length, `coverage ledger has ${extra.length} non-baseline UIDs: ${extra.slice(0, 5).join(", ")}`);
+  // 任务 20 的 1,751 条历史结论逐条保留；新增 3 条斜俯视作为 additions 追加（baselineMode=null）。
+  assert(JSON.stringify([...extra].sort()) === JSON.stringify([...OBLIQUE_UIDS].sort()), `coverage additions ${extra.join(", ")} != ${OBLIQUE_UIDS.join(", ")}`);
+  for (const uid of extra) {
+    const record = coverageLedger.records.find((r) => r.uid === uid);
+    assert(record && record.baselineMode === null, `${uid}: addition must have baselineMode=null`);
+    assert(record.disposition === "new-live" && record.finalMode === "live", `${uid}: addition disposition ${record.disposition}/${record.finalMode}`);
+    assert(record.perspective === "oblique", `${uid}: addition must record perspective=oblique`);
+    assert(record.referenceEffectId && byUid.has(record.referenceEffectId), `${uid}: addition must record a playable horizontal original`);
+    assert(record.evidence && record.evidence.kind === "live-player" && record.evidence.runtime === "oblique", `${uid}: addition must record an oblique live-player evidence`);
+  }
   // Final mode in the ledger must be the manifest mode actually rendered by cards/details/filters.
   const manifestByUid = new Map(effects.map((e) => [e.uid, e]));
+  const baselineManifestByUid = new Map(baselineUidManifest.effects.map((e) => [e.uid, e]));
   const dispositions = new Set(["retained-live", "retained-offline", "new-live", "new-offline", "reuse-canonical", "official-link", "source-index"]);
   const modeCounts = { live: 0, offline: 0, reuse: 0, link: 0, index: 0 };
   const problems = [];
@@ -278,7 +307,9 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
     const e = manifestByUid.get(r.uid);
     if (!e) { problems.push(`${r.uid}: missing manifest effect`); continue; }
     if (r.finalMode !== e.preview) problems.push(`${r.uid}: ledger finalMode ${r.finalMode} != manifest ${e.preview}`);
-    if (r.baselineMode !== baselineUidManifest.effects.find((b) => b.uid === r.uid).preview) problems.push(`${r.uid}: baselineMode mismatch`);
+    const baseRecord = baselineManifestByUid.get(r.uid);
+    if (!baseRecord && r.baselineMode !== null) problems.push(`${r.uid}: addition baselineMode must be null`);
+    if (baseRecord && r.baselineMode !== baseRecord.preview) problems.push(`${r.uid}: baselineMode mismatch`);
     if (!dispositions.has(r.disposition)) problems.push(`${r.uid}: unknown disposition ${r.disposition}`);
     if ((r.finalMode === "link" || r.finalMode === "index") && (!r.reason || !r.reason.code || !r.reason.detail || !r.reason.evidence)) problems.push(`${r.uid}: missing reason/evidence`);
     if ((r.finalMode === "link" || r.finalMode === "index") && r.reason && (!Array.isArray(r.reason.checkedInputs) || r.reason.checkedInputs.length === 0)) problems.push(`${r.uid}: per-UID reason missing checkedInputs`);
@@ -293,7 +324,8 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   assert(problems.length === 0, problems.slice(0, 10).join(" | "));
   for (const mode of Object.keys(modeCounts)) assert(modeCounts[mode] === manifest.counts[mode], `ledger ${mode} ${modeCounts[mode]} != manifest ${manifest.counts[mode]}`);
   const dispositionSum = Object.values(coverageSummary.dispositions).reduce((a, b) => a + b, 0);
-  assert(dispositionSum === 1751, `disposition sum ${dispositionSum} != 1751`);
+  assert(dispositionSum === effects.length, `disposition sum ${dispositionSum} != ${effects.length}`);
+  assert(coverageSummary.dispositions["new-live"] === OBLIQUE_UIDS.length, `new-live disposition ${coverageSummary.dispositions["new-live"]} != ${OBLIQUE_UIDS.length}`);
   assert(coverageSummary.media.assets + coverageSummary.media.embeddedAssets === manifest.counts.offline, `media assets ${coverageSummary.media.assets} + embedded ${coverageSummary.media.embeddedAssets} != offline ${manifest.counts.offline}`);
   for (const [k, v] of Object.entries(coverageSummary.dispositions)) assert(v > 0, `disposition ${k} empty`);
   const known29 = [
@@ -349,6 +381,94 @@ await check("131 audited animation candidates each have a media-or-blocked concl
   return `${dispositions.summary.total} candidates · new-offline ${dispositions.summary.newOffline} / blocked ${dispositions.summary.blocked}`;
 });
 
+await check("斜俯视三张卡片：稳定 UID / 自研像素 / perspective / 横版原版关联", () => {
+  for (const uid of OBLIQUE_UIDS) {
+    const e = byUid.get(uid);
+    assert(e, `missing oblique entry ${uid}`);
+    assert(e.preview === "live", `${uid}: preview ${e.preview} != live`);
+    assert(e.projectId === "code-fx", `${uid}: project ${e.projectId}`);
+    assert(e.style === "pixel", `${uid}: style ${e.style} != pixel (perspective is independent from style)`);
+    assert(e.perspective === "oblique", `${uid}: perspective ${e.perspective}`);
+    assert(e.playback === "oblique", `${uid}: playback ${e.playback}`);
+    assert(e.live && e.live.kind === "oblique" && typeof e.live.sampleId === "string", `${uid}: structured live ref missing`);
+    assert(e.live.sampleId === uid.split("/")[1], `${uid}: live.sampleId ${e.live.sampleId}`);
+    assert(e.referenceEffectId === OBLIQUE_ORIGINALS[uid], `${uid}: referenceEffectId ${e.referenceEffectId} != ${OBLIQUE_ORIGINALS[uid]}`);
+    const original = byUid.get(e.referenceEffectId);
+    assert(original, `${uid}: horizontal original ${e.referenceEffectId} missing from gallery`);
+    assert(["live", "offline", "reuse"].includes(original.preview), `${uid}: horizontal original ${original.uid} is not playable (${original.preview})`);
+    assert(e.duration > 0 && Array.isArray(e.size) && e.size.length === 2, `${uid}: invalid duration/size`);
+    assert(typeof e.sourcePath === "string" && e.sourcePath.startsWith("work/oblique/samples/fx/"), `${uid}: sourcePath ${e.sourcePath}`);
+    assert(e.capabilities && e.capabilities.seed === true && e.capabilities.palette === false, `${uid}: capabilities must be seed-only`);
+  }
+  assert(manifest.perspectives && manifest.perspectives.length === 1, `manifest.perspectives ${JSON.stringify(manifest.perspectives)}`);
+  assert(manifest.perspectives[0].id === "oblique" && manifest.perspectives[0].label === "斜俯视" && manifest.perspectives[0].count === 3, `manifest oblique perspective ${JSON.stringify(manifest.perspectives[0])}`);
+  assert(manifest.counts.perspectives.oblique === 3, `manifest counts.perspectives.oblique ${manifest.counts.perspectives.oblique}`);
+  assert(manifest.inputs.oblique, "manifest.inputs.oblique missing");
+  assert(manifest.inputs.oblique.registry === "gallery/sources/oblique.mjs", `inputs.oblique.registry ${manifest.inputs.oblique.registry}`);
+  assert(manifest.inputs.oblique.samples === "work/oblique/samples/index.mjs", `inputs.oblique.samples ${manifest.inputs.oblique.samples}`);
+  assert(manifest.inputs.oblique.scene === "work/oblique/scene/index.mjs", `inputs.oblique.scene ${manifest.inputs.oblique.scene}`);
+  assert(manifest.inputs.oblique.entries === 3, `inputs.oblique.entries ${manifest.inputs.oblique.entries}`);
+  assert(manifest.counts.additions.uids.length === 3 && OBLIQUE_UIDS.every((uid) => manifest.counts.additions.uids.includes(uid)), `counts.additions ${JSON.stringify(manifest.counts.additions)}`);
+  return `${OBLIQUE_UIDS.length} oblique entries · originals kept · perspective=oblique`;
+});
+
+await check("现有三风格对照与原版卡片保持不变，斜俯视不并入风格变体组", () => {
+  assert(manifest.variants.length === 2, `variant groups ${manifest.variants.length} != 2`);
+  for (const group of manifest.variants) {
+    assert(group.effects.length === 3, `variant group ${group.key} has ${group.effects.length} panels, expected the original three-style comparison`);
+    const styles = group.effects.map((uid) => byUid.get(uid) && byUid.get(uid).style);
+    assert(styles.includes("pixel") && styles.includes("cartoon") && styles.includes("realistic"), `variant group ${group.key} styles ${styles}`);
+    assert(!group.effects.some((uid) => byUid.get(uid) && byUid.get(uid).perspective), `variant group ${group.key} must keep the style axis only (no perspective entries)`);
+  }
+  for (const uid of ["pixelfx:holy/heal-aoe", "pixelfx:moves/fireball-throw", "code-fx:melee/afterimage-recall"]) {
+    const original = byUid.get(uid);
+    assert(original && original.preview === "live", `original card ${uid} disappeared or is not live`);
+  }
+  for (const uid of OBLIQUE_UIDS) {
+    assert(!manifest.variants.some((group) => group.effects.includes(uid)), `${uid} leaked into a style variant group`);
+  }
+  return "2 groups × 3 styles · 3 original cards live · oblique stays on the perspective axis";
+});
+
+await check("交付覆盖门禁：源文件/注册表/播放器引用/清单全覆盖，且故意漏注册会失败", async () => {
+  const { discoverEffectSources, validateEffectCoverage } = await import(pathToFileURL(join(GALLERY, "lib", "effect-coverage.mjs")).href);
+  const registry = await import(pathToFileURL(join(GALLERY, "sources", "oblique.mjs")).href);
+  const discovery = discoverEffectSources({ root: ROOT });
+  assert(discovery.errors.length === 0, "source discovery errors: " + JSON.stringify(discovery.errors));
+  const kinds = {};
+  for (const source of discovery.sources) kinds[source.kind] = (kinds[source.kind] || 0) + 1;
+  assert(kinds.pixel === 7 && kinds.cartoon === 2 && kinds.realistic === 2 && kinds.oblique === 3, `source coverage ${JSON.stringify(kinds)}`);
+  assert(discovery.exclusions.length === 1 && discovery.exclusions[0].sourcePath === "style/canvas2d/effects/ember-slash.js", `research-only exclusions ${JSON.stringify(discovery.exclusions)}`);
+  const base = {
+    sources: discovery.sources,
+    registry: { path: registry.REGISTRY_PATH, entries: registry.entries },
+    effects,
+    manifestEffects: effects,
+    discoveryErrors: discovery.errors,
+    exclusions: discovery.exclusions,
+  };
+  const result = validateEffectCoverage(base);
+  assert(result.errors.length === 0, "delivery gate on published manifest: " + result.errors.slice(0, 6).map((item) => item.code + ": " + item.message).join(" | "));
+  assert(result.expected.length === 14, `expected ${result.expected.length} delivered effects`);
+  // 故意漏登记：删掉一条斜俯视条目，门禁必须失败。
+  const missing = validateEffectCoverage({ ...base, effects: effects.filter((e) => e.uid !== OBLIQUE_UIDS[0]), manifestEffects: null });
+  assert(missing.errors.some((item) => item.code === "missing-registration"), "gate did not reject a missing oblique registration");
+  // 重复 UID：同一连接键出现两次，门禁必须失败。
+  const duplicate = validateEffectCoverage({ ...base, effects: [...effects, { ...effects.find((e) => e.uid === OBLIQUE_UIDS[1]) }], manifestEffects: null });
+  assert(duplicate.errors.some((item) => item.code === "duplicate-uid"), "gate did not reject a duplicate UID");
+  // 没有有效可播资产：降级为 index 后门禁必须失败。
+  const unplayable = validateEffectCoverage({
+    ...base,
+    effects: effects.map((e) => (e.uid === OBLIQUE_UIDS[2] ? { ...e, preview: "index", live: undefined } : e)),
+    manifestEffects: null,
+  });
+  assert(unplayable.errors.some((item) => item.code === "missing-playable-asset"), "gate did not reject an unplayable oblique entry");
+  // 测试入口：独立门禁测试包含全部「故意失败」用例，必须整体通过。
+  const output = execFileSync(process.execPath, [join(GALLERY, "test", "effect-coverage.test.mjs")], { cwd: ROOT, encoding: "utf8", timeout: 180000 });
+  assert(/\[effect-coverage\] ok 9\/9 checks/.test(output), "standalone delivery gate test failed:\n" + output.slice(-400));
+  return `14 sources · gate ok · deliberate-missing/duplicate/unplayable rejected · ${output.trim().split(/\r?\n/).pop()}`;
+});
+
   await check("IDs and connection keys are unique", () => {
   const ids = new Set();
   const uids = new Set();
@@ -376,7 +496,9 @@ await check("legacy pixelfx baseline is preserved while new effects grow the sca
   assert(!baselineError, `cannot read ${BASELINE_COMMIT}:gallery/manifest.json（需要完整 git 历史）: ${baselineError && baselineError.message}`);
   assert(Array.isArray(baselineManifest.effects) && baselineManifest.effects.length === 247, "baseline manifest must contain 247 effects");
   const upstream = effects.filter((e) => e.projectId === "pixelfx");
-  const scannedOurs = effects.filter((e) => e.projectId === "code-fx" && (e.form === "simulated" || e.form === "pure"));
+  // pixelfx scan = our fx/** entries only; the oblique samples are also code-fx but play through the
+  // oblique scene player, so they must not inflate the pixelfx scan count.
+  const scannedOurs = effects.filter((e) => e.projectId === "code-fx" && (e.form === "simulated" || e.form === "pure") && e.playback === "pixelfx");
   assert(manifest.counts.baseline && manifest.counts.baseline.effects === 247, "manifest.counts.baseline.effects must be 247");
   assert(upstream.length === manifest.inputs.pixelfx.upstream, `pixelfx cards ${upstream.length} != inputs ${manifest.inputs.pixelfx.upstream}`);
   // The scan reports what is actually on disk; three legacy self effects are not a hard-coded limit any more.
@@ -826,6 +948,118 @@ try {
     return { pixelfx: presence.pixelfx, animatedHash: a.hash };
   });
 
+  await check("三条斜俯视卡片：视角标签、稳定 UID、真实像素换帧", async () => {
+    const evidence = [];
+    for (const uid of OBLIQUE_UIDS) {
+      const name = uid.split("/")[1];
+      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); const c = api.cardFor(${JSON.stringify(uid)}); c.el.scrollIntoView({ block: 'center' }); return true; })()`);
+      const started = await poll(async () => {
+        const s = await cardState(uid);
+        return s && s.active && s.ready && s.clock > 0.05 ? s : null;
+      }, 10000);
+      assert(started, `${uid}: oblique card did not start playing`);
+      const stats = () => ev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}))`);
+      const a = await stats();
+      assert(a && a.opaque > 0, `${uid}: oblique card rendered no opaque pixels`);
+      assert(a.w === 320 && a.h === 180, `${uid}: oblique card design canvas ${a.w}×${a.h}, expected 320×180`);
+      // One-shot cards may wrap to the start on auto-replay, so wait for a pixel change instead of a monotonic clock.
+      const changed = await poll(async () => {
+        const b = await stats();
+        return b && b.hash !== a.hash ? b : null;
+      }, 6000);
+      assert(changed, `${uid}: oblique card did not change pixels between frames (${a.hash})`);
+      const meta = await ev(`(() => {
+        const card = document.querySelector('.card[data-uid="' + ${JSON.stringify(uid)} + '"]');
+        if (!card) return null;
+        const canvas = card.querySelector('canvas');
+        return {
+          perspective: card.dataset.perspective || null,
+          badges: [...card.querySelectorAll('.badge')].map((b) => b.textContent),
+          canvas: canvas ? [canvas.width, canvas.height] : null,
+          project: card.dataset.project,
+          style: card.dataset.style,
+        };
+      })()`);
+      assert(meta, `${uid}: card DOM missing`);
+      assert(meta.perspective === "oblique", `${uid}: card data-perspective ${meta.perspective}`);
+      assert(meta.badges.includes("斜俯视"), `${uid}: card badges ${JSON.stringify(meta.badges)} missing 斜俯视`);
+      assert(meta.project === "code-fx" && meta.style === "pixel", `${uid}: card source/style ${meta.project}/${meta.style}`);
+      await page.shot(`gallery-oblique-card-${name}.png`);
+      evidence.push({ uid, hashA: a.hash, hashB: changed.hash });
+    }
+    // 离屏停播与资源释放：滚出视口后卡片必须停播并释放播放器，滚回后重新创建并继续换帧。
+    const releaseUid = OBLIQUE_UIDS[0];
+    await ev(`(() => { const api = window.__GALLERY__.api; const c = api.cardFor(${JSON.stringify(releaseUid)}); c.el.scrollIntoView({ block: 'center' }); })()`);
+    await poll(async () => {
+      const s = await cardState(releaseUid);
+      return s && s.active && s.hasPlayer ? s : null;
+    }, 8000);
+    await ev("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })");
+    const released = await poll(async () => {
+      const s = await cardState(releaseUid);
+      return s && !s.active && !s.hasPlayer ? s : null;
+    }, 6000);
+    assert(released, `${releaseUid}: offscreen oblique card was not stopped/released`);
+    await ev(`(() => { const api = window.__GALLERY__.api; api.cardFor(${JSON.stringify(releaseUid)}).el.scrollIntoView({ block: 'center' }); })()`);
+    const reacquired = await poll(async () => {
+      const s = await cardState(releaseUid);
+      return s && s.active && s.hasPlayer ? s : null;
+    }, 8000);
+    assert(reacquired, `${releaseUid}: oblique card did not restart after scrolling back`);
+    await ev("window.scrollTo({ top: 0, behavior: 'instant' })");
+    return evidence.map((item) => `${item.uid.split("/")[1]} frames ${item.hashA}→${item.hashB}`).join(" · ") + " · offscreen release ok";
+  });
+
+  await check("斜俯视视角筛选与来源/风格/类别/搜索组合", async () => {
+    const r = await ev(`(() => {
+      const api = window.__GALLERY__.api;
+      const click = (chip) => { const b = document.querySelector('.chip[data-chip="' + chip + '"]'); if (!b) return false; b.click(); return true; };
+      const visible = () => api.visibleCards().length;
+      api.resetFilters(); api.setSearch('');
+      const perspectiveGroup = [...document.querySelectorAll('#tags .group')].find((g) => g.querySelector('.glabel') && g.querySelector('.glabel').textContent === '视角');
+      const chip = document.querySelector('.chip[data-chip="perspective:oblique"]');
+      const hasChip = !!chip;
+      const chipText = chip ? chip.textContent : null;
+      click('perspective:oblique');
+      const oblique = visible();
+      const projects = [...new Set(api.visibleCards().map((c) => c.dataset.project))];
+      const styles = [...new Set(api.visibleCards().map((c) => c.dataset.style))];
+      click('style:pixel');
+      const withPixel = visible();
+      api.resetFilters(); click('perspective:oblique'); click('src:ours');
+      const withOurs = visible();
+      api.resetFilters(); click('perspective:oblique'); click('cat:holy');
+      const withHoly = visible();
+      api.resetFilters(); click('perspective:oblique'); click('cat:moves');
+      const withMoves = visible();
+      api.resetFilters(); click('perspective:oblique'); click('cat:melee');
+      const withMelee = visible();
+      api.resetFilters(); click('perspective:oblique'); click('cat:impacts');
+      const withImpacts = visible();
+      api.resetFilters(); api.setSearch('斜俯视');
+      const search = visible();
+      click('style:cartoon');
+      const searchCartoon = visible();
+      api.resetFilters(); api.setSearch('');
+      return { hasChip, chipText, groupLabel: perspectiveGroup ? perspectiveGroup.querySelector('.glabel').textContent : null, oblique, projects, styles, withPixel, withOurs, withHoly, withMoves, withMelee, withImpacts, search, searchCartoon };
+    })()`);
+    assert(r.hasChip, "missing perspective filter chip perspective:oblique");
+    assert(r.groupLabel === "视角", `perspective filter group label ${r.groupLabel}`);
+    assert(r.chipText && /斜俯视/.test(r.chipText) && /3/.test(r.chipText), `perspective chip text ${r.chipText}`);
+    assert(r.oblique === 3, `perspective:oblique shows ${r.oblique} cards`);
+    assert(JSON.stringify(r.projects) === JSON.stringify(["code-fx"]), `perspective filter projects ${JSON.stringify(r.projects)}`);
+    assert(JSON.stringify(r.styles) === JSON.stringify(["pixel"]), `perspective filter styles ${JSON.stringify(r.styles)}`);
+    assert(r.withPixel === 3, `perspective + style:pixel shows ${r.withPixel}`);
+    assert(r.withOurs === 3, `perspective + src:ours shows ${r.withOurs}`);
+    assert(r.withHoly === 1, `perspective + cat:holy shows ${r.withHoly}`);
+    assert(r.withMoves === 1, `perspective + cat:moves shows ${r.withMoves}`);
+    assert(r.withMelee === 1, `perspective + cat:melee shows ${r.withMelee}`);
+    assert(r.withImpacts === 0, `perspective + cat:impacts shows ${r.withImpacts}`);
+    assert(r.search === 3, `search 斜俯视 shows ${r.search}`);
+    assert(r.searchCartoon === 0, `search 斜俯视 + style:cartoon shows ${r.searchCartoon}`);
+    return `视角筛选 3 · 风格 3 · 来源 3 · 类别 1/1/1 · 搜索 3 · 组合排除 0`;
+  });
+
   await check("source/style/project filters, statistics and search narrow the catalogue", async () => {
     const counts = await ev(`(() => {
       const api = window.__GALLERY__.api;
@@ -1193,7 +1427,7 @@ await check("offline animation media plays deterministic source frames in cards 
       lonePage = await openPage(cdp, pathToFileURL(lone).href);
       const lev = lonePage.evalJs;
       const boot = await lev(`({ total: window.__GALLERY__ && window.__GALLERY__.data.effects.length, errors: window.__GALLERY_ERRORS__ || [] })`);
-      assert(boot.total === 1751, `lone index.html booted ${boot.total} entries`);
+      assert(boot.total === effects.length, `lone index.html booted ${boot.total} entries, expected ${effects.length}`);
       assert(boot.errors.length === 0, "lone index.html boot errors: " + boot.errors.join(" | "));
       const played = {};
       for (const uid of EMBEDDED_CODEX_IDS) {
@@ -1431,6 +1665,113 @@ await check("offline animation media plays deterministic source frames in cards 
     assert(r.t2 < r.t1, "replay did not reset the detail clock");
     assert(r.h1 === r.h2, "pause did not freeze the detail canvas");
     return { before: r.t1, afterReplay: r.t2 };
+  });
+
+  await check("斜俯视详情：三条目真实换帧、八方向、暂停、重播、拖轴与标签", async () => {
+    const records = [];
+    for (const uid of OBLIQUE_UIDS) {
+      const name = uid.split("/")[1];
+      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.openDetail(${JSON.stringify(uid)}); return true; })()`);
+      await sleep(450);
+      const initial = await ev(`window.__GALLERY__.api.detailState()`);
+      assert(initial && initial.uid === uid, `${uid}: detail did not open`);
+      assert(initial.perspective === "oblique", `${uid}: detail perspective ${initial.perspective}`);
+      assert(initial.controls && initial.controls.visible, `${uid}: oblique controls are not visible`);
+      assert(initial.controls.directions.length === 8, `${uid}: direction buttons ${initial.controls.directions.length} != 8`);
+      assert(initial.controls.detailTags.includes("斜俯视"), `${uid}: detail tags ${JSON.stringify(initial.controls.detailTags)} missing 斜俯视`);
+      assert(/视角 斜俯视/.test(initial.controls.info || ""), `${uid}: detail info must show 视角 斜俯视`);
+      assert(initial.canvas && initial.canvas.w === 640 && initial.canvas.h === 360, `${uid}: detail integer scale canvas ${JSON.stringify(initial.canvas)} != 640×360 (2× design)`);
+      assert(/斜俯视/.test(initial.status), `${uid}: detail status ${initial.status}`);
+      const stats = () => ev(`(() => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let o=0,h=0; for (let i=0;i<d.length;i+=4){ if(d[i+3])o++; h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; } return {o,h,w:el.width,hgt:el.height}; })()`);
+      const a = await stats();
+      assert(a.o > 0, `${uid}: detail rendered no opaque pixels`);
+      await sleep(450);
+      const b = await stats();
+      assert(a.h !== b.h, `${uid}: detail did not render real frame changes (hash ${a.h})`);
+      // pause（详情自己的暂停按钮）
+      await ev(`document.querySelector('#detailObliquePause').click()`);
+      await sleep(160);
+      const paused = await ev(`window.__GALLERY__.api.detailState()`);
+      assert(paused.obliquePlaying === false && paused.controls.pauseLabel === "继续", `${uid}: detail pause control did not pause (${JSON.stringify(paused.controls)})`);
+      const c = await stats();
+      await sleep(420);
+      const d = await stats();
+      assert(c.h === d.h, `${uid}: detail canvas kept changing while paused`);
+      // 拖轴（真实 range input 事件）：跳到中点
+      const seek = await ev(`(() => {
+        const range = document.querySelector('#detailObliqueRange');
+        const api = window.__GALLERY__.api;
+        const duration = window.__GALLERY__.byUid.get(${JSON.stringify(uid)}).duration;
+        range.value = String(Math.round(duration * 500));
+        range.dispatchEvent(new Event('input', { bubbles: true }));
+        return { target: Number(range.value) / 1000, state: api.detailState() };
+      })()`);
+      assert(Math.abs(seek.state.time - seek.target) < 0.01, `${uid}: dragging the timeline seeked to ${seek.state.time}, expected ${seek.target}`);
+      assert(seek.state.obliquePlaying === false, `${uid}: dragging must pause its own clock`);
+      const e = await stats();
+      assert(e.h !== c.h, `${uid}: dragging the timeline did not change the rendered frame`);
+      // 重播（详情自己的重播按钮）
+      await ev(`document.querySelector('#detailObliqueReplay').click()`);
+      await sleep(220);
+      const replayed = await ev(`window.__GALLERY__.api.detailState()`);
+      assert(replayed.time < seek.state.time + 0.01, `${uid}: replay did not reset the detail clock (${replayed.time})`);
+      assert(replayed.obliquePlaying === true, `${uid}: replay did not resume playback`);
+      await page.shot(`gallery-oblique-detail-${name}.png`);
+      records.push({ uid, canvas: initial.canvas, hash: [a.h, b.h], pauseHash: c.h, seekTime: seek.state.time, replayTime: replayed.time });
+      await ev("window.__GALLERY__.api.closeDetail()");
+    }
+    return records.map((r) => `${r.uid.split("/")[1]} ${r.canvas.w}×${r.canvas.h}`).join(" · ");
+  });
+
+  await check("残影回锋 NE/SW 0.215s 刀尖切层（真实方向按钮 + 拖轴 + 场景排序证据）", async () => {
+    const uid = "code-fx:oblique/afterimage-recall";
+    await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.openDetail(${JSON.stringify(uid)}); return true; })()`);
+    await sleep(450);
+    const assertDirection = async (directionId) => {
+      const r = await ev(`(async () => {
+        const api = window.__GALLERY__.api;
+        const dir = document.querySelector('#detailDirections .dir-chip[data-direction="' + ${JSON.stringify(directionId)} + '"]');
+        if (!dir) return { error: 'missing direction button' };
+        dir.click();
+        const range = document.querySelector('#detailObliqueRange');
+        const out = {};
+        for (const t of [0.214, 0.215, 0.216]) {
+          range.value = String(Math.round(t * 1000));
+          range.dispatchEvent(new Event('input', { bubbles: true }));
+          out[String(t)] = api.detailState();
+        }
+        return out;
+      })()`);
+      assert(!r.error, r.error);
+      return r;
+    };
+    const directionEvidence = {};
+    for (const directionId of ["ne", "sw"]) {
+      const frames = await assertDirection(directionId);
+      for (const t of ["0.214", "0.215", "0.216"]) {
+        const state = frames[t];
+        assert(state && state.inspect, `${directionId}@${t}: missing inspect telemetry`);
+        assert(Math.abs(state.time - Number(t)) < 0.01, `${directionId}@${t}: seek landed at ${state.time}`);
+        const tips = state.inspect.sweeps.filter((item) => item.tip);
+        assert(tips.length === 1, `${directionId}@${t}: expected exactly one blade-tip owner, got ${JSON.stringify(state.inspect.sweeps)}`);
+        const tipEntry = state.inspect.sweepEntries.find((entry) => entry.id === tips[0].id);
+        assert(tipEntry, `${directionId}@${t}: tip item ${tips[0].id} missing from ordered entries`);
+        const actorIndex = state.inspect.order.indexOf("caster");
+        const tipIndex = state.inspect.order.indexOf(tipEntry.label);
+        assert(actorIndex >= 0 && tipIndex >= 0, `${directionId}@${t}: caster/tip order labels missing (${JSON.stringify(state.inspect.order)})`);
+        if (t === "0.215") {
+          directionEvidence[directionId] = { tipId: tips[0].id, tier: tipEntry.tier, beforeActor: tipIndex < actorIndex, order: state.inspect.order, sweeps: state.inspect.sweeps };
+        }
+      }
+      await page.shot(`gallery-oblique-afterimage-${directionId}-0215.png`);
+    }
+    const ne = directionEvidence.ne;
+    const sw = directionEvidence.sw;
+    assert(ne.tier === 1 && ne.beforeActor === false, `NE@0.215: tip layer ${ne.tipId} tier ${ne.tier}, expected front (+1) after caster`);
+    assert(sw.tier === -1 && sw.beforeActor === true, `SW@0.215: tip layer ${sw.tipId} tier ${sw.tier}, expected back (-1) before caster`);
+    assert(ne.tipId === "recall-sweep-front" && sw.tipId === "recall-sweep-back", `NE/SW tip owners ${ne.tipId}/${sw.tipId} != recall-sweep-front/back`);
+    await ev("window.__GALLERY__.api.closeDetail()");
+    return `NE tip ${ne.tipId} tier +1 after caster · SW tip ${sw.tipId} tier -1 before caster · exactly one tip per frame at 0.214/0.215/0.216s`;
   });
 
   await check("Jeff FX flies on native frames (live, size/duration, seed + palette)", async () => {
@@ -1682,6 +2023,31 @@ await check("offline animation media plays deterministic source frames in cards 
       const boot = await sev(`({ cards: document.querySelectorAll('.card').length, total: window.__GALLERY__.data.effects.length, errors: window.__GALLERY_ERRORS__ || [] })`);
       assert(boot.total === effects.length && boot.cards === effects.length, `HTTP sub-path cards ${boot.cards}/${boot.total}`);
       assert(boot.errors.length === 0, "HTTP sub-path page errors: " + boot.errors.join(" | "));
+      // 斜俯视三张卡片 + 详情在 HTTP 项目子路径下同样真实换帧（与 file:// 一轮对应）。
+      const obliqueHttp = [];
+      for (const uid of OBLIQUE_UIDS) {
+        await sev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.cardFor(${JSON.stringify(uid)}).el.scrollIntoView({ block: 'center' }); })()`);
+        const httpCard = await poll(async () => {
+          const s = await sev(`window.__GALLERY__.api.cardState(${JSON.stringify(uid)})`);
+          return s && s.active && s.ready && s.clock > 0.1 ? s : null;
+        }, 12000);
+        assert(httpCard, `HTTP sub-path ${uid}: card did not start playing`);
+        const cardA = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}))`);
+        await sleep(420);
+        const cardB = await sev(`window.__GALLERY__.api.pixelStats(window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}))`);
+        assert(cardA && cardA.opaque > 0 && cardA.hash !== cardB.hash, `HTTP sub-path ${uid}: card pixels did not change`);
+        await sev(`window.__GALLERY__.api.openDetail(${JSON.stringify(uid)})`);
+        await sleep(500);
+        const detailA = await sev(`(() => { const api = window.__GALLERY__.api; const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return { h, w: el.width, hgt: el.height, state: api.detailState() }; })()`);
+        await sleep(420);
+        const detailB = await sev(`(() => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return { h }; })()`);
+        assert(detailA.state && detailA.state.perspective === "oblique" && detailA.state.controls && detailA.state.controls.visible, `HTTP sub-path ${uid}: detail controls/tags missing`);
+        assert(detailA.w === 640 && detailA.hgt === 360, `HTTP sub-path ${uid}: detail integer canvas ${detailA.w}×${detailA.hgt} != 640×360`);
+        assert(detailA.h !== detailB.h, `HTTP sub-path ${uid}: detail pixels did not change`);
+        await sev("window.__GALLERY__.api.closeDetail()");
+        obliqueHttp.push({ uid, card: [cardA.hash, cardB.hash], detail: [detailA.h, detailB.h] });
+      }
+      await sev("window.scrollTo({ top: 0, behavior: 'instant' })");
       const sample = mediaSamples[0];
       // Deterministic frame tracking on the HTTP copy: wait for the player, then for an actual source-frame change.
       await sev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.closeDetail(); const c = api.cardFor(${JSON.stringify(sample.uid)}); c.el.scrollIntoView({ block: 'center' }); })()`);
@@ -1827,7 +2193,7 @@ await check("offline animation media plays deterministic source frames in cards 
       assert(indexRequests.length === 1, `expected one index.html request, got ${indexRequests.length}`);
       assert(mediaRequests.length >= 1, "expected lazy media requests from relative paths");
       await subPage.shot("gallery-http-subpath.png");
-      return { url, initialRequests: requests.length, mediaRequests: mediaRequests.length, external: external.length, short: shortTiming };
+      return { url, initialRequests: requests.length, mediaRequests: mediaRequests.length, external: external.length, short: shortTiming, oblique: obliqueHttp };
     } finally {
       if (subPage) await subPage.close();
       server.close();
