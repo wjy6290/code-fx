@@ -567,7 +567,9 @@ export class CdpClient {
   async evaluateJson(expression, timeoutMs = 180000) {
     const result = await this.send(
       "Runtime.evaluate",
-      { expression: `JSON.stringify(${expression})`, returnByValue: true, awaitPromise: true },
+      // Await the page expression FIRST, then serialize its resolved value. Serializing an async IIFE directly
+      // produces the string "{}" because JSON.stringify(Promise) is "{}".
+      { expression: `Promise.resolve(${expression}).then((value) => JSON.stringify(value))`, returnByValue: true, awaitPromise: true },
       timeoutMs
     );
     if (result.exceptionDetails) {

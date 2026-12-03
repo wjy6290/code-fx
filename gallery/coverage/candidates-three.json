@@ -10,7 +10,7 @@
   "candidates": 46,
   "media": 43,
   "blocked": 3,
-  "totalBytes": 9983383,
+  "totalBytes": 9675844,
   "maxAsset": {
    "uid": "three:webgl_shader",
    "bytes": 764338
@@ -57,13 +57,13 @@
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_3dlut.html",
    "observed": {
     "sourceId": "webgl_postprocessing_3dlut",
-    "url": "http://127.0.0.1:7302/examples/webgl_postprocessing_3dlut.html",
+    "url": "http://127.0.0.1:10543/examples/webgl_postprocessing_3dlut.html",
     "viewport": {
      "width": 384,
      "height": 216
     },
     "deviceScaleFactor": 1,
-    "loadMs": 2695,
+    "loadMs": 1097,
     "readyState": "complete",
     "animationLoop": true,
     "canvases": [
@@ -120,18 +120,6 @@
       "rewrites": 0
      },
      {
-      "path": "/examples/jsm/postprocessing/OutputPass.js",
-      "bytes": 4332,
-      "source": "checkout",
-      "rewrites": 0
-     },
-     {
-      "path": "/examples/jsm/postprocessing/LUTPass.js",
-      "bytes": 2376,
-      "source": "checkout",
-      "rewrites": 0
-     },
-     {
       "path": "/examples/jsm/postprocessing/EffectComposer.js",
       "bytes": 8866,
       "source": "checkout",
@@ -140,6 +128,18 @@
      {
       "path": "/examples/jsm/postprocessing/RenderPass.js",
       "bytes": 4473,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/OutputPass.js",
+      "bytes": 4332,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/LUTPass.js",
+      "bytes": 2376,
       "source": "checkout",
       "rewrites": 0
      },
@@ -168,14 +168,8 @@
       "rewrites": 0
      },
      {
-      "path": "/examples/jsm/postprocessing/Pass.js",
-      "bytes": 4409,
-      "source": "checkout",
-      "rewrites": 0
-     },
-     {
-      "path": "/examples/jsm/shaders/OutputShader.js",
-      "bytes": 1979,
+      "path": "/build/three.core.js",
+      "bytes": 1555476,
       "source": "checkout",
       "rewrites": 0
      },
@@ -192,8 +186,8 @@
       "rewrites": 0
      },
      {
-      "path": "/build/three.core.js",
-      "bytes": 1555476,
+      "path": "/examples/jsm/shaders/CopyShader.js",
+      "bytes": 781,
       "source": "checkout",
       "rewrites": 0
      },
@@ -204,14 +198,20 @@
       "rewrites": 0
      },
      {
-      "path": "/examples/jsm/shaders/CopyShader.js",
-      "bytes": 781,
+      "path": "/examples/jsm/postprocessing/MaskPass.js",
+      "bytes": 4889,
       "source": "checkout",
       "rewrites": 0
      },
      {
-      "path": "/examples/jsm/postprocessing/MaskPass.js",
-      "bytes": 4889,
+      "path": "/examples/jsm/postprocessing/Pass.js",
+      "bytes": 4409,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/shaders/OutputShader.js",
+      "bytes": 1979,
       "source": "checkout",
       "rewrites": 0
      },
@@ -318,7 +318,7 @@
       "rewrites": 0
      }
     ],
-    "captureMs": 601,
+    "captureMs": 664,
     "capture": {
      "srcSize": {
       "width": 384,
@@ -426,8 +426,7 @@
       ]
      }
     ]
-   },
-   "blockedCategory": "licence-and-static"
+   }
   },
   {
    "uid": "three:webgl_postprocessing_procedural",
@@ -458,13 +457,13 @@
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_procedural.html",
    "observed": {
     "sourceId": "webgl_postprocessing_procedural",
-    "url": "http://127.0.0.1:7302/examples/webgl_postprocessing_procedural.html",
+    "url": "http://127.0.0.1:10543/examples/webgl_postprocessing_procedural.html",
     "viewport": {
      "width": 384,
      "height": 216
     },
     "deviceScaleFactor": 1,
-    "loadMs": 651,
+    "loadMs": 539,
     "readyState": "complete",
     "animationLoop": true,
     "canvases": [
@@ -539,7 +538,7 @@
       "rewrites": 0
      }
     ],
-    "captureMs": 231,
+    "captureMs": 236,
     "capture": {
      "srcSize": {
       "width": 384,
@@ -635,8 +634,7 @@
       ]
      }
     ]
-   },
-   "blockedCategory": "static-no-time-dimension"
+   }
   },
   {
    "uid": "three:webgl_lensflares",
@@ -677,13 +675,13 @@
    "previewUrl": "https://threejs.org/examples/webgl_lensflares.html",
    "observed": {
     "sourceId": "webgl_lensflares",
-    "url": "http://127.0.0.1:7302/examples/webgl_lensflares.html",
+    "url": "http://127.0.0.1:10543/examples/webgl_lensflares.html",
     "viewport": {
      "width": 384,
      "height": 216
     },
     "deviceScaleFactor": 1,
-    "loadMs": 549,
+    "loadMs": 563,
     "readyState": "complete",
     "animationLoop": true,
     "canvases": [
@@ -776,7 +774,7 @@
       "rewrites": 0
      }
     ],
-    "captureMs": 262,
+    "captureMs": 338,
     "capture": {
      "srcSize": {
       "width": 384,
@@ -872,8 +870,7 @@
       ]
      }
     ]
-   },
-   "blockedCategory": "licence-and-static"
+   }
   }
  ]
 }
