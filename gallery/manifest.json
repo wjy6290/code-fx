@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02T19:53:34.655Z",
+ "generated": "2026-12-03T03:49:35.359Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -9,14 +9,14 @@
   "ours": 11,
   "simulated": 136,
   "pure": 115,
-  "loop": 310,
+  "loop": 425,
   "act": 73,
   "categories": 28,
   "live": 286,
-  "offline": 263,
+  "offline": 385,
   "reuse": 244,
-  "link": 770,
-  "index": 188,
+  "link": 657,
+  "index": 179,
   "projects": 47,
   "variantGroups": 2,
   "styles": {
@@ -205,9 +205,9 @@
    "proton": {
     "total": 36,
     "live": 0,
-    "offline": 0,
+    "offline": 36,
     "reuse": 0,
-    "link": 36,
+    "link": 0,
     "index": 0,
     "styles": {
      "other": 26,
@@ -256,9 +256,9 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 0,
+    "offline": 37,
     "reuse": 0,
-    "link": 46,
+    "link": 9,
     "index": 0,
     "styles": {
      "realistic": 24,
@@ -322,9 +322,9 @@
    "ogl": {
     "total": 8,
     "live": 0,
-    "offline": 0,
+    "offline": 8,
     "reuse": 0,
-    "link": 8,
+    "link": 0,
     "index": 0,
     "styles": {
      "other": 5,
@@ -374,9 +374,9 @@
    "shader-particle-engine": {
     "total": 14,
     "live": 0,
-    "offline": 0,
+    "offline": 13,
     "reuse": 0,
-    "link": 13,
+    "link": 0,
     "index": 1,
     "styles": {
      "realistic": 6,
@@ -399,10 +399,10 @@
    "particle-editor": {
     "total": 20,
     "live": 0,
-    "offline": 0,
+    "offline": 20,
     "reuse": 0,
-    "link": 19,
-    "index": 1,
+    "link": 0,
+    "index": 0,
     "styles": {
      "other": 6,
      "realistic": 9,
@@ -413,10 +413,10 @@
    "lottie": {
     "total": 8,
     "live": 0,
-    "offline": 0,
+    "offline": 8,
     "reuse": 0,
     "link": 0,
-    "index": 8,
+    "index": 0,
     "styles": {
      "cartoon": 7,
      "other": 1
@@ -588,7 +588,7 @@
   {
    "id": "offline",
    "label": "离线预览",
-   "count": 263
+   "count": 385
   },
   {
    "id": "reuse",
@@ -598,12 +598,12 @@
   {
    "id": "link",
    "label": "官方链接",
-   "count": 770
+   "count": 657
   },
   {
    "id": "index",
    "label": "仅索引",
-   "count": 188
+   "count": 179
   }
  ],
  "inputs": {
@@ -665,6 +665,45 @@
     "bytes": 2213625
    },
    {
+    "projectId": "lottie",
+    "index": "gallery/sources/media-lottie.json",
+    "commit": "bede03d25d232826e0c9dca1733d542d8a7754fb",
+    "repo": "https://github.com/airbnb/lottie-web",
+    "license": "MIT",
+    "licenseText": "The MIT License (MIT)\n\nCopyright (c) 2015 Bodymovin\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.",
+    "attribution": "lottie-web © 2015 Bodymovin（https://github.com/airbnb/lottie-web），MIT License。帧条由 gallery/tools/bake-lottie-media.mjs 在 headless Chrome 中加载固定版本 build/player/lottie.js（canvas renderer），以 anim.goToAndStop(sourceFrame, true) 按固定源帧号精确取样官方 demo 动画：adrock/bodymovin/gatin/happy2016/navidad 来自 demo/<id>/data.json，banner/catrim 从 demo/<id>/data.js 内嵌的 `P='...'` 动画 JSON 提取，grunt 从 demo/<id>/data.js 的 `var animData = {...}` 提取（与官方 demo 页播放的是同一份数据）。每条动画在完整源帧区间内均匀取 20 帧，打包成 10 fps 循环播放；加载播放器前把 Math.random 固定为 mulberry32 种子，保证文本动画随机化/内部 id 可复现。播放器与动画数据只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。",
+    "generator": "gallery/tools/bake-lottie-media.mjs",
+    "assets": 8,
+    "frames": 160,
+    "bytes": 274169
+   },
+   {
+    "projectId": "ogl",
+    "index": "gallery/sources/media-ogl.json",
+    "commit": "385ce65c352c70734a36dc98c787fdd1d30ddb3b",
+    "repo": "https://github.com/oframe/ogl",
+    "license": "Unlicense",
+    "licenseText": "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or\ndistribute this software, either in source code form or as a compiled\nbinary, for any purpose, commercial or non-commercial, and by any\nmeans.\n\nIn jurisdictions that recognize copyright laws, the author or authors\nof this software dedicate any and all copyright interest in the\nsoftware to the public domain. We make this dedication for the benefit\nof the public at large and to the detriment of our heirs and\nsuccessors. We intend this dedication to be an overt act of\nrelinquishment in perpetuity of all present and future rights to this\nsoftware under copyright law.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.\nIN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR\nOTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,\nARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR\nOTHER DEALINGS IN THE SOFTWARE.\n\nFor more information, please refer to <https://unlicense.org>\n",
+    "attribution": "OGL © Nathan Gordon / oframe (https://github.com/oframe/ogl), Unlicense（公有领域）。固定版本 385ce65c352c70734a36dc98c787fdd1d30ddb3b 无 LICENSE 文件：README.md「## Unlicense」段内嵌 Unlicense 全文，package.json 声明 \"license\": \"Unlicense\"（catalog 亦记录 GitHub API 原始 SPDX 值为 NOASSERTION）。帧条由 gallery/tools/bake-ogl-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 examples/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；无任何第三方网络请求），上游源码不复制进本仓库，仅提交预渲染帧。mouse-flowmap 示例的 water.jpg 纹理在上游页面署名 \"Texture by BerserKitty\" (DeviantArt)，wireframe-shader 示例的模型在上游页面署名 \"Model by Google Poly\"；两者随固定版本仓库以 Unlicense 分发，帧条仅作为示例预览。8 个示例的交互演示参数由上游页面代码原样驱动，交互示例的合成鼠标轨迹记录在各资产 input 字段。",
+    "generator": "gallery/tools/bake-ogl-media.mjs",
+    "assets": 8,
+    "frames": 192,
+    "bytes": 489215
+   },
+   {
+    "projectId": "particle-editor",
+    "index": "gallery/sources/media-particle-editor.json",
+    "commit": "b61b1e7b66e79ea2002cda514f2fd0609121f40e",
+    "repo": "https://github.com/pixijs-userland/particle-emitter-editor",
+    "license": "MIT",
+    "licenseText": "The MIT License (MIT)\n\nCopyright (c) 2015 CloudKid\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "attribution": "Particle Emitter Editor © 2015 CloudKid (https://github.com/pixijs-userland/particle-emitter-editor), MIT License。帧条由 gallery/tools/bake-particle-editor-media.mjs 在 headless Chrome 中通过固定版本 deploy/index.html#<preset> 官方深链离线烘焙：本地 127.0.0.1 静态服务器加载已构建编辑器（页面自带的 Google Analytics 外部请求由 CDP 拦截，全程不联网），等待配置加载/粒子播放后用固定 seed + 固定 1/60 s 步长重放编辑器自己的 emitter，并把粒子画布透明帧合成到画廊深色底；上游源码/贴图不复制进本仓库，只提交预渲染帧。粒子纹理（particle/Fire/smokeparticle/Bubbles/CartoonSmoke/Pixel/Snow/Sparks 等）来自固定版本 deploy/assets/images/（同一 MIT 仓库）；其中 smokeparticle.png 在编辑器页脚署名来自 Three.js examples（http://stemkoski.github.io/Three.js/images/smokeparticle.png）。",
+    "generator": "gallery/tools/bake-particle-editor-media.mjs",
+    "assets": 20,
+    "frames": 395,
+    "bytes": 1978716
+   },
+   {
     "projectId": "pixel-vfx-codex",
     "index": "gallery/sources/media-pixel-vfx-codex.json",
     "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
@@ -691,6 +730,32 @@
     "bytes": 563234
    },
    {
+    "projectId": "proton",
+    "index": "gallery/sources/media-proton.json",
+    "commit": "b4fdef5e5416d70a788978bec0fb4a1be26514b4",
+    "repo": "https://github.com/drawcall/Proton",
+    "license": "MIT",
+    "licenseText": "MIT License\n\nCopyright (c) Proton authors.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+    "attribution": "Proton © drawcall / Proton authors (https://github.com/drawcall/Proton), MIT License。帧条由 gallery/tools/bake-proton-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 example/**/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；页面写死的 //localhost:3001 运行时路径仅在内存中改写为同源静态路径；无任何第三方网络请求）；上游源码不复制进本仓库，仅提交预渲染帧。需要鼠标交互的示例（attraction/force/linebug/eightDiagrams/repulsion/rotate/fireflies/collisionBall/followEmitter/mouseDown/drugs/fireball/sun/imagezone/bg-particle）使用 CDP Input.dispatchMouseEvent 合成指针事件，具体轨迹记录在 media index 各资产的 input 字段。",
+    "generator": "gallery/tools/bake-proton-media.mjs",
+    "assets": 36,
+    "frames": 864,
+    "bytes": 4967775
+   },
+   {
+    "projectId": "shader-particle-engine",
+    "index": "gallery/sources/media-shader-particle-engine.json",
+    "commit": "05c3cbfdb44dff33b7b597452f81c0216da96e59",
+    "repo": "https://github.com/squarefeet/ShaderParticleEngine",
+    "license": "MIT",
+    "licenseText": "Copyright (C) 2015 Luke Moody\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+    "attribution": "Shader Particle Engine（SPE）© 2015 Luke Moody（https://github.com/squarefeet/ShaderParticleEngine），MIT License。帧条由 gallery/tools/bake-spe-media.mjs 在 headless Chrome 中加载固定版本 examples/*.html 示例页离线烘焙：Math.random 固定为 mulberry32 种子，Date.now/performance.now/requestAnimationFrame/setTimeout/setInterval 由 60 Hz 虚拟时钟驱动，480×360 渲染画布逐帧降采样到 200×150；示例页由本地回环静态服务器提供，Fetch 域拦截一切非本地请求（不联网），examples/runtimeChanging.html 里指向 cdnjs 的 dat.GUI 在服务时替换为同一固定版本检出内的 examples/js/dat.gui.min.js。上游源码、vendored THREE r84、SPE 运行时与 img/ 贴图只在烘焙时读取，不复制、不重新分发进本仓库，仓库内只提交预渲染帧与许可全文/署名。",
+    "generator": "gallery/tools/bake-spe-media.mjs",
+    "assets": 13,
+    "frames": 260,
+    "bytes": 2035455
+   },
+   {
     "projectId": "spritefx",
     "index": "gallery/sources/media-spritefx.json",
     "commit": "e5867cc05f6e1dc6207b8e1c3c65cef75e6ba51a",
@@ -702,6 +767,19 @@
     "assets": 34,
     "frames": 837,
     "bytes": 209334
+   },
+   {
+    "projectId": "three",
+    "index": "gallery/sources/media-three.json",
+    "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
+    "repo": "https://github.com/mrdoob/three.js",
+    "license": "MIT",
+    "licenseText": "The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
+    "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（ANGLE/SwiftShader 软件渲染）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。",
+    "generator": "gallery/tools/bake-three-media.mjs",
+    "assets": 37,
+    "frames": 732,
+    "bytes": 9417019
    }
   ],
   "sources": {
@@ -740,10 +818,10 @@
  "coverage": {
   "total": 1743,
   "live": 278,
-  "offline": 263,
+  "offline": 385,
   "reuse": 244,
-  "link": 770,
-  "index": 188,
+  "link": 657,
+  "index": 179,
   "missing": []
  },
  "sources": [
@@ -1343,10 +1421,10 @@
    "counts": {
     "total": 8,
     "live": 0,
-    "offline": 0,
+    "offline": 8,
     "reuse": 0,
     "link": 0,
-    "index": 8,
+    "index": 0,
     "effects": 8
    },
    "effects": 8
@@ -1379,9 +1457,9 @@
    "counts": {
     "total": 8,
     "live": 0,
-    "offline": 0,
+    "offline": 8,
     "reuse": 0,
-    "link": 8,
+    "link": 0,
     "index": 0,
     "effects": 8
    },
@@ -1415,10 +1493,10 @@
    "counts": {
     "total": 20,
     "live": 0,
-    "offline": 0,
+    "offline": 20,
     "reuse": 0,
-    "link": 19,
-    "index": 1,
+    "link": 0,
+    "index": 0,
     "effects": 20
    },
    "effects": 20
@@ -1883,9 +1961,9 @@
    "counts": {
     "total": 36,
     "live": 0,
-    "offline": 0,
+    "offline": 36,
     "reuse": 0,
-    "link": 36,
+    "link": 0,
     "index": 0,
     "effects": 36
    },
@@ -2027,9 +2105,9 @@
    "counts": {
     "total": 14,
     "live": 0,
-    "offline": 0,
+    "offline": 13,
     "reuse": 0,
-    "link": 13,
+    "link": 0,
     "index": 1,
     "effects": 14
    },
@@ -2279,9 +2357,9 @@
    "counts": {
     "total": 46,
     "live": 0,
-    "offline": 0,
+    "offline": 37,
     "reuse": 0,
-    "link": 46,
+    "link": 9,
     "index": 0,
     "effects": 46
    },
@@ -2995,18 +3073,18 @@
   },
   "finalCounts": {
    "live": 286,
-   "offline": 263,
+   "offline": 385,
    "reuse": 244,
-   "link": 770,
-   "index": 188
+   "link": 657,
+   "index": 179
   },
   "dispositions": {
    "retained-live": 286,
    "retained-offline": 8,
-   "new-offline": 255,
-   "source-index": 188,
+   "new-offline": 377,
+   "source-index": 179,
    "reuse-canonical": 244,
-   "official-link": 770
+   "official-link": 657
   },
   "bySource": {
    "pixelfx": {
@@ -3180,12 +3258,12 @@
    "proton": {
     "total": 36,
     "live": 0,
-    "offline": 0,
+    "offline": 36,
     "reuse": 0,
-    "link": 36,
+    "link": 0,
     "index": 0,
     "dispositions": {
-     "official-link": 36
+     "new-offline": 36
     }
    },
    "phenomenon": {
@@ -3224,12 +3302,13 @@
    "three": {
     "total": 46,
     "live": 0,
-    "offline": 0,
+    "offline": 37,
     "reuse": 0,
-    "link": 46,
+    "link": 9,
     "index": 0,
     "dispositions": {
-     "official-link": 46
+     "new-offline": 37,
+     "official-link": 9
     }
    },
    "babylon": {
@@ -3281,12 +3360,12 @@
    "ogl": {
     "total": 8,
     "live": 0,
-    "offline": 0,
+    "offline": 8,
     "reuse": 0,
-    "link": 8,
+    "link": 0,
     "index": 0,
     "dispositions": {
-     "official-link": 8
+     "new-offline": 8
     }
    },
    "three-nebula": {
@@ -3325,12 +3404,12 @@
    "shader-particle-engine": {
     "total": 14,
     "live": 0,
-    "offline": 0,
+    "offline": 13,
     "reuse": 0,
-    "link": 13,
+    "link": 0,
     "index": 1,
     "dispositions": {
-     "official-link": 13,
+     "new-offline": 13,
      "source-index": 1
     }
    },
@@ -3349,24 +3428,23 @@
    "particle-editor": {
     "total": 20,
     "live": 0,
-    "offline": 0,
+    "offline": 20,
     "reuse": 0,
-    "link": 19,
-    "index": 1,
+    "link": 0,
+    "index": 0,
     "dispositions": {
-     "official-link": 19,
-     "source-index": 1
+     "new-offline": 20
     }
    },
    "lottie": {
     "total": 8,
     "live": 0,
-    "offline": 0,
+    "offline": 8,
     "reuse": 0,
     "link": 0,
-    "index": 8,
+    "index": 0,
     "dispositions": {
-     "source-index": 8
+     "new-offline": 8
     }
    },
    "thebookofshaders": {
@@ -3483,9 +3561,9 @@
    }
   },
   "media": {
-   "assets": 255,
-   "frames": 8263,
-   "bytes": 8838630,
+   "assets": 377,
+   "frames": 10866,
+   "bytes": 28000979,
    "embeddedAssets": 8,
    "embeddedBytes": 392283
   },
@@ -3493,10 +3571,56 @@
    "blocked-by-binary-runtime": 130,
    "static-documentation": 24,
    "blocked-by-missing-license": 158,
-   "blocked-by-engine-runtime": 636,
+   "blocked-by-engine-runtime": 505,
+   "blocked": 9,
    "framework-feature": 10
   }
  },
+ "candidateCoverage": {
+  "total": 131,
+  "newOffline": 122,
+  "blocked": 9,
+  "byProject": {
+   "lottie": {
+    "total": 8,
+    "newOffline": 8,
+    "blocked": 0,
+    "dispositioned": 8
+   },
+   "three": {
+    "total": 46,
+    "newOffline": 37,
+    "blocked": 9,
+    "dispositioned": 46
+   },
+   "ogl": {
+    "total": 8,
+    "newOffline": 8,
+    "blocked": 0,
+    "dispositioned": 8
+   },
+   "shader-particle-engine": {
+    "total": 13,
+    "newOffline": 13,
+    "blocked": 0,
+    "dispositioned": 13
+   },
+   "proton": {
+    "total": 36,
+    "newOffline": 36,
+    "blocked": 0,
+    "dispositioned": 36
+   },
+   "particle-editor": {
+    "total": 20,
+    "newOffline": 20,
+    "blocked": 0,
+    "dispositioned": 20
+   }
+  },
+  "source": "gallery/coverage/candidates-131.json"
+ },
+ "candidateFile": "gallery/coverage/candidate-dispositions.json",
  "coverageFile": "gallery/coverage/animation-coverage.json",
  "baselineCoverage": {
   "source": "4f497a7:gallery/manifest.json",
@@ -4049,6 +4173,18 @@
    "chars": 1356
   },
   {
+   "title": "lottie —— MIT（动画媒体来源）",
+   "chars": 1662
+  },
+  {
+   "title": "ogl —— Unlicense（动画媒体来源）",
+   "chars": 1868
+  },
+  {
+   "title": "particle-editor —— MIT（动画媒体来源）",
+   "chars": 1691
+  },
+  {
    "title": "pixel-vfx-codex —— MIT（动画媒体来源）",
    "chars": 2637
   },
@@ -4057,8 +4193,20 @@
    "chars": 1547
   },
   {
+   "title": "proton —— MIT（动画媒体来源）",
+   "chars": 1608
+  },
+  {
+   "title": "shader-particle-engine —— MIT（动画媒体来源）",
+   "chars": 1607
+  },
+  {
    "title": "spritefx —— MIT（动画媒体来源）",
    "chars": 1456
+  },
+  {
+   "title": "three —— MIT（动画媒体来源）",
+   "chars": 1782
   },
   {
    "title": "3d-shaders —— BSD-3-Clause（仅索引/外链，未打包代码或帧）",
@@ -51547,19 +51695,37 @@
     "attraction",
     "interactive"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/attraction/attraction1.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/attraction1.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51585,19 +51751,37 @@
     "particles",
     "attraction"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/attraction/attraction2.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/attraction2.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51623,19 +51807,37 @@
     "particles",
     "collision"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/collision/collision.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/collision.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    122
+   ],
+   "origin": [
+    100,
+    61
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51661,19 +51863,37 @@
     "particles",
     "collision"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/collision/collisionBall.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/collisionBall.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51699,19 +51919,37 @@
     "particles",
     "color"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/color/color.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/color.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51737,19 +51975,37 @@
     "particles",
     "custom-behaviour"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/custom/circle.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/circle.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51775,19 +52031,37 @@
     "particles",
     "vortex"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/cyclone/cyclone.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/cyclone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51813,19 +52087,37 @@
     "particles",
     "force"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/force/force.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/force.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51852,19 +52144,37 @@
     "force",
     "stars"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/force/star.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/star.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51891,19 +52201,37 @@
     "gravity-well",
     "lines"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/gravitywell/linebug.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/linebug.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51929,19 +52257,37 @@
     "particles",
     "drift"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/randomDirft/randomdirft1.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/randomdirft1.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -51967,19 +52313,37 @@
     "particles",
     "drift"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/randomDirft/randomdirft2.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/randomdirft2.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52006,19 +52370,37 @@
     "drift",
     "sprite"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/randomDirft/randomdirft3.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/randomdirft3.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52046,19 +52428,37 @@
     "repulsion",
     "glow"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/repulsion/fireflies.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/fireflies.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    122
+   ],
+   "origin": [
+    100,
+    61
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52084,19 +52484,37 @@
     "particles",
     "repulsion"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/repulsion/repulsion.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/repulsion.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52123,19 +52541,37 @@
     "rotation",
     "sprite"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/behaviour/rotate/rotate.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/rotate.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52162,19 +52598,37 @@
     "emitter",
     "lifecycle"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/emitter/destroy/testDestroy.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/testDestroy.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    122
+   ],
+   "origin": [
+    100,
+    61
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52201,19 +52655,37 @@
     "emitter",
     "bubbles"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/emitter/followEmitter/followEmitter.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/followEmitter.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52240,19 +52712,37 @@
     "emitter",
     "interactive"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/emitter/followEmitter/mouseDown.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/mouseDown.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52278,19 +52768,37 @@
     "particles",
     "emitter"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/helloworld/emitter/emitter.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/emitter.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52317,19 +52825,37 @@
     "fire",
     "smoke"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/initialize/imagetarget/Spitfire.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/Spitfire.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52355,19 +52881,37 @@
     "particles",
     "fire"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/initialize/imagetarget/fire2.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/fire2.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52394,19 +52938,37 @@
     "image",
     "logo"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/initialize/imagetarget/imagetarget.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/imagetarget.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52433,19 +52995,37 @@
     "fire",
     "smoke"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/initialize/imagetarget/spitfires.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/spitfires.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52472,19 +53052,37 @@
     "background",
     "ambient"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/initialize/position/bg-particle.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/bg-particle.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52511,19 +53109,37 @@
     "fire",
     "smoke"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/bigfire/bigfire.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/bigfire.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52550,19 +53166,37 @@
     "explosion",
     "bomb"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/bomb/bomb.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/bomb.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52589,19 +53223,37 @@
     "sparkle",
     "colour"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/drugs/drugs.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/drugs.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    122
+   ],
+   "origin": [
+    100,
+    61
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52628,19 +53280,37 @@
     "shapes",
     "diagram"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/eightDiagrams/eightDiagrams.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/eightDiagrams.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52667,19 +53337,37 @@
     "fireworks",
     "explosion"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/firework/fireworks.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/fireworks.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52706,19 +53394,37 @@
     "fire",
     "glow"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/sun/fireball.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/fireball.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52746,19 +53452,37 @@
     "glow",
     "ambient"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/sparks/sun/sun.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/sun.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52785,19 +53509,37 @@
     "zone",
     "text"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/zone/circlezone/circlezone.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/circlezone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52824,19 +53566,37 @@
     "zone",
     "image"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/zone/imagezone/imagezone.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/imagezone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52863,19 +53623,37 @@
     "zone",
     "bounds"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/zone/linezone/bound.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/bound.png",
+    "width": 200,
+    "height": 122,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    122
+   ],
+   "origin": [
+    100,
+    61
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -52902,19 +53680,37 @@
     "zone",
     "point"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://drawcall.github.io/Proton/",
    "sourcePath": "example/zone/pointzone/pointzone.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/proton/pointzone.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55460,19 +56256,37 @@
     "pipeline",
     "composer"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing.html",
    "sourcePath": "examples/webgl_postprocessing.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55536,19 +56350,37 @@
     "color-grading",
     "multi-pass"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_advanced.html",
    "sourcePath": "examples/webgl_postprocessing_advanced.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_advanced.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55574,19 +56406,37 @@
     "afterimage",
     "trails"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_afterimage.html",
    "sourcePath": "examples/webgl_postprocessing_afterimage.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_afterimage.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55649,19 +56499,37 @@
     "depth-of-field",
     "bokeh"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_dof.html",
    "sourcePath": "examples/webgl_postprocessing_dof.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_dof.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55688,19 +56556,37 @@
     "bokeh",
     "vignette"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_dof2.html",
    "sourcePath": "examples/webgl_postprocessing_dof2.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_dof2.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55726,19 +56612,37 @@
     "anti-aliasing",
     "fxaa"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_fxaa.html",
    "sourcePath": "examples/webgl_postprocessing_fxaa.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_fxaa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55764,19 +56668,37 @@
     "glitch",
     "chromatic-aberration"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_glitch.html",
    "sourcePath": "examples/webgl_postprocessing_glitch.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_glitch.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55840,19 +56762,37 @@
     "ambient-occlusion",
     "gtao"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_gtao.html",
    "sourcePath": "examples/webgl_postprocessing_gtao.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_gtao.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55878,19 +56818,37 @@
     "masking",
     "selective"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_masking.html",
    "sourcePath": "examples/webgl_postprocessing_masking.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_masking.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55916,19 +56874,37 @@
     "outline",
     "toon"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_outline.html",
    "sourcePath": "examples/webgl_postprocessing_outline.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_outline.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -55954,19 +56930,37 @@
     "pixelation",
     "retro"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "pixel",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_pixel.html",
    "sourcePath": "examples/webgl_postprocessing_pixel.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_pixel.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56032,19 +57026,37 @@
     "rgb",
     "retro"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "pixel",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_rgb_halftone.html",
    "sourcePath": "examples/webgl_postprocessing_rgb_halftone.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_rgb_halftone.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56070,19 +57082,37 @@
     "ambient-occlusion",
     "sao"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_sao.html",
    "sourcePath": "examples/webgl_postprocessing_sao.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_sao.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56108,19 +57138,37 @@
     "anti-aliasing",
     "smaa"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_smaa.html",
    "sourcePath": "examples/webgl_postprocessing_smaa.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_smaa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56184,19 +57232,37 @@
     "anti-aliasing",
     "ssaa"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_ssaa.html",
    "sourcePath": "examples/webgl_postprocessing_ssaa.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_ssaa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56222,19 +57288,37 @@
     "ambient-occlusion",
     "ssao"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_ssao.html",
    "sourcePath": "examples/webgl_postprocessing_ssao.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_ssao.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56260,19 +57344,37 @@
     "reflections",
     "ssr"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_ssr.html",
    "sourcePath": "examples/webgl_postprocessing_ssr.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_ssr.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56298,19 +57400,37 @@
     "anti-aliasing",
     "taa"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_taa.html",
    "sourcePath": "examples/webgl_postprocessing_taa.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_taa.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56336,19 +57456,37 @@
     "transition",
     "scenes"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_transition.html",
    "sourcePath": "examples/webgl_postprocessing_transition.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_transition.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56374,19 +57512,37 @@
     "bloom",
     "glow"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom.html",
    "sourcePath": "examples/webgl_postprocessing_unreal_bloom.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_unreal_bloom.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56413,19 +57569,37 @@
     "glow",
     "selective"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom_selective.html",
    "sourcePath": "examples/webgl_postprocessing_unreal_bloom_selective.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_postprocessing_unreal_bloom_selective.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56451,19 +57625,37 @@
     "billboards",
     "points"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_points_billboards.html",
    "sourcePath": "examples/webgl_points_billboards.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_points_billboards.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56489,19 +57681,37 @@
     "dynamic",
     "points"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_points_dynamic.html",
    "sourcePath": "examples/webgl_points_dynamic.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_points_dynamic.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56527,19 +57737,37 @@
     "snow",
     "sprites"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_points_sprites.html",
    "sourcePath": "examples/webgl_points_sprites.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_points_sprites.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56565,19 +57793,37 @@
     "waves",
     "points"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_points_waves.html",
    "sourcePath": "examples/webgl_points_waves.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_points_waves.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56603,19 +57849,37 @@
     "buffergeometry",
     "attributes"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_buffergeometry_custom_attributes_particles.html",
    "sourcePath": "examples/webgl_buffergeometry_custom_attributes_particles.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_buffergeometry_custom_attributes_particles.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56641,19 +57905,37 @@
     "water",
     "fluid"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_gpgpu_water.html",
    "sourcePath": "examples/webgl_gpgpu_water.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_gpgpu_water.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56679,19 +57961,37 @@
     "particles",
     "space"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_gpgpu_protoplanet.html",
    "sourcePath": "examples/webgl_gpgpu_protoplanet.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_gpgpu_protoplanet.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56717,19 +58017,37 @@
     "cloud",
     "raymarching"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_volume_cloud.html",
    "sourcePath": "examples/webgl_volume_cloud.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_volume_cloud.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56755,19 +58073,37 @@
     "instancing",
     "raymarching"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_volume_instancing.html",
    "sourcePath": "examples/webgl_volume_instancing.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_volume_instancing.png",
+    "width": 192,
+    "height": 108,
+    "frames": 16,
+    "fps": 10,
+    "duration": 1.6,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 1.6,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56831,19 +58167,37 @@
     "shader",
     "fragment-shader"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_shader.html",
    "sourcePath": "examples/webgl_shader.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_shader.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56869,19 +58223,37 @@
     "lava",
     "noise"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_shader_lava.html",
    "sourcePath": "examples/webgl_shader_lava.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_shader_lava.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56907,19 +58279,37 @@
     "water",
     "ocean"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_shaders_ocean.html",
    "sourcePath": "examples/webgl_shaders_ocean.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_shaders_ocean.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -56945,19 +58335,37 @@
     "sky",
     "atmosphere"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_shaders_sky.html",
    "sourcePath": "examples/webgl_shaders_sky.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_shaders_sky.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -57021,19 +58429,37 @@
     "post-processing",
     "pixel"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "pixel",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgl_effects_ascii.html",
    "sourcePath": "examples/webgl_effects_ascii.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgl_effects_ascii.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -57101,19 +58527,37 @@
     "vfx",
     "fire"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_flames.html",
    "sourcePath": "examples/webgpu_tsl_vfx_flames.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgpu_tsl_vfx_flames.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -57181,19 +58625,37 @@
     "vfx",
     "tornado"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://threejs.org/examples/webgpu_tsl_vfx_tornado.html",
    "sourcePath": "examples/webgpu_tsl_vfx_tornado.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/three/webgpu_tsl_vfx_tornado.png",
+    "width": 192,
+    "height": 108,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    192,
+    108
+   ],
+   "origin": [
+    96,
+    54
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60363,19 +61825,37 @@
     "particles",
     "points"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/particles.html",
    "sourcePath": "examples/particles.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/particles.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60401,19 +61881,37 @@
     "particles",
     "gpgpu"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/gpgpu-particles.html",
    "sourcePath": "examples/gpgpu-particles.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/gpgpu-particles.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60440,19 +61938,37 @@
     "bloom",
     "glow"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/post-bloom.html",
    "sourcePath": "examples/post-bloom.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/post-bloom.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60479,19 +61995,37 @@
     "fluid",
     "distortion"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/post-fluid-distortion.html",
    "sourcePath": "examples/post-fluid-distortion.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/post-fluid-distortion.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60518,19 +62052,37 @@
     "anti-aliasing",
     "fxaa"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/post-fxaa.html",
    "sourcePath": "examples/post-fxaa.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/post-fxaa.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60557,19 +62109,37 @@
     "distortion",
     "interactive"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/mouse-flowmap.html",
    "sourcePath": "examples/mouse-flowmap.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/mouse-flowmap.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60596,19 +62166,37 @@
     "fresnel",
     "rim-light"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/fresnel.html",
    "sourcePath": "examples/fresnel.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/fresnel.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -60634,19 +62222,37 @@
     "shader",
     "wireframe"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://oframe.github.io/ogl/examples/wireframe-shader.html",
    "sourcePath": "examples/wireframe-shader.html",
    "license": {
     "id": "Unlicense"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/ogl/wireframe-shader.png",
+    "width": 200,
+    "height": 112,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    112
+   ],
+   "origin": [
+    100,
+    56
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63474,19 +65080,37 @@
     "emitter-basics",
     "gpu"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/basic.html",
    "sourcePath": "examples/basic.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/basic.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63515,19 +65139,37 @@
     "sparks",
     "additive"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/explosion.html",
    "sourcePath": "examples/explosion.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/explosion.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63555,19 +65197,37 @@
     "smoke",
     "soft-particles"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/clouds.html",
    "sourcePath": "examples/clouds.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/clouds.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63595,19 +65255,37 @@
     "atmosphere",
     "soft-particles"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/fog.html",
    "sourcePath": "examples/fog.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/fog.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63635,19 +65313,37 @@
     "active-multiplier",
     "performance"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/activeMultiplier.html",
    "sourcePath": "examples/activeMultiplier.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/activeMultiplier.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63675,19 +65371,37 @@
     "mouse",
     "interaction"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/mouseFollow.html",
    "sourcePath": "examples/mouseFollow.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/mouseFollow.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63715,19 +65429,37 @@
     "motion-trail",
     "creative"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/clock.html",
    "sourcePath": "examples/clock.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/clock.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63755,19 +65487,37 @@
     "distribution",
     "motion"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/orbit.html",
    "sourcePath": "examples/orbit.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/orbit.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63795,19 +65545,37 @@
     "distribution",
     "demo"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/rotation.html",
    "sourcePath": "examples/rotation.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/rotation.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63835,19 +65603,37 @@
     "emitter-shapes",
     "demo"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/distributions.html",
    "sourcePath": "examples/distributions.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/distributions.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63875,19 +65661,37 @@
     "emitter-group",
     "demo"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/multipleEmitters.html",
    "sourcePath": "examples/multipleEmitters.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/multipleEmitters.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63915,19 +65719,37 @@
     "additive",
     "emitter-lifecycle"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/pool.html",
    "sourcePath": "examples/pool.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/pool.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -63956,19 +65778,37 @@
     "runtime-control",
     "dat-gui"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://squarefeet.github.io/ShaderParticleEngine/examples/runtimeChanging.html",
    "sourcePath": "examples/runtimeChanging.html",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/shader-particle-engine/runtimeChanging.png",
+    "width": 200,
+    "height": 150,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    150
+   ],
+   "origin": [
+    100,
+    75
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67731,19 +69571,37 @@
     "trail",
     "follower"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#trail",
    "sourcePath": "deploy/assets/config/trail.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/trail.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67769,19 +69627,37 @@
     "fire",
     "flame"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#flame",
    "sourcePath": "deploy/assets/config/flame.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/flame.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67808,19 +69684,37 @@
     "gas",
     "fog"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#gas",
    "sourcePath": "deploy/assets/config/gas.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/gas.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67845,19 +69739,37 @@
    "tags": [
     "smoke"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#smoke",
    "sourcePath": "deploy/assets/config/smoke.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/smoke.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67883,19 +69795,37 @@
     "explosion",
     "fire"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion",
    "sourcePath": "deploy/assets/config/explosion.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/explosion.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 0.7333333333333333,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67921,19 +69851,37 @@
     "explosion",
     "fire"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion2",
    "sourcePath": "deploy/assets/config/explosion2.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/explosion2.png",
+    "width": 200,
+    "height": 125,
+    "frames": 10,
+    "fps": 15,
+    "duration": 0.6666666666666666,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 0.6666666666666666,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67959,19 +69907,37 @@
     "explosion",
     "fire"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#explosion3",
    "sourcePath": "deploy/assets/config/explosion3.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/explosion3.png",
+    "width": 200,
+    "height": 125,
+    "frames": 15,
+    "fps": 15,
+    "duration": 1,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 1,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -67998,19 +69964,37 @@
     "retro",
     "game-fx"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "cartoon",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#megamanDeath",
    "sourcePath": "deploy/assets/config/megamanDeath.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/megamanDeath.png",
+    "width": 200,
+    "height": 125,
+    "frames": 14,
+    "fps": 15,
+    "duration": 0.9333333333333333,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 0.9333333333333333,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68037,19 +70021,37 @@
     "magic",
     "dust"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#pixieDust",
    "sourcePath": "deploy/assets/config/pixieDust.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/pixieDust.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68075,19 +70077,37 @@
     "rain",
     "weather"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#rain",
    "sourcePath": "deploy/assets/config/rain.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/rain.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68113,19 +70133,37 @@
     "bubbles",
     "water"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubbles",
    "sourcePath": "deploy/assets/config/bubbles.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/bubbles.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68151,19 +70189,37 @@
     "bubbles",
     "spray"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubbleSpray",
    "sourcePath": "deploy/assets/config/bubbleSpray.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/bubbleSpray.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 0.7333333333333333,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68189,19 +70245,37 @@
     "bubbles",
     "stream"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubbleStream",
    "sourcePath": "deploy/assets/config/bubbleStream.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/bubbleStream.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68227,19 +70301,37 @@
     "bubbles",
     "water"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#bubblesVertical",
    "sourcePath": "deploy/assets/config/bubblesVertical.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/bubblesVertical.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68265,19 +70357,37 @@
     "smoke",
     "cartoon"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "cartoon",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#cartoonSmoke",
    "sourcePath": "deploy/assets/config/cartoonSmoke.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/cartoonSmoke.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 0.7333333333333333,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68304,19 +70414,37 @@
     "explosion",
     "cartoon"
    ],
-   "form": "catalog",
+   "form": "offline",
    "loop": false,
    "style": "cartoon",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#cartoonSmokeBlast",
    "sourcePath": "deploy/assets/config/cartoonSmokeBlast.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/cartoonSmokeBlast.png",
+    "width": 200,
+    "height": 125,
+    "frames": 11,
+    "fps": 15,
+    "duration": 0.7333333333333333,
+    "loop": false
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 0.7333333333333333,
+   "fps": 15,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68342,19 +70470,37 @@
     "trail",
     "pixel"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "pixel",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#pixelTrail",
    "sourcePath": "deploy/assets/config/pixelTrail.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/pixelTrail.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68380,19 +70526,37 @@
     "snow",
     "weather"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#snow",
    "sourcePath": "deploy/assets/config/snow.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/snow.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68418,19 +70582,37 @@
     "sparks",
     "fire"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "realistic",
-   "preview": "link",
+   "preview": "offline",
    "previewUrl": "https://particle-emitter-editor.pixijs.io/#sparks",
    "sourcePath": "deploy/assets/config/sparks.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/sparks.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68456,18 +70638,36 @@
     "fountain",
     "sparks"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "deploy/assets/config/fountain.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/particle-editor/fountain.png",
+    "width": 200,
+    "height": 125,
+    "frames": 24,
+    "fps": 12,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    200,
+    125
+   ],
+   "origin": [
+    100,
+    62
+   ],
+   "duration": 2,
+   "fps": 12,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68496,18 +70696,36 @@
     "demo",
     "vector"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/adrock/data.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/adrock.png",
+    "width": 160,
+    "height": 212,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    212
+   ],
+   "origin": [
+    80,
+    106
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68536,18 +70754,36 @@
     "demo",
     "banner"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/banner/data.js",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/banner.png",
+    "width": 160,
+    "height": 41,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    41
+   ],
+   "origin": [
+    80,
+    20
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68576,18 +70812,36 @@
     "demo",
     "logo"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "other",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/bodymovin/data.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/bodymovin.png",
+    "width": 160,
+    "height": 24,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    24
+   ],
+   "origin": [
+    80,
+    12
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68616,18 +70870,36 @@
     "demo",
     "character"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/catrim/data.js",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/catrim.png",
+    "width": 160,
+    "height": 107,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    107
+   ],
+   "origin": [
+    80,
+    53
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68656,18 +70928,36 @@
     "demo",
     "character"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/gatin/data.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/gatin.png",
+    "width": 160,
+    "height": 160,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    160
+   ],
+   "origin": [
+    80,
+    80
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68696,18 +70986,36 @@
     "demo",
     "character"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/grunt/data.js",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/grunt.png",
+    "width": 160,
+    "height": 90,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    90
+   ],
+   "origin": [
+    80,
+    45
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68736,18 +71044,36 @@
     "demo",
     "holiday"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/happy2016/data.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/happy2016.png",
+    "width": 160,
+    "height": 90,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    90
+   ],
+   "origin": [
+    80,
+    45
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -68776,18 +71102,36 @@
     "demo",
     "holiday"
    ],
-   "form": "catalog",
-   "loop": false,
+   "form": "offline",
+   "loop": true,
    "style": "cartoon",
-   "preview": "index",
+   "preview": "offline",
    "sourcePath": "demo/navidad/data.json",
    "license": {
     "id": "MIT"
    },
+   "media": {
+    "embedded": false,
+    "src": "media/lottie/navidad.png",
+    "width": 160,
+    "height": 90,
+    "frames": 20,
+    "fps": 10,
+    "duration": 2,
+    "loop": true
+   },
    "act": false,
    "actor": false,
-   "duration": 0,
-   "fps": 0,
+   "size": [
+    160,
+    90
+   ],
+   "origin": [
+    80,
+    45
+   ],
+   "duration": 2,
+   "fps": 10,
    "capabilities": {
     "seed": false,
     "palette": false
@@ -84383,10 +86727,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5635820
+   "bytes": 5697499
   },
   "gallery/manifest.json": {
-   "bytes": 2184146
+   "bytes": 2233715
   }
  }
 }
