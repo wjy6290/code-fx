@@ -120,14 +120,19 @@
 
 - [OGL](https://github.com/oframe/ogl) —— **Unlicense**（README「## Unlicense」全文写入
   `gallery/sources/media-ogl.json`；仓库无独立 LICENSE 文件，package.json 亦声明 Unlicense）；固定版本
-  `385ce65c352c70734a36dc98c787fdd1d30ddb3b`。8/8 离线；鼠标交互示例以合成事件采样。指数/水纹理/模型等
-  第三方资产署名记录在索引 `assetCredits`。
+  `385ce65c352c70734a36dc98c787fdd1d30ddb3b`。8/8 离线；鼠标交互示例以合成事件采样。`mouse-flowmap` 的
+  DeviantArt 水纹与 `wireframe-shader` 的 Google Poly 山羊模型没有作者/许可依据，未分发原素材；改用
+  `gallery/tools/generated-assets.mjs` 生成的 **CC0-1.0** 水纹与 UV 球体网格在内存中替换后烘焙，替换记录见
+  媒体索引 `assetCredits` 与 HTML 许可区。
 - [Proton](https://github.com/drawcall/Proton) —— **MIT License**；固定版本
   `b4fdef5e5416d70a788978bec0fb4a1be26514b4`。36/36 离线；15 条鼠标交互示例以 CDP 合成事件采样。
+  `testDestroy` 的 Firefox/Safari/Chrome 图标没有素材许可/商标授权，未分发原图；改用
+  `gallery/tools/generated-assets.mjs` 生成的 **CC0-1.0** 中性图标替换后烘焙。
 - [Three.js](https://github.com/mrdoob/three.js) —— **MIT License, Copyright © 2010-2026 three.js authors**；
-  固定版本 `8c808ac855be78ef06f37f28f4ef5465254e03c9`。37 条离线；9 条 blocked 的具体证据（静态无时间维、
-  WebGPU adapter 不可用、CC BY-NC 的 DamagedHelmet/Lensflare 素材、jsDelivr import 被离线拦截）写入
-  `gallery/coverage/candidates-three.json`。部分示例的第三方资产声明记录在媒体索引 `assetLicenses`/`credits`。
+  固定版本 `8c808ac855be78ef06f37f28f4ef5465254e03c9`。41 条离线；5 条 blocked 的具体证据（静态无时间维、
+  CC BY-NC 的 DamagedHelmet/Lensflare 素材、jsDelivr import 被离线拦截）写入
+  `gallery/coverage/candidates-three.json`。示例涉及的第三方作者/来源/许可（如 Lee Perry-Smith、Humus）
+  记录在媒体索引 `assetLicenses`/`credits`，并由构建输出到 HTML「许可与署名」区。
 - [Shader Particle Engine](https://github.com/squarefeet/ShaderParticleEngine) —— **MIT License**；固定版本
   `05c3cbfdb44dff33b7b597452f81c0216da96e59`。13 条候选全部离线；第 14 条裸 Emitter 预设
   `presets/wheres-the-floor` 没有页面入口，保留索引并记录实测缺失证据。
