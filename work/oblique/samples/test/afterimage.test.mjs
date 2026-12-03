@@ -3,13 +3,15 @@
 // burst lands in the palm, and the near/far parts of the arc are handed to the scene's front/back layers.
 import * as afterimageSample from "../fx/afterimage-recall.mjs";
 import { FACING_8 } from "../lib/math.mjs";
-import { createActor, createMockScene } from "../lib/scene.mjs";
+import { createMockScene } from "../lib/scene.mjs";
+import { actorEntries } from "../lib/actors.mjs";
+import { createFakeCtx } from "./fake-ctx.mjs";
 import { standardScene, trace } from "./support.mjs";
 
 const { frameAt, debug } = afterimageSample;
 const { timeline } = debug;
 
-export const title = "afterimage-recall: facing arc, fixed anchors, ordered recall, live hand, layer split";
+export const title = "afterimage-recall: facing arc, fixed anchors, ordered recall, live hand, live-sweep layering";
 
 const ghostsIn = (items) => items.filter((item) => /^recall-ghost-\d+$/.test(item.id));
 const ghostFlashes = (items) => items.filter((item) => /^recall-ghost-\d+-flash$/.test(item.id));
@@ -217,6 +219,44 @@ export async function run(h) {
     const j = Number(item.id.split("-").at(-1));
     return item.relativeOrder === debug.relativeOrderFor(eastGhosts[j].mid, eastFeet);
   }), "facing east: each crescent's layer equals its ground-depth comparison with the actor's current feet");
+
+  // ---- LIVE blade layering: the currently-swinging arc, wakes and sparks must be split by depth as well --------
+  const sweepIn = (items) => items.filter((item) => item.id.startsWith("recall-sweep"));
+  const northLiveScene = createMockScene({ caster: { x: 0, y: 0, facing: { x: 0, y: -1 } }, target: { x: 50, y: 0, facing: { x: 0, y: 1 } } });
+  const northLiveFacing = { x: 0, y: -1 };
+  const northLiveItems = frameAt(0.205, { seed: afterimageSample.defaultSeed, facing: northLiveFacing, resolveAnchor: northLiveScene.resolveAnchor });
+  const northLiveSweep = sweepIn(northLiveItems);
+  const northLiveActors = actorEntries(northLiveScene, 0.205, { facing: northLiveFacing });
+  const northLiveTrace = trace(afterimageSample, 0.205, { scene: northLiveScene, facing: northLiveFacing, seed: afterimageSample.defaultSeed, actors: northLiveActors });
+  h.check(northLiveSweep.length === 1 && northLiveSweep.every((item) => item.relativeOrder === -1), "facing north at 0.205s: the whole live blade is behind the actor (-1)");
+  const northSweepIdx = northLiveTrace.plan.order.indexOf(northLiveSweep[0]?.id);
+  const northActorIdx = northLiveTrace.plan.order.indexOf("actor:caster");
+  h.check(northSweepIdx >= 0 && northActorIdx >= 0 && northSweepIdx < northActorIdx, `facing north 0.205s: the back live blade is drawn BEFORE the caster sprite (order ${northLiveTrace.plan.order.join(" > ")})`);
+  const northSplit = debug.sweepSplit(northLiveScene.resolveAnchor, northLiveFacing, 0.205);
+  h.check(northSplit && northSplit.layers.length === 1 && northSplit.layers[0].order === -1 && northSplit.layers[0].spans.length > 0, "sweepSplit: north 0.205s is a single back-layer run with real edge spans");
+  h.check(northSplit.layers[0].tip === true, "sweepSplit: the blade tip is in the back layer for the north swing");
+
+  const eastLiveScene = createMockScene({ caster: { x: 0, y: 0, facing: { x: 1, y: 0 } }, target: { x: 60, y: 0, facing: { x: -1, y: 0 } } });
+  const eastLiveFacing = { x: 1, y: 0 };
+  const eastLiveItems = frameAt(0.2, { seed: afterimageSample.defaultSeed, facing: eastLiveFacing, resolveAnchor: eastLiveScene.resolveAnchor });
+  const eastLiveSweep = sweepIn(eastLiveItems);
+  const eastSplit = debug.sweepSplit(eastLiveScene.resolveAnchor, eastLiveFacing, 0.2);
+  h.check(eastLiveSweep.length === 2 && eastLiveSweep.some((i) => i.relativeOrder === -1) && eastLiveSweep.some((i) => i.relativeOrder === 1), `facing east ~0.20s: the live arc crosses the actor depth and has both layers (${eastLiveSweep.map((i) => `${i.id}:${i.relativeOrder}`).join(", ")})`);
+  h.check(eastSplit && eastSplit.layers.length === 2 && eastSplit.layers.every((layer) => layer.spans.length > 0), "sweepSplit: east 0.20s splits the edge span at the actor-depth crossing (spans in both layers)");
+  const boundaryOk = eastSplit && eastSplit.layers.length === 2 && Math.abs(eastSplit.layers[0].spans.at(-1).s1 - eastSplit.layers[1].spans[0].s0) < 1e-6;
+  h.check(boundaryOk, "sweepSplit: the two layers share an exact split boundary (no gap/overlap in arc length)");
+  const eastLiveActors = actorEntries(eastLiveScene, 0.2, { facing: eastLiveFacing });
+  const eastLiveTrace = trace(afterimageSample, 0.2, { scene: eastLiveScene, facing: eastLiveFacing, seed: afterimageSample.defaultSeed, actors: eastLiveActors });
+  const backId = eastLiveSweep.find((i) => i.relativeOrder === -1)?.id;
+  const frontId = eastLiveSweep.find((i) => i.relativeOrder === 1)?.id;
+  const eastActorIdx = eastLiveTrace.plan.order.indexOf("actor:caster");
+  h.check(eastLiveTrace.plan.order.indexOf(backId) < eastActorIdx && eastLiveTrace.plan.order.indexOf(frontId) > eastActorIdx, "facing east 0.20s: back blade segments draw before the actor, front segments after it");
+  // the live sweep draw itself paints on both layers (not just an empty item)
+  for (const item of eastLiveSweep) {
+    const probe = createFakeCtx();
+    item.draw(probe, eastLiveScene.project);
+    h.check(probe.calls.some((call) => call.op === "fillRect"), `live sweep layer ${item.id} actually draws blade pixels`);
+  }
 
   // the actor slot moves with the body: a walking caster must re-sort the (fixed-anchor) crescents around itself
   const walking = createMockScene({

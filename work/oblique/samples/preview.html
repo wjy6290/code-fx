@@ -224,7 +224,8 @@
 import { samples, sampleById } from "./index.mjs";
 import { createCanvasHost, drawFrame } from "./lib/host.mjs";
 import { createMockScene, createProjection, DESIGN } from "./lib/scene.mjs";
-import { FACING_8, PALETTES, fitPalette } from "./lib/math.mjs";
+import { FACING_8, PALETTES, fitPalette, rand, sanitizeSeed, smooth, TAU } from "./lib/math.mjs";
+import { beamPx, glowPx, linePx, pixel, projectWorld, sparkle, style } from "./lib/pixel.mjs";
 import { ACTOR_PALETTES, actorEntries, drawAnchorOverlay, drawFloor } from "./lib/actors.mjs";
 
 const BASELINE = "4f497a7477c94f4fc7ede890dcda1f58461c1a0a";
@@ -241,6 +242,12 @@ const FRAME = 1 / 30;
 
 const errors = [];
 const params = new URLSearchParams(location.search);
+const parseProjection = (raw) => {
+  if (!raw) return null;
+  const [depth, height] = String(raw).split(",").map(Number);
+  if (!Number.isFinite(depth) || !Number.isFinite(height) || depth <= 0 || height <= 0) return null;
+  return { depth, height };
+};
 const state = {
   sampleId: samples.some((s) => s.id === params.get("sample")) ? params.get("sample") : samples[0].id,
   facingIndex: clampInt(Number(params.get("facing") ?? 0), 0, 7),
@@ -251,6 +258,7 @@ const state = {
   overlay: params.get("overlay") === "1",
   showRef: params.get("ref") !== "0",
   loop: params.get("loop") === "1",
+  projection: parseProjection(params.get("proj")),
   playing: false,
 };
 
@@ -307,6 +315,8 @@ const obliqueApi = {
   refProbe: () => refProbe(),
   anchorEvidence: () => anchorEvidence(),
   afterimageEvidence: () => afterimageEvidence(),
+  sweepEvidence: () => sweepEvidence(),
+  sweepOcclusion: () => sweepOcclusionProbe(),
   pathIsolation: () => pathIsolationProbe(),
   layerOcclusion: () => layerOcclusionProbe(),
   sampleInfo: () => ({ sample: sample.id, duration: sample.duration, seed: state.seed, facingIndex: state.facingIndex }),
@@ -334,7 +344,7 @@ function buildScene(sampleId, facing, driftOn) {
   };
   const targetBase = { x: casterBase.x + facing.x * 118, y: casterBase.y + facing.y * 118 };
   const target = { x: targetBase.x, y: targetBase.y, facing: { x: -facing.x, y: -facing.y } };
-  return createMockScene({ caster, target, projection: createProjection() });
+  return createMockScene({ caster, target, projection: createProjection(state.projection ?? {}) });
 }
 
 // ---- timeline helpers --------------------------------------------------------------------------
@@ -383,7 +393,7 @@ function render() {
     if (!ended) items = sample.frameAt(state.t, { seed: state.seed, facing, resolveAnchor: scene.resolveAnchor });
     actors = actorEntries(scene, state.t, { facing });
     const overlay = state.overlay ? (ctx, project) => drawAnchorOverlay(ctx, project, scene, state.t) : null;
-    lastPlan = stageHost.render({ items, actors, overlay });
+    lastPlan = stageHost.render({ items, actors, overlay, project: scene.project });
   } catch (error) {
     recordError(`render failed: ${error && error.stack ? error.stack : error}`);
     pause();
@@ -405,7 +415,8 @@ function render() {
     `t ${state.t.toFixed(3)}s / ${end.toFixed(3)}s${ended ? "  ⏹ sample ended" : ""}\n` +
     `items ${items.length}  ground ${plan.ground}  world ${plan.world}\n` +
     `attached ${plan.attached}  actors ${plan.actors}\n` +
-    `seed ${state.seed}  facing ${FACE_LABELS[state.facingIndex]} (${FACE_NAMES[state.facingIndex]})${drift ? "\ndrift on" : ""}`;
+    `seed ${state.seed}  facing ${FACE_LABELS[state.facingIndex]} (${FACE_NAMES[state.facingIndex]})${drift ? "\ndrift on" : ""}` +
+    `${state.projection ? `\nproj depth ${state.projection.depth} height ${state.projection.height}` : ""}`;
 
   const summary = {
     ready: true,
@@ -426,10 +437,12 @@ function render() {
     showRef: state.showRef,
     items: items.length,
     layers: { ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors },
+    sweep: items.filter((item) => item.id.startsWith("recall-sweep")).map((item) => ({ id: item.id, order: item.relativeOrder })),
     refReady: !!(reference && reference.player),
     refT: reference && reference.player ? round3(reference.player.time) : null,
     refDuration: round3(refDuration()),
     refScale: REF_SCALE[sample.id] ?? 1,
+    projection: state.projection ? { depth: state.projection.depth, height: state.projection.height } : null,
     errors: errors.length,
     url: location.href,
   };
@@ -770,6 +783,216 @@ function afterimageEvidence() {
   };
 }
 
+function renderProbe(scene, items, actors) {
+  const canvas = document.createElement("canvas");
+  const host = createCanvasHost({ canvas, scale: 1, width: DESIGN.width, height: DESIGN.height, project: scene.project, background: drawFloor });
+  const plan = host.render({ items, actors });
+  return { image: host.snapshot(), plan };
+}
+
+const rgbaAt = (image, index) => {
+  const i = index * 4;
+  return [image.data[i], image.data[i + 1], image.data[i + 2], image.data[i + 3]];
+};
+const samePixel = (a, b, index) => {
+  const i = index * 4;
+  return a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2] && a.data[i + 3] === b.data[i + 3];
+};
+
+/** Live-blade layering + real pixel-overlap regression (also the evidence hook for the task-22 joint acceptance). */
+function sweepEvidence() {
+  const afterimage = sampleById("afterimage-recall");
+  const sweepIn = (items) => items.filter((item) => item.id.startsWith("recall-sweep"));
+  const northFacing = { x: 0, y: -1 };
+  const northScene = createMockScene({ caster: { x: 0, y: 0, facing: northFacing }, target: { x: 50, y: 0, facing: { x: 0, y: 1 } } });
+  const northItems = afterimage.frameAt(0.205, { seed: afterimage.defaultSeed, facing: northFacing, resolveAnchor: northScene.resolveAnchor });
+  const northActors = actorEntries(northScene, 0.205, { facing: northFacing });
+  const northSweep = sweepIn(northItems);
+  const northRender = renderProbe(northScene, northItems, northActors);
+  const northSweepIdx = Math.min(...northSweep.map((item) => northRender.plan.order.indexOf(item.id)));
+  const northActorIdx = northRender.plan.order.indexOf("actor:caster");
+
+  const eastFacing = { x: 1, y: 0 };
+  const eastScene = createMockScene({ caster: { x: 0, y: 0, facing: eastFacing }, target: { x: 60, y: 0, facing: { x: -1, y: 0 } } });
+  const eastItems = afterimage.frameAt(0.2, { seed: afterimage.defaultSeed, facing: eastFacing, resolveAnchor: eastScene.resolveAnchor });
+  const eastSweep = sweepIn(eastItems);
+  const eastSplit = afterimage.debug.sweepSplit(eastScene.resolveAnchor, eastFacing, 0.2);
+  const eastActors = actorEntries(eastScene, 0.2, { facing: eastFacing });
+  const eastRender = renderProbe(eastScene, eastItems, eastActors);
+  const eastActorIdx = eastRender.plan.order.indexOf("actor:caster");
+  const backId = eastSweep.find((item) => item.relativeOrder === -1)?.id;
+  const frontId = eastSweep.find((item) => item.relativeOrder === 1)?.id;
+
+  return {
+    north: {
+      t: 0.205,
+      sweepItems: northSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
+      sweepBeforeActor: northSweepIdx >= 0 && northActorIdx >= 0 && northSweepIdx < northActorIdx,
+      planOrder: northRender.plan.order,
+    },
+    east: {
+      t: 0.2,
+      sweepItems: eastSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
+      bothLayers: eastSweep.some((i) => i.relativeOrder === -1) && eastSweep.some((i) => i.relativeOrder === 1),
+      splitBoundary: eastSplit && eastSplit.layers.length === 2 ? round3(eastSplit.layers[0].spans.at(-1).s1 - eastSplit.layers[1].spans[0].s0) : null,
+      backBeforeActor: backId ? eastRender.plan.order.indexOf(backId) < eastActorIdx : false,
+      frontAfterActor: frontId ? eastRender.plan.order.indexOf(frontId) > eastActorIdx : false,
+      planOrder: eastRender.plan.order,
+    },
+  };
+}
+
+/**
+ * The pre-fix sweep renderer (`relativeOrder: +1`, whole arc in one item). Kept only for the pixel regression so the
+ * test can reproduce the reported "17 actor pixels wrongly covered" number against the real Canvas.
+ */
+function drawSweepLegacy(ctx, project, t, arc, seed, dbg) {
+  const RAMP = VOID_RAMP;
+  const { sw0, sw1 } = dbg.timeline;
+  if (t < sw0 || t > sw1 + 0.05) return;
+  const fade = 1 - smooth(sw1, sw1 + 0.045, t);
+  const sHead = dbg.headT(t) * arc.length;
+  if (sHead < 1 || fade <= 0.02) return;
+  const S = sanitizeSeed(seed, 3);
+  const a = projectWorld(project, arc.atS(Math.max(0, sHead - 8)).p);
+  const b = projectWorld(project, arc.atS(sHead).p);
+  beamPx(ctx, a.x, a.y, b.x, b.y, 2, RAMP[7], fade);
+  beamPx(ctx, a.x, a.y, b.x, b.y, 4, RAMP[6], fade * 0.35);
+  sparkle(ctx, b.x, b.y, 2, RAMP[7], RAMP[6], fade);
+  glowPx(ctx, b.x, b.y, 9, RAMP[5], 0.5 * fade);
+  for (let k = 1; k <= 4; k++) {
+    const sk = sHead - 14 - k * 9;
+    if (sk < 1) break;
+    const q0 = projectWorld(project, arc.atS(sk).p);
+    const q1 = projectWorld(project, arc.atS(sk + 3.5 - k * 0.4).p);
+    const lf = 1 - (k - 1) / 4;
+    linePx(ctx, q0.x, q0.y, q1.x, q1.y, k < 2 ? RAMP[6] : k < 3 ? RAMP[5] : RAMP[4], fade * 0.65 * lf);
+    if (k < 3) glowPx(ctx, q1.x, q1.y, 3, RAMP[5], 0.14 * fade * lf);
+  }
+  const head = arc.atS(sHead).p;
+  for (let i = 0; i < 4; i++) {
+    const life = 0.1 + rand(S, 60 + i, 91) * 0.1;
+    const t0 = sw0 + 0.02 + i * 0.018;
+    const age = t - t0;
+    if (age < 0 || age > life) continue;
+    const dir = rand(S, 60 + i, 92) * TAU;
+    const sp = 20 + rand(S, 60 + i, 93) * 30;
+    const wp = {
+      x: head.x + Math.cos(dir) * sp * age,
+      y: head.y + Math.sin(dir) * sp * age,
+      z: (head.z ?? 0) + 12 * age - 70 * age * age,
+    };
+    const q = projectWorld(project, wp);
+    style(ctx, age < life * 0.5 ? RAMP[6] : RAMP[4], 1 - age / life);
+    pixel(ctx, q.x, q.y);
+  }
+}
+
+/**
+ * Pixel-overlap regression for the live blade with the reported setup: north-west facing, t=0.215s, a flattened
+ * projection (depth 0.15, height 0.7) that makes the arc cross the pawn on screen.
+ *   - the pre-fix renderer (whole sweep at +1) covered a fixed number of actor pixels; here that legacy item is
+ *     rendered to reproduce the 17 wrongly-covered pixels;
+ *   - the fixed frame must keep every back-side sweep/actor overlap pixel as actor colour (drawn before the sprite);
+ *   - front-side sweep pixels must still cover the actor normally (measured at a crossing frame on the same
+ *     flattened projection).
+ */
+function sweepOcclusionProbe() {
+  const afterimage = sampleById("afterimage-recall");
+  const dbg = afterimage.debug;
+  const projection = createProjection({ depth: 0.15, height: 0.7 });
+  const facing = FACING_8[5]; // north-west
+  const t = 0.215;
+  const scene = createMockScene({
+    caster: { x: -40, y: -20, facing },
+    target: { x: 78, y: -20, facing: { x: -facing.x, y: -facing.y } },
+    projection,
+  });
+  const seed = afterimage.defaultSeed;
+  const items = afterimage.frameAt(t, { seed, facing, resolveAnchor: scene.resolveAnchor });
+  const sweep = items.filter((item) => item.id.startsWith("recall-sweep"));
+  const actors = actorEntries(scene, t, { facing });
+  const arc = dbg.buildArc(facing, scene.resolveAnchor("caster", "hand", t));
+  const legacyItem = {
+    id: "legacy-sweep",
+    layer: "world",
+    groundPoint: { x: scene.resolveAnchor("caster", "feet", t).x, y: scene.resolveAnchor("caster", "feet", t).y },
+    actor: "caster",
+    relativeOrder: 1,
+    draw(ctx, project) {
+      drawSweepLegacy(ctx, project, t, arc, seed, dbg);
+    },
+  };
+  const bg = renderProbe(scene, [], []).image;
+  const actorOnly = renderProbe(scene, [], actors).image;
+  const full = renderProbe(scene, sweep, actors).image;
+  const legacy = renderProbe(scene, [legacyItem], actors).image;
+  const backOnly = renderProbe(scene, sweep.filter((item) => item.relativeOrder === -1), []).image;
+  const total = DESIGN.width * DESIGN.height;
+  const actorMask = [];
+  const backMask = new Set();
+  for (let i = 0; i < total; i++) {
+    if (!samePixel(actorOnly, bg, i)) actorMask.push(i);
+    if (!samePixel(backOnly, bg, i)) backMask.add(i);
+  }
+  const backOverlap = actorMask.filter((i) => backMask.has(i));
+  const backVisibleFixed = backOverlap.filter((i) => samePixel(full, actorOnly, i)).length;
+  const legacyCovered = actorMask.filter((i) => !samePixel(legacy, actorOnly, i)).length;
+
+  // front-side coverage check at a crossing frame on the same flattened projection. Facing south the whole live
+// arc is on the near side (+1) and its top passes across the pawn body, so it must cover those actor pixels.
+  const frontFacing = FACING_8[2]; // south
+  const frontT = 0.2;
+  const frontScene = createMockScene({
+    caster: { x: -40, y: -20, facing: frontFacing },
+    target: { x: -40 + frontFacing.x * 118, y: -20 + frontFacing.y * 118, facing: { x: -frontFacing.x, y: -frontFacing.y } },
+    projection,
+  });
+  const frontItems = afterimage.frameAt(frontT, { seed, facing: frontFacing, resolveAnchor: frontScene.resolveAnchor });
+  const frontSweep = frontItems.filter((item) => item.id.startsWith("recall-sweep"));
+  // measure only the caster sprite: the south-facing target stands on the same screen column under this flattened
+  // projection and would re-cover a few pixels from its own (nearer) depth slot, which is not what this checks
+  const frontActors = actorEntries(frontScene, frontT, { facing: frontFacing }).filter((actor) => actor.id === "caster");
+  const frontBg = renderProbe(frontScene, [], []).image;
+  const frontActorOnly = renderProbe(frontScene, [], frontActors).image;
+  const frontFull = renderProbe(frontScene, frontSweep, frontActors).image;
+  const frontOnly = renderProbe(frontScene, frontSweep.filter((item) => item.relativeOrder === 1), []).image;
+  const frontActorMask = [];
+  const frontMask = new Set();
+  for (let i = 0; i < total; i++) {
+    if (!samePixel(frontActorOnly, frontBg, i)) frontActorMask.push(i);
+    if (!samePixel(frontOnly, frontBg, i)) frontMask.add(i);
+  }
+  const frontOverlap = frontActorMask.filter((i) => frontMask.has(i));
+  const frontCoveredFixed = frontOverlap.filter((i) => !samePixel(frontFull, frontActorOnly, i)).length;
+
+  return {
+    projection: { depth: 0.15, height: 0.7 },
+    facingIndex: 5,
+    facing: { x: round3(facing.x), y: round3(facing.y) },
+    t,
+    sweepItems: sweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
+    actorPixels: actorMask.length,
+    backOverlap: backOverlap.length,
+    backVisibleInFixedFrame: backVisibleFixed,
+    legacyCoveredPixels: legacyCovered,
+    front: {
+      facingIndex: 2,
+      t: frontT,
+      sweepItems: frontSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
+      frontOverlap: frontOverlap.length,
+      frontStillCoversActor: frontCoveredFixed,
+    },
+    ok:
+      sweep.some((item) => item.relativeOrder === -1) &&
+      legacyCovered === 17 &&
+      backOverlap.length > 0 &&
+      backVisibleFixed === backOverlap.length &&
+      frontOverlap.length > 0 &&
+      frontCoveredFixed === frontOverlap.length,
+  };
+}
+
 /** Real-canvas proof of the actor-relative layers: -1 behind the actor, +1 in front of it. */
 function layerOcclusionProbe() {
   const canvas = document.createElement("canvas");
@@ -908,6 +1131,7 @@ function syncUrl() {
   if (state.overlay) p.set("overlay", "1");
   if (!state.showRef) p.set("ref", "0");
   if (state.loop) p.set("loop", "1");
+  if (state.projection) p.set("proj", `${state.projection.depth},${state.projection.height}`);
   history.replaceState(null, "", `${location.pathname}?${p.toString()}`);
 }
 

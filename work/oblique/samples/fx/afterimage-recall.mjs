@@ -268,30 +268,87 @@ function drawCharge(ctx, project, t, base) {
   }
 }
 
-/** The white-hot edge whips along the arc, shedding short trails and sparks. */
-function drawSweep(ctx, project, t, arc, seed) {
-  if (t < SW0 || t > SW1 + 0.05) return;
+/** Which actor-relative layer a world point belongs to: +1 nearer the camera than the current feet, else -1. */
+function sweepSide(point, feet) {
+  return point.y >= feet.y ? 1 : -1;
+}
+
+/**
+ * Split an arc-length span at every place the arc's ground position crosses the caster's current feet depth.
+ * Runs keep their order; the live blade is drawn per run so the crossing is a real split, not a per-frame guess.
+ */
+function splitArcSpanByDepth(arc, feet, s0, s1) {
+  if (s1 - s0 <= 0.05) return [];
+  const sideAt = (s) => sweepSide(arc.atS(s).p, feet);
+  const step = 2;
+  const runs = [];
+  let start = s0;
+  let order = sideAt(s0);
+  let prevS = s0;
+  const n = Math.max(1, Math.ceil((s1 - s0) / step));
+  for (let i = 1; i <= n; i++) {
+    const s = i === n ? s1 : s0 + ((s1 - s0) * i) / n;
+    const side = sideAt(s);
+    if (side !== order) {
+      // bisect the sign change so the split is exact at the actor's depth
+      let lo = prevS;
+      let hi = s;
+      for (let k = 0; k < 32; k++) {
+        const mid = (lo + hi) / 2;
+        if (sideAt(mid) === order) lo = mid;
+        else hi = mid;
+      }
+      const boundary = (lo + hi) / 2;
+      runs.push({ order, s0: start, s1: boundary });
+      start = boundary;
+      order = side;
+    }
+    prevS = s;
+  }
+  runs.push({ order, s0: start, s1 });
+  return runs.filter((run) => run.s1 - run.s0 > 0.05);
+}
+
+/**
+ * Build the live sweep as per-depth layer groups. The blade edge span is split at the actor-depth crossing; every
+ * short wake dash and every shed spark is assigned by its own world ground position.
+ */
+function buildSweepLayers(t, arc, feet, seed) {
+  if (t < SW0 || t > SW1 + 0.05) return null;
   const fade = 1 - smooth(SW1, SW1 + 0.045, t);
   const sHead = headT(t) * arc.length;
-  if (sHead < 1 || fade <= 0.02) return;
+  if (sHead < 1 || fade <= 0.02) return null;
   const S = sanitizeSeed(seed, defaultSeed);
-  const a = projectWorld(project, arc.atS(Math.max(0, sHead - 8)).p);
-  const b = projectWorld(project, arc.atS(sHead).p);
-  beamPx(ctx, a.x, a.y, b.x, b.y, 2, RAMP[7], fade);
-  beamPx(ctx, a.x, a.y, b.x, b.y, 4, RAMP[6], fade * 0.35);
-  sparkle(ctx, b.x, b.y, 2, RAMP[7], RAMP[6], fade);
-  glowPx(ctx, b.x, b.y, 9, RAMP[5], 0.5 * fade);
-  // wake dashes behind the edge
+  const layers = new Map();
+  const ensure = (order) => {
+    let layer = layers.get(order);
+    if (!layer) {
+      layer = { order, spans: [], wakes: [], sparks: [], tip: false, groundPoint: null };
+      layers.set(order, layer);
+    }
+    return layer;
+  };
+  const rememberPoint = (layer, point) => {
+    if (!layer.groundPoint) layer.groundPoint = { x: point.x, y: point.y };
+  };
+  // the white-hot edge span, split where it crosses the actor depth
+  for (const run of splitArcSpanByDepth(arc, feet, Math.max(0, sHead - 8), sHead)) {
+    const layer = ensure(run.order);
+    layer.spans.push(run);
+    if (run.s1 >= sHead - 1e-6) layer.tip = true;
+    rememberPoint(layer, arc.atS((run.s0 + run.s1) / 2).p);
+  }
+  // wake dashes: each dash sits at its own arc position
   for (let k = 1; k <= 4; k++) {
     const sk = sHead - 14 - k * 9;
     if (sk < 1) break;
-    const q0 = projectWorld(project, arc.atS(sk).p);
-    const q1 = projectWorld(project, arc.atS(sk + 3.5 - k * 0.4).p);
-    const lf = 1 - (k - 1) / 4;
-    linePx(ctx, q0.x, q0.y, q1.x, q1.y, k < 2 ? RAMP[6] : k < 3 ? RAMP[5] : RAMP[4], fade * 0.65 * lf);
-    if (k < 3) glowPx(ctx, q1.x, q1.y, 3, RAMP[5], 0.14 * fade * lf);
+    const skEnd = sk + 3.5 - k * 0.4;
+    const mid = arc.atS((sk + skEnd) / 2).p;
+    const layer = ensure(sweepSide(mid, feet));
+    layer.wakes.push({ sk, skEnd, k });
+    rememberPoint(layer, mid);
   }
-  // sparks shaken off the edge (world-space ballistics, drawn at their projected points)
+  // sparks shaken off the blade: ballistic world positions, each layered by where it currently is
   const head = arc.atS(sHead).p;
   for (let i = 0; i < 4; i++) {
     const life = 0.1 + rand(S, 60 + i, 91) * 0.1;
@@ -305,8 +362,43 @@ function drawSweep(ctx, project, t, arc, seed) {
       y: head.y + Math.sin(dir) * sp * age,
       z: (head.z ?? 0) + 12 * age - 70 * age * age,
     };
-    const q = projectWorld(project, wp);
-    style(ctx, age < life * 0.5 ? RAMP[6] : RAMP[4], 1 - age / life);
+    const layer = ensure(sweepSide(wp, feet));
+    layer.sparks.push({ wp, life, age });
+    rememberPoint(layer, wp);
+  }
+  return { fade, sHead, layers };
+}
+
+/** Draw exactly one depth layer of the live sweep (edge spans + tip + that layer's wake dashes + sparks). */
+function drawSweepLayer(ctx, project, arc, layer, fade, sHead) {
+  for (const span of layer.spans) {
+    const n = Math.max(2, Math.ceil((span.s1 - span.s0) / 1.5));
+    let prev = null;
+    for (let i = 0; i <= n; i++) {
+      const s = span.s0 + ((span.s1 - span.s0) * i) / n;
+      const q = projectWorld(project, arc.atS(s).p);
+      if (prev) {
+        beamPx(ctx, prev.x, prev.y, q.x, q.y, 2, RAMP[7], fade);
+        beamPx(ctx, prev.x, prev.y, q.x, q.y, 4, RAMP[6], fade * 0.35);
+      }
+      prev = q;
+    }
+  }
+  if (layer.tip) {
+    const b = projectWorld(project, arc.atS(sHead).p);
+    sparkle(ctx, b.x, b.y, 2, RAMP[7], RAMP[6], fade);
+    glowPx(ctx, b.x, b.y, 9, RAMP[5], 0.5 * fade);
+  }
+  for (const wake of layer.wakes) {
+    const q0 = projectWorld(project, arc.atS(wake.sk).p);
+    const q1 = projectWorld(project, arc.atS(wake.skEnd).p);
+    const lf = 1 - (wake.k - 1) / 4;
+    linePx(ctx, q0.x, q0.y, q1.x, q1.y, wake.k < 2 ? RAMP[6] : wake.k < 3 ? RAMP[5] : RAMP[4], fade * 0.65 * lf);
+    if (wake.k < 3) glowPx(ctx, q1.x, q1.y, 3, RAMP[5], 0.14 * fade * lf);
+  }
+  for (const spark of layer.sparks) {
+    const q = projectWorld(project, spark.wp);
+    style(ctx, spark.age < spark.life * 0.5 ? RAMP[6] : RAMP[4], 1 - spark.age / spark.life);
     pixel(ctx, q.x, q.y);
   }
 }
@@ -522,18 +614,27 @@ export function frameAt(t, options = {}) {
     });
   }
   if (time >= SW0 - 0.01 && time <= SW1 + 0.05) {
-    // the visible edge follows the live hand through the sweep (each crescent snapped its own arc at birth)
+    // the visible edge follows the live hand through the sweep (each crescent snapped its own arc at birth).
+    // The sweep itself is layered per arc segment / wake / spark against the caster's CURRENT feet depth: segments
+    // behind the actor draw before its sprite, segments in front draw after it, and a crossing is split mid-arc.
     const sweepArc = buildArc(facing, anchorOf(resolveAnchor, "caster", "hand", time, { x: handNow.x, y: handNow.y, z: handNow.z }));
-    items.push({
-      id: "recall-sweep",
-      layer: "world",
-      groundPoint: { x: feet0.x, y: feet0.y },
-      actor: "caster",
-      relativeOrder: 1, // the blade edge passes in front of the caster
-      draw(ctx, project) {
-        drawSweep(ctx, project, time, sweepArc, seed);
-      },
-    });
+    const sweep = buildSweepLayers(time, sweepArc, feetNow, seed);
+    if (sweep) {
+      const layers = [...sweep.layers.values()].sort((a, b) => a.order - b.order);
+      for (const layer of layers) {
+        const gp = layer.groundPoint ?? { x: feetNow.x, y: feetNow.y };
+        items.push({
+          id: `recall-sweep-${layer.order > 0 ? "front" : "back"}`,
+          layer: "world",
+          groundPoint: { x: gp.x, y: gp.y },
+          actor: "caster",
+          relativeOrder: layer.order,
+          draw(ctx, project) {
+            drawSweepLayer(ctx, project, sweepArc, layer, sweep.fade, sweep.sHead);
+          },
+        });
+      }
+    }
   }
   if (time >= HIT_T && time < HIT_T + 0.42) {
     const hitArc = buildArc(facing, anchorOf(resolveAnchor, "caster", "hand", HIT_T, { x: base.x, y: base.y, z: base.z }));
@@ -600,6 +701,31 @@ export const debug = Object.freeze({
   headT,
   appearT,
   beadAt,
+  /** Layering breakdown of the live swinging blade at time t (edge spans split at the actor-depth crossing). */
+  sweepSplit(resolveAnchor, facing, time) {
+    const f = normalizeFacing(facing);
+    const hand = anchorOf(resolveAnchor, "caster", "hand", time, { x: 0, y: 0, z: 10 });
+    const feet = anchorOf(resolveAnchor, "caster", "feet", time, { x: 0, y: 0, z: 0 });
+    const arc = buildArc(f, hand);
+    const sweep = buildSweepLayers(time, arc, feet, defaultSeed);
+    if (!sweep) return null;
+    return {
+      time,
+      sHead: sweep.sHead,
+      fade: sweep.fade,
+      feet: { x: feet.x, y: feet.y },
+      layers: [...sweep.layers.values()]
+        .sort((a, b) => a.order - b.order)
+        .map((layer) => ({
+          order: layer.order,
+          spans: layer.spans.map((span) => ({ s0: span.s0, s1: span.s1, order: span.order })),
+          wakes: layer.wakes.length,
+          sparks: layer.sparks.length,
+          tip: layer.tip,
+          groundPoint: layer.groundPoint,
+        })),
+    };
+  },
   baseOf(resolveAnchor) {
     return anchorOf(resolveAnchor, "caster", "hand", 0, { x: 0, y: 0, z: 10 });
   },
