@@ -175,13 +175,15 @@ function bottomOfStyle(ops, style) {
 
 function deferred() {
   let resolve;
-  const promise = new Promise((resolvePromise) => {
+  let reject;
+  const promise = new Promise((resolvePromise, rejectPromise) => {
     resolve = resolvePromise;
+    reject = rejectPromise;
   });
-  return { promise, resolve };
+  return { promise, resolve, reject };
 }
 
-function makeAsyncReferenceSample(id, color) {
+function makeAsyncReferenceSample(id, color, options = {}) {
   const state = { created: 0, players: [] };
   const gates = [];
   const sample = {
@@ -197,12 +199,16 @@ function makeAsyncReferenceSample(id, color) {
       gates.push(gate);
       state.created += 1;
       let playerDisposed = false;
+      let disposeCalls = 0;
       let lastT = -1;
       const targetCtx = targetCanvas.getContext("2d");
       const player = {
-        ready: gate.promise,
+        ready: options.rejectImmediately ? Promise.reject(new Error(options.rejectMessage ?? "ready-boom")) : gate.promise,
         get disposed() {
           return playerDisposed;
+        },
+        get disposeCalls() {
+          return disposeCalls;
         },
         get lastT() {
           return lastT;
@@ -215,6 +221,7 @@ function makeAsyncReferenceSample(id, color) {
         },
         dispose() {
           playerDisposed = true;
+          disposeCalls += 1;
         },
       };
       state.players.push(player);
@@ -977,18 +984,27 @@ test("异步原版播放器生命周期：单次创建 / 快速切换 / 过期 r
   const loadC = view.load(sampleC.sample, { seed: 1, time: 0.2 });
   const playerC = sampleC.state.players[0];
   assert.equal(playerB.disposed, true, "快速切换后旧播放器应立即释放");
+  assert.equal(playerB.disposeCalls, 1, "旧播放器只应释放一次");
   assert.equal(fillCount(), fillsAfterSwitch, "旧 ready 之前不应绘制任何一帧");
   view.render(1.05);
   sampleC.gate.resolve();
   await loadC;
   assert.equal(view.ready, true);
   assert.equal(playerC.lastT, 1.05, "就绪后应补渲染共享时间 1.05");
+  const statusCountBeforeStale = statuses.length;
+  const fillsBeforeStale = fillCount();
+  const opsLengthBeforeStale = ctx.ops.length;
   sampleB.gate.resolve();
   await loadB; // 过期 ready
   assert.equal(view.ready, true, "过期 ready 不应改变当前播放器状态");
   assert.equal(view.status, "ready");
+  assert.equal(view.error, null, "过期 ready 不应写当前错误");
+  assert.equal(statuses.length, statusCountBeforeStale, "过期 ready 不应产生状态通知");
+  assert.equal(fillCount(), fillsBeforeStale, "过期 ready 不应重绘");
+  assert.equal(ctx.ops.length, opsLengthBeforeStale, "过期 ready 不应产生任何 Canvas 操作（含 clearRect）");
   assert.equal(view.player, playerC, "当前播放器仍应是最新样板");
   assert.equal(playerB.disposed, true, "过期播放器应被释放");
+  assert.equal(playerB.disposeCalls, 1, "迟到 ready 不应重复释放旧播放器");
   assert.equal(playerC.lastT, 1.05, "过期 ready 不应覆盖最新样板帧");
   view.render(0.6);
   assert.equal(playerC.lastT, 0.6, "两栏共享时间轴应恢复同步");
@@ -996,7 +1012,73 @@ test("异步原版播放器生命周期：单次创建 / 快速切换 / 过期 r
   view.dispose();
   assert.equal(view.status, "disposed");
   assert.equal(playerC.disposed, true, "dispose 应释放当前播放器");
+  assert.equal(playerC.disposeCalls, 1);
+  assert.equal(view.disposes, 3, "A/B/C 各释放一次（迟到 ready 不再重复释放）");
   assert.ok(statuses.includes("loading") && statuses.at(-1) === "disposed");
+});
+
+test("当前 ready 拒绝：状态/原因一致，切换可用样板后恢复", async () => {
+  const { canvas, ctx } = makeCanvas();
+  canvas.width = 64;
+  canvas.height = 36;
+  const statuses = [];
+  const errors = [];
+  const view = createReferenceView({
+    canvas,
+    onStatus: (status, detail) => {
+      statuses.push(status);
+      if (detail?.error) errors.push(detail.error.message);
+    },
+  });
+  const bad = makeAsyncReferenceSample("bad-current", "#ff0000", { rejectImmediately: true, rejectMessage: "ready-current-boom" });
+  const fillsBefore = ctx.ops.filter((op) => op.op === "fillRect").length;
+  await view.load(bad.sample, { seed: 1, time: 0.3 });
+  assert.equal(view.status, "error");
+  assert.equal(view.ready, false);
+  assert.equal(view.player, null);
+  assert.match(view.errorMessage, /ready-current-boom/);
+  assert.equal(errors.at(-1), "ready-current-boom", "onStatus 应携带失败原因");
+  assert.equal(bad.state.players[0].disposeCalls, 1, "失败实例应释放一次");
+  assert.equal(ctx.ops.filter((op) => op.op === "fillRect").length, fillsBefore, "失败时不应绘制原版帧");
+  assert.equal(ctx.ops.at(-1)?.op, "clearRect", "失败时应保持已清空的画布");
+
+  const good = makeAsyncReferenceSample("good-after-fail", "#0000ff");
+  const loadGood = view.load(good.sample, { seed: 1, time: 0.3 });
+  good.gate.resolve();
+  await loadGood;
+  assert.equal(view.status, "ready");
+  assert.equal(view.ready, true);
+  assert.equal(view.error, null);
+  assert.ok(ctx.ops.filter((op) => op.op === "fillRect").length > fillsBefore, "恢复后应绘制新样板");
+  view.dispose();
+});
+
+test("过期 ready 拒绝：不改变当前画布/状态/错误，旧播放器只释放一次", async () => {
+  const { canvas, ctx } = makeCanvas();
+  canvas.width = 64;
+  canvas.height = 36;
+  const statuses = [];
+  const view = createReferenceView({ canvas, onStatus: (status) => statuses.push(status) });
+  const slowReject = makeAsyncReferenceSample("slow-reject", "#ff0000");
+  const good = makeAsyncReferenceSample("good-b", "#00ff00");
+  const loadSlow = view.load(slowReject.sample, { seed: 1, time: 0.1 });
+  const loadGood = view.load(good.sample, { seed: 1, time: 0.2 });
+  good.gate.resolve();
+  await loadGood;
+  view.render(0.71);
+  const statusCountBefore = statuses.length;
+  const fillsBefore = ctx.ops.filter((op) => op.op === "fillRect").length;
+  const opsLengthBefore = ctx.ops.length;
+  slowReject.gate.reject(new Error("stale-ready-boom"));
+  await loadSlow;
+  assert.equal(view.status, "ready", "过期 ready 拒绝不应改变当前状态");
+  assert.equal(view.error, null, "过期 ready 拒绝不应写当前错误");
+  assert.equal(statuses.length, statusCountBefore, "过期 ready 拒绝不应产生状态通知");
+  assert.equal(ctx.ops.filter((op) => op.op === "fillRect").length, fillsBefore, "过期 ready 拒绝不应重绘/清屏");
+  assert.equal(ctx.ops.length, opsLengthBefore, "过期 ready 拒绝不应产生任何 Canvas 操作（含 clearRect）");
+  assert.equal(slowReject.state.players[0].disposeCalls, 1, "过期播放器只应释放一次");
+  assert.equal(view.disposes, 1, "只应释放被切走的 slow 样板一次");
+  view.dispose();
 });
 
 // ---------------------------------------------------------------------------
