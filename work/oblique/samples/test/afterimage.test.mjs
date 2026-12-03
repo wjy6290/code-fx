@@ -1,0 +1,194 @@
+// Sample 3 acceptance: the sweep arc is rebuilt from the ground facing, afterimages keep the spatial anchors they
+// were born at, they are recalled oldest-first one by one, every bead ends at the *current* hand anchor, the last
+// burst lands in the palm, and the near/far parts of the arc are handed to the scene's front/back layers.
+import * as afterimageSample from "../fx/afterimage-recall.mjs";
+import { FACING_8 } from "../lib/math.mjs";
+import { createActor, createMockScene } from "../lib/scene.mjs";
+import { standardScene, trace } from "./support.mjs";
+
+const { frameAt, debug } = afterimageSample;
+const { timeline } = debug;
+
+export const title = "afterimage-recall: facing arc, fixed anchors, ordered recall, live hand, layer split";
+
+const ghostsIn = (items) => items.filter((item) => /^recall-ghost-\d+$/.test(item.id));
+const ghostFlashes = (items) => items.filter((item) => /^recall-ghost-\d+-flash$/.test(item.id));
+const beadIn = (items, j) => items.find((item) => item.id === `recall-bead-${j}`);
+
+export async function run(h) {
+  h.check(timeline.sw0 < timeline.sw1 && timeline.sw1 < timeline.hold && timeline.hold <= timeline.r0, `timeline: sweep ${timeline.sw0}-${timeline.sw1}s, hold until ${timeline.hold}s, recall from ${timeline.r0}s`);
+  h.check(h.approx(timeline.burst, 1.25, 1e-12) && h.approx(timeline.clear, 1.5, 1e-12), "burst at 1.25s, clear at 1.5s (duration 1.6s)");
+
+  // ---- the arc is rebuilt from the facing: rotating the facing rotates the arc around the hand ------
+  const base = { x: 0, y: 0, z: 30 };
+  const arcRight = debug.buildArc({ x: 1, y: 0 }, base);
+  const arcDown = debug.buildArc({ x: 0, y: 1 }, base);
+  h.check(h.approx(arcRight.length, arcDown.length, 1e-9), "arc length is invariant under facing");
+  let rotated = true;
+  for (const theta of [-70, -40, 0, 35, 70].map((d) => (d * Math.PI) / 180)) {
+    const p1 = arcRight.at(theta);
+    const p2 = arcDown.at(theta);
+    const d1 = { x: p1.x - base.x, y: p1.y - base.y };
+    const d2 = { x: p2.x - base.x, y: p2.y - base.y };
+    // rotating the ground facing +90° rotates the arc's ground offset by +90°: (x, y) -> (-y, x)
+    if (!h.approx(d2.x, -d1.y, 1e-9) || !h.approx(d2.y, d1.x, 1e-9)) rotated = false;
+    if (!h.approx(p1.z, p2.z, 1e-9)) rotated = false;
+  }
+  h.check(rotated, "buildArc: facing +90° rotates every arc point +90° around the hand (z unchanged)");
+
+  // ---- six crescents: spawn order, fixed spatial anchors ------------------------------------------
+  const scene = standardScene();
+  const ghosts = debug.ghostAnchors(scene.resolveAnchor, { x: 1, y: 0 });
+  h.check(ghosts.length === 6, `six crescent afterimages (got ${ghosts.length})`);
+  let orderOk = true;
+  for (let j = 1; j < ghosts.length; j++) {
+    if (!(ghosts[j].ap >= ghosts[j - 1].ap) || !(ghosts[j].r > ghosts[j - 1].r)) orderOk = false;
+  }
+  h.check(orderOk, "afterimages appear front-to-back in sweep order and recall oldest-first");
+  const anchors = ghosts.map((g) => g.mid);
+  h.check(anchors.every((a) => Number.isFinite(a.x) && Number.isFinite(a.y) && Number.isFinite(a.z)), "every afterimage has a finite world-space anchor");
+
+  // the anchors do not move with the caster: freeze the cast, then move the body after 0.3s
+  const moving = createMockScene({
+    caster: {
+      x: -40,
+      y: -20,
+      facing: { x: 1, y: 0 },
+      moveAt: (t) => ({ x: -40 + (t > 0.3 ? 40 * Math.min(1, t - 0.3) : 0), y: -20 }),
+    },
+    target: { x: 80, y: 10, facing: { x: -1, y: 0 } },
+  });
+  const feetAt0 = moving.resolveAnchor("caster", "feet", 0);
+  const feetAt042 = moving.resolveAnchor("caster", "feet", 0.42);
+  h.check(Math.hypot(feetAt042.x - feetAt0.x, feetAt042.y - feetAt0.y) > 1, "the moving scene really moves the caster after 0.3s");
+  const staticAnchors = debug.ghostAnchors(scene.resolveAnchor, { x: 1, y: 0 });
+  const movingAnchors = debug.ghostAnchors(moving.resolveAnchor, { x: 1, y: 0 });
+  h.check(staticAnchors.every((g, i) => h.approx(g.mid.x, movingAnchors[i].mid.x, 1e-9) && h.approx(g.mid.y, movingAnchors[i].mid.y, 1e-9)), "afterimage anchors come from the committed cast, not the moving body");
+
+  const at034 = frameAt(0.34, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: moving.resolveAnchor });
+  const at042 = frameAt(0.42, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: moving.resolveAnchor });
+  const anchorsAt = (items) => new Map(ghostsIn(items).map((item) => [item.id, `${item.groundPoint.x.toFixed(6)},${item.groundPoint.y.toFixed(6)}`]));
+  const a1 = anchorsAt(at034);
+  const a2 = anchorsAt(at042);
+  let spatialOk = a1.size > 0 && a2.size > 0;
+  for (const [id, key] of a1) if (a2.get(id) !== key) spatialOk = false;
+  // the ground sort anchors are exactly the world midpoints of the committed arc, not the (moved) caster feet
+  for (const [id, key] of a2) {
+    const j = Number(id.split("-").at(-1));
+    const expected = `${movingAnchors[j].mid.x.toFixed(6)},${movingAnchors[j].mid.y.toFixed(6)}`;
+    if (key !== expected) spatialOk = false;
+  }
+  h.check(spatialOk, `afterimage ground anchors stay at their birth points while the caster walks (${a2.size} ghosts at 0.34s/0.42s)`);
+
+  // ---- recall: oldest first, one at a time, each flares then vanishes ------------------------------
+  const schedule = debug.recallSchedule();
+  h.check(schedule.every((s, j) => j === 0 || s.recall > schedule[j - 1].recall), "recall schedule is strictly ordered (0.45s + j*0.1333s)");
+  const holdItems = frameAt(timeline.r0 - 1e-4, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+  h.check(ghostsIn(holdItems).length === 6 && ghostFlashes(holdItems).length === 0, "just before the first recall all six crescents are still hanging");
+  let recallOk = true;
+  for (let j = 0; j < 6; j++) {
+    const tGone = schedule[j].flareEnd + 0.005;
+    if (tGone >= timeline.clear) continue;
+    const items = frameAt(tGone, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+    const gone = !ghostsIn(items).some((item) => item.id === `recall-ghost-${j}`) && !ghostFlashes(items).some((item) => item.id === `recall-ghost-${j}-flash`);
+    const earlierStillThere = j + 1 >= 6 || ghostsIn(items).some((item) => item.id === `recall-ghost-${j + 1}`);
+    if (!gone || !earlierStillThere) recallOk = false;
+  }
+  h.check(recallOk, "each crescent vanishes after its own recall beat, while the not-yet-recalled ones stay");
+  const flashItems = frameAt(timeline.r0 + 0.01, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+  h.check(ghostFlashes(flashItems).some((item) => item.id === "recall-ghost-0-flash"), "the recalled crescent flares white (hot pass) before it is gone");
+
+  // ---- beads return to the *current* hand anchor -------------------------------------------------
+  let beadOk = true;
+  for (let j = 0; j < 6; j++) {
+    const arrival = schedule[j].arrival;
+    const hand = debug.handAt(moving.resolveAnchor, arrival);
+    const ghost = movingAnchors[j];
+    const end = debug.beadAt(ghost, hand, 1);
+    if (Math.hypot(end.x - hand.x, end.y - hand.y, end.z - hand.z) > 1e-9) beadOk = false;
+    const items = frameAt(arrival, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: moving.resolveAnchor });
+    const bead = beadIn(items, j);
+    if (!bead || Math.hypot(bead.groundPoint.x - hand.x, bead.groundPoint.y - hand.y) > 1e-6) beadOk = false;
+    if (!bead || bead.actor !== "caster") beadOk = false;
+  }
+  h.check(beadOk, "every recall bead ends at the live hand anchor at its arrival time (caster moved meanwhile)");
+
+  // ---- the last bead / closing burst align with the current palm ---------------------------------
+  const burstHand = debug.handAt(scene.resolveAnchor, timeline.burst);
+  const burstItems = frameAt(timeline.burst, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+  const palm = burstItems.find((item) => item.id === "recall-palm");
+  h.check(!!palm && h.approx(palm.groundPoint.x, burstHand.x, 1e-9) && h.approx(palm.groundPoint.y, burstHand.y, 1e-9), "the closing burst is aligned with the live palm (recall-palm groundPoint = hand anchor)");
+  const lastArrival = schedule[5].arrival;
+  const lastHand = debug.handAt(scene.resolveAnchor, lastArrival);
+  const lastEnd = debug.beadAt(ghosts[5], lastHand, 1);
+  h.check(h.approx(lastEnd.x, lastHand.x, 1e-9) && h.approx(lastEnd.y, lastHand.y, 1e-9) && h.approx(lastEnd.z, lastHand.z, 1e-9), "the last bead lands in the fist before the burst");
+
+  // ---- layer split: near half in front of the actor, far half behind -----------------------------
+  const feetHold = scene.resolveAnchor("caster", "feet", 0.33);
+  const holdFrame = frameAt(0.33, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+  const ghostItems = ghostsIn(holdFrame);
+  const front = ghostItems.filter((item) => item.relativeOrder === 1);
+  const back = ghostItems.filter((item) => item.relativeOrder === -1);
+  h.check(front.length > 0 && back.length > 0, `the arc is handed to both layers (${front.length} in front / ${back.length} behind at t=0.33s)`);
+  let splitOk = true;
+  for (const item of ghostItems) {
+    const ghost = ghosts.find((g) => item.id === `recall-ghost-${g.j}`);
+    const expect = debug.relativeOrderFor(ghost.mid, feetHold);
+    if (item.relativeOrder !== expect) splitOk = false;
+    if (item.actor !== "caster") splitOk = false;
+    if (expect === 1 && !(ghost.mid.y >= feetHold.y)) splitOk = false;
+    if (expect === -1 && !(ghost.mid.y < feetHold.y)) splitOk = false;
+  }
+  h.check(splitOk, "near-camera crescents (+1) are drawn after the caster, far ones (-1) before it");
+  let allFacingsConsistent = true;
+  for (const facing of FACING_8) {
+    const s = createMockScene({ caster: { x: 0, y: 0, facing }, target: { x: 50, y: 0, facing: { x: -1, y: 0 } } });
+    const items = frameAt(0.33, { seed: 3, facing, resolveAnchor: s.resolveAnchor });
+    const f = s.resolveAnchor("caster", "feet", 0.33);
+    for (const item of ghostsIn(items)) {
+      const j = Number(item.id.split("-").at(-1));
+      const expected = debug.relativeOrderFor(debug.ghostAnchors(s.resolveAnchor, facing)[j].mid, f);
+      if (item.relativeOrder !== expected) allFacingsConsistent = false;
+    }
+  }
+  h.check(allFacingsConsistent, "layer assignment follows the depth rule for all eight facings");
+
+  // the actor slot moves with the body: a walking caster must re-sort the (fixed-anchor) crescents around itself
+  const walking = createMockScene({
+    caster: {
+      x: -40,
+      y: -20,
+      facing: { x: 1, y: 0 },
+      moveAt: (t) => ({ x: -40, y: -20 + (t > 0.3 ? Math.min(1, (t - 0.3) * 0.85) * 58 : 0) }),
+    },
+    target: { x: 80, y: 10, facing: { x: -1, y: 0 } },
+  });
+  const walkFeet0 = walking.resolveAnchor("caster", "feet", 0);
+  const walkFeet = walking.resolveAnchor("caster", "feet", 0.6);
+  const walkItems = frameAt(0.6, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: walking.resolveAnchor });
+  const walkGhosts = debug.ghostAnchors(walking.resolveAnchor, { x: 1, y: 0 });
+  let walkLayersOk = ghostsIn(walkItems).length > 0;
+  let crossed = 0;
+  for (const item of ghostsIn(walkItems)) {
+    const j = Number(item.id.split("-").at(-1));
+    const expected = debug.relativeOrderFor(walkGhosts[j].mid, walkFeet);
+    if (item.relativeOrder !== expected) walkLayersOk = false;
+    if (debug.relativeOrderFor(walkGhosts[j].mid, walkFeet0) !== expected) crossed++;
+  }
+  h.check(walkLayersOk && crossed > 0, `layer split follows the actor's current feet slot while it walks (${crossed} crescents crossed the depth line at 0.6s)`);
+
+  // ---- facing switch changes the emitted arc ----------------------------------------------------
+  const sceneA = createMockScene({ caster: { x: 0, y: 0, facing: { x: 1, y: 0 } }, target: { x: 50, y: 0, facing: { x: -1, y: 0 } } });
+  const sceneB = createMockScene({ caster: { x: 0, y: 0, facing: { x: 0, y: 1 } }, target: { x: 50, y: 0, facing: { x: -1, y: 0 } } });
+  const anchorsA = debug.ghostAnchors(sceneA.resolveAnchor, { x: 1, y: 0 }).map((g) => `${g.mid.x.toFixed(3)},${g.mid.y.toFixed(3)}`);
+  const anchorsB = debug.ghostAnchors(sceneB.resolveAnchor, { x: 0, y: 1 }).map((g) => `${g.mid.x.toFixed(3)},${g.mid.y.toFixed(3)}`);
+  h.check(anchorsA.every((key, i) => key !== anchorsB[i]), "switching the facing rebuilds different spatial anchors for all six crescents");
+
+  // ---- representative frames + clearing ---------------------------------------------------------
+  const hold = trace(afterimageSample, 0.33, { scene });
+  h.check(hold.pixels > 300, `hold frame draws six crescents + sweep residue (${hold.pixels} px)`);
+  const recall = trace(afterimageSample, 0.85, { scene });
+  h.check(recall.pixels > 100, `recall frame draws beads + remaining crescents (${recall.pixels} px)`);
+  h.check(frameAt(timeline.clear, { resolveAnchor: scene.resolveAnchor }).length === 0, "the sample clears at 1.5s (before its 1.6s duration, like the original)");
+  h.check(frameAt(timeline.duration, { resolveAnchor: scene.resolveAnchor }).length === 0, "the sample returns [] at its duration");
+}
