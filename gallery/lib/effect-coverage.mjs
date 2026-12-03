@@ -266,11 +266,31 @@ function validateOneSource(source, effect, context) {
     errors.push(error(COVERAGE_CODES.BAD_REGISTRY, `未知特效来源类型 ${source.kind}`, source.sourcePath));
     return errors;
   }
+  // 可播资产两种合法形态：实时播放器（live），或依赖专用宿主时烘焙的真实离线帧（offline）。
+  // 两者都没有（link/index）才算「没有有效可播资产」。
+  if (effect.preview === "offline") {
+    const media = effect.offline || effect.media || null;
+    if (!media) {
+      errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 标记为 offline 但没有离线媒体描述`, where));
+    } else {
+      if (!(Number(media.frames) > 0)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的离线媒体缺少帧数`, where));
+      if (!(Number(media.fps) > 0)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的离线媒体缺少 fps`, where));
+      if (!media.embedded && typeof media.src !== "string") {
+        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 的外置离线媒体缺少相对 URL`, where));
+      }
+      if (!playableSizeOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少有效 size`, where));
+      if (!playableOriginOk(effect)) errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少有效 origin`, where));
+      if (!(Number.isFinite(effect.duration) && effect.duration > 0)) {
+        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `${effect.uid} 缺少正数 duration`, where));
+      }
+    }
+    return errors;
+  }
   if (effect.preview !== "live") {
     errors.push(
       error(
         COVERAGE_CODES.MISSING_PLAYABLE_ASSET,
-        `源文件 ${source.sourcePath} 对应的画廊条目 ${effect.uid} 没有可实时播放的预览（preview=${effect.preview}）`,
+        `源文件 ${source.sourcePath} 对应的画廊条目 ${effect.uid} 没有可播放预览（preview=${effect.preview}；实时播放器或真实离线帧至少要有一种）`,
         where
       )
     );
@@ -517,8 +537,8 @@ export function validateEffectCoverage({
         continue;
       }
       const effect = effectByUid.get(source.uid);
-      if (!effect || effect.preview !== "live") {
-        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `清单条目 ${source.uid} 没有可实时播放的预览`, source.uid));
+      if (!effect || (effect.preview !== "live" && effect.preview !== "offline")) {
+        errors.push(error(COVERAGE_CODES.MISSING_PLAYABLE_ASSET, `清单条目 ${source.uid} 没有可播放预览（实时播放器或真实离线帧）`, source.uid));
       }
       if (source.kind === "oblique") {
         if (entry.perspective !== "oblique") {

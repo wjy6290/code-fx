@@ -908,7 +908,9 @@ for (const cur of effects) {
   const base = baselineByUid.get(cur.uid);
   // Post-baseline delivery: keep the historical 1,751 conclusions untouched and append an explicit record.
   if (!base) {
-    if (cur.preview !== "live") die(`基线之外的新增条目必须实时可播: ${cur.uid} → ${cur.preview}`);
+    if (cur.preview !== "live" && cur.preview !== "offline") {
+      die(`基线之外的新增条目必须可播放（实时播放器或真实离线帧）: ${cur.uid} → ${cur.preview}`);
+    }
     const project = projectMap.get(cur.projectId) || {};
     coverageRecords.push({
       uid: cur.uid,
@@ -917,28 +919,29 @@ for (const cur of effects) {
       sourceId: cur.sourceId,
       baselineMode: null,
       finalMode: cur.preview,
-      disposition: "new-live",
+      disposition: cur.preview === "offline" ? "new-offline" : "new-live",
       sourcePath: cur.sourcePath || null,
       previewUrl: cur.previewUrl || null,
       projectCommit: project.commit || null,
       license: project.license || null,
       perspective: cur.perspective || null,
       referenceEffectId: cur.referenceEffectId || null,
-      media: null,
+      media: cur.offline ? { embedded: !!cur.offline.embedded, src: cur.offline.embedded ? null : cur.offline.src, width: cur.offline.width, height: cur.offline.height, frames: cur.offline.frames, fps: cur.offline.fps, duration: cur.offline.duration, loop: !!cur.offline.loop } : null,
       reuseOf: null,
       evidence: cur.preview === "live"
         ? { kind: "live-player", runtime: cur.live ? cur.live.kind + (cur.live.source ? ":" + cur.live.source : "") : null, duration: cur.duration, loop: !!cur.loop, sampleId: cur.live && cur.live.sampleId ? cur.live.sampleId : null, perspective: cur.perspective || null, referenceEffectId: cur.referenceEffectId || null }
-        : { kind: "source-index", sourcePath: cur.sourcePath },
+        : { kind: "offline-media", embedded: !!cur.offline.embedded, src: cur.offline.embedded ? null : cur.offline.src, frames: cur.offline.frames, fps: cur.offline.fps, perspective: cur.perspective || null, referenceEffectId: cur.referenceEffectId || null },
       reason: null,
     });
+    const additionDisposition = cur.preview === "offline" ? "new-offline" : "new-live";
     coverageSummary.additions.total++;
     coverageSummary.additions.uids.push(cur.uid);
     if (cur.perspective) coverageSummary.additions.perspectives[cur.perspective] = (coverageSummary.additions.perspectives[cur.perspective] || 0) + 1;
     coverageSummary.finalCounts[cur.preview]++;
-    coverageSummary.dispositions["new-live"] = (coverageSummary.dispositions["new-live"] || 0) + 1;
+    coverageSummary.dispositions[additionDisposition] = (coverageSummary.dispositions[additionDisposition] || 0) + 1;
     const added = (coverageSummary.bySource[cur.projectId] ||= { total: 0, live: 0, offline: 0, reuse: 0, link: 0, index: 0, dispositions: {} });
     added.total++; added[cur.preview]++;
-    added.dispositions["new-live"] = (added.dispositions["new-live"] || 0) + 1;
+    added.dispositions[additionDisposition] = (added.dispositions[additionDisposition] || 0) + 1;
     continue;
   }
   const disposition = dispositionOf(base.preview, cur.preview);

@@ -141,13 +141,37 @@ check("重复 UID 必须失败", () => {
   return `${result.errors.length} errors`;
 });
 
-check("没有有效可播资产（preview 降级 / live 缺失）必须失败", () => {
+check("没有有效可播资产（preview 降级 / live 缺失 / 离线帧无效）必须失败", () => {
   const effects = manifest.effects.map((entry) =>
     entry.uid === "code-fx:oblique/fireball-throw" ? { ...entry, preview: "index", live: undefined } : entry
   );
   const result = validateEffectCoverage({ ...baseArgs, effects, manifestEffects: effects });
   expectCode(result.errors, "missing-playable-asset", "downgraded preview");
-  return `${result.errors.length} errors`;
+  // 依赖专用宿主的新增特效允许以真实离线帧交付：只要有有效 media（src/frames/fps）就通过。
+  const offlineOk = validateEffectCoverage({
+    ...baseArgs,
+    effects: manifest.effects.map((entry) =>
+      entry.uid === "code-fx:weather/cinder-drift"
+        ? { ...entry, preview: "offline", live: undefined, offline: { embedded: false, src: "gallery/media/test/offline.png", width: 320, height: 180, frames: 4, fps: 12, duration: 0.34, loop: false } }
+        : entry
+    ),
+    manifestEffects: null,
+  });
+  const offlineOkProblem = offlineOk.errors.find((item) => item.where === "code-fx:weather/cinder-drift");
+  assert(!offlineOkProblem, "valid offline frames must count as a playable asset: " + (offlineOkProblem && offlineOkProblem.message));
+  // 但「标记 offline 却没有真实帧」仍然必须失败。
+  const offlineBroken = validateEffectCoverage({
+    ...baseArgs,
+    effects: manifest.effects.map((entry) =>
+      entry.uid === "code-fx:weather/cinder-drift"
+        ? { ...entry, preview: "offline", live: undefined, offline: { embedded: false, src: "gallery/media/test/offline.png", width: 320, height: 180, frames: 0, fps: 0, duration: 0.34, loop: false } }
+        : entry
+    ),
+    manifestEffects: null,
+  });
+  const offlineBrokenProblem = offlineBroken.errors.find((item) => item.where === "code-fx:weather/cinder-drift" && item.code === "missing-playable-asset");
+  assert(offlineBrokenProblem, "offline entry without real frames must fail the gate");
+  return `${result.errors.length} errors · offline-frames accepted · empty offline frames rejected`;
 });
 
 check("最终清单漏记 perspective / 横版原版关联必须失败", () => {

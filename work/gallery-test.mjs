@@ -267,7 +267,7 @@ await check("manifest preview modes are internally valid and match the published
   //    Task-20's 1,751-entry historical ledger is preserved; the current total follows the actual build.
   assert(manifest.counts.total === effects.length, `counts.total ${manifest.counts.total} != effects.length ${effects.length}`);
   assert(effects.length === COVERAGE_BASELINE_TOTAL + manifest.counts.additions.total, `published total ${effects.length} != baseline ${COVERAGE_BASELINE_TOTAL} + additions ${manifest.counts.additions.total}`);
-  assert(manifest.counts.additions.total === OBLIQUE_UIDS.length, `additions ${manifest.counts.additions.total} != ${OBLIQUE_UIDS.length}`);
+  assert(manifest.counts.additions.total >= OBLIQUE_UIDS.length, `additions ${manifest.counts.additions.total} < ${OBLIQUE_UIDS.length} oblique entries`);
   assert(manifest.animationCoverage.media.assets + manifest.animationCoverage.media.embeddedAssets === manifest.counts.offline, `coverage media assets ${manifest.animationCoverage.media.assets} + embedded ${manifest.animationCoverage.media.embeddedAssets} != offline ${manifest.counts.offline}`);
   return `${effects.length} entries（baseline ${COVERAGE_BASELINE_TOTAL} + additions ${manifest.counts.additions.total}）· ${manifest.counts.live} live / ${manifest.counts.offline} offline / ${manifest.counts.reuse || 0} reuse / ${manifest.counts.link} link / ${manifest.counts.index} index · ${affected.length} demoted entries`;
 });
@@ -276,7 +276,8 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   assert(coverageLedger.records.length === effects.length, `coverage records ${coverageLedger.records.length} != effects.length ${effects.length}`);
   assert(coverageSummary.total === effects.length, `coverage summary.total ${coverageSummary.total} != effects.length`);
   assert(coverageSummary.baseline && coverageSummary.baseline.total === COVERAGE_BASELINE_TOTAL, `coverage summary baseline.total ${coverageSummary.baseline && coverageSummary.baseline.total} != ${COVERAGE_BASELINE_TOTAL}`);
-  assert(coverageSummary.additions && coverageSummary.additions.total === OBLIQUE_UIDS.length, `coverage additions ${coverageSummary.additions && coverageSummary.additions.total} != ${OBLIQUE_UIDS.length}`);
+  assert(coverageSummary.additions && coverageSummary.additions.total >= OBLIQUE_UIDS.length, `coverage additions ${coverageSummary.additions && coverageSummary.additions.total} < ${OBLIQUE_UIDS.length}`);
+  assert(coverageSummary.additions.total === manifest.counts.additions.total, `coverage additions ${coverageSummary.additions.total} != manifest additions ${manifest.counts.additions.total}`);
   const baselineUids = new Set(baselineUidManifest.effects.map((e) => e.uid));
   assert(baselineUids.size === COVERAGE_BASELINE_TOTAL, `baseline UID list ${baselineUids.size} != ${COVERAGE_BASELINE_TOTAL}`);
   assert(baselineUidManifest.commit === "4f497a7" && /4f497a7:gallery\/manifest\.json/.test(baselineUidManifest.source), `baseline must be 4f497a7, got ${baselineUidManifest.source}`);
@@ -286,16 +287,20 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   const missing = [...baselineUids].filter((u) => !recordUids.has(u));
   const extra = [...recordUids].filter((u) => !baselineUids.has(u));
   assert(missing.length === 0, `coverage ledger missing ${missing.length} baseline UIDs: ${missing.slice(0, 5).join(", ")}`);
-  assert(extra.length === OBLIQUE_UIDS.length, `coverage ledger has ${extra.length} non-baseline UIDs: ${extra.slice(0, 5).join(", ")}`);
-  // 任务 20 的 1,751 条历史结论逐条保留；新增 3 条斜俯视作为 additions 追加（baselineMode=null）。
-  assert(JSON.stringify([...extra].sort()) === JSON.stringify([...OBLIQUE_UIDS].sort()), `coverage additions ${extra.join(", ")} != ${OBLIQUE_UIDS.join(", ")}`);
+  assert(extra.length === manifest.counts.additions.total, `coverage ledger has ${extra.length} non-baseline UIDs, manifest additions ${manifest.counts.additions.total}`);
+  // 任务 20 的 1,751 条历史结论逐条保留；本任务新增 3 条斜俯视作为 additions 追加（baselineMode=null）。
+  assert(OBLIQUE_UIDS.every((uid) => extra.includes(uid)), `coverage additions missing oblique UIDs: ${OBLIQUE_UIDS.filter((uid) => !extra.includes(uid)).join(", ")}`);
   for (const uid of extra) {
     const record = coverageLedger.records.find((r) => r.uid === uid);
     assert(record && record.baselineMode === null, `${uid}: addition must have baselineMode=null`);
-    assert(record.disposition === "new-live" && record.finalMode === "live", `${uid}: addition disposition ${record.disposition}/${record.finalMode}`);
-    assert(record.perspective === "oblique", `${uid}: addition must record perspective=oblique`);
-    assert(record.referenceEffectId && byUid.has(record.referenceEffectId), `${uid}: addition must record a playable horizontal original`);
-    assert(record.evidence && record.evidence.kind === "live-player" && record.evidence.runtime === "oblique", `${uid}: addition must record an oblique live-player evidence`);
+    assert(record.disposition === "new-live" || record.disposition === "new-offline", `${uid}: addition disposition ${record.disposition}`);
+    assert(record.finalMode === "live" || record.finalMode === "offline", `${uid}: addition finalMode ${record.finalMode}`);
+    if (record.perspective === "oblique") {
+      assert(record.referenceEffectId && byUid.has(record.referenceEffectId), `${uid}: oblique addition must record a playable horizontal original`);
+      assert(record.evidence && record.evidence.kind === "live-player" && record.evidence.runtime === "oblique", `${uid}: oblique addition must record an oblique live-player evidence`);
+    } else {
+      assert(record.evidence && (record.evidence.kind === "live-player" || record.evidence.kind === "offline-media"), `${uid}: addition must record a playable evidence kind`);
+    }
   }
   // Final mode in the ledger must be the manifest mode actually rendered by cards/details/filters.
   const manifestByUid = new Map(effects.map((e) => [e.uid, e]));
@@ -325,7 +330,12 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   for (const mode of Object.keys(modeCounts)) assert(modeCounts[mode] === manifest.counts[mode], `ledger ${mode} ${modeCounts[mode]} != manifest ${manifest.counts[mode]}`);
   const dispositionSum = Object.values(coverageSummary.dispositions).reduce((a, b) => a + b, 0);
   assert(dispositionSum === effects.length, `disposition sum ${dispositionSum} != ${effects.length}`);
-  assert(coverageSummary.dispositions["new-live"] === OBLIQUE_UIDS.length, `new-live disposition ${coverageSummary.dispositions["new-live"]} != ${OBLIQUE_UIDS.length}`);
+  const expectedNewLive = extra.filter((uid) => {
+    const record = coverageLedger.records.find((r) => r.uid === uid);
+    return record && record.disposition === "new-live";
+  }).length;
+  assert(coverageSummary.dispositions["new-live"] === expectedNewLive, `new-live disposition ${coverageSummary.dispositions["new-live"]} != ${expectedNewLive}`);
+  assert(OBLIQUE_UIDS.every((uid) => coverageLedger.records.find((r) => r.uid === uid && r.disposition === "new-live")), "oblique additions must be new-live");
   assert(coverageSummary.media.assets + coverageSummary.media.embeddedAssets === manifest.counts.offline, `media assets ${coverageSummary.media.assets} + embedded ${coverageSummary.media.embeddedAssets} != offline ${manifest.counts.offline}`);
   for (const [k, v] of Object.entries(coverageSummary.dispositions)) assert(v > 0, `disposition ${k} empty`);
   const known29 = [
