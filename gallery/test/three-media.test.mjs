@@ -178,7 +178,7 @@ await run("media index 结构、许可全文与生成口径", () => {
     assert(index.project.licenseText.includes(keyword), `licenseText 缺关键词：${keyword}`);
   }
   const attribution = index.project.attribution || "";
-  for (const keyword of ["MIT", "three.js authors", "bake-three-media.mjs", "headless Chrome", "SwiftShader", "未联网"]) {
+  for (const keyword of ["MIT", "three.js authors", "bake-three-media.mjs", "headless Chrome", "硬件 ANGLE", "未联网"]) {
     assert(attribution.includes(keyword), `attribution 缺关键词：${keyword}`);
   }
   assert(index.generation && index.generation.fps >= 8 && index.generation.fps <= 15, "generation.fps 应在 8–15");
@@ -218,7 +218,7 @@ await run("media 条目字段完整且与 catalog 对齐", () => {
     assertDeepEqual(generation.frameSize, [WIDTH, HEIGHT], `${label}: generation.frameSize`);
     assert(generation.simHz >= 8 && generation.captureEvery >= 1, `${label}: generation 采样参数`);
     assert(typeof generation.sampling === "string" && generation.sampling.length > 10, `${label}: generation.sampling`);
-    assert(typeof generation.renderer === "string" && /SwiftShader|software/i.test(generation.renderer), `${label}: generation.renderer 应说明软件渲染`);
+    assert(typeof generation.renderer === "string" && /WebGPU|WebGL2|hardware|ANGLE/i.test(generation.renderer), `${label}: generation.renderer 应说明渲染后端`);
     assert(typeof generation.capturedVia === "string" && generation.capturedVia.length > 10, `${label}: generation.capturedVia`);
     checked++;
   }

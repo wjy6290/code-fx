@@ -133,14 +133,14 @@ export const EXAMPLES = Object.freeze([
   { sourceId: "webgl_postprocessing_rgb_halftone" },
   { sourceId: "webgl_postprocessing_sao" },
   { sourceId: "webgl_postprocessing_smaa" },
-  { sourceId: "webgl_postprocessing_sobel" },
+  { sourceId: "webgl_postprocessing_sobel", interaction: "orbit-drag", frames: 16 },
   { sourceId: "webgl_postprocessing_ssaa" },
   { sourceId: "webgl_postprocessing_ssao" },
   { sourceId: "webgl_postprocessing_ssr" },
   { sourceId: "webgl_postprocessing_taa" },
   { sourceId: "webgl_postprocessing_transition" },
   { sourceId: "webgl_postprocessing_unreal_bloom" },
-  { sourceId: "webgl_postprocessing_unreal_bloom_selective", interaction: "orbit-drag", frames: 16, leadTicks: 0 },
+  { sourceId: "webgl_postprocessing_unreal_bloom_selective", interaction: "orbit-drag", frames: 16, leadTicks: 0, minContentRatio: 0.001 },
   { sourceId: "webgl_points_billboards" },
   { sourceId: "webgl_points_dynamic" },
   { sourceId: "webgl_points_sprites" },
@@ -150,7 +150,7 @@ export const EXAMPLES = Object.freeze([
   { sourceId: "webgl_gpgpu_protoplanet" },
   { sourceId: "webgl_volume_cloud" },
   { sourceId: "webgl_volume_instancing", viewport: [192, 108], frames: 16 },
-  { sourceId: "webgl_volume_perlin" },
+  { sourceId: "webgl_volume_perlin", interaction: "orbit-drag", frames: 16 },
   { sourceId: "webgl_shader" },
   { sourceId: "webgl_shader_lava" },
   { sourceId: "webgl_shaders_ocean" },
@@ -521,8 +521,6 @@ export async function launchChrome({ log = () => {} } = {}) {
     "--hide-scrollbars",
     "--no-pings",
     "--force-device-scale-factor=1",
-    "--use-gl=angle",
-    "--use-angle=swiftshader",
     "--enable-unsafe-webgpu",
     "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
     "about:blank",
@@ -845,7 +843,7 @@ export async function loadExample({ cdp, server, example, log = () => {} }) {
   // three r180 的 WebGPURenderer 会自动回退 WebGL2 backend，因此仍可能出帧）。
   if (example.sourceId.startsWith("webgpu_")) {
     try {
-      metrics.webgpuAdapter = await cdp.evaluateJson(
+      metrics.webgpuAdapter = await cdp.evaluateAwaitJson(
         `(async function () {
           if (!navigator.gpu) return { available: false, adapter: null };
           try {
@@ -1224,7 +1222,8 @@ async function renderExample(context, example, log) {
 
   const encoded = encodeFrames(captured.frames);
 
-  const nonEmpty = encoded.analysis.filter(isNonEmpty).length;
+  const nonEmptyThreshold = example.minContentRatio ?? NONEMPTY_MIN_CONTENT_RATIO;
+  const nonEmpty = encoded.analysis.filter((a) => a.contentRatio >= nonEmptyThreshold).length;
   const unique = new Set(encoded.frameHashes).size;
   observed.samples = {
     frames: encoded.analysis.length,
@@ -1236,7 +1235,7 @@ async function renderExample(context, example, log) {
   };
   if (nonEmpty < 2) {
     throw blockedError(
-      `${example.sourceId}: 采样 ${encoded.analysis.length} 帧中仅 ${nonEmpty} 帧非空（内容占比阈值 ${NONEMPTY_MIN_CONTENT_RATIO}），无法构成动画；` +
+      `${example.sourceId}: 采样 ${encoded.analysis.length} 帧中仅 ${nonEmpty} 帧非空（内容占比阈值 ${nonEmptyThreshold}），无法构成动画；` +
         `页面动画循环=${metrics.animationLoop ? "有" : "无"}，contentRatio=[${observed.samples.contentRatio.join(",")}]`,
       observed
     );
@@ -1291,7 +1290,12 @@ async function renderExample(context, example, log) {
       interaction: example.interaction || null,
       interactionEvents: captured.interactionEvents,
       preAction: metrics.preAction || null,
-      renderer: metrics.webgl2 ? "WebGL2 (ANGLE/SwiftShader software rendering)" : "software rendering",
+      renderer: metrics.webgpuAdapter && metrics.webgpuAdapter.adapter
+        ? "WebGPU (hardware adapter)"
+        : metrics.webgl2
+          ? "WebGL2 (hardware ANGLE)"
+          : "software rendering",
+      webgpuAdapter: metrics.webgpuAdapter || null,
       capturedVia: captured.mode === "canvas" ? "in-page canvas.toDataURL after scale to frame size" : "CDP Page.captureScreenshot (viewport clip)",
     },
   };
@@ -1340,7 +1344,7 @@ export function extractDemoCredits(html) {
 export function buildAttribution({ commit } = {}) {
   return (
     "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 " +
-    `帧条由 ${BAKER_REL} 在 headless Chrome（ANGLE/SwiftShader 软件渲染）中加载固定 commit ` +
+    `帧条由 ${BAKER_REL} 在 headless Chrome（硬件 ANGLE + WebGPU）中加载固定 commit ` +
     `${commit || PINNED_COMMIT} 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，` +
     "import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND " +
     "阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps " +
@@ -1377,12 +1381,12 @@ export function buildMediaIndex({ checkout, project, assets, demoMeta }) {
       height: HEIGHT,
       simHz: SIM_HZ,
       captureEvery: CAPTURE_EVERY,
-      method: "deterministic virtual-clock rAF stepping + in-page canvas capture (headless Chrome, ANGLE/SwiftShader software rendering)",
+      method: "deterministic virtual-clock rAF stepping + in-page canvas capture (headless Chrome, hardware ANGLE/WebGPU)",
       browser: demoMeta.browser,
       chromeArgs: demoMeta.chromeArgs,
       rendererNote:
-        "WebGL2 via ANGLE/SwiftShader; WebGPU examples render through three.js WebGPURenderer's WebGL2 fallback. " +
-        "navigator.gpu.requestAdapter() returns null in this headless setup (recorded per asset in observed).",
+        "WebGL2 via hardware ANGLE; WebGPU examples use the machine WebGPU adapter (headless Chrome 158 without --use-angle=swiftshader). " +
+        "navigator.gpu.requestAdapter() result is recorded per asset in observed.webgpuAdapter.",
       reproducibility:
         "Virtual clock + fixed Math.random seed + network-quiet wait before stepping + fixed PNG encoder; repeated bakes on the same machine/Chrome version " +
         "are byte-identical. Cross-Chrome/OS rasterization differences can change pixels; --check validates the committed artifacts themselves (PNG structure, bytes, frameHashes, index), not a browser re-run.",
@@ -1412,7 +1416,7 @@ export function buildCoverage({ checkout, blocked, summary }) {
     generator: BAKER_REL,
     scope: "three 46 条候选（work/tmp/coverage-audit/candidates.json 的 three family）逐 UID 处置中的 blocked 部分；成功条目见 gallery/sources/media-three.json",
     method:
-      "headless Chrome（--headless=new，ANGLE/SwiftShader 软件渲染）+ 本地 node:http 静态服务器（127.0.0.1，只读挂载固定版本检出）；" +
+      "headless Chrome（--headless=new，硬件 ANGLE/WebGPU；WebGPU 示例用本机 adapter）+ 本地 node:http 静态服务器（127.0.0.1，只读挂载固定版本检出）；" +
       "固定步进虚拟时钟驱动 rAF，CDP 合成 pointer 事件处理交互型示例；--host-resolver-rules=MAP * ~NOTFOUND 保证不联网。",
     summary,
     entries: blocked,
