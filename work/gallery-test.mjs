@@ -309,7 +309,47 @@ await check("animation coverage ledger gives exactly one machine-readable conclu
   }
   return `${coverageLedger.records.length} UIDs · ${JSON.stringify(coverageSummary.dispositions)} · known29=offline`;
 });
-await check("IDs and connection keys are unique", () => {
+await check("131 audited animation candidates each have a media-or-blocked conclusion", () => {
+  const candidates = JSON.parse(readFileSync(join(GALLERY, "coverage", "candidates-131.json"), "utf8"));
+  const dispositions = JSON.parse(readFileSync(join(GALLERY, "coverage", "candidate-dispositions.json"), "utf8"));
+  assert(candidates.total === 131 && candidates.uids.length === 131, `candidate snapshot ${candidates.total} != 131`);
+  assert(dispositions.summary.total === 131 && dispositions.records.length === 131, `candidate dispositions ${dispositions.summary.total}/${dispositions.records.length} != 131`);
+  const byUid = new Map(dispositions.records.map((r) => [r.uid, r]));
+  const problems = [];
+  const byProject = {};
+  for (const uid of candidates.uids) {
+    const record = byUid.get(uid);
+    if (!record) { problems.push(`${uid}: missing disposition`); continue; }
+    const projectId = uid.split(":")[0];
+    const stat = (byProject[projectId] ||= { total: 0, newOffline: 0, blocked: 0 });
+    stat.total++;
+    if (record.outcome === "new-offline") {
+      const e = byUid.get(uid);
+      const effect = effects.find((x) => x.uid === uid);
+      if (!effect || effect.preview !== "offline") problems.push(`${uid}: new-offline but manifest mode is ${effect && effect.preview}`);
+      if (!effect || !effect.media || effect.media.embedded || !effect.media.src) problems.push(`${uid}: new-offline must be external media`);
+      else if (!existsSync(join(GALLERY, effect.media.src))) problems.push(`${uid}: media file missing ${effect.media.src}`);
+      stat.newOffline++;
+    } else if (record.outcome === "blocked") {
+      if (!record.reason || !record.reason.code || !record.reason.detail) problems.push(`${uid}: blocked without reason`);
+      if (!Array.isArray(record.checkedInputs) || record.checkedInputs.length === 0) problems.push(`${uid}: blocked without checkedInputs`);
+      if (!record.previewUrl && !record.sourcePath) problems.push(`${uid}: blocked without sourcePath/previewUrl`);
+      stat.blocked++;
+    } else {
+      problems.push(`${uid}: invalid outcome ${record.outcome}`);
+    }
+    void byUid;
+  }
+  assert(problems.length === 0, problems.slice(0, 12).join(" | "));
+  for (const [project, stat] of Object.entries(dispositions.summary.byProject)) {
+    assert(byProject[project] && byProject[project].total === stat.total, `candidate project ${project} count mismatch`);
+  }
+  assert(dispositions.summary.newOffline === dispositions.records.filter((r) => r.outcome === "new-offline").length, "newOffline summary mismatch");
+  assert(dispositions.summary.blocked === dispositions.records.filter((r) => r.outcome === "blocked").length, "blocked summary mismatch");
+  return `${dispositions.summary.total} candidates · new-offline ${dispositions.summary.newOffline} / blocked ${dispositions.summary.blocked}`;
+});
+
+  await check("IDs and connection keys are unique", () => {
   const ids = new Set();
   const uids = new Set();
   for (const e of effects) {
@@ -688,7 +728,7 @@ function startStaticServer(root, { delayFor = null, delayMs = 0 } = {}) {
         res.writeHead(200, { "content-type": types[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
         createReadStream(file).pipe(res);
       };
-      if (delayFor && delayMs > 0 && pathname.includes(delayFor)) setTimeout(send, delayMs);
+      if (delayFor && delayMs > 0 && (Array.isArray(delayFor) ? delayFor.some((p) => pathname.includes(p)) : pathname.includes(delayFor))) setTimeout(send, delayMs);
       else send();
     });
     server.listen(0, "127.0.0.1", () => resolvePromise({ server, port: server.address().port }));
@@ -1613,7 +1653,10 @@ await check("offline animation media plays deterministic source frames in cards 
     const slowEffect = mediaSamples.map((s) => byUid.get(s.uid)).find((e) => e && e.media && !e.media.embedded && e.preview === "offline");
     assert(slowEffect, "no external media sample for slow-loading test");
     const slowSrc = slowEffect.media.src;
-    const { server, port } = await startStaticServer(ROOT, { delayFor: slowSrc, delayMs: 1400 });
+    const slashHit = byUid.get("pixelbolt:slash-hit");
+    assert(slashHit && slashHit.preview === "offline" && slashHit.media && slashHit.media.src, "slash-hit must be an external offline entry");
+    const slashHitSrc = slashHit.media.src;
+    const { server, port } = await startStaticServer(ROOT, { delayFor: [slowSrc, slashHitSrc], delayMs: 2000 });
     let subPage = null;
     try {
       const url = `http://127.0.0.1:${port}/gallery/index.html`;
@@ -1678,6 +1721,83 @@ await check("offline animation media plays deterministic source frames in cards 
       const slowStatus = await sev("document.querySelector('#detailStatus').textContent");
       assert(!/缺失/.test(slowStatus), `slow media unexpectedly reports missing: ${slowStatus}`);
       await sev("window.__GALLERY__.api.closeDetail()");
+
+      // Short one-shot with delayed media: neither card nor detail may advance/end while the atlas is loading.
+      assert(slashHit.duration > 0 && slashHit.duration < 1, `slash-hit duration ${slashHit.duration} should be a short one-shot`);
+      let timingPage = null;
+      let detailPage = null;
+      let shortTiming = null;
+      try {
+        timingPage = await openPage(cdp, url);
+        const tev = timingPage.evalJs;
+        await tev("(() => { const cb = document.querySelector('#autoreplay'); cb.checked = false; cb.dispatchEvent(new Event('change')); })()");
+        await tev(`(() => { const api = window.__GALLERY__.api; api.closeDetail(); api.resetFilters(); api.cardFor(${JSON.stringify(slashHit.uid)}).el.scrollIntoView({ block: 'center' }); })()`);
+        await sleep(300);
+        const cardEarly = await tev(`window.__GALLERY__.api.cardState(${JSON.stringify(slashHit.uid)})`);
+        await sleep(1200);
+        const cardStillLoading = await tev(`window.__GALLERY__.api.cardState(${JSON.stringify(slashHit.uid)})`);
+        assert(cardEarly && cardEarly.ready === false && /加载/.test(cardEarly.status || ""), `short card should still show loading, got ${JSON.stringify(cardEarly)}`);
+        assert(cardStillLoading && cardStillLoading.ready === false, `short card media became ready too early: ${JSON.stringify(cardStillLoading)}`);
+        assert(cardStillLoading.clock < 0.01 && cardStillLoading.ended === false, `card advanced before media ready: ${JSON.stringify(cardStillLoading)}`);
+        const cardReady = await poll(async () => {
+          const s = await tev(`window.__GALLERY__.api.cardState(${JSON.stringify(slashHit.uid)})`);
+          return s && s.ready && s.frameIndex !== null ? s : null;
+        }, 12000);
+        assert(cardReady, "delayed short card media never became ready");
+        const cardChanged = await poll(async () => {
+          const s = await tev(`window.__GALLERY__.api.cardState(${JSON.stringify(slashHit.uid)})`);
+          return s && s.frameIndex !== null && s.frameIndex !== cardReady.frameIndex ? s : null;
+        }, 4000);
+        assert(cardChanged, "delayed short card did not animate after ready");
+        const cardEnded = await poll(async () => {
+          const s = await tev(`window.__GALLERY__.api.cardState(${JSON.stringify(slashHit.uid)})`);
+          return s && s.ended ? s : null;
+        }, 5000);
+        assert(cardEnded, "delayed short card did not end after playing from the start");
+
+        detailPage = await openPage(cdp, url);
+        const dev = detailPage.evalJs;
+        await dev("(() => { const cb = document.querySelector('#autoreplay'); cb.checked = false; cb.dispatchEvent(new Event('change')); })()");
+        await dev(`window.__GALLERY__.api.openDetail(${JSON.stringify(slashHit.uid)})`);
+        await sleep(300);
+        const detailEarly = await dev("window.__GALLERY__.api.detailState()");
+        await sleep(1200);
+        const detailStillLoading = await dev("window.__GALLERY__.api.detailState()");
+        assert(detailEarly && detailEarly.ready === false && /加载/.test(detailEarly.status || ""), `short detail should still show loading, got ${JSON.stringify(detailEarly)}`);
+        assert(detailStillLoading && detailStillLoading.ready === false, `short detail media became ready too early: ${JSON.stringify(detailStillLoading)}`);
+        assert(detailStillLoading.time < 0.01 && detailStillLoading.ended === false, `detail advanced/ended before media ready: ${JSON.stringify(detailStillLoading)}`);
+        const detailReady = await poll(async () => {
+          const s = await dev("window.__GALLERY__.api.detailState()");
+          return s && s.ready && s.frameIndex !== null ? s : null;
+        }, 12000);
+        assert(detailReady, "delayed short detail media never became ready");
+        const detailChanged = await poll(async () => {
+          const s = await dev("window.__GALLERY__.api.detailState()");
+          return s && s.frameIndex !== null && s.frameIndex !== detailReady.frameIndex ? s : null;
+        }, 4000);
+        assert(detailChanged, "delayed short detail did not animate after ready");
+        const detailEnded = await poll(async () => {
+          const s = await dev("window.__GALLERY__.api.detailState()");
+          return s && s.ended ? s : null;
+        }, 5000);
+        assert(detailEnded, "delayed short detail did not end after playing from the start");
+        await detailPage.shot("gallery-short-slow-detail.png");
+        await dev("window.__GALLERY__.api.closeDetail()");
+        shortTiming = {
+          duration: slashHit.duration,
+          cardEarly: { ready: cardEarly.ready, clock: cardEarly.clock, status: cardEarly.status },
+          cardStillLoading: { ready: cardStillLoading.ready, clock: cardStillLoading.clock, ended: cardStillLoading.ended },
+          cardFrames: [cardReady.frameIndex, cardChanged.frameIndex],
+          cardEnded: true,
+          detailEarly: { ready: detailEarly.ready, time: detailEarly.time, status: detailEarly.status },
+          detailStillLoading: { ready: detailStillLoading.ready, time: detailStillLoading.time, ended: detailStillLoading.ended },
+          detailFrames: [detailReady.frameIndex, detailChanged.frameIndex],
+          detailEnded: true,
+        };
+      } finally {
+        if (detailPage) await detailPage.close();
+        if (timingPage) await timingPage.close();
+      }
       const requests = cdp.events
         .filter((e) => e.method === "Network.requestWillBeSent" && e.sessionId === subPage.sessionId)
         .map((e) => e.params.request.url);
@@ -1688,7 +1808,7 @@ await check("offline animation media plays deterministic source frames in cards 
       assert(indexRequests.length === 1, `expected one index.html request, got ${indexRequests.length}`);
       assert(mediaRequests.length >= 1, "expected lazy media requests from relative paths");
       await subPage.shot("gallery-http-subpath.png");
-      return { url, initialRequests: requests.length, mediaRequests: mediaRequests.length, external: external.length };
+      return { url, initialRequests: requests.length, mediaRequests: mediaRequests.length, external: external.length, short: shortTiming };
     } finally {
       if (subPage) await subPage.close();
       server.close();
