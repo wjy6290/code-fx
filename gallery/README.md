@@ -9,7 +9,7 @@
 | pixelfx 上游特效（`references/pixelfx`，由 `tools/setup.mjs` 拉取） | `pixelfx` | 实际检出 SHA（写入 manifest） | 实时播放（pixelfx 内核） |
 | [Canvas2D 卡通风格线](../style/canvas2d/README.md)（2 个） | `code-fx` | 本仓库 | 实时播放（条目 `create({canvas,seed,palette})`） |
 | [WebGL2 写实风格线](../style/webgl2/README.md)（2 个） | `code-fx` | 本仓库 | 实时播放（共享 WebGL2 渲染池，最多 4 个上下文） |
-| [自研斜俯视像素样板](../work/oblique/samples/README.md)（3 个） | `code-fx` | 本仓库 | 实时播放（任务 22 正式场景播放器 `work/oblique/scene/index.mjs` + 任务 23 样板 `work/oblique/samples/fx/*.mjs`；风格仍为像素，视角 = 斜俯视） |
+| [自研斜俯视像素样板](../work/oblique/samples/README.md)（23 条） | `code-fx` | 本仓库 | 实时播放（任务 22 正式场景播放器 `work/oblique/scene/index.mjs` + 首批 3 条样板与 20 条空间改编 `work/oblique/samples/fx/*.mjs`；风格仍为像素，视角 = 斜俯视） |
 | [Jeff FX](https://github.com/jeffstudio-dev/Jeff-FX-forge)（31 个 preset） | `jeff-fx-forge` | `692db658bed853ffb4258f47852253ffcd51c8a9` | 实时播放（上游 `makeJob()` 原生帧，不依赖演示舞台） |
 | [Pixel VFX Codex](https://github.com/888wing/pixel-vfx-codex)（138 条 PXFX 定义） | `pixel-vfx-codex` | `7636ee640563ecdb018e3afb6e8a92f260e4f4bc` | 原 8 条代表预览内嵌（单文件可播）；其余 130 条相对 URL 离线帧 |
 | [Pixelbolt](https://github.com/skulitom/Pixelbolt)（76 条 recipe） | `pixelbolt` | `d0c6c810c60f096e781593a2367b703e79162a01` | 全部 76 条离线（49 条官方 showcase GIF + 27 条原生 Node CLI 渲染） |
@@ -66,24 +66,24 @@ node work/gallery-test.mjs
 
 | 项 | 值 |
 |---|---|
-| 条目总数 | 1,754（基线 1,751 + 新增 3） |
-| 播放方式 | 实时 289 · 离线预览 392 · 复用规范动画 244 · 官方链接 651 · 仅索引 178 |
+| 条目总数 | 1,774（基线 1,751 + 新增 23） |
+| 播放方式 | 实时 309 · 离线预览 392 · 复用规范动画 244 · 官方链接 651 · 仅索引 178 |
 | 项目入口 | 47 个项目，可查看固定版本、许可、状态和条目数 |
-| 自研实时特效 | 7 个像素、2 个卡通、2 个写实、3 个斜俯视（风格仍为像素，视角独立） |
-| 视角 | `视角 → 斜俯视` 3 条（`perspective: "oblique"`，机器值 + 中文标签） |
+| 自研实时特效 | 7 个像素、2 个卡通、2 个写实、23 条斜俯视（风格仍为像素，视角独立） |
+| 视角 | `视角 → 斜俯视` 23 条（`perspective: "oblique"`，机器值 + 中文标签；10 条循环 / 13 条一次性） |
 | 参考目录覆盖 | `catalog/references.json` 中的 1,743 条均有画廊入口 |
-| 动画覆盖 | 唯一可播放资产 681 条（289 实时 + 392 离线）；含复用共 925 条卡片/详情有真实动画 |
+| 动画覆盖 | 唯一可播放资产 701 条（309 实时 + 392 离线）；含复用共 945 条卡片/详情有真实动画 |
 | 内嵌预览 | 原 8 条 Codex 代表预览以 data URL 内嵌，复制 `index.html` 到空目录仍可播放 |
 | 发布媒体 | 384 个横向帧条 PNG（10,972 帧，约 28.30 MB），相对 URL 懒加载，不内联进 HTML |
 | 131 条候选 | 128 条新离线 + 3 条 blocked（three 静态/CC BY-NC），逐 UID 见 `coverage/candidate-dispositions.json`；另接入 SPE preset 1 条 |
 | 同技能关联 | 2 组（`pixelfx:lightning/lightning-strike`、`pixelfx:moves/fireball-throw`，各含像素/卡通/写实三版），`counts.variantGroups` 仍为 2；斜俯视条目**不加入**风格变体组，另以 `referenceEffectId` 关联横版原版 |
-| 交付覆盖 | 14 个自研源文件（7 像素 + 2 卡通 + 2 写实 + 3 斜俯视）→ 14 个画廊条目 → 清单 1,754 条；3f2 门禁与 `gallery/test/effect-coverage.test.mjs` 通过 |
-| 正式输入核对 | `manifest.inputs.catalog.kind` 为 `delivered`，两个风格注册表均为 `fixture: false`；`manifest.inputs.oblique` 记录注册表/样板/场景路径、3 个 UID 与 320×180 设计分辨率。各来源提交 SHA 也记录在 `manifest.inputs` |
+| 交付覆盖 | 34 个自研源文件（7 像素 + 2 卡通 + 2 写实 + 23 斜俯视）→ 34 个画廊条目 → 清单 1,774 条；3f2 门禁与 `gallery/test/effect-coverage.test.mjs` 通过 |
+| 正式输入核对 | `manifest.inputs.catalog.kind` 为 `delivered`，两个风格注册表均为 `fixture: false`；`manifest.inputs.oblique` 记录注册表/样板/场景路径、23 个 UID 与 320×180 设计分辨率。各来源提交 SHA 也记录在 `manifest.inputs` |
 
 逐条处置记录在 [`coverage/animation-coverage.json`](coverage/animation-coverage.json)：基线 1,751 个 UID 每个恰好一条记录，
 包含基线模式、最终模式、处置类别、来源路径、固定 commit、媒体/复用证据；1,751 条基线结论逐条保留、不得改写，
-本次 3 条斜俯视作为 `additions` 追加（`baselineMode: null`，含 `perspective: "oblique"` 与实时播放器证据），
-基线 + 新增 = 1,754。仍留外链或索引的 829 条都有专用
+本次 23 条斜俯视作为 `additions` 追加（`baselineMode: null`，含 `perspective: "oblique"`、loop 标记与实时播放器证据；首轮 3 条回归样板 + 首批 20 条空间改编），
+基线 + 新增 = 1,774。仍留外链或索引的 829 条都有专用
 `reasons.json` 记录（固定版本文件/播放入口/素材/许可核查），不是项目级概括。131 条候选另有
 [`coverage/candidate-dispositions.json`](coverage/candidate-dispositions.json) 逐 UID 结果与按来源汇总，
 由 `gallery/tools/aggregate-candidates.mjs` 生成并可 `--check`。可重复校验入口在 `node work/gallery-test.mjs`
@@ -114,8 +114,8 @@ node work/gallery-test.mjs                  # 画廊总验收：清单不变量 
 node gallery/test/effect-coverage.test.mjs  # 新增特效交付覆盖门禁：10 checks，含故意漏登记/重复 UID/无可播资产/无效引用/离线资产 UID 不一致必须失败
 node gallery/test/offline-media.test.mjs    # 正式构建回归：真实两帧图集构建 + headless Chrome 换帧；文件头坏图集/内嵌损坏被拦截
 node gallery/tools/audit-coverage.mjs --check # 历史覆盖审计：锁定 1,751 条基线 UID + 完整清单新增 UID，保留逐条理由/来源/哈希
-node work/oblique/samples/test.mjs          # 斜俯视三样板：接口/渲染/横版原版播放器（217 checks，数量随样板数组增长）
-node work/oblique/scene/test.mjs            # 斜俯视场景播放器：排序/挂点/八方向/夹具（32 checks）
+node work/oblique/samples/test.mjs          # 斜俯视 23 条：7 个既有套件 + 首批通用契约套件 + 8 个分组套件（数量随样板数组增长）
+node work/oblique/scene/test.mjs            # 斜俯视场景播放器：排序/挂点/八方向/夹具/多目标/位移/道具锚点/screen 层（40 checks）
 node gallery/test/jeff.test.mjs             # Jeff FX 31 preset（JEFF_FX_CHECKOUT 指定共享检出）
 node gallery/test/codex.test.mjs            # Codex 138 条（CODEX_CHECKOUT 指定共享检出）
 node gallery/test/style.test.mjs            # 风格播放层 + WebGL2 池（可用 --no-browser 跳过浏览器部分）
@@ -168,7 +168,7 @@ node gallery/tools/aggregate-candidates.mjs --check              # 131 候选；
 | `gallery/tools/bake-codex-previews.mjs` | `--check` / `--checkout <dir>` / `--out <dir>` | 内嵌 8 条 Codex 代表预览的生成/校验入口 |
 | `gallery/test/jeff.test.mjs` | 环境变量 `JEFF_FX_CHECKOUT` | 绝对或相对路径（相对路径从调用目录解析，与 Node `path.resolve` 一致）；选中目录必须存在且 HEAD 为固定 SHA，测试把同一绝对路径显式传给适配器并核对生成入口确实从该检出导入 `src/core/renderer.js` |
 | `gallery/test/codex.test.mjs` | 环境变量 `CODEX_CHECKOUT` | 同上；离线资产 JSON 比较按 LF 换行契约（Windows CRLF 检出可复验） |
-| `gallery/test/effect-coverage.test.mjs` | 无参数 | 交付覆盖门禁：14 个自研源文件 → 画廊条目 → 播放器引用 → 最终清单互相覆盖；故意漏登记、重复 UID、无可播资产、无效引用、离线资产 UID/尺寸/帧数/帧率不一致必须失败 |
+| `gallery/test/effect-coverage.test.mjs` | 无参数 | 交付覆盖门禁：34 个自研源文件 → 画廊条目 → 播放器引用 → 最终清单互相覆盖；故意漏登记、重复 UID、无可播资产、无效引用、离线资产 UID/尺寸/帧数/帧率不一致必须失败 |
 | `gallery/test/offline-media.test.mjs` | `--keep` | 正式构建回归：隔离仓库加入两帧 PNG 离线条目 → 真实 `gallery/build.mjs` 构建 → headless Chrome 验证 Image 解码与 frameIndex 换帧；文件头坏图集（无 IDAT）、IHDR 后未知关键块、内嵌 PNG 损坏必须构建失败，且失败发生在写画廊产物之前 |
 
 前两个来源测试默认从 `work/reference/<project>` 读取固定版本检出，也可用 `JEFF_FX_CHECKOUT` /
@@ -195,7 +195,7 @@ node gallery/tools/aggregate-candidates.mjs --check              # 131 候选；
    并执行 **3f2 交付覆盖门禁**（`gallery/lib/effect-coverage.mjs`）：源文件 → 画廊条目 → 播放器引用 →
    最终清单逐条覆盖，漏登记/重复 UID/无可播资产/斜俯视缺 `perspective` 或横版原版关联都直接构建失败；
    再生成 `coverage/animation-coverage.json`：基线 1,751 个 UID 每条一个最终结论、处置类别与证据，
-   本次新增的 3 条斜俯视作为 `additions` 追加；
+   本次新增的 23 条斜俯视作为 `additions` 追加；
 6. 生成 `gallery/.gen/entry.js` 入口（含内联的斜俯视场景播放器与样板），与前端 `gallery/app/main.js`
    一起用 esbuild 打包成 IIFE，再与数据、许可正文一起内联进 `gallery/template.html` → `gallery/index.html`；
    斜俯视运行时随单文件 HTML 内联，**不产生额外网络请求**；批量动画图集只以相对 URL 引用；
@@ -330,7 +330,7 @@ node work/gallery-test.mjs
 ```
 
 测试从当前仓库推导路径、自动启动 headless Chrome（可用 `CHROME_PATH` 覆盖）、以 `file://` 离线运行，
-并用本地静态服务器模拟 GitHub Pages 项目子路径；覆盖清单一致性、覆盖账本 1,751 基线 UID + 3 条 `additions`
+并用本地静态服务器模拟 GitHub Pages 项目子路径；覆盖清单一致性、覆盖账本 1,751 基线 UID + 23 条 `additions`
 唯一结论、3f2 交付门禁与故意漏登记用例、媒体索引/
 文件/帧哈希/许可、原 8 条单文件内嵌预览（复制到空目录逐条播放）、目录覆盖、ID 唯一、旧像素特效保留与逐帧
 变化、来源/风格/视角/预览方式筛选与搜索（含 `reuse` 与 `斜俯视`）、详情/换色/seed/暂停/重播、

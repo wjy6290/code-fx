@@ -29,11 +29,41 @@ export function eightDirectionScenes(distance = 130) {
 }
 
 /**
+ * Deterministic fallback anchor for actor ids the legacy reference scene does not know (batch-1 samples can
+ * declare extra targets / prop anchors in `export const scene`; the legacy host only has caster/target).
+ * Feet stay on the ground plane, hand/hit are at character height, prop base/top are plausible pillar anchors.
+ */
+export function fallbackAnchor(actorId, hook, time = 0) {
+  let h = 2166136261 >>> 0;
+  for (const ch of String(actorId)) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  const spread = (h % 41) - 20;
+  const sway = Math.sin((Number.isFinite(time) ? time : 0) * 2 + (h % 7));
+  const base = { x: spread + sway * 2, y: (h % 31) - 15 };
+  if (hook === "base") return { x: base.x, y: base.y, z: 0 };
+  if (hook === "top") return { x: base.x, y: base.y, z: 40 };
+  if (hook === "hand") return { x: base.x + 5, y: base.y + 4, z: 16 };
+  if (hook === "hit") return { x: base.x + 1, y: base.y + 1, z: 13 };
+  return { x: base.x, y: base.y, z: 0 };
+}
+
+/**
  * Evaluate one sample frame and run it through the reference host.
  * @returns {{items:Array, ctx:object, plan:object, hash:number, pixels:number, fills:Array}}
  */
 export function trace(sample, t, { scene = standardScene(), seed = sample.defaultSeed, facing = scene.facingAt?.(0) ?? { x: 1, y: 0 }, actors = [] } = {}) {
-  const items = sample.frameAt(t, { seed, facing, resolveAnchor: scene.resolveAnchor });
+  const resolveAnchor = (actorId, hook, time = 0) => {
+    try {
+      const point = scene.resolveAnchor(actorId, hook, time);
+      if (point && Number.isFinite(point.x) && Number.isFinite(point.y)) return point;
+    } catch {
+      /* fall through to the deterministic fallback */
+    }
+    return fallbackAnchor(actorId, hook, time);
+  };
+  const items = sample.frameAt(t, { seed, facing, resolveAnchor, characterPixels: null });
   const ctx = createFakeCtx({ width: DESIGN.width, height: DESIGN.height });
   const plan = drawFrame(ctx, { items, project: scene.project, actors, width: DESIGN.width, height: DESIGN.height });
   const fills = ctx.calls.filter((call) => call.op === "fillRect");
@@ -54,9 +84,16 @@ export function validateItems(sample, items) {
   else {
     for (const item of items) {
       const label = item && item.id !== undefined ? item.id : "?";
-      if (!item || (item.layer !== "ground" && item.layer !== "world")) issues.push(`item ${label}: layer must be ground|world`);
-      if (!item || !item.groundPoint || !Number.isFinite(item.groundPoint.x) || !Number.isFinite(item.groundPoint.y)) {
-        issues.push(`item ${label}: missing finite groundPoint {x, y}`);
+      const screen = item && item.layer === "screen";
+      if (!item || (item.layer !== "ground" && item.layer !== "world" && !screen)) issues.push(`item ${label}: layer must be ground|world|screen`);
+      if (screen) {
+        if (item.groundPoint !== undefined) issues.push(`item ${label}: screen item must not carry groundPoint`);
+        if (item.actor !== undefined) issues.push(`item ${label}: screen item must not be actor-attached`);
+      } else if (!item || !item.groundPoint || !Number.isFinite(item.groundPoint.x) || !Number.isFinite(item.groundPoint.y)) {
+        // Attached (actor + relativeOrder) and replaceActor items may omit groundPoint: the host pins them to the
+        // actor's depth slot / foot anchor.
+        const anchoredByActor = item && (item.actor !== undefined || item.replaceActor !== undefined);
+        if (!anchoredByActor) issues.push(`item ${label}: missing finite groundPoint {x, y}`);
       }
       if (!item || typeof item.draw !== "function") issues.push(`item ${label}: missing draw(ctx, project)`);
       if (item && item.actor !== undefined) {

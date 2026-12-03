@@ -47,6 +47,8 @@ export function createObliquePlayer({ runtime, entry, canvas, seed = 1 } = {}) {
   let scale = 1;
   let lastPlan = null;
   let directionId = DEFAULT_DIRECTION_ID;
+  const loop = sample.loop === true;
+  const duration = sample.duration;
   const findDirection = (id) => api.directions.find((direction) => direction.id === id) || null;
   const initial = findDirection(directionId);
   if (initial) api.setFacing(initial.facing);
@@ -69,7 +71,9 @@ export function createObliquePlayer({ runtime, entry, canvas, seed = 1 } = {}) {
 
   function render(t) {
     if (disposed) return null;
-    const time = Number.isFinite(t) ? Math.max(0, t) : 0;
+    const raw = Number.isFinite(t) ? Math.max(0, t) : 0;
+    // 循环样板：时间轴按周期取模，卡片/详情跨过任意多个周期边界都得到接缝一致的一帧。
+    const time = loop && duration > 0 ? raw % duration : raw;
     lastPlan = api.buildPlan(sample, time, { seed });
     api.renderPlan(offCtx, lastPlan);
     blit();

@@ -43,6 +43,21 @@ const OBLIQUE_ORIGINALS = {
   "code-fx:oblique/fireball-throw": "pixelfx:moves/fireball-throw",
   "code-fx:oblique/afterimage-recall": "code-fx:melee/afterimage-recall",
 };
+// 首批（batch-1）斜俯视交付：3 条既有样板 + 20 条空间改编 = 23 张斜俯视卡。
+const EXPECTED_OBLIQUE_TOTAL = 23;
+// 首批 20 条的 loop 语义（循环=周期循环；其余一次性），由样板导出并经 manifest loop 字段贯通到画廊。
+const OBLIQUE_LOOP_SAMPLES = new Set([
+  "arcane-beam",
+  "bat",
+  "campfire",
+  "divine-shield",
+  "loot-beam",
+  "laser-grid",
+  "black-hole",
+  "stunned",
+  "waterfall",
+  "rain",
+]);
 const LEGACY_SELF_IDS = ["impacts/splinter-burst", "weather/cinder-drift", "moves/thousand-swords"];
 const NEW_PIXEL_IDS = ["arcane/rift-pincer", "melee/afterimage-recall", "moves/chakram-return", "projectiles/bank-shot"];
 // Published 1751-entry integration inputs: catalogue entries whose recommendedUse is offline-preview but
@@ -403,7 +418,15 @@ await check("131 audited animation candidates each have a media-or-blocked concl
 });
 
 await check("全部斜俯视卡片：稳定 UID / 自研 / perspective / 横版原版关联（数量由清单推导）", () => {
+  assert(OBLIQUE_UIDS.length === EXPECTED_OBLIQUE_TOTAL, `斜俯视条目 ${OBLIQUE_UIDS.length} != 首批预期 ${EXPECTED_OBLIQUE_TOTAL}（3 既有 + 20 空间改编）`);
   assert(OBLIQUE_UIDS.length >= Object.keys(OBLIQUE_ORIGINALS).length, `斜俯视条目 ${OBLIQUE_UIDS.length} 少于已知三个 UID`);
+  // loop 标记必须从样板贯通到清单：循环样板 true、一次性 false，且与画廊登记一致。
+  const loopUids = OBLIQUE_UIDS.filter((uid) => byUid.get(uid).loop === true);
+  const loopSamples = loopUids.map((uid) => uid.split("/")[1]).sort();
+  assert(
+    JSON.stringify(loopSamples) === JSON.stringify([...OBLIQUE_LOOP_SAMPLES].sort()),
+    `斜俯视 loop 标记 ${JSON.stringify(loopSamples)} != 首批循环样板 ${JSON.stringify([...OBLIQUE_LOOP_SAMPLES].sort())}`,
+  );
   for (const uid of OBLIQUE_UIDS) {
     const e = byUid.get(uid);
     assert(e, `missing oblique entry ${uid}`);
@@ -1052,6 +1075,87 @@ try {
     return evidence.map((item) => `${item.uid.split("/")[1]} frames ${item.hashA}→${item.hashB}`).join(" · ") + " · offscreen release ok";
   });
 
+  await check("首批新增斜俯视卡：逐条可搜索、详情可播、能打开对应横版原版", async () => {
+    const newUids = OBLIQUE_UIDS.filter((uid) => !OBLIQUE_ORIGINALS[uid]);
+    assert(
+      newUids.length === EXPECTED_OBLIQUE_TOTAL - Object.keys(OBLIQUE_ORIGINALS).length,
+      `新增斜俯视卡 ${newUids.length} != 首批空间改编数 ${EXPECTED_OBLIQUE_TOTAL - Object.keys(OBLIQUE_ORIGINALS).length}`,
+    );
+    const records = [];
+    for (const uid of newUids) {
+      const e = byUid.get(uid);
+      // 1) 可搜索：按中文名能搜到该卡
+      const searched = await ev(`(async () => {
+        const api = window.__GALLERY__.api;
+        api.resetFilters();
+        api.closeDetail();
+        api.setSearch(${JSON.stringify(e.name)});
+        await new Promise((r) => setTimeout(r, 120));
+        const visible = api.visibleCards().map((card) => card.dataset.uid);
+        api.setSearch("");
+        return visible;
+      })()`);
+      assert(searched.includes(uid), `${uid}: search by name "${e.name}" does not include the card (${searched.length} hits)`);
+      // 2) 详情真实播放
+      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.openDetail(${JSON.stringify(uid)}); return true; })()`);
+      await sleep(420);
+      const detail = await ev(`(() => {
+        const el = document.querySelector('#detailCanvas');
+        const data = el.getContext('2d').getImageData(0, 0, el.width, el.height).data;
+        let opaque = 0;
+        for (let i = 0; i < data.length; i += 4) if (data[i + 3]) opaque += 1;
+        return { state: window.__GALLERY__.api.detailState(), opaque };
+      })()`);
+      assert(detail.state && detail.state.uid === uid, `${uid}: detail did not open (${detail.state && detail.state.uid})`);
+      assert(detail.opaque > 0, `${uid}: detail canvas rendered no opaque pixels`);
+      // 3) 能打开对应横版原版
+      const link = await ev(`(() => {
+        const btn = [...document.querySelectorAll('#detail button')].find((b) => (b.textContent || '').includes('打开横版原版'));
+        if (!btn) return { error: 'missing original link button' };
+        btn.click();
+        return { title: btn.title };
+      })()`);
+      assert(!link.error, `${uid}: ${link.error}`);
+      assert(link.title === e.referenceEffectId, `${uid}: original link target ${link.title} != ${e.referenceEffectId}`);
+      await sleep(320);
+      const opened = await ev(`window.__GALLERY__.api.detailState()`);
+      assert(opened && opened.uid === e.referenceEffectId, `${uid}: clicking the original link opened ${opened && opened.uid}`);
+      await ev("window.__GALLERY__.api.closeDetail()");
+      records.push(`${uid.split("/")[1]}→${e.referenceEffectId}`);
+    }
+    return `${records.length} 条新增卡可搜索/可播放/可打开原版 · 例 ${records[0]} · ${records.at(-1)}`;
+  });
+
+  await check("斜俯视循环卡：画廊 loop 标记贯通 + 连续跨两次周期边界接缝一致", async () => {
+    const loopUids = OBLIQUE_UIDS.filter((uid) => byUid.get(uid).loop === true);
+    assert(loopUids.length === OBLIQUE_LOOP_SAMPLES.size, `循环斜俯视卡 ${loopUids.length} != ${OBLIQUE_LOOP_SAMPLES.size}`);
+    const hashCard = `((uid) => {
+      const api = window.__GALLERY__.api;
+      const card = api.cardFor(uid);
+      const canvas = card.el.querySelector('canvas');
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let h = 0;
+      for (let i = 0; i < data.length; i += 4) h = (h * 31 + data[i] + data[i + 1] * 3 + data[i + 2] * 7) >>> 0;
+      return h;
+    })`;
+    const evidence = [];
+    for (const uid of loopUids) {
+      const e = byUid.get(uid);
+      await ev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.cardFor(${JSON.stringify(uid)}).el.scrollIntoView({ block: 'center' }); })()`);
+      const started = await poll(async () => {
+        const s = await cardState(uid);
+        return s && s.active && s.ready ? s : null;
+      }, 10000);
+      assert(started, `${uid}: loop card did not start playing`);
+      const badges = await ev(`(() => { const card = document.querySelector('.card[data-uid="' + ${JSON.stringify(uid)} + '"]'); return [...card.querySelectorAll('.badge')].map((b) => b.textContent); })()`);
+      assert(badges.includes("循环"), `${uid}: loop card badges ${JSON.stringify(badges)} missing 循环`);
+      const h0 = await ev(`(() => { const hash = ${hashCard}; const api = window.__GALLERY__.api; const p = api.cardFor(${JSON.stringify(uid)}).player; p.render(0.25); const a = hash(${JSON.stringify(uid)}); p.render(${e.duration} + 0.25); const b = hash(${JSON.stringify(uid)}); p.render(2 * ${e.duration} + 0.25); const c = hash(${JSON.stringify(uid)}); return { a, b, c }; })()`);
+      assert(h0.a === h0.b && h0.b === h0.c, `${uid}: loop seam mismatch across two periods (${h0.a} / ${h0.b} / ${h0.c})`);
+      evidence.push(`${uid.split("/")[1]}@${e.duration}s×2=${h0.a}`);
+    }
+    return `${evidence.length} 条循环卡跨两次周期边界接缝一致 · ${evidence.slice(0, 3).join(" · ")}…`;
+  });
+
   await check("斜俯视视角筛选与来源/风格/类别/搜索组合（期望值由清单推导）", async () => {
     const expected = {
       count: OBLIQUE_UIDS.length,
@@ -1332,8 +1436,15 @@ try {
         const canvas = document.querySelector('#detailCanvas');
         const state = api.detailState ? api.detailState() : null;
         const t1 = state ? state.time : null;
-        await new Promise((res) => setTimeout(res, 400));
-        const state2 = api.detailState ? api.detailState() : null;
+        // Under the full 1,774-card gallery the rAF loop can be momentarily throttled; poll for a real advance
+        // (up to 2.5 s) instead of assuming a fixed 400 ms window always contains a frame tick.
+        let state2 = state;
+        const deadline = performance.now() + 2500;
+        while (performance.now() < deadline) {
+          await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 0)));
+          state2 = api.detailState ? api.detailState() : null;
+          if (state2 && (t1 === null || state2.time > t1)) break;
+        }
         out[sample.uid] = {
           cardState,
           detailOpen: document.querySelector('#detail').classList.contains('on'),
@@ -1717,7 +1828,7 @@ await check("offline animation media plays deterministic source frames in cards 
     return { before: r.t1, afterReplay: r.t2 };
   });
 
-  await check("斜俯视详情：三条目真实换帧、八方向、暂停、重播、拖轴与标签", async () => {
+  await check("斜俯视详情：全部条目（含首批 20 条）真实换帧、八方向、暂停、重播、拖轴与标签", async () => {
     const records = [];
     for (const uid of OBLIQUE_UIDS) {
       const name = uid.split("/")[1];
@@ -1761,8 +1872,13 @@ await check("offline animation media plays deterministic source frames in cards 
       const seek = await ev(`(() => {
         const range = document.querySelector('#detailObliqueRange');
         const api = window.__GALLERY__.api;
-        const duration = window.__GALLERY__.byUid.get(${JSON.stringify(uid)}).duration;
-        range.value = String(Math.round(duration * 500));
+        const entry = window.__GALLERY__.byUid.get(${JSON.stringify(uid)});
+        const duration = entry.duration;
+        // Loop entries: seek 37% of a period away from the current phase. A fixed midpoint can coincide with the
+        // paused phase after period wrapping (host actor breathing aside, the sample itself is periodic).
+        const current = api.detailState().time;
+        const target = entry.loop ? (((current + duration * 0.37) % duration) + duration) % duration : duration * 0.5;
+        range.value = String(Math.round(target * 1000));
         range.dispatchEvent(new Event('input', { bubbles: true }));
         return { target: Number(range.value) / 1000, state: api.detailState() };
       })()`);

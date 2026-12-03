@@ -1,12 +1,13 @@
 // 固定镜头 2D 斜俯视像素样板的画廊注册表（perspective = "oblique"）。
 //
-// 源文件：work/oblique/samples/fx/*.mjs（任务 23 的正式样板，每个样板导出 id/name/duration/frameAt/...）。
-// 场景播放器：work/oblique/scene/index.mjs（任务 22 的正式场景：project / resolveAnchor / 排序 / 前后层 /
-// 整数像素绘制；画廊逐帧调用 buildPlan + renderPlan，不另写一套场景）。
+// 源文件：work/oblique/samples/fx/*.mjs（任务 23 的正式样板 + 首批 20 个斜俯视改编，每个样板导出
+// id/name/duration/frameAt/...）。场景播放器：work/oblique/scene/index.mjs（任务 22 的正式场景：
+// project / resolveAnchor / 排序 / 前后层 / screen 层 / 整数像素绘制；画廊逐帧调用 buildPlan + renderPlan，
+// 不另写一套场景）。
 //
-// 本文件只登记「源文件 → 稳定 UID + 分类 + 标签」；名称、时长、横版原版关联等派生于样板导出，
+// 本文件只登记「源文件 → 稳定 UID + 分类 + 标签」；名称、时长、loop、横版原版关联等派生于样板导出，
 // 由 gallery/build.mjs 校验与实际样板一致（不一致时构建失败）。新增斜俯视样板时：
-//   1. 在 work/oblique/samples/fx/ 增加样板（实现共同接口）；
+//   1. 在 work/oblique/samples/fx/ 增加样板（实现共同接口，见 BATCH1-CONTRACT.md）；
 //   2. 在 work/oblique/samples/index.mjs 的 samples 数组注册；
 //   3. 在本文件 entries 增加一条（UID 固定为 `code-fx:oblique/<sampleId>`）。
 // 漏掉第 3 步时 gallery/build.mjs 与 gallery/test/effect-coverage.test.mjs 都会失败。
@@ -22,31 +23,160 @@ export const PERSPECTIVE = "oblique";
 /** 稳定 UID：`code-fx:oblique/<sampleId>`（sampleId 来自样板模块的 `export const id`）。 */
 export const obliqueUid = (sampleId) => UID_PREFIX + sampleId;
 
+const OBLIQUE = Object.freeze(["oblique", "fixed-camera", "pixel"]);
+const CN_OBLIQUE = Object.freeze(["斜俯视", "固定镜头斜俯视", "oblique"]);
+
 /**
  * 画廊条目注册。字段：
  *   sampleId  样板模块 id（= work/oblique/samples/fx/<sampleId>.mjs）
  *   category  画廊分类（沿用 pixelfx 分类名，便于与横版原版同分类组合筛选）
  *   tags      内容标签（机器可读；视角标签由 perspective 单独生成，不在这里重复）
  *   aliases   搜索别名（中文「斜俯视」必须能搜到，便于用户发现视角样例）
+ *
+ * 首批（batch-1）20 个空间改编各自对应一条 pixelfx 横版原版（referenceEffectId 派生于样板导出）；
+ * transitions/iris 不登记新卡片：它保留原 UID 作为屏幕兼容项，由 work/oblique/scene/iris-compat.* 复验。
  */
 export const entries = Object.freeze([
+  // ---- 任务 23 既有样板（回归基线，关键词/UID 保持不变）--------------------------------------------
   Object.freeze({
     sampleId: "heal-aoe",
     category: "holy",
-    tags: Object.freeze(["oblique", "fixed-camera", "pixel", "heal", "aoe", "ground"]),
-    aliases: Object.freeze(["斜俯视", "固定镜头斜俯视", "oblique", "heal aoe"]),
+    tags: Object.freeze([...OBLIQUE, "heal", "aoe", "ground"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "heal aoe"]),
   }),
   Object.freeze({
     sampleId: "fireball-throw",
     category: "moves",
-    tags: Object.freeze(["oblique", "fixed-camera", "pixel", "fire", "projectile", "throw"]),
-    aliases: Object.freeze(["斜俯视", "固定镜头斜俯视", "oblique", "fireball throw"]),
+    tags: Object.freeze([...OBLIQUE, "fire", "projectile", "throw"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "fireball throw"]),
   }),
   Object.freeze({
     sampleId: "afterimage-recall",
     category: "melee",
-    tags: Object.freeze(["oblique", "fixed-camera", "pixel", "melee", "slash", "afterimage"]),
-    aliases: Object.freeze(["斜俯视", "固定镜头斜俯视", "oblique", "afterimage recall"]),
+    tags: Object.freeze([...OBLIQUE, "melee", "slash", "afterimage"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "afterimage recall"]),
+  }),
+
+  // ---- batch-1：20 个空间改编（pixelfx 原版 UID 见各样板 referenceEffectId）--------------------------
+  Object.freeze({
+    sampleId: "arcane-beam",
+    category: "arcane",
+    tags: Object.freeze([...OBLIQUE, "arcane", "beam", "hand-follow", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "arcane beam", "奥术光束"]),
+  }),
+  Object.freeze({
+    sampleId: "bat",
+    category: "critters",
+    tags: Object.freeze([...OBLIQUE, "critters", "bat", "flight", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "bat", "蝙蝠"]),
+  }),
+  Object.freeze({
+    sampleId: "big-explosion",
+    category: "explosions",
+    tags: Object.freeze([...OBLIQUE, "explosion", "debris", "smoke", "ground"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "big explosion", "大爆炸"]),
+  }),
+  Object.freeze({
+    sampleId: "campfire",
+    category: "fire",
+    tags: Object.freeze([...OBLIQUE, "fire", "campfire", "embers", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "campfire", "营火", "篝火"]),
+  }),
+  Object.freeze({
+    sampleId: "divine-shield",
+    category: "holy",
+    tags: Object.freeze([...OBLIQUE, "holy", "shield", "actor-relative", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "divine shield", "神圣护盾"]),
+  }),
+  Object.freeze({
+    sampleId: "ice-spikes",
+    category: "ice",
+    tags: Object.freeze([...OBLIQUE, "ice", "spikes", "ground", "shatter"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "ice spikes", "冰刺"]),
+  }),
+  Object.freeze({
+    sampleId: "heavy-landing",
+    category: "impacts",
+    tags: Object.freeze([...OBLIQUE, "impact", "landing", "dust", "jump"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "heavy landing", "重落"]),
+  }),
+  Object.freeze({
+    sampleId: "chain-lightning",
+    category: "lightning",
+    tags: Object.freeze([...OBLIQUE, "lightning", "chain", "multi-target"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "chain lightning", "连锁闪电"]),
+  }),
+  Object.freeze({
+    sampleId: "uppercut",
+    category: "melee",
+    tags: Object.freeze([...OBLIQUE, "melee", "uppercut", "slash", "arc"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "uppercut", "上勾拳"]),
+  }),
+  Object.freeze({
+    sampleId: "sword-combo",
+    category: "moves",
+    tags: Object.freeze([...OBLIQUE, "melee", "combo", "movement", "multi-hit"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "sword combo", "三段连击"]),
+  }),
+  Object.freeze({
+    sampleId: "root-snare",
+    category: "nature",
+    tags: Object.freeze([...OBLIQUE, "nature", "roots", "snare", "actor-relative"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "root snare", "根须缠绕"]),
+  }),
+  Object.freeze({
+    sampleId: "loot-beam",
+    category: "pickups",
+    tags: Object.freeze([...OBLIQUE, "pickup", "beam", "loot", "ground", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "loot beam", "拾取光柱"]),
+  }),
+  Object.freeze({
+    sampleId: "homing-missile",
+    category: "projectiles",
+    tags: Object.freeze([...OBLIQUE, "projectile", "homing", "missile", "smoke"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "homing missile", "追踪导弹"]),
+  }),
+  Object.freeze({
+    sampleId: "laser-grid",
+    category: "scifi",
+    tags: Object.freeze([...OBLIQUE, "scifi", "laser", "grid", "pillar-anchor", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "laser grid", "激光栅栏"]),
+  }),
+  Object.freeze({
+    sampleId: "black-hole",
+    category: "shadow",
+    tags: Object.freeze([...OBLIQUE, "shadow", "black-hole", "vortex", "depth", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "black hole", "黑洞"]),
+  }),
+  Object.freeze({
+    sampleId: "disintegrate",
+    category: "spawn",
+    tags: Object.freeze([...OBLIQUE, "spawn", "disintegrate", "dissolve", "character-pixels"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "disintegrate", "角色瓦解"]),
+  }),
+  Object.freeze({
+    sampleId: "stunned",
+    category: "status",
+    tags: Object.freeze([...OBLIQUE, "status", "stunned", "stars", "actor-relative", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "stunned", "眩晕"]),
+  }),
+  Object.freeze({
+    sampleId: "damage-number",
+    category: "ui",
+    tags: Object.freeze([...OBLIQUE, "ui", "damage-number", "text", "screen-space"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "damage number", "伤害数字"]),
+  }),
+  Object.freeze({
+    sampleId: "waterfall",
+    category: "water",
+    tags: Object.freeze([...OBLIQUE, "water", "waterfall", "height", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "waterfall", "瀑布"]),
+  }),
+  Object.freeze({
+    sampleId: "rain",
+    category: "weather",
+    tags: Object.freeze([...OBLIQUE, "weather", "rain", "layers", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "rain", "下雨", "雨"]),
   }),
 ]);
 

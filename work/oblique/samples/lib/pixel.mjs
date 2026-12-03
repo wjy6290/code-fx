@@ -319,3 +319,122 @@ export function beamPx(ctx, x0, y0, x1, y1, width, color, alpha = 1) {
 
 /** Blend a ramp colour towards white by `k` (0..1). */
 export const whiten = (ramp, index, k) => mixHex(ramp[clamp(index, 0, ramp.length - 1)], "#ffffff", clamp(k));
+
+// ---- upright pixel glyphs (screen-space text: damage numbers / labels) ---------------------------
+//
+// 3x5 bitmap font. Text is always drawn axis-aligned in design-canvas space (never rotated), so numbers
+// stay upright and readable in the oblique perspective. `outline` gives the 1px dark rim needed to read
+// over any ground/effect background; `shadow` adds a 1px drop shadow.
+
+const GLYPHS_3X5 = Object.freeze({
+  "0": Object.freeze(["111", "101", "101", "101", "111"]),
+  "1": Object.freeze(["010", "110", "010", "010", "111"]),
+  "2": Object.freeze(["111", "001", "111", "100", "111"]),
+  "3": Object.freeze(["111", "001", "111", "001", "111"]),
+  "4": Object.freeze(["101", "101", "111", "001", "001"]),
+  "5": Object.freeze(["111", "100", "111", "001", "111"]),
+  "6": Object.freeze(["111", "100", "111", "101", "111"]),
+  "7": Object.freeze(["111", "001", "010", "010", "010"]),
+  "8": Object.freeze(["111", "101", "111", "101", "111"]),
+  "9": Object.freeze(["111", "101", "111", "001", "111"]),
+  "+": Object.freeze(["000", "010", "111", "010", "000"]),
+  "-": Object.freeze(["000", "000", "111", "000", "000"]),
+  x: Object.freeze(["000", "101", "010", "101", "000"]),
+  "%": Object.freeze(["101", "001", "010", "100", "101"]),
+  "!": Object.freeze(["010", "010", "010", "000", "010"]),
+  ".": Object.freeze(["000", "000", "000", "000", "010"]),
+  " ": Object.freeze(["000", "000", "000", "000", "000"]),
+});
+
+/** Width/height of a text run in design pixels (3x5 glyphs, integer scale, `spacing` columns between glyphs). */
+export function textPixelSize(text, options = {}) {
+  const scale = Math.max(1, Math.round(options.scale ?? 1));
+  const spacing = Math.max(0, Math.round(options.spacing ?? 1));
+  const chars = String(text);
+  if (!chars.length) return { width: 0, height: 5 * scale };
+  return {
+    width: chars.length * 3 * scale + (chars.length - 1) * spacing * scale,
+    height: 5 * scale,
+  };
+}
+
+/** True if the character has a glyph (unknown characters render as blank). */
+export function hasGlyph(char) {
+  return Object.prototype.hasOwnProperty.call(GLYPHS_3X5, char);
+}
+
+/**
+ * Draw upright pixel text (3x5 glyphs) in design-canvas coordinates.
+ * options: { scale=1, color="#ffffff", outline=null, shadow=null, alpha=1, spacing=1, align="left" }
+ * Returns { x, y, width, height } of the painted text box (unscaled coordinate origin, integer).
+ */
+export function pixelText(ctx, text, x, y, options = {}) {
+  const scale = Math.max(1, Math.round(options.scale ?? 1));
+  const spacing = Math.max(0, Math.round(options.spacing ?? 1));
+  const color = options.color ?? "#ffffff";
+  const outline = options.outline ?? null;
+  const shadow = options.shadow ?? null;
+  const alpha = options.alpha ?? 1;
+  if (alpha <= 0) return { x: Math.round(x), y: Math.round(y), width: 0, height: 0 };
+  const chars = [...String(text)];
+  const size = textPixelSize(String(text), { scale, spacing });
+  let ox = Math.round(x);
+  const oy = Math.round(y);
+  if (options.align === "center") ox -= Math.floor(size.width / 2);
+  else if (options.align === "right") ox -= size.width;
+
+  const glyphs = chars.map((char, index) => ({ rows: GLYPHS_3X5[char] ?? GLYPHS_3X5[" "], index }));
+  const paint = (dx, dy, drawColor, drawAlpha) => {
+    style(ctx, drawColor, drawAlpha);
+    for (const glyph of glyphs) {
+      const gx = ox + glyph.index * (3 * scale + spacing * scale) + dx;
+      const gy = oy + dy;
+      for (let row = 0; row < 5; row += 1) {
+        const line = glyph.rows[row];
+        for (let col = 0; col < 3; col += 1) {
+          if (line[col] !== "1") continue;
+          ctx.fillRect(gx + col * scale, gy + row * scale, scale, scale);
+        }
+      }
+    }
+  };
+
+  if (shadow) {
+    paint(scale, scale, shadow, alpha * 0.85);
+  }
+  if (outline) {
+    const rim = (dx, dy) => paint(dx, dy, outline, alpha);
+    rim(-scale, 0);
+    rim(scale, 0);
+    rim(0, -scale);
+    rim(0, scale);
+    rim(-scale, -scale);
+    rim(scale, -scale);
+    rim(-scale, scale);
+    rim(scale, scale);
+  }
+  paint(0, 0, color, alpha);
+  return { x: ox, y: oy, width: size.width, height: size.height };
+}
+
+/**
+ * Draw a recorded pixel list (e.g. `scene.characterPixels(actor, t).pixels`) at design coordinates.
+ * options: { alpha=1, colorAt(pixel, index) -> color|null (null skips), offsetX=0, offsetY=0 }
+ * Returns the number of painted pixels.
+ */
+export function drawPixelList(ctx, pixels, options = {}) {
+  const alpha = options.alpha ?? 1;
+  const offsetX = Math.round(options.offsetX ?? 0);
+  const offsetY = Math.round(options.offsetY ?? 0);
+  if (!Array.isArray(pixels) || alpha <= 0) return 0;
+  let painted = 0;
+  for (let i = 0; i < pixels.length; i += 1) {
+    const point = pixels[i];
+    if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) continue;
+    const color = typeof options.colorAt === "function" ? options.colorAt(point, i) : point.color;
+    if (color === null || color === undefined) continue;
+    px(ctx, point.x + offsetX, point.y + offsetY, color, alpha);
+    painted += 1;
+  }
+  return painted;
+}

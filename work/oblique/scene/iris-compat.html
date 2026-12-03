@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iris screen-compat · pixelfx:transitions/iris over the oblique scene</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #0b0a10;
+        --panel: #101722;
+        --panel-2: #0b1018;
+        --line: #223041;
+        --text: #d9e6f2;
+        --dim: #7f93a8;
+        --cyan: #8ff2ff;
+        --warm: #f3e2bd;
+        --accent: #f3e2bd;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: #06090d; color: var(--text); }
+      body {
+        font: 13px/1.5 "Consolas", "Cascadia Mono", "SFMono-Regular", monospace;
+        padding: 20px 24px 40px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      h1 { font-size: 18px; margin: 0 0 4px; letter-spacing: 0.02em; }
+      h1 .uid { color: var(--accent); }
+      .lede { color: var(--dim); margin: 0 0 14px; max-width: 900px; }
+      .lede b { color: var(--text); font-weight: 600; }
+      .badge {
+        display: inline-block; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px;
+        color: var(--cyan); background: #0c1520; font-size: 12px;
+      }
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+      @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+      .stage { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+      .screen-wrap { position: relative; display: inline-block; line-height: 0; border: 1px solid #2b3a4a; background: #05070a; }
+      #composite { display: block; image-rendering: pixelated; }
+      .scanline { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.02) 0 1px, transparent 1px 3px); mix-blend-mode: overlay; }
+      .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+      button {
+        font: inherit; color: var(--text); background: #16212e; border: 1px solid var(--line);
+        border-radius: 4px; padding: 5px 12px; cursor: pointer;
+      }
+      button:hover { border-color: #3d5872; background: #1b2a3a; }
+      button.primary { background: #24384d; border-color: #3d5872; color: #eaf6ff; }
+      input[type="range"] { flex: 1 1 260px; accent-color: var(--accent); min-width: 180px; }
+      .mono { font-variant-numeric: tabular-nums; }
+      .readout { margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+      .readout .cell { background: var(--panel-2); border: 1px solid #1b2836; border-radius: 4px; padding: 6px 8px; }
+      .readout .k { color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+      .readout .v { color: var(--text); }
+      .readout .v.phase-open { color: #9fe6a8; }
+      .readout .v.phase-holding { color: #f3e2bd; }
+      .readout .v.phase-closed { color: #ff8a6b; }
+      .readout .v.phase-reopening { color: #8fd7ff; }
+      .side { display: grid; gap: 14px; }
+      .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+      .card h2 { font-size: 12px; margin: 0 0 8px; color: var(--dim); letter-spacing: 0.08em; text-transform: uppercase; }
+      .card canvas { display: block; image-rendering: pixelated; width: 100%; height: auto; background: #05070a; border: 1px solid #1b2836; }
+      .card .hint { color: var(--dim); font-size: 12px; margin: 6px 0 0; }
+      .timeline-marks { position: relative; height: 22px; margin-top: -2px; }
+      .timeline-marks span { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--dim); white-space: nowrap; }
+      .timeline-marks span::before { content: ""; position: absolute; left: 50%; top: 14px; width: 1px; height: 6px; background: var(--line); }
+      #state-json { display: none; }
+      .foot { color: var(--dim); margin-top: 18px; font-size: 12px; }
+      .foot code { color: var(--cyan); }
+      .error { color: #ff8a6b; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <h1>iris screen-compat · <span class="uid">pixelfx:transitions/iris</span> <span class="badge">no new UID</span></h1>
+    <p class="lede">
+      The <b>original</b> pixelfx <code>transitions/iris</code> (vendored, unchanged) is played through
+      <code>runtime/player.js</code> with <code>background:"none"</code> and composited source-over on top of a
+      <b>real oblique sample</b> rendered by <code>work/oblique/scene</code>. The iris hole is transparent, so the
+      scene shows through it at the start, while it holds and after it pops open; during SHUT..POP the ink fully
+      covers the scene. The upstream UID is preserved and the gallery keeps the existing entry — this is a
+      compatibility harness, not a new gallery item.
+    </p>
+
+    <div class="layout">
+      <div class="stage">
+        <div class="screen-wrap">
+          <canvas id="composite" width="320" height="180"></canvas>
+          <div class="scanline"></div>
+        </div>
+        <div class="controls">
+          <button id="play" class="primary" type="button">⏸ Pause</button>
+          <button id="restart" type="button">↺ Restart</button>
+          <input id="seek" type="range" min="0" max="8.8" step="0.01" value="0" aria-label="shared timeline" />
+          <span id="clock" class="mono">0.00 s</span>
+        </div>
+        <div class="timeline-marks" id="marks"></div>
+        <div class="readout">
+          <div class="cell"><div class="k">overlay phase</div><div class="v" id="r-phase">–</div></div>
+          <div class="cell"><div class="k">hole radius</div><div class="v mono" id="r-radius">–</div></div>
+          <div class="cell"><div class="k">opaque coverage</div><div class="v mono" id="r-coverage">–</div></div>
+          <div class="cell"><div class="k">scene sample</div><div class="v" id="r-sample">–</div></div>
+          <div class="cell"><div class="k">centre probe (shows scene)</div><div class="v mono" id="r-center">–</div></div>
+          <div class="cell"><div class="k">outside probe (hidden)</div><div class="v mono" id="r-outside">–</div></div>
+        </div>
+        <p class="foot" id="compat-mode"></p>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h2>composited frame (design 320×180)</h2>
+          <canvas id="composite-mini" width="320" height="180"></canvas>
+          <p class="hint">scene + original iris overlay, source-over.</p>
+        </div>
+        <div class="card">
+          <h2>real oblique scene (under the overlay)</h2>
+          <div id="scene-host"></div>
+          <p class="hint">createObliqueScene/createScenePlayer · work/oblique/samples/index.mjs</p>
+        </div>
+        <div class="card">
+          <h2>original iris overlay (transparent hole)</h2>
+          <div id="overlay-host"></div>
+          <p class="hint">runtime/player.js · background:"none" · 320×180 · 2.2 s</p>
+        </div>
+      </div>
+    </div>
+
+    <pre id="state-json">{}</pre>
+    <pre id="error" class="error"></pre>
+
+    <!-- Same import map as work/oblique/scene/preview.html: some registered samples play repo-local fx/ originals
+         whose sandbox-layout imports ("/core/index.js") resolve to the runtime copies. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "/core/index.js": "/runtime/core/index.js",
+          "/fx/weather/_lib.js": "/runtime/compat/weather-lib.js"
+        }
+      }
+    </script>
+
+    <script type="module">
+      import { createIrisCompat, IRIS_TIMINGS, IRIS_COMPATIBILITY_RECORD } from "./iris-compat.mjs";
+
+      const params = new URLSearchParams(location.search);
+      const num = (key, fallback) => (params.has(key) && Number.isFinite(Number(params.get(key))) ? Number(params.get(key)) : fallback);
+
+      const $ = (selector) => document.querySelector(selector);
+      const compositeCanvas = $("#composite");
+      const miniCanvas = $("#composite-mini");
+      const stateJson = $("#state-json");
+      const errorBox = $("#error");
+      const seek = $("#seek");
+      const clock = $("#clock");
+      const playButton = $("#play");
+
+      let compat = null;
+      let paused = params.get("paused") === "1";
+      let lastT = num("t", 0);
+      let lastFrameAt = 0;
+      let raf = 0;
+
+      function drawMini() {
+        const ctx = miniCanvas.getContext("2d");
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, miniCanvas.width, miniCanvas.height);
+        ctx.drawImage(compositeCanvas, 0, 0);
+      }
+
+      function updateUi(state) {
+        const phase = state.overlay.phase;
+        const phaseEl = $("#r-phase");
+        phaseEl.textContent = `${phase} (${state.overlay.beat})`;
+        phaseEl.className = `v phase-${phase}`;
+        $("#r-radius").textContent = `${state.overlay.radiusPx.toFixed(1)} px`;
+        $("#r-coverage").textContent = `${(state.overlay.coverage.opaqueRatio * 100).toFixed(1)}% opaque`;
+        $("#r-sample").textContent = `${state.sceneSample.name} (${state.sceneSample.id}, ${state.sceneSample.duration}s${state.sceneSample.loop ? ", loop" : ""})`;
+        const center = state.overlay.probes.center;
+        $("#r-center").textContent = `α ${center.alpha}/255 · scene ${(state.composite.centerSceneWeight * 100).toFixed(0)}%`;
+        const outside = state.overlay.probes.outsideTopLeft;
+        $("#r-outside").textContent = `α ${outside.alpha}/255 · ${state.composite.outsideHidden ? "ink (hidden)" : "scene visible"}`;
+        clock.textContent = `${state.t.toFixed(2)} s`;
+        seek.value = String(state.t.toFixed(2));
+        stateJson.textContent = JSON.stringify(state, null, 1);
+        drawMini();
+      }
+
+      function renderAt(t) {
+        if (!compat) return;
+        const state = compat.render(t);
+        lastT = state.t;
+        updateUi(state);
+      }
+
+      function tick(now) {
+        raf = 0;
+        if (!compat || paused) return;
+        const dt = lastFrameAt ? Math.min(0.1, (now - lastFrameAt) / 1000) : 0;
+        lastFrameAt = now;
+        renderAt(lastT + dt);
+        raf = requestAnimationFrame(tick);
+      }
+
+      function setPaused(next) {
+        paused = next;
+        playButton.textContent = paused ? "▶ Play" : "⏸ Pause";
+        lastFrameAt = 0;
+        if (!paused && !raf) raf = requestAnimationFrame(tick);
+        if (paused && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      }
+
+      function addTimelineMarks(timeline) {
+        const marks = $("#marks");
+        const entries = [
+          [0, "OPEN"],
+          [IRIS_TIMINGS.close, "CLOSE"],
+          [IRIS_TIMINGS.shut, "SHUT"],
+          [IRIS_TIMINGS.pop, "POP"],
+          [IRIS_TIMINGS.open, "OPEN"],
+        ];
+        marks.innerHTML = "";
+        for (const [t, label] of entries) {
+          const span = document.createElement("span");
+          span.style.left = `${(t / timeline.duration) * 100}%`;
+          span.textContent = `${label} ${t.toFixed(2)}`;
+          marks.appendChild(span);
+        }
+      }
+
+      async function boot() {
+        compat = await createIrisCompat({
+          canvas: compositeCanvas,
+          sampleId: params.get("sample") ?? undefined,
+          seed: num("seed", 1),
+          irisSeed: num("irisSeed", 1),
+          t: num("t", 0),
+          scale: num("scale", 2),
+        });
+        $("#scene-host").appendChild(compat.sceneCanvas);
+        $("#overlay-host").appendChild(compat.overlayCanvas);
+        for (const host of [compat.sceneCanvas, compat.overlayCanvas]) {
+          host.style.width = "100%";
+          host.style.height = "auto";
+          host.style.imageRendering = "pixelated";
+        }
+        $("#compat-mode").textContent = `${IRIS_COMPATIBILITY_RECORD.reuseMode} · ${IRIS_COMPATIBILITY_RECORD.vendorPath} · upstream UID ${IRIS_COMPATIBILITY_RECORD.upstreamUid} kept (new gallery UID: ${IRIS_COMPATIBILITY_RECORD.newGalleryUid}).`;
+        seek.max = String(compat.timeline.duration);
+        addTimelineMarks(compat.timeline);
+        renderAt(compat.t);
+        setPaused(paused);
+        // headless-verification handles
+        window.__IRIS_COMPAT_APP__ = {
+          compat,
+          seek: (t) => renderAt(t),
+          play: () => setPaused(false),
+          pause: () => setPaused(true),
+          toggle: () => setPaused(!paused),
+          state: () => compat.state,
+          paused: () => paused,
+        };
+      }
+
+      playButton.addEventListener("click", () => setPaused(!paused));
+      $("#restart").addEventListener("click", () => {
+        renderAt(0);
+      });
+      seek.addEventListener("input", () => {
+        setPaused(true);
+        renderAt(Number(seek.value));
+      });
+      window.addEventListener("resize", drawMini);
+
+      boot().catch((error) => {
+        errorBox.textContent = `iris-compat failed to boot:\n${error && error.stack ? error.stack : error}`;
+        console.error("iris-compat failed to boot:", error);
+        window.__IRIS_COMPAT__ = { schemaVersion: 1, kind: "iris-compat", ready: false, error: String(error && error.message ? error.message : error) };
+      });
+    </script>
+  </body>
+</html>

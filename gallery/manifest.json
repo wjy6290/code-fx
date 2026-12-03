@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-03T15:14:20.918Z",
+ "generated": "2026-12-03T18:19:35.913Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 1754,
-  "ours": 14,
+  "total": 1774,
+  "ours": 34,
   "simulated": 136,
-  "pure": 118,
-  "loop": 432,
+  "pure": 138,
+  "loop": 442,
   "act": 73,
   "categories": 28,
-  "live": 289,
+  "live": 309,
   "offline": 392,
   "reuse": 244,
   "link": 651,
@@ -20,14 +20,14 @@
   "projects": 47,
   "variantGroups": 2,
   "styles": {
-   "pixel": 875,
+   "pixel": 895,
    "cartoon": 121,
    "realistic": 206,
    "other": 552,
    "unknown": 0
   },
   "perspectives": {
-   "oblique": 3
+   "oblique": 23
   },
   "bySource": {
    "pixelfx": {
@@ -42,14 +42,14 @@
     }
    },
    "code-fx": {
-    "total": 14,
-    "live": 14,
+    "total": 34,
+    "live": 34,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "styles": {
-     "pixel": 10,
+     "pixel": 30,
      "cartoon": 2,
      "realistic": 2
     }
@@ -559,14 +559,34 @@
    "ledger": "gallery/coverage/animation-coverage.json"
   },
   "additions": {
-   "total": 3,
+   "total": 23,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
-    "code-fx:oblique/afterimage-recall"
+    "code-fx:oblique/afterimage-recall",
+    "code-fx:oblique/arcane-beam",
+    "code-fx:oblique/bat",
+    "code-fx:oblique/big-explosion",
+    "code-fx:oblique/campfire",
+    "code-fx:oblique/divine-shield",
+    "code-fx:oblique/ice-spikes",
+    "code-fx:oblique/heavy-landing",
+    "code-fx:oblique/chain-lightning",
+    "code-fx:oblique/uppercut",
+    "code-fx:oblique/sword-combo",
+    "code-fx:oblique/root-snare",
+    "code-fx:oblique/loot-beam",
+    "code-fx:oblique/homing-missile",
+    "code-fx:oblique/laser-grid",
+    "code-fx:oblique/black-hole",
+    "code-fx:oblique/disintegrate",
+    "code-fx:oblique/stunned",
+    "code-fx:oblique/damage-number",
+    "code-fx:oblique/waterfall",
+    "code-fx:oblique/rain"
    ],
    "perspectives": {
-    "oblique": 3
+    "oblique": 23
    }
   }
  },
@@ -574,7 +594,7 @@
   {
    "id": "pixel",
    "label": "像素",
-   "count": 875
+   "count": 895
   },
   {
    "id": "cartoon",
@@ -601,14 +621,14 @@
   {
    "id": "oblique",
    "label": "斜俯视",
-   "count": 3
+   "count": 23
   }
  ],
  "previewModes": [
   {
    "id": "live",
    "label": "实时播放",
-   "count": 289
+   "count": 309
   },
   {
    "id": "offline",
@@ -667,11 +687,31 @@
    "registry": "gallery/sources/oblique.mjs",
    "samples": "work/oblique/samples/index.mjs",
    "scene": "work/oblique/scene/index.mjs",
-   "entries": 3,
+   "entries": 23,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
-    "code-fx:oblique/afterimage-recall"
+    "code-fx:oblique/afterimage-recall",
+    "code-fx:oblique/arcane-beam",
+    "code-fx:oblique/bat",
+    "code-fx:oblique/big-explosion",
+    "code-fx:oblique/campfire",
+    "code-fx:oblique/divine-shield",
+    "code-fx:oblique/ice-spikes",
+    "code-fx:oblique/heavy-landing",
+    "code-fx:oblique/chain-lightning",
+    "code-fx:oblique/uppercut",
+    "code-fx:oblique/sword-combo",
+    "code-fx:oblique/root-snare",
+    "code-fx:oblique/loot-beam",
+    "code-fx:oblique/homing-missile",
+    "code-fx:oblique/laser-grid",
+    "code-fx:oblique/black-hole",
+    "code-fx:oblique/disintegrate",
+    "code-fx:oblique/stunned",
+    "code-fx:oblique/damage-number",
+    "code-fx:oblique/waterfall",
+    "code-fx:oblique/rain"
    ],
    "design": [
     320,
@@ -904,14 +944,14 @@
   ],
   "sources": {
    "jeff-fx-forge": {
-    "checkout": "work/reference/jeff-fx-forge",
+    "checkout": "../../code-fx/work/reference/jeff-fx-forge",
     "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
     "entries": 31,
     "live": 31,
     "warnings": []
    },
    "pixel-vfx-codex": {
-    "checkout": "work/reference/pixel-vfx-codex",
+    "checkout": "../../code-fx/work/reference/pixel-vfx-codex",
     "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
     "entries": 138,
     "offline": 138,
@@ -925,8 +965,8 @@
  },
  "baseline": {
   "previous": {
-   "previousTotal": 1754,
-   "currentTotal": 1754
+   "previousTotal": 1774,
+   "currentTotal": 1774
   },
   "legacy": {
    "effects": 247,
@@ -971,15 +1011,15 @@
     "withSourceUrl": 3
    },
    "counts": {
-    "total": 14,
-    "live": 14,
+    "total": 34,
+    "live": 34,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
-    "effects": 14
+    "effects": 34
    },
-   "effects": 14
+   "effects": 34
   },
   {
    "id": "pixelfx",
@@ -2681,7 +2721,7 @@
   }
  ],
  "animationCoverage": {
-  "total": 1754,
+  "total": 1774,
   "baseline": {
    "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
@@ -3193,18 +3233,38 @@
    }
   },
   "additions": {
-   "total": 3,
+   "total": 23,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
-    "code-fx:oblique/afterimage-recall"
+    "code-fx:oblique/afterimage-recall",
+    "code-fx:oblique/arcane-beam",
+    "code-fx:oblique/bat",
+    "code-fx:oblique/big-explosion",
+    "code-fx:oblique/campfire",
+    "code-fx:oblique/divine-shield",
+    "code-fx:oblique/ice-spikes",
+    "code-fx:oblique/heavy-landing",
+    "code-fx:oblique/chain-lightning",
+    "code-fx:oblique/uppercut",
+    "code-fx:oblique/sword-combo",
+    "code-fx:oblique/root-snare",
+    "code-fx:oblique/loot-beam",
+    "code-fx:oblique/homing-missile",
+    "code-fx:oblique/laser-grid",
+    "code-fx:oblique/black-hole",
+    "code-fx:oblique/disintegrate",
+    "code-fx:oblique/stunned",
+    "code-fx:oblique/damage-number",
+    "code-fx:oblique/waterfall",
+    "code-fx:oblique/rain"
    ],
    "perspectives": {
-    "oblique": 3
+    "oblique": 23
    }
   },
   "finalCounts": {
-   "live": 289,
+   "live": 309,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -3212,7 +3272,7 @@
   },
   "dispositions": {
    "retained-live": 286,
-   "new-live": 3,
+   "new-live": 23,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -3232,15 +3292,15 @@
     }
    },
    "code-fx": {
-    "total": 14,
-    "live": 14,
+    "total": 34,
+    "live": 34,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
      "retained-live": 11,
-     "new-live": 3
+     "new-live": 23
     }
    },
    "jeff-fx-forge": {
@@ -4299,7 +4359,7 @@
   },
   {
    "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
-   "chars": 5647
+   "chars": 20847
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
@@ -18042,6 +18102,1049 @@
     "kind": "oblique",
     "sampleId": "afterimage-recall",
     "index": 2
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/arcane-beam",
+   "uid": "code-fx:oblique/arcane-beam",
+   "name": "奥术光束",
+   "desc": "手部持续释放的奥术光束：白色核心 + 环绕光丝 + 沿线流动的能量脉冲，末端在固定世界点炸开火花与冲击环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/arcane-beam",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "beam",
+    "hand-follow",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/arcane-beam.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/arcane-beam",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "arcane-beam",
+    "index": 3
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/bat",
+   "uid": "code-fx:oblique/bat",
+   "name": "夜巡蝙蝠",
+   "desc": "蝙蝠沿世界坐标 8 字航线飞行：四帧明快的扇翅（身体随下拍抬升）+ 高度上下浮动，翼骨带月光、红眼拖出残光、夜尘飘浮；地面影子每帧钉在当前投影地面点上并随高度缩小；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/bat",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "bat",
+    "flight",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/bat.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/bat",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "bat",
+    "index": 4
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/big-explosion",
+   "uid": "code-fx:oblique/big-explosion",
+   "name": "巨型爆炸",
+   "desc": "落地终点的地面爆点：白热穹顶/英雄闪白 → 火球滚起、蘑菇烟柱攀升 → 碎石与燃烧木片被抛出后落回地面（高度归零）、地面焦痕与余烬闷烧直到结束；完整 7.2s 长尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/big-explosion",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosion",
+    "debris",
+    "smoke",
+    "ground"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/big-explosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/big-explosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 7.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "big-explosion",
+    "index": 5
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/campfire",
+   "uid": "code-fx:oblique/campfire",
+   "name": "营火",
+   "desc": "地面固定营火：木柴与炭床、向上舔动的火舌、飘升的烟柱与火星、爆响与呼吸的地面光，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/campfire",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "campfire",
+    "embers",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/campfire.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/campfire",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "campfire",
+    "index": 6
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/divine-shield",
+   "uid": "code-fx:oblique/divine-shield",
+   "name": "圣光护盾",
+   "desc": "跟随移动施法者的金色光球：地面光印 + 背面半球（角色遮挡）+ 正面半球（覆盖角色），经纬光纹缓慢旋转、对角光泽每循环扫过一次、光球表面星点闪烁；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/divine-shield",
+   "cat": "holy",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "holy",
+    "shield",
+    "actor-relative",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/divine-shield.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:holy/divine-shield",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "divine-shield",
+    "index": 7
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ice-spikes",
+   "uid": "code-fx:oblique/ice-spikes",
+   "name": "冰刺阵",
+   "desc": "霜线沿地面朝向前进 → 冰刺簇按地面距离顺序逐簇破地而起 → 0.74s 晶光扫过、1.36s 齐闪白 → 1.42s 碎裂，冰片带着真实高度翻落回地面 → 霜面由近及远消融。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ice-spikes",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "spikes",
+    "ground",
+    "shatter"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ice-spikes.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/ice-spikes",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ice-spikes",
+    "index": 8
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/heavy-landing",
+   "uid": "code-fx:oblique/heavy-landing",
+   "name": "沉重落地",
+   "desc": "角色起跳（真实 z 抛物线 + 前冲位移）→ 0.50s 以实际脚点落地：落地闪白 + 冲击环 + 地面凹陷裂纹 → 两圈尘埃顺次滚出、碎石带着高度弹跳落地 → 尘土沉降收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/heavy-landing",
+   "cat": "impacts",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "impact",
+    "landing",
+    "dust",
+    "jump"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/heavy-landing.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:impacts/heavy-landing",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "heavy-landing",
+    "index": 9
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/chain-lightning",
+   "uid": "code-fx:oblique/chain-lightning",
+   "name": "连锁闪电",
+   "desc": "手部蓄力 → 闪电从出手手部依次击中三个目标（受击点精确对齐）→ 链条保持并逐段崩解 → 焦痕与余烟消散。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/chain-lightning",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "chain",
+    "multi-target"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/chain-lightning.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/chain-lightning",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "chain-lightning",
+    "index": 10
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/uppercut",
+   "uid": "code-fx:oblique/uppercut",
+   "name": "升龙拳·摘星",
+   "desc": "拳锋离地 → 月牙弧沿朝向竖直上撩 → 0.076s 顶点命中：漫画冲击星爆（描边/白热核心/放射线/碎星）与 0.13s 命中停顿 → 收拳落尘。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/uppercut",
+   "cat": "melee",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "melee",
+    "uppercut",
+    "slash",
+    "arc"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/uppercut.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:melee/uppercut",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 0.85,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "uppercut",
+    "index": 11
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/sword-combo",
+   "uid": "code-fx:oblique/sword-combo",
+   "name": "三连斩·进击",
+   "desc": "三段突进连斩：蓝弧斜劈 → 0.5s 双弧交叉（下切+上撩合拢成 X） → 1.04s 重劈砸地 1.375s 命中，地面崩裂、碎石与扬尘持续到 2.975s；施法者每段踏前一步。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/sword-combo",
+   "cat": "moves",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "melee",
+    "combo",
+    "movement",
+    "multi-hit"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/sword-combo.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:moves/sword-combo",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.975,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "sword-combo",
+    "index": 12
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/root-snare",
+   "uid": "code-fx:oblique/root-snare",
+   "name": "缠根束缚",
+   "desc": "目标脚下地面开裂 → 五条树根从脚点 z=0 破土、绕腿螺旋上升（前/后双层分别包住双腿）→ 0.62s 收紧一记白光 → 绿芽与光点 → 1.75s 崩解成树皮碎块、尘雾与余辉，2.7s 清空。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/root-snare",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "roots",
+    "snare",
+    "actor-relative"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/root-snare.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/root-snare",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.7,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "root-snare",
+    "index": 13
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/loot-beam",
+   "uid": "code-fx:oblique/loot-beam",
+   "name": "掉落光柱",
+   "desc": "固定落点的掉落物：贴地扩散的光纹、竖直的稀有度光柱（白核与光带、脉冲与上升光点）、落地光池，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/loot-beam",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickup",
+    "beam",
+    "loot",
+    "ground",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/loot-beam.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/loot-beam",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "loot-beam",
+    "index": 14
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/homing-missile",
+   "uid": "code-fx:oblique/homing-missile",
+   "name": "追踪导弹",
+   "desc": "手部点火发射 → 爬升 → 顶点翻转 → 俯冲命中受击点（固定时刻挂点）→ 火焰/碎石/烟柱爆炸，尾迹留在飞过的空间位置，3.8s 一次性。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/homing-missile",
+   "cat": "projectiles",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "projectile",
+    "homing",
+    "missile",
+    "smoke"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/homing-missile.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:projectiles/homing-missile",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "homing-missile",
+    "index": 15
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/laser-grid",
+   "uid": "code-fx:oblique/laser-grid",
+   "name": "激光网格",
+   "desc": "两根真实石柱锚点之间拉起的激光网（梁端严格落在柱顶挂点）＋在柱间来回扫掠并灼烧地面的激光 V，接触点火花与扫痕对齐，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/laser-grid",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "laser",
+    "grid",
+    "pillar-anchor",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/laser-grid.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/laser-grid",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "laser-grid",
+    "index": 16
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/black-hole",
+   "uid": "code-fx:oblique/black-hole",
+   "name": "黑洞",
+   "desc": "悬浮在受击者脚点上方的黑洞：倾斜吸积盘按屏幕仿射逆映射逐像素绘制，近半在角色前、远半在角色后，碎石沿收缩半径螺旋落入并两次脉冲闪烁，4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/black-hole",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "black-hole",
+    "vortex",
+    "depth",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/black-hole.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/black-hole",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "black-hole",
+    "index": 17
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/disintegrate",
+   "uid": "code-fx:oblique/disintegrate",
+   "name": "角色瓦解",
+   "desc": "角色可见像素被宿主逐像素接管：蓄力灵光汇聚 → 白闪 → 从头顶向下逐像素剥离，每个像素化作随风冷却的光点；地面留环与冷光余烬。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/disintegrate",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "disintegrate",
+    "dissolve",
+    "character-pixels"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/disintegrate.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/disintegrate",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "disintegrate",
+    "index": 18
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/stunned",
+   "uid": "code-fx:oblique/stunned",
+   "name": "眩晕星鸟",
+   "desc": "目标头顶命中挂点上方的一圈倾斜光环：三颗旋转星星 + 两只拍翅小鸟绕头飞行，远侧图标被角色头挡住（后层）、近侧横扫到脸前（前层），星星拖出金色碎屑；2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/stunned",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "stunned",
+    "stars",
+    "actor-relative",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/stunned.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/stunned",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "stunned",
+    "index": 19
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/damage-number",
+   "uid": "code-fx:oblique/damage-number",
+   "name": "伤害数字",
+   "desc": "命中瞬间的屏幕空间伤害数字：白色星芒与扩散环 → 数字弹出（3→2 倍整数放大）→ 上抛落地小跳 → 边升边淡出；正立像素字形，任意朝向都清晰。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/damage-number",
+   "cat": "ui",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ui",
+    "damage-number",
+    "text",
+    "screen-space"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/damage-number.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ui/damage-number",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.05,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "damage-number",
+    "index": 20
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/waterfall",
+   "uid": "code-fx:oblique/waterfall",
+   "name": "瀑布",
+   "desc": "崖顶水口（z=84）→ 沿崖面下落的水幕与分股水流 → 地面水潭：白浪、溅珠水环、飘移水雾与焦散光，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/waterfall",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "waterfall",
+    "height",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/waterfall.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/waterfall",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "waterfall",
+    "index": 21
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/rain",
+   "uid": "code-fx:oblique/rain",
+   "name": "斜雨",
+   "desc": "斜俯视雨幕：远景雨丝在角色/石柱之后，近景大雨在镜头之前；雨滴落到各自的世界落点才溅起水花，湿地水洼反光、低雾随风漂移，8 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/rain",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "rain",
+    "layers",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/rain.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/rain",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "rain",
+    "index": 22
    },
    "source": "ours"
   },
@@ -88291,10 +89394,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 5972123
+   "bytes": 6373359
   },
   "gallery/manifest.json": {
-   "bytes": 2273403
+   "bytes": 2298570
   }
  }
 }

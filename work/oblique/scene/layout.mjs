@@ -123,22 +123,195 @@ export function projectGround(point, projection = PROJECTION) {
 
 export const ACTOR_IDS = Object.freeze(["caster", "target"]);
 export const HOOKS = Object.freeze(["feet", "hand", "hit"]);
+/** 场景道具（柱子等柱状锚点）的挂点：底部 / 顶端。 */
+export const PROP_HOOKS = Object.freeze(["base", "top"]);
 
 const TAU = Math.PI * 2;
 
-function actorPhase(actorId) {
-  return actorId === "target" ? 1.7 : 0;
+function assertFiniteWorld(world, label) {
+  const x = world?.x;
+  const y = world?.y;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    throw new TypeError(`${label} 必须是有限数字世界点 {x,y}，收到 ${JSON.stringify(world)}`);
+  }
+  return { x, y };
 }
 
-/** 角色自己的地面朝向：施法者跟随场景 facing；受击者始终面向施法者。 */
-export function actorFacing(actorId, facing = DEFAULT_FACING, actors = ACTORS) {
-  if (actorId === "caster") return normalizeFacing(facing);
-  if (actorId === "target") {
-    const caster = actors.caster.world;
-    const target = actors.target.world;
-    return normalizeFacing({ x: caster.x - target.x, y: caster.y - target.y });
+function readSourcePosition(point, fallback, label) {
+  const x = point?.x === undefined ? fallback.x : point.x;
+  const y = point?.y === undefined ? fallback.y : point.y;
+  const z = point?.z === undefined ? 0 : point.z;
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
+    throw new TypeError(`${label} 返回了非有限世界点 ${JSON.stringify(point)}`);
   }
-  throw new TypeError(`未知 actor：${String(actorId)}（可选 ${ACTOR_IDS.join("/")}）`);
+  return { x, y, z };
+}
+
+/**
+ * 归一化一个角色定义。
+ * - 内置 caster/target 的 world 固定取自 ACTORS，样板只能覆盖 moveAt/facing/phase 等运动与姿态字段；
+ * - 样板额外声明的 target2/target3… 可以自定义 world/palette/facing；
+ * - `facingMode`: "scene"（跟随场景朝向）/ "caster"（面向施法者当前位置，默认）/ "fixed"。
+ */
+function normalizeActorDefinition(id, spec = {}, defaults = {}) {
+  const world = assertFiniteWorld(spec.world ?? defaults.world ?? { x: 0, y: 0 }, `actor ${id}.world`);
+  const moveAt = typeof spec.moveAt === "function" ? spec.moveAt : defaults.moveAt ?? null;
+  const fixedFacing = spec.facing ? normalizeFacing(spec.facing) : null;
+  const facingMode = fixedFacing ? "fixed" : spec.facingMode ?? defaults.facingMode ?? "caster";
+  const palette = typeof spec.palette === "string" && spec.palette ? spec.palette : defaults.palette ?? "target";
+  const phase = Number.isFinite(spec.phase) ? spec.phase : Number.isFinite(defaults.phase) ? defaults.phase : 0;
+  return {
+    id,
+    name: typeof spec.name === "string" && spec.name ? spec.name : defaults.name ?? id,
+    kind: "actor",
+    world,
+    palette,
+    phase,
+    facingMode,
+    fixedFacing,
+    moveAt,
+    positionAt(time) {
+      if (!moveAt) return { x: world.x, y: world.y, z: 0 };
+      return readSourcePosition(moveAt(time), world, `actor ${id}.moveAt`);
+    },
+  };
+}
+
+function normalizePropDefinition(spec = {}, index = 0, seen = new Set()) {
+  const id = spec.id;
+  if (typeof id !== "string" || !id.trim()) {
+    throw new TypeError(`sample.scene.props[${index}].id 必须是非空字符串，收到 ${JSON.stringify(spec.id)}`);
+  }
+  if (seen.has(id)) throw new TypeError(`sample.scene 的 actor/prop id 重复：${id}`);
+  seen.add(id);
+  const world = assertFiniteWorld(spec.world, `prop ${id}.world`);
+  return {
+    id,
+    name: typeof spec.name === "string" && spec.name ? spec.name : id,
+    kind: "prop",
+    world,
+    halfWidth: Number.isFinite(spec.halfWidth) ? Math.max(1, spec.halfWidth) : 7,
+    height: Number.isFinite(spec.height) ? Math.max(1, spec.height) : 56,
+    palette: typeof spec.palette === "string" && spec.palette ? spec.palette : "stone",
+  };
+}
+
+/**
+ * 由样板可选导出的 `scene` 描述符构建每帧的角色/道具注册表（默认只有场景内置的 caster/target/石柱）。
+ *
+ *   export const scene = {
+ *     caster: { moveAt(t) -> {x,y,z} },            // 可选：施法者实际位移/跳跃（z 为离地高度）
+ *     target: { moveAt(t) -> {x,y,z} },            // 可选
+ *     actors: [{ id, name, world, palette, facing?, moveAt? }],  // 额外目标（多目标命中/连线用）
+ *     props: [{ id, name, world, halfWidth, height }],           // 场景锚点柱（激光栅栏等）
+ *   };
+ */
+export function createActorRegistry(sampleScene = {}) {
+  const spec = sampleScene && typeof sampleScene === "object" ? sampleScene : {};
+  const seen = new Set();
+  const actors = {};
+  const registerActor = (definition) => {
+    if (seen.has(definition.id)) throw new TypeError(`sample.scene 的 actor/prop id 重复：${definition.id}`);
+    seen.add(definition.id);
+    actors[definition.id] = definition;
+  };
+  registerActor(
+    normalizeActorDefinition(
+      "caster",
+      { ...(spec.caster || {}), world: ACTORS.caster.world, name: ACTORS.caster.name, palette: "caster" },
+      { facingMode: "scene", phase: 0 },
+    ),
+  );
+  registerActor(
+    normalizeActorDefinition(
+      "target",
+      { ...(spec.target || {}), world: ACTORS.target.world, name: ACTORS.target.name, palette: "target" },
+      { facingMode: "caster", phase: 1.7 },
+    ),
+  );
+  const extras = Array.isArray(spec.actors) ? spec.actors : [];
+  extras.forEach((entry, index) => {
+    if (!entry || typeof entry.id !== "string" || !entry.id.trim()) {
+      throw new TypeError(`sample.scene.actors[${index}].id 必须是非空字符串`);
+    }
+    if (ACTOR_IDS.includes(entry.id)) {
+      throw new TypeError(`sample.scene.actors 不能覆盖场景内置角色 ${entry.id}（用 caster/target 字段覆盖运动）`);
+    }
+    registerActor(
+      normalizeActorDefinition(entry.id, entry, { facingMode: "caster", phase: 2.6 + index * 1.37, palette: "target" }),
+    );
+  });
+  const props = {};
+  // 默认石柱作为场景道具保留（与首轮逐像素一致）：样板可用 resolveAnchor("pillar","base"|"top",t) 取锚点。
+  seen.add(PILLAR.id);
+  props[PILLAR.id] = {
+    id: PILLAR.id,
+    name: PILLAR.name,
+    kind: "pillar",
+    world: PILLAR.world,
+    halfWidth: PILLAR.halfWidth,
+    height: PILLAR.height,
+    palette: "stone",
+  };
+  const propList = Array.isArray(spec.props) ? spec.props : [];
+  propList.forEach((entry, index) => {
+    const prop = normalizePropDefinition(entry, index, seen);
+    props[prop.id] = prop;
+  });
+  return Object.freeze({ actors: Object.freeze(actors), props: Object.freeze(props), actorIds: Object.freeze(Object.keys(actors)), propIds: Object.freeze(Object.keys(props)) });
+}
+
+/** 默认注册表：只有场景内置的 caster / target / 石柱，与首轮行为逐帧一致。 */
+export const DEFAULT_REGISTRY = createActorRegistry();
+
+function registryFromOptions(options = {}) {
+  if (options.registry) return options.registry;
+  const source = options.actors;
+  const props = options.props && typeof options.props === "object" ? options.props : {};
+  if (!source) return DEFAULT_REGISTRY;
+  if (Object.keys(source).length === 0) return DEFAULT_REGISTRY;
+  // 已经是归一化注册表（带 positionAt）
+  const first = source[Object.keys(source)[0]];
+  if (first && typeof first.positionAt === "function") {
+    return { actors: source, props, actorIds: Object.keys(source), propIds: Object.keys(props) };
+  }
+  // 兼容旧的普通角色表（ACTORS 形状）
+  const actors = {};
+  for (const [id, def] of Object.entries(source)) {
+    actors[id] = normalizeActorDefinition(id, def, {
+      phase: Number.isFinite(def?.bobPhase) ? def.bobPhase : 0,
+      palette: def?.palette ?? (id === "caster" ? "caster" : "target"),
+      facingMode: id === "caster" ? "scene" : "caster",
+    });
+  }
+  return { actors, props, actorIds: Object.keys(actors), propIds: Object.keys(props) };
+}
+
+function actorFacingFromRegistry(actorId, time, registry, sceneFacing) {
+  const actor = registry.actors[actorId];
+  if (!actor) throw new TypeError(`未知 actor：${String(actorId)}（可选 ${registry.actorIds.join("/")}）`);
+  if (actor.facingMode === "fixed") return { ...actor.fixedFacing };
+  if (actor.facingMode === "scene") return { ...sceneFacing };
+  const caster = registry.actors.caster;
+  const self = actor.positionAt(time);
+  const casterNow = caster.positionAt(time);
+  const dx = casterNow.x - self.x;
+  const dy = casterNow.y - self.y;
+  if (!(Math.hypot(dx, dy) > 1e-6)) return { ...sceneFacing };
+  return normalizeFacing({ x: dx, y: dy });
+}
+
+/** 角色自己的地面朝向：施法者跟随场景 facing；其余角色默认面向施法者当前位置（可 fixed 覆盖）。 */
+export function actorFacing(actorId, facing = DEFAULT_FACING, actors = ACTORS) {
+  return actorFacingAt(actorId, 0, { facing, actors });
+}
+
+/** 任意时刻的角色朝向（移动会被考虑；跳帧/拖轴结果一致）。 */
+export function actorFacingAt(actorId, time = 0, options = {}) {
+  if (!Number.isFinite(time)) throw new TypeError(`actorFacingAt: time 必须是有限数字，收到 ${String(time)}`);
+  const registry = registryFromOptions(options);
+  const sceneFacing = normalizeFacing(options.facing ?? DEFAULT_FACING);
+  return actorFacingFromRegistry(actorId, time, registry, sceneFacing);
 }
 
 function bump01(x) {
@@ -148,59 +321,64 @@ function bump01(x) {
 
 /**
  * 场景挂点解析。time = 本次施法开始后的秒数（可查询任意时刻，便于跳帧 / 残影）。
- * 返回世界坐标 {x,y,z}；feet 恒为地面接触点（z=0），保证脚点与排序锚点稳定。
+ * 返回世界坐标 {x,y,z}；feet 是角色当前地面接触点（移动/跳跃时随 moveAt 变化，z 为离地高度）。
  *
- * @param {"caster"|"target"} actorId
- * @param {"feet"|"hand"|"hit"} hook
+ * @param {string} actorId 内置角色 / 样板声明的额外目标 / 场景道具 id
+ * @param {"feet"|"hand"|"hit"|"base"|"top"} hook 角色挂点用 feet/hand/hit，道具锚点用 base/top
  * @param {number} time 秒
- * @param {{facing?:{x:number,y:number}, actors?:object}} [options]
+ * @param {{facing?:{x:number,y:number}, actors?:object, props?:object, registry?:object}} [options]
  */
 export function resolveAnchor(actorId, hook, time = 0, options = {}) {
-  const actors = options.actors ?? ACTORS;
-  const facing = normalizeFacing(options.facing ?? DEFAULT_FACING);
-  if (!ACTOR_IDS.includes(actorId)) {
-    throw new TypeError(`resolveAnchor: actor 必须是 ${ACTOR_IDS.join("/")}，收到 ${String(actorId)}`);
-  }
-  if (!HOOKS.includes(hook)) {
-    throw new TypeError(`resolveAnchor: hook 必须是 ${HOOKS.join("/")}，收到 ${String(hook)}`);
-  }
   if (!Number.isFinite(time)) {
     throw new TypeError(`resolveAnchor: time 必须是有限数字，收到 ${String(time)}`);
   }
-  const actor = actors[actorId];
-  if (!actor) throw new TypeError(`resolveAnchor: 场景里没有 actor ${String(actorId)}`);
-  const base = actor.world;
-  const direction = actorFacing(actorId, facing, actors);
-  const right = { x: -direction.y, y: direction.x };
-  const phase = actorPhase(actorId);
-
-  if (hook === "feet") {
-    return { x: base.x, y: base.y, z: 0 };
-  }
-
-  if (hook === "hand") {
-    // 手部：面向前方 + 侧向偏移；轻微呼吸/施法抬手的连续函数，任意时刻可求值。
-    // 与 art.mjs 的 drawCharacter 共用：角色手掌/武器握点直接画在这个挂点的投影上。
-    const sway = Math.sin(time * 1.9 + phase);
-    const reach = 5.6 + 0.9 * sway;
-    const side = 2.4;
-    const breathe = 1.0 * Math.sin(time * 2.3 + phase * 1.3);
-    const cast = 2.4 * bump01(Math.min(1, Math.max(0, time / 0.85)));
+  const registry = registryFromOptions(options);
+  const sceneFacing = normalizeFacing(options.facing ?? DEFAULT_FACING);
+  const actor = registry.actors[actorId];
+  if (actor) {
+    if (!HOOKS.includes(hook)) {
+      throw new TypeError(`resolveAnchor: hook 必须是 ${HOOKS.join("/")}（角色挂点），收到 ${String(hook)}`);
+    }
+    const base = actor.positionAt(time);
+    const baseZ = Number.isFinite(base.z) ? base.z : 0;
+    if (hook === "feet") return { x: base.x, y: base.y, z: baseZ };
+    const direction = actorFacingFromRegistry(actorId, time, registry, sceneFacing);
+    const right = { x: -direction.y, y: direction.x };
+    const phase = actor.phase;
+    if (hook === "hand") {
+      // 手部：面向前方 + 侧向偏移；轻微呼吸/施法抬手的连续函数，任意时刻可求值。
+      // 与 art.mjs 的 drawCharacter 共用：角色手掌/武器握点直接画在这个挂点的投影上。
+      const sway = Math.sin(time * 1.9 + phase);
+      const reach = 5.6 + 0.9 * sway;
+      const side = 2.4;
+      const breathe = 1.0 * Math.sin(time * 2.3 + phase * 1.3);
+      const cast = 2.4 * bump01(Math.min(1, Math.max(0, time / 0.85)));
+      return {
+        x: base.x + direction.x * reach + right.x * side,
+        y: base.y + direction.y * reach + right.y * side,
+        z: baseZ + 16.2 + breathe + cast,
+      };
+    }
+    // hit：受击点 / 命中点（胸口高度），有轻微呼吸，方便样板按指定时刻取样。
+    const breath = 0.9 * Math.sin(time * 1.7 + phase);
     return {
-      x: base.x + direction.x * reach + right.x * side,
-      y: base.y + direction.y * reach + right.y * side,
-      z: 16.2 + breathe + cast,
+      x: base.x + direction.x * 1.2,
+      y: base.y + direction.y * 1.2,
+      z: baseZ + 13.2 + breath,
     };
   }
-
-  // hit：受击点 / 命中点（胸口高度），有轻微呼吸，方便样板按指定时刻取样。
-  // art.mjs 的胸口标记直接画在这个挂点的投影上。
-  const breath = 0.9 * Math.sin(time * 1.7 + phase);
-  return {
-    x: base.x + direction.x * 1.2,
-    y: base.y + direction.y * 1.2,
-    z: 13.2 + breath,
-  };
+  const prop = registry.props[actorId];
+  if (prop) {
+    if (!PROP_HOOKS.includes(hook)) {
+      throw new TypeError(`resolveAnchor: hook 必须是 ${PROP_HOOKS.join("/")}（道具锚点），收到 ${String(hook)}`);
+    }
+    return hook === "base"
+      ? { x: prop.world.x, y: prop.world.y, z: 0 }
+      : { x: prop.world.x, y: prop.world.y, z: prop.height };
+  }
+  throw new TypeError(
+    `resolveAnchor: 场景里没有 actor/prop ${String(actorId)}（actors: ${registry.actorIds.join("/")}；props: ${registry.propIds.join("/") || "无"}）`,
+  );
 }
 
 const SPRITE_SECTORS = Object.freeze([

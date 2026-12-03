@@ -585,7 +585,7 @@ obliqueEntries.forEach((entry, index) => {
     aliases: [...new Set([...(entry.aliases || []), sample.name].filter(Boolean))],
     preview: "live",
     form: "pure",
-    loop: false,
+    loop: sample.loop === true,
     duration: sample.duration,
     fps: 30,
     size: [OBLIQUE_DESIGN.width, OBLIQUE_DESIGN.height],

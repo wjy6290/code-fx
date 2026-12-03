@@ -47,6 +47,7 @@ const suites = [
   await import("./test/anchor.test.mjs"),
   await import("./test/host.test.mjs"),
   await import("./test/refplayer.test.mjs"),
+  await import("./test/batch1-generic.test.mjs"),
 ];
 
 for (const suite of suites) {
@@ -58,6 +59,39 @@ for (const suite of suites) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// batch-1 分组套件：每个产出 2–4 个样板的会话交付一个可独立运行的 Node 套件，
+// 这里以子进程顺序执行，任一退出非 0 即视为整个 samples 门禁失败。
+// ---------------------------------------------------------------------------
+const { existsSync } = await import("node:fs");
+const { spawnSync } = await import("node:child_process");
+const { fileURLToPath } = await import("node:url");
+
+const GROUP_SUITES = [
+  "batch1-loop",
+  "batch1-chain",
+  "batch1-melee",
+  "batch1-ui",
+  "batch1-rain",
+  "batch1-impact",
+  "batch1-space",
+  "batch1-attach",
+];
+const groupResults = [];
+for (const name of GROUP_SUITES) {
+  const file = fileURLToPath(new URL(`./test/${name}.test.mjs`, import.meta.url));
+  if (!existsSync(file)) {
+    h.fail(`缺少 batch-1 分组套件 work/oblique/samples/test/${name}.test.mjs`);
+    groupResults.push({ name, ok: false, missing: true });
+    continue;
+  }
+  console.log(`\n# batch-1 group suite: ${name}`);
+  const result = spawnSync(process.execPath, [file], { stdio: "inherit" });
+  const ok = result.status === 0;
+  groupResults.push({ name, ok, status: result.status });
+  if (!ok) h.fail(`batch-1 分组套件 ${name} 失败（exit ${result.status}）`);
+}
+
 console.log(h.lines.join("\n"));
 const elapsed = ((nowMs() - startedAt) / 1000).toFixed(2);
 if (h.failures.length) {
@@ -65,5 +99,8 @@ if (h.failures.length) {
   process.exitCode = 1;
 } else {
   const okCount = h.lines.filter((line) => line.startsWith("ok ")).length;
-  console.log(`\nok ${suites.length} suites, ${okCount} checks, 0 failures (${elapsed}s)`);
+  const groupOk = groupResults.filter((item) => item.ok).length;
+  console.log(
+    `\nok ${suites.length} in-process suites + ${groupOk}/${GROUP_SUITES.length} batch-1 group suites, ${okCount} in-process checks, 0 failures (${elapsed}s)`,
+  );
 }

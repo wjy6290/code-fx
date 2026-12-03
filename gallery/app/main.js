@@ -742,7 +742,7 @@ export function start(runtime) {
   function updateObliqueUi(d) {
     if (!d || !d.oblique) return;
     const dur = Math.max(0.0001, Number(d.e.duration) || 1);
-    const time = Math.min(d.time, dur);
+    const time = Math.min(d.e.loop ? d.time % dur : d.time, dur);
     const range = $("#detailObliqueRange");
     if (range && document.activeElement !== range) range.value = String(Math.round(time * 1000));
     const dir = d.player && d.player.directions ? d.player.directions.find((item) => item.id === d.oblique.directionId) : null;
@@ -757,7 +757,9 @@ export function start(runtime) {
     const label = dir ? dir.label : d.oblique.directionId;
     if (d.ended) return "斜俯视 · " + label + " · 已结束 · 可重播或拖轴";
     const paused = !state.playing || !d.oblique.playing;
-    return "斜俯视 · " + label + " · " + (paused ? "暂停" : "播放") + " " + Math.min(d.time, dur).toFixed(2) + " / " + dur.toFixed(2) + "s";
+    const time = d.e.loop ? d.time % dur : Math.min(d.time, dur);
+    const tail = d.e.loop ? " · 循环周期 " + dur.toFixed(2) + "s" : "";
+    return "斜俯视 · " + label + " · " + (paused ? "暂停" : "播放") + " " + time.toFixed(2) + " / " + dur.toFixed(2) + "s" + tail;
   }
 
   function disposeDetail() {

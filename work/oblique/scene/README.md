@@ -358,3 +358,66 @@ reference-ui 回归（失败原因在覆盖层/快照/错误面板一致，恢�
 - 任务 22 返修：在同一分支上追加两轮修复提交（`faa92ae` 之后）；完成后推送并核对
   `origin/codex/fx-oblique-scene` 与本地 HEAD 的 SHA 一致。
 - 提交前检查：`git diff --check`；推送后核对远端 SHA。
+
+## 9. 首批（batch-1）扩展能力（由 21 个真实案例驱动）
+
+首批斜俯视改编（20 张新卡 + `transitions/iris` 屏幕兼容）需要的能力都在本场景里落地，接口向后兼容：
+旧样板/夹具不声明新字段时，逐帧像素与首轮一致（回归断言见 `test.mjs`）。样板侧约定见
+[`../samples/BATCH1-CONTRACT.md`](../samples/BATCH1-CONTRACT.md)。
+
+### 9.1 样板声明的场景描述符 `export const scene`（可选）
+
+```js
+export const scene = {
+  caster: { moveAt: (t) => ({ x, y, z }) },   // 内置角色运动覆盖：返回该时刻绝对脚点世界坐标，z = 离地高度
+  target: { moveAt: (t) => ({ x, y, z }) },   // 可选
+  actors: [{ id: "target2", name, world: { x, y }, palette: "target2", facing?: {x,y}, moveAt? }],
+  props: [{ id: "laser-post-a", name, world: { x, y }, halfWidth, height }],
+};
+```
+
+- 注册表由 `createActorRegistry(sample.scene)` 每帧构建；默认含 `caster`、`target` 与石柱 `pillar`（`counts.scene=3`）。
+- 额外角色默认面向施法者**当前位置**（移动会被考虑），`palette` 可用 `caster/target/target2/target3`（后两套由受击者
+  色板派生，布料/甲片换色、肤色不变，用于多目标区分）。
+- 角色挂点 `resolveAnchor(actorId, hook, time)`：`feet` 为当前地面接触点（含移动，z 为离地高度）、`hand`/`hit`
+  沿用首轮公式并叠加角色位移；道具挂点 `resolveAnchor(propId, "base"|"top", time)` 返回柱底/柱顶世界点。
+- 宿主为每个角色/道具建立排序条目：角色按当前地面脚点投影 Y、道具按柱底投影 Y 与普通 world 项一起排序。
+- 驱动案例：`lightning/chain-lightning`（3 个可区分目标）、`moves/sword-combo`/`impacts/heavy-landing`（角色位移/跳跃）、
+  `scifi/laser-grid`（双柱实际场景锚点）。
+
+### 9.2 `screen` 层（屏幕坐标内容）
+
+`frameAt` 可返回 `layer: "screen"` 项：在所有 world 项之后按数组顺序绘制，`draw(ctx, project)` 仍拿到宿主投影
+（便于从世界点求屏幕位置），但不参与深度排序、不要求 `groundPoint`，也不接受 `actor/relativeOrder/replaceActor`。
+- 驱动案例：`ui/damage-number`（正立数字）、`weather/rain`（近景雨幕覆盖角色/石柱）、`transitions/iris`（全屏转场兼容叠层）。
+
+### 9.3 角色像素能力与 `replaceActor`
+
+`buildPlan` 向 `sample.frameAt(t, ctx)` 注入 `ctx.characterPixels(actorId, time)`：
+返回 `{ pixels: [{x, y, color}], bounds, actorId, time }`，即该时刻角色**可见身体像素**（设计画布坐标；
+默认不含地面影子，`shadow:true` 可含）。实现为 `art.mjs` 的 `recordCharacterPixels()`，与 `drawCharacter()`
+共用同一套像素绘制，所以记录像素与实画逐像素一致（`test.mjs` 有 8 方向断言）。
+
+world 项可带 `replaceActor: "<actorId>"`：宿主不再画该角色精灵，改由这一项在世界层该角色的深度槽绘制；
+每个角色每帧最多一项。样板据此逐像素瓦解角色、并让飞散粒子从被移除的原始像素位置出发。
+- 驱动案例：`spawn/disintegrate`。
+
+### 9.4 循环样板
+
+`export const loop = true` + `duration` = 一个周期；约定 `frameAt(t)` 对周期取模、任何时刻都返回内容，
+且 `hash(t)=hash(t+duration)=hash(t+2*duration)`。`gallery/build.mjs` 把 `sample.loop` 写入清单 loop 字段，
+《画廊》卡片/详情对 loop 条目按周期回绕；斜俯视播放器 `render(t)` 也按周期取模（跨任意周期边界得到同一帧）。
+- 驱动案例：10 条循环样板（campfire、arcane-beam、divine-shield、loot-beam、laser-grid、black-hole、stunned、
+  waterfall、rain、bat），跨两次周期边界断言在样板组测试与 `work/gallery-test.mjs` 各有一道。
+
+### 9.5 新增测试
+
+`node work/oblique/scene/test.mjs` 由 32 checks 扩展到 **40 checks**：新增多目标/道具锚点、角色位移与跳跃影子、
+screen 层排序与校验、replaceActor 抑制原角色、`characterPixels` 逐像素一致（e 向/北向/西南向）、动态上下文注入、
+样板 `loop/scene` 契约等断言；既有 32 条回归全部保持通过。
+
+### 9.6 首批对应验收
+
+21 个案例的验收表、原版对照与逐条断言见
+[`../samples/BATCH1-ACCEPTANCE.md`](../samples/BATCH1-ACCEPTANCE.md)；244 条上游适配清单见
+[`../samples/BATCH1-ADAPTATION-MATRIX.md`](../samples/BATCH1-ADAPTATION-MATRIX.md)。

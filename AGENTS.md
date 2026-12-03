@@ -64,14 +64,14 @@ node gallery/build.mjs                                    # 涉及 fx/ 或画廊
 node gallery/test/effect-coverage.test.mjs                # 新增特效交付覆盖门禁（10 checks，含故意漏登记/无效引用等失败用例）
 node gallery/test/offline-media.test.mjs                  # 正式构建回归：真实两帧图集可构建并在浏览器换帧；未知关键块/文件头坏图集/内嵌损坏被拦截
 node gallery/tools/audit-coverage.mjs --check             # 历史覆盖审计：锁定 1,751 条基线 UID + 当前完整清单的新增 UID（逐条理由/来源/哈希）
-node work/oblique/samples/test.mjs                        # 斜俯视样板接口/渲染/横版原版播放器（217+ checks，数量随 samples 数组增长）
-node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向（32 checks）
+node work/oblique/samples/test.mjs                        # 斜俯视 23 条样板：接口/渲染/横版原版播放器 + 首批通用契约套件 + 8 个分组套件（数量随 samples 数组增长）
+node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向/多目标/位移/道具锚点/screen 层（40 checks）
 node work/verify-core-node.mjs                            # 动了 core/ 或补丁时
 ```
 
 验证不通过 → 修到通过再提交；确实无法通过时，在提交信息与给用户的回复中写明原因。
 
-覆盖账本以 `gallery/coverage/baseline-1751.json` 的 1,751 条历史记录为基线（`animation-coverage.json` 的 `baseline` 记录），**不得改写、减少或重排**；之后交付的新特效作为 `additions` 追加（当前 3 条斜俯视，合计 1,754），当前总数以实际构建的 `manifest.counts.total` 为准。
+覆盖账本以 `gallery/coverage/baseline-1751.json` 的 1,751 条历史记录为基线（`animation-coverage.json` 的 `baseline` 记录），**不得改写、减少或重排**；之后交付的新特效作为 `additions` 追加（当前 23 条斜俯视，合计 1,774），当前总数以实际构建的 `manifest.counts.total` 为准。
 
 ## 4. 可再生内容与禁止事项
 

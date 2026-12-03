@@ -36,11 +36,20 @@ const depthOf = (target, project) => {
 
 const validate = (item) => {
   if (!item || typeof item.draw !== "function") throw new Error("orderFrame: item.draw must be a function");
-  if (!item.groundPoint || !Number.isFinite(item.groundPoint.x) || !Number.isFinite(item.groundPoint.y)) {
-    throw new Error(`orderFrame: item "${item.id ?? "?"}" is missing a finite groundPoint {x, y}`);
+  if (item.layer === "screen") {
+    // batch-1 屏幕层：按数组顺序在所有 world/actor 之后绘制，不需要地面锚点。
+    if (item.groundPoint !== undefined) throw new Error(`orderFrame: screen item "${item.id ?? "?"}" must not carry a groundPoint`);
+    if (item.actor !== undefined) throw new Error(`orderFrame: screen item "${item.id ?? "?"}" must not be actor-attached`);
+    return;
   }
   if (item.layer !== "ground" && item.layer !== "world") {
-    throw new Error(`orderFrame: item "${item.id ?? "?"}" layer must be "ground" or "world" (got ${item.layer})`);
+    throw new Error(`orderFrame: item "${item.id ?? "?"}" layer must be "ground", "world" or "screen" (got ${item.layer})`);
+  }
+  // 贴身项（actor）与角色顶替项（replaceActor）可以省略 groundPoint：前者回退到角色脚点，后者回退到所属角色
+  // 的脚点（见 buildPlan）。
+  const needsAnchor = item.actor === undefined && item.replaceActor === undefined;
+  if (needsAnchor && (!item.groundPoint || !Number.isFinite(item.groundPoint.x) || !Number.isFinite(item.groundPoint.y))) {
+    throw new Error(`orderFrame: item "${item.id ?? "?"}" is missing a finite groundPoint {x, y}`);
   }
 };
 
@@ -52,12 +61,28 @@ function buildPlan(items, project, actors) {
   if (typeof project !== "function") throw new Error("orderFrame: project must be a function");
   const ground = [];
   const world = [];
+  const screen = [];
   const attached = new Map();
+  const actorById = new Map((actors ?? []).map((actor) => [String(actor.id), actor]));
+  const replacedActors = new Set();
   for (const item of items) {
     validate(item);
+    if (item.layer === "screen") {
+      screen.push(item);
+      continue;
+    }
     if (item.layer === "ground") {
       ground.push(item);
       continue;
+    }
+    if (item.replaceActor !== undefined) {
+      // 角色瓦解：宿主跳过该角色精灵，由这一项在世界层该角色的深度槽绘制。
+      replacedActors.add(String(item.replaceActor));
+      if (!item.groundPoint) {
+        const owner = actorById.get(String(item.replaceActor));
+        if (!owner || !owner.groundPoint) throw new Error(`orderFrame: replaceActor item "${item.id ?? "?"}" needs the actor groundPoint`);
+        item = { ...item, groundPoint: { ...owner.groundPoint } };
+      }
     }
     if (item.actor !== undefined) {
       if (item.relativeOrder !== -1 && item.relativeOrder !== 1) {
@@ -95,6 +120,7 @@ function buildPlan(items, project, actors) {
     }
     const key = String(entry.actor.id);
     usedActors.add(key);
+    if (replacedActors.has(key)) continue; // 角色被 replaceActor 项顶替：不画原精灵
     const slot = attached.get(key);
     if (slot) for (const item of slot.before) (attachedCount++, pushItem(item, item.id ?? `before:${key}`));
     steps.push({ kind: "actor", actor: entry.actor });
@@ -107,13 +133,23 @@ function buildPlan(items, project, actors) {
     for (const item of slot.before) (attachedCount++, pushItem(item, item.id ?? `before:${key}`));
     for (const item of slot.after) (attachedCount++, pushItem(item, item.id ?? `after:${key}`));
   }
-  return { steps, order, ground: ground.length, world: world.length, attached: attachedCount, actors: actors.length };
+  // screen 层：屏幕坐标内容，最后按数组顺序绘制。
+  for (const item of screen) pushItem(item, item.id ?? "screen");
+  return {
+    steps,
+    order,
+    ground: ground.length,
+    world: world.length,
+    attached: attachedCount,
+    actors: actors.length - replacedActors.size,
+    screen: screen.length,
+  };
 }
 
 /** Compute the draw order without touching a canvas (used by tests/telemetry). */
 export function orderFrame(items = [], project, actors = []) {
   const plan = buildPlan(items, project, actors);
-  return { order: plan.order, ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors };
+  return { order: plan.order, ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors, screen: plan.screen };
 }
 
 const isolate = (ctx, fn) => {
@@ -163,7 +199,7 @@ export function drawFrame(ctx, frame) {
     }
   }
   if (overlay) isolate(ctx, () => overlay(ctx, project));
-  return { order: plan.order, ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors };
+  return { order: plan.order, ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors, screen: plan.screen };
 }
 
 /**

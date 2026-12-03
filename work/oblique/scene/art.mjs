@@ -45,6 +45,26 @@ export const SCENE_COLORS = Object.freeze({
   debugSortAttach: "#ffd95a",
 });
 
+/** 把一个基础色板向 tint 混色，得到可区分的同族角色变体（target2/target3 等多目标用）。 */
+function tintPalette(base, tint, amount) {
+  const parse = (hex) => {
+    const n = Number.parseInt(String(hex).slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const hex2 = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+  const mix = (a, b, k) => {
+    const A = parse(a);
+    const B = parse(b);
+    return `#${hex2(A[0] + (B[0] - A[0]) * k)}${hex2(A[1] + (B[1] - A[1]) * k)}${hex2(A[2] + (B[2] - A[2]) * k)}`;
+  };
+  const out = {};
+  for (const [key, value] of Object.entries(base)) {
+    // 皮肤/眼睛保留原色，布料/兜帽/护甲向 tint 靠拢，保证三个目标一眼可分又不丢像素角色质感。
+    out[key] = /^(skin|eye|outline|hand)/.test(key) ? value : mix(value, tint, amount);
+  }
+  return Object.freeze(out);
+}
+
 export const CHARACTER_PALETTES = Object.freeze({
   caster: Object.freeze({
     outline: "#0b1017",
@@ -90,6 +110,59 @@ export const CHARACTER_PALETTES = Object.freeze({
     metal: "#ffe08a",
     eye: "#fff6e0",
   }),
+  // 多目标场景的额外目标色板（由受击者色板派生，肤色/眼睛保持，布料与甲片换色以便区分）。
+  target2: tintPalette(
+    {
+      outline: "#0b1017",
+      hair: "#2b241f",
+      hairLight: "#463a30",
+      hood: "#5a3b33",
+      hoodLight: "#7a5145",
+      skin: "#e7b98c",
+      skinDark: "#c38f63",
+      cloth: "#c05a4a",
+      clothDark: "#8c3f36",
+      clothLight: "#e0816b",
+      belt: "#d9b45a",
+      beltDark: "#a8842f",
+      boot: "#2f2620",
+      hand: "#f2c9a0",
+      handLight: "#ffe0b8",
+      chest: "#ffd98a",
+      weapon: "#9aa7b0",
+      weaponLight: "#d5dee3",
+      metal: "#ffe08a",
+      eye: "#fff6e0",
+    },
+    "#2e9f86",
+    0.62,
+  ),
+  target3: tintPalette(
+    {
+      outline: "#0b1017",
+      hair: "#2b241f",
+      hairLight: "#463a30",
+      hood: "#5a3b33",
+      hoodLight: "#7a5145",
+      skin: "#e7b98c",
+      skinDark: "#c38f63",
+      cloth: "#c05a4a",
+      clothDark: "#8c3f36",
+      clothLight: "#e0816b",
+      belt: "#d9b45a",
+      beltDark: "#a8842f",
+      boot: "#2f2620",
+      hand: "#f2c9a0",
+      handLight: "#ffe0b8",
+      chest: "#ffd98a",
+      weapon: "#9aa7b0",
+      weaponLight: "#d5dee3",
+      metal: "#ffe08a",
+      eye: "#fff6e0",
+    },
+    "#8f63d6",
+    0.62,
+  ),
 });
 
 // ---------------------------------------------------------------------------
@@ -313,19 +386,23 @@ function drawCharacterHead(ctx, plan) {
  * 再经场景投影得到屏幕位置。渲染与测试都以这份数据为准，避免「画出来的手」和
  * 「样板查询到的手」各算一套。
  */
-export function characterPose(actorId, facingInput, timeInput, projectFn = project) {
-  const actor = ACTORS[actorId];
+export function characterPose(actorId, facingInput, timeInput, projectFn = project, registry = null) {
+  const actor = registry ? registry.actors?.[actorId] : ACTORS[actorId];
   if (!actor) throw new TypeError(`characterPose: 未知 actor ${String(actorId)}`);
   const facing = normalizeFacing(facingInput ?? { x: 1, y: 0 });
   const time = Number.isFinite(timeInput) ? timeInput : 0;
-  const feetWorld = resolveAnchor(actorId, "feet", time, { facing, actors: ACTORS });
-  const handWorld = resolveAnchor(actorId, "hand", time, { facing, actors: ACTORS });
-  const hitWorld = resolveAnchor(actorId, "hit", time, { facing, actors: ACTORS });
+  const resolveOptions = registry ? { facing, registry } : { facing, actors: ACTORS };
+  const feetWorld = resolveAnchor(actorId, "feet", time, resolveOptions);
+  const handWorld = resolveAnchor(actorId, "hand", time, resolveOptions);
+  const hitWorld = resolveAnchor(actorId, "hit", time, resolveOptions);
   const feet = projectFn(feetWorld);
   const hand = projectFn(handWorld);
   const hit = projectFn(hitWorld);
+  // 地面投影（脚点 z=0）：跳跃/移动时影子留在地面，角色本体随 z 抬升。
+  const ground = projectFn({ x: feetWorld.x, y: feetWorld.y, z: 0 });
   const sprite = spriteFacing(facing);
   const feetPx = { x: Math.round(feet.x), y: Math.round(feet.y) };
+  const groundPx = { x: Math.round(ground.x), y: Math.round(ground.y) };
   const handPx = { x: Math.round(hand.x), y: Math.round(hand.y) };
   const hitPx = { x: Math.round(hit.x), y: Math.round(hit.y) };
   return {
@@ -335,9 +412,11 @@ export function characterPose(actorId, facingInput, timeInput, projectFn = proje
     view: sprite.view,
     mirror: sprite.mirror,
     feet,
+    ground,
     hand,
     hit,
     feetPx,
+    groundPx,
     handPx,
     hitPx,
     weaponGripPx: { x: handPx.x, y: handPx.y },
@@ -415,12 +494,17 @@ function drawChest(ctx, plan) {
 /** 绘制一个像素角色（脚点、手部握点、胸口都由同一套世界挂点 + 场景投影决定）。 */
 export function drawCharacter(ctx, options = {}) {
   const actorId = options.actorId;
-  const actor = ACTORS[actorId];
-  if (!actor) throw new TypeError(`drawCharacter: 未知 actor ${String(actorId)}`);
+  const registry = options.registry ?? null;
+  const actorDef = registry ? registry.actors?.[actorId] : ACTORS[actorId];
+  if (!actorDef) throw new TypeError(`drawCharacter: 未知 actor ${String(actorId)}`);
   const facing = normalizeFacing(options.facing ?? { x: 1, y: 0 });
   const time = Number.isFinite(options.time) ? options.time : 0;
-  const palette = CHARACTER_PALETTES[actor.palette];
-  const pose = characterPose(actorId, facing, time);
+  const paletteKey =
+    options.paletteKey ??
+    (registry ? actorDef.palette : actorDef.palette) ??
+    "target";
+  const palette = CHARACTER_PALETTES[paletteKey] ?? CHARACTER_PALETTES.target;
+  const pose = characterPose(actorId, facing, time, project, registry);
   const plan = {
     originX: pose.feetPx.x,
     feetY: pose.feetPx.y,
@@ -434,9 +518,12 @@ export function drawCharacter(ctx, options = {}) {
     facing,
   };
 
-  // 地面投影（脚点处椭圆），在身体下层；脚/影/排序锚点在呼吸时都不动
-  fillEllipsePx(ctx, plan.originX, plan.feetY, 8, 4, SCENE_COLORS.shadow);
-  fillEllipsePx(ctx, plan.originX, plan.feetY, 5, 2, SCENE_COLORS.shadowSoft);
+  // 地面投影（脚点处椭圆），在身体下层；脚/影/排序锚点在呼吸时都不动。
+  // 跳跃/位移时影子画在 z=0 的地面投影上，角色本体画在脚点投影（含 z）。
+  if (options.shadow !== false) {
+    fillEllipsePx(ctx, pose.groundPx.x, pose.groundPx.y, 8, 4, SCENE_COLORS.shadow);
+    fillEllipsePx(ctx, pose.groundPx.x, pose.groundPx.y, 5, 2, SCENE_COLORS.shadowSoft);
+  }
 
   const weaponBehind = pose.view === "up" || pose.view === "up-side";
   if (weaponBehind) drawWeapon(ctx, plan);
@@ -458,19 +545,22 @@ export function bootBottomY(actorId, facing, time) {
 // 石柱：用同一投影算落点和屏幕顶端，按地面接触点参与排序
 // ---------------------------------------------------------------------------
 
-export const PILLAR_SCREEN = (() => {
-  const base = projectGround(PILLAR.world);
-  const top = project({ x: PILLAR.world.x, y: PILLAR.world.y, z: PILLAR.height });
+export function pillarScreen(spec) {
+  const base = projectGround(spec.world);
+  const top = project({ x: spec.world.x, y: spec.world.y, z: spec.height });
   return {
     baseX: Math.round(base.x),
     baseY: Math.round(base.y),
     topY: Math.round(top.y),
-    halfWidth: PILLAR.halfWidth,
+    halfWidth: spec.halfWidth,
   };
-})();
+}
 
-export function drawPillar(ctx) {
-  const { baseX, baseY, topY, halfWidth } = PILLAR_SCREEN;
+export const PILLAR_SCREEN = pillarScreen(PILLAR);
+
+/** 在指定屏幕几何上画一根石柱（默认场景石柱与样板声明的 prop 共用）。 */
+function drawPillarScreen(ctx, screen) {
+  const { baseX, baseY, topY, halfWidth } = screen;
   const colors = SCENE_COLORS;
   const hw = halfWidth;
 
@@ -517,6 +607,79 @@ export function drawPillar(ctx) {
   rect(ctx, baseX + hw, topY - 4, 2, 2, colors.stone);
 }
 
+/**
+ * 画一根石柱。传入样板声明的 prop 描述（world/halfWidth/height）时按同一投影即时计算屏幕几何；
+ * 缺省画场景内置石柱（行为与首轮逐像素一致）。
+ */
+export function drawPillar(ctx, spec = PILLAR) {
+  drawPillarScreen(ctx, spec === PILLAR ? PILLAR_SCREEN : pillarScreen(spec));
+}
+
+/**
+ * 记录一个角色在指定时刻的可见像素（设计画布坐标 + 颜色），供角色瓦解类样板逐像素读取。
+ * 默认不含地面影子；`shadow: true` 时连影子像素一起返回。
+ * 返回的 pixels 按绘制顺序、坐标去重（后画的覆盖先画的），与 drawCharacter 的可见结果一致。
+ */
+export function recordCharacterPixels(options = {}) {
+  const actorId = options.actorId;
+  if (typeof actorId !== "string" || !actorId) throw new TypeError("recordCharacterPixels: 需要 actorId");
+  const time = Number.isFinite(options.time) ? options.time : 0;
+  const facing = normalizeFacing(options.facing ?? { x: 1, y: 0 });
+  const registry = options.registry ?? null;
+  let color = "#000000";
+  const order = [];
+  const map = new Map();
+  const recorder = {
+    get fillStyle() {
+      return color;
+    },
+    set fillStyle(value) {
+      color = String(value);
+    },
+    fillRect(x, y, w, h) {
+      const x0 = Math.round(x);
+      const y0 = Math.round(y);
+      const ww = Math.max(1, Math.round(w));
+      const hh = Math.max(1, Math.round(h));
+      for (let dy = 0; dy < hh; dy += 1) {
+        for (let dx = 0; dx < ww; dx += 1) {
+          const key = `${x0 + dx},${y0 + dy}`;
+          if (!map.has(key)) order.push(key);
+          map.set(key, color);
+        }
+      }
+    },
+  };
+  drawCharacter(recorder, {
+    actorId,
+    facing,
+    time,
+    registry,
+    shadow: options.shadow === true,
+    paletteKey: options.paletteKey,
+  });
+  const pixels = order.map((key) => {
+    const comma = key.indexOf(",");
+    return { x: Number(key.slice(0, comma)), y: Number(key.slice(comma + 1)), color: map.get(key) };
+  });
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const pixel of pixels) {
+    if (pixel.x < minX) minX = pixel.x;
+    if (pixel.y < minY) minY = pixel.y;
+    if (pixel.x > maxX) maxX = pixel.x;
+    if (pixel.y > maxY) maxY = pixel.y;
+  }
+  return {
+    actorId,
+    time,
+    pixels,
+    bounds: pixels.length ? { minX, minY, maxX, maxY, width: maxX - minX + 1, height: maxY - minY + 1 } : null,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // 调试叠层：脚点 / 挂点 / 飞行地面投影 / 排序锚点
 // ---------------------------------------------------------------------------
@@ -554,7 +717,8 @@ export function drawDebugOverlay(ctx, plan, context = {}) {
   }
 
   // 2) 角色脚点 + 挂点（来自该帧保存的朝向/挂点快照）
-  for (const actorId of ["caster", "target"]) {
+  const actorIds = Array.isArray(plan.actorIds) && plan.actorIds.length ? plan.actorIds : ["caster", "target"];
+  for (const actorId of actorIds) {
     const feetWorld = anchorMap.get(`${actorId}:feet`);
     if (!feetWorld) continue;
     const feet = projectFn(feetWorld);

@@ -78,20 +78,45 @@ export async function run(h) {
     }
     h.check(stateless, `${where} keyframes evaluated in reverse/random order match a linear pass (${timesAsc.length} times)`);
 
-    // ---- one-shot end contract: [] at/after duration -------------------------------------------
-    const end = sample.frameAt(sample.duration, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
-    const past = sample.frameAt(sample.duration + 1.5, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
-    h.check(Array.isArray(end) && end.length === 0, `${where} frameAt(duration=${sample.duration}) returns []`);
-    h.check(Array.isArray(past) && past.length === 0, `${where} frameAt(duration+1.5) returns []`);
+    // ---- one-shot end contract: [] at/after duration; loop samples: periodic + never empty -------------
+    if (sample.loop) {
+      const base = sample.duration * 0.31;
+      const a = trace(sample, base, { scene }).hash;
+      const b = trace(sample, base + sample.duration, { scene }).hash;
+      const c = trace(sample, base + 2 * sample.duration, { scene }).hash;
+      h.check(a === b && b === c, `${where} loop sample repeats across two period boundaries (hash ${a.toString(16)})`);
+      const end = sample.frameAt(sample.duration, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+      h.check(Array.isArray(end) && end.length > 0, `${where} loop sample still draws at the period boundary`);
+    } else {
+      const end = sample.frameAt(sample.duration, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+      const past = sample.frameAt(sample.duration + 1.5, { seed: 3, facing: { x: 1, y: 0 }, resolveAnchor: scene.resolveAnchor });
+      h.check(Array.isArray(end) && end.length === 0, `${where} frameAt(duration=${sample.duration}) returns []`);
+      h.check(Array.isArray(past) && past.length === 0, `${where} frameAt(duration+1.5) returns []`);
+    }
 
     // ---- tolerance: no resolver / no facing / NaN time still returns an array ------------------
+    // The three first-round samples are contract-bound to run without host context; batch-1 samples that
+    // use extra targets/props require the host anchor context (covered by batch1-generic.test.mjs).
     let tolerant = false;
     try {
       tolerant = Array.isArray(sample.frameAt(sample.duration * 0.4)) && Array.isArray(sample.frameAt(NaN)) && Array.isArray(sample.frameAt(sample.duration * 0.4, { facing: { x: 0, y: 0 } }));
     } catch (error) {
       tolerant = false;
     }
-    h.check(tolerant, `${where} works without resolveAnchor/facing (fallbacks) and with a zero facing`);
+    if (EXPECTED[sample.id]) {
+      h.check(tolerant, `${where} works without resolveAnchor/facing (fallbacks) and with a zero facing`);
+    } else {
+      // batch-1: host context is required; still must tolerate NaN time and a zero facing.
+      let tolerantWithHost = false;
+      try {
+        tolerantWithHost =
+          Array.isArray(sample.frameAt(NaN, { seed: 1, facing: { x: 0, y: 0 }, resolveAnchor: scene.resolveAnchor })) &&
+          Array.isArray(sample.frameAt(sample.duration * 0.4, { seed: 1, facing: { x: 0, y: 0 }, resolveAnchor: scene.resolveAnchor }));
+      } catch {
+        tolerantWithHost = false;
+      }
+      h.check(tolerantWithHost, `${where} tolerates NaN time / zero facing with host anchors`);
+    }
 
     // ---- crisp pixels: every fill is aligned to the design pixel grid ---------------------------
     let integerPixels = true;

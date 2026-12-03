@@ -36,6 +36,9 @@ import {
   createReferenceView,
   createScene,
   createScenePlayer,
+  createActorRegistry,
+  actorFacingAt,
+  recordCharacterPixels,
   drawCharacter,
   fanDirection,
   fixtureSamples,
@@ -1079,6 +1082,183 @@ test("过期 ready 拒绝：不改变当前画布/状态/错误，旧播放器�
   assert.equal(slowReject.state.players[0].disposeCalls, 1, "过期播放器只应释放一次");
   assert.equal(view.disposes, 1, "只应释放被切走的 slow 样板一次");
   view.dispose();
+});
+
+// ---------------------------------------------------------------------------
+// 首批共用能力：多目标 / 角色位移 / 道具锚点 / screen 层 / replaceActor / characterPixels
+// ---------------------------------------------------------------------------
+
+test("场景注册表：样板声明的额外目标与道具锚点都能 resolveAnchor 查询", () => {
+  const registry = createActorRegistry({
+    actors: [
+      { id: "target2", name: "二号", world: { x: 20, y: -70 }, palette: "target2" },
+      { id: "target3", name: "三号", world: { x: 60, y: 50 }, palette: "target3", facing: { x: -1, y: 0 } },
+    ],
+    props: [{ id: "post", name: "光柱", world: { x: -40, y: -50 }, halfWidth: 5, height: 40 }],
+  });
+  assert.deepEqual(registry.actorIds, ["caster", "target", "target2", "target3"]);
+  assert.deepEqual(registry.propIds, ["pillar", "post"]);
+  const t2 = resolveAnchor("target2", "hit", 1.2, { registry });
+  assert.ok(t2.z > 12 && t2.z < 15, "target2 hit 在胸口高度");
+  const t3a = resolveAnchor("target3", "hit", 0.2, { registry });
+  const t3b = resolveAnchor("target3", "hit", 0.2, { registry });
+  assert.deepEqual(t3a, t3b, "同一时刻挂点可复现");
+  assert.ok(t3a.x < 60, "固定朝向的角色 hit 朝其 facing 方向偏移");
+  assert.deepEqual(resolveAnchor("post", "base", 0, { registry }), { x: -40, y: -50, z: 0 });
+  assert.equal(resolveAnchor("post", "top", 0, { registry }).z, 40);
+  assert.equal(resolveAnchor("pillar", "top", 0, { registry }).z, PILLAR.height);
+  assert.throws(() => resolveAnchor("post", "hit", 0, { registry }), /hook/);
+  assert.throws(() => resolveAnchor("nope", "feet", 0, { registry }), /actor\/prop/);
+  assert.throws(() => createActorRegistry({ actors: [{ id: "caster", world: { x: 0, y: 0 } }] }), /内置角色/);
+  assert.throws(() => createActorRegistry({ props: [{ id: "pillar", world: { x: 0, y: 0 } }] }), /重复/);
+  assert.equal(CHARACTER_PALETTES.target2.cloth === CHARACTER_PALETTES.target3.cloth, false, "额外目标色板可区分");
+});
+
+test("样板声明角色位移/跳跃：脚点与排序锚点随 moveAt 变化、影子留在地面", () => {
+  const sample = syntheticSample([], 10);
+  sample.scene = {
+    caster: {
+      moveAt: (t) => ({ x: -70 + 40 * Math.min(1, t), y: 34, z: t > 0.6 && t < 1.4 ? 20 : 0 }),
+    },
+  };
+  const registry = createActorRegistry(sample.scene);
+  const start = resolveAnchor("caster", "feet", 0, { registry });
+  const end = resolveAnchor("caster", "feet", 1, { registry });
+  assert.equal(end.x - start.x, 40, "脚点随 moveAt 前移 40 世界单位");
+  assert.equal(resolveAnchor("caster", "hand", 1, { registry }).x > resolveAnchor("caster", "hand", 0, { registry }).x, true);
+  const poseJump = characterPose("caster", EAST, 1, project, registry);
+  assert.ok(poseJump.feetPx.y < poseJump.groundPx.y - 10, "跳跃时角色本体高于地面投影（z 抬升）");
+  assert.equal(poseJump.groundPx.y, Math.round(project({ x: start.x + 40, y: 34, z: 0 }).y), "影子仍在地面脚点投影");
+  const { plan } = play(sample, 0.5);
+  const entry = plan.entries.find((item) => item.actorId === "caster");
+  const expected = projectGround({ x: -70 + 40 * 0.5, y: 34 });
+  assert.equal(entry.sortY, expected.y, "角色排序锚点用当前地面脚点投影");
+  assert.equal(plan.counts.scene, 3, "默认场景仍为 2 角色 + 石柱");
+});
+
+test("场景道具：宿主按同一投影绘制并参与深度排序", () => {
+  const sample = syntheticSample([], 10);
+  sample.scene = { props: [{ id: "post", name: "光柱", world: { x: -60, y: -60 }, halfWidth: 5, height: 44 }] };
+  const { ctx, plan } = play(sample, 0.5);
+  const entry = plan.entries.find((item) => item.propId === "post");
+  assert.ok(entry, "道具进入 world 层排序");
+  assert.equal(entry.kind, "prop");
+  assert.equal(entry.sortY, projectGround({ x: -60, y: -60 }).y);
+  assert.equal(plan.counts.scene, 4, "2 角色 + 默认石柱 + 声明道具");
+  const top = project({ x: -60, y: -60, z: 44 });
+  assert.ok(hasFillAt(ctx.ops, SCENE_COLORS.stoneLight, Math.round(top.x) - 6, Math.round(top.y) + 1, 1), "柱头画在投影顶端");
+  const ordered = plan.entries.filter((item) => item.propId);
+  assert.equal(ordered[0].propId, "post", "世界远端的 post 先于默认石柱绘制");
+});
+
+test("screen 层：在 world 层之后按数组顺序绘制，且不参与地面排序校验", () => {
+  const items = [
+    groundMarker("#010203", { x: 0, y: 0 }),
+    worldMarker({ color: "#111111", groundPoint: { x: 0, y: 0 } }),
+    { id: "ui", layer: "screen", draw(ctx) { ctx.fillStyle = "#abcdef"; ctx.fillRect(10, 20, 3, 3); } },
+  ];
+  const { ctx, plan } = play(syntheticSample(items), 0.5);
+  assert.deepEqual(plan.screenOrder, ["ui"]);
+  assert.equal(plan.counts.effectScreen, 1);
+  const worldIndex = ctx.ops.findIndex((op) => op.op === "fillRect" && op.style === "#111111");
+  const screenIndex = ctx.ops.findIndex((op) => op.op === "fillRect" && op.style === "#abcdef");
+  assert.ok(worldIndex >= 0 && screenIndex > worldIndex, "screen 项在 world 项之后绘制");
+  assert.ok(hasFillAt(ctx.ops, "#abcdef", 10, 20, 0));
+  assert.throws(() => play(syntheticSample([{ layer: "screen", groundPoint: { x: 0, y: 0 }, draw() {} }]), 0.5), /groundPoint/);
+  assert.throws(() => play(syntheticSample([{ layer: "screen", actor: "caster", relativeOrder: 1, draw() {} }]), 0.5), /actor/);
+});
+
+test("replaceActor：宿主不再画角色精灵，改由样板项在世界层该角色深度槽绘制", () => {
+  const normal = syntheticSample([], 10);
+  const normalFrame = play(normal, 0.5);
+  const replacedItems = [
+    {
+      id: "dissolve",
+      layer: "world",
+      replaceActor: "caster",
+      draw(ctx) {
+        ctx.fillStyle = "#ff00ff";
+        ctx.fillRect(100, 100, 2, 2);
+      },
+    },
+  ];
+  const replaced = syntheticSample(replacedItems, 10);
+  const replacedFrame = play(replaced, 0.5);
+  const casterEntry = replacedFrame.plan.entries.find((item) => item.actorId === "caster");
+  assert.equal(casterEntry.replaced, true);
+  assert.ok(
+    hasFillAt(normalFrame.ctx.ops, CHARACTER_PALETTES.caster.cloth, Math.round(ACTORS.caster.world.x) + PROJECTION.originX, 0, 0) ||
+      normalFrame.ctx.ops.some((op) => op.op === "fillRect" && op.style === CHARACTER_PALETTES.caster.cloth),
+    "普通帧会画施法者布料像素",
+  );
+  assert.equal(replacedFrame.ctx.ops.some((op) => op.op === "fillRect" && op.style === CHARACTER_PALETTES.caster.cloth), false, "替换帧不再画施法者本体");
+  assert.ok(hasFillAt(replacedFrame.ctx.ops, "#ff00ff", 100, 100, 0), "替换项自己的内容被绘制");
+  assert.throws(
+    () =>
+      play(
+        syntheticSample(
+          [
+            { id: "a", layer: "world", replaceActor: "caster", draw() {} },
+            { id: "b", layer: "world", replaceActor: "caster", draw() {} },
+          ],
+          10,
+        ),
+        0.5,
+      ),
+    /多个 replaceActor/,
+  );
+});
+
+test("characterPixels：与宿主实际绘制的角色像素逐像素一致（含朝向/位移）", () => {
+  const sample = syntheticSample([], 10);
+  sample.scene = { caster: { moveAt: (t) => ({ x: -70 + 18 * t, y: 34 }) } };
+  const registry = createActorRegistry(sample.scene);
+  for (const directionId of ["e", "n", "sw"]) {
+    const facing = DIRECTIONS.find((direction) => direction.id === directionId).facing;
+    const time = 0.9;
+    const recorded = recordCharacterPixels({ actorId: "caster", facing, time, registry });
+    assert.ok(recorded.pixels.length > 100, `caster 可见像素足够（${directionId}）`);
+    assert.ok(recorded.bounds && recorded.bounds.height >= 20);
+    const { ctx } = makeCanvas();
+    drawCharacter(ctx, { actorId: "caster", facing, time, registry, shadow: false });
+    const painted = new Map();
+    for (const op of ctx.ops) {
+      if (op.op !== "fillRect") continue;
+      for (let dy = 0; dy < op.h; dy += 1) {
+        for (let dx = 0; dx < op.w; dx += 1) painted.set(`${op.x + dx},${op.y + dy}`, op.style);
+      }
+    }
+    assert.equal(recorded.pixels.length, painted.size, `记录像素数与实画一致（${directionId}）`);
+    for (const point of recorded.pixels) assert.equal(painted.get(`${point.x},${point.y}`), point.color, "像素颜色与位置一致");
+  }
+  // 影子默认不记录：加 shadow 才多出像素
+  const body = recordCharacterPixels({ actorId: "caster", facing: EAST, time: 0.4, registry });
+  const withShadow = recordCharacterPixels({ actorId: "caster", facing: EAST, time: 0.4, registry, shadow: true });
+  assert.ok(withShadow.pixels.length > body.pixels.length, "shadow:true 记录影子像素");
+});
+
+test("宿主动态上下文：frameAt 收到 characterPixels，任意时刻可查询且未知角色报错", () => {
+  let seen = null;
+  const sample = syntheticSample([], 10);
+  sample.frameAt = (t, context) => {
+    seen = context;
+    return [];
+  };
+  play(sample, 0.5);
+  assert.equal(typeof seen.characterPixels, "function");
+  const snapshot = seen.characterPixels("caster", 1.25);
+  assert.ok(Array.isArray(snapshot.pixels) && snapshot.pixels.length > 0);
+  assert.equal(snapshot.time, 1.25);
+  assert.throws(() => seen.characterPixels("target9", 0), /没有角色/);
+  assert.equal(typeof seen.resolveAnchor("pillar", "top", 0).z, "number");
+});
+
+test("样板契约：loop 必须是布尔、scene 必须是对象", () => {
+  const base = { id: "x", name: "x", referenceEffectId: "pixelfx:test/x", duration: 1, frameAt() { return []; }, createReferencePlayer() {} };
+  assert.ok(assertSampleContract({ ...base, loop: true }));
+  assert.ok(assertSampleContract({ ...base, loop: false, scene: {} }));
+  assert.throws(() => assertSampleContract({ ...base, loop: "yes" }), /loop/);
+  assert.throws(() => assertSampleContract({ ...base, scene: 3 }), /scene/);
 });
 
 // ---------------------------------------------------------------------------

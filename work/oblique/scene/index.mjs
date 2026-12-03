@@ -19,14 +19,18 @@ export {
   ACTOR_IDS,
   ACTORS,
   DEFAULT_FACING,
+  DEFAULT_REGISTRY,
   DESIGN,
   DIRECTIONS,
   HOOKS,
   MATH_TAU,
   PILLAR,
   PROJECTION,
+  PROP_HOOKS,
   WORLD_GROUND,
   actorFacing,
+  actorFacingAt,
+  createActorRegistry,
   directionById,
   facingAngle,
   facingFromDirectionId,
@@ -56,4 +60,14 @@ export {
   fixtureSamples,
 } from "./fixture.mjs";
 
-export { CHARACTER_PALETTES, DEBUG_LEGEND, SCENE_COLORS, bootBottomY, characterPose, drawCharacter } from "./art.mjs";
+export {
+  CHARACTER_PALETTES,
+  DEBUG_LEGEND,
+  SCENE_COLORS,
+  bootBottomY,
+  characterPose,
+  drawCharacter,
+  drawPillar,
+  pillarScreen,
+  recordCharacterPixels,
+} from "./art.mjs";

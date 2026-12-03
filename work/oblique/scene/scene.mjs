@@ -12,17 +12,20 @@
 
 import {
   ACTORS,
+  DEFAULT_REGISTRY,
   DESIGN,
   DIRECTIONS,
   HOOKS,
   PILLAR,
+  PROP_HOOKS,
   PROJECTION,
-  actorFacing,
+  actorFacingAt,
+  createActorRegistry,
   normalizeFacing,
   project,
   resolveAnchor,
 } from "./layout.mjs";
-import { drawCharacter, drawDebugOverlay, drawGroundBackground, drawPillar } from "./art.mjs";
+import { drawCharacter, drawDebugOverlay, drawGroundBackground, drawPillar, recordCharacterPixels } from "./art.mjs";
 
 const SAMPLE_REQUIRED_FIELDS = Object.freeze([
   ["id", "string"],
@@ -32,8 +35,6 @@ const SAMPLE_REQUIRED_FIELDS = Object.freeze([
   ["frameAt", "function"],
   ["createReferencePlayer", "function"],
 ]);
-
-const SAMPLE_ACTOR_IDS = Object.freeze(["caster", "target"]);
 
 /** 校验样板是否满足共同接口；不满足时抛 TypeError（附带样板 id）。 */
 export function assertSampleContract(sample, where = "样板") {
@@ -55,6 +56,12 @@ export function assertSampleContract(sample, where = "样板") {
       }
     }
   }
+  if (sample.loop !== undefined && typeof sample.loop !== "boolean") {
+    throw new TypeError(`${label}: 可选字段 loop 必须是布尔值，收到 ${String(sample.loop)}`);
+  }
+  if (sample.scene !== undefined && (sample.scene === null || typeof sample.scene !== "object")) {
+    throw new TypeError(`${label}: 可选字段 scene 必须是对象（额外角色/道具/运动声明）`);
+  }
   return sample;
 }
 
@@ -72,31 +79,49 @@ function assertItemPoint(point, label) {
 
 /**
  * 校验 frameAt 返回的单个绘制项。
- * - layer 必须是 ground / world；draw 必须是函数；
+ * - layer 必须是 ground / world / screen；draw 必须是函数；
  * - world 项需要 groundPoint（贴身项可省略，回退到所属角色脚点）；
- * - 贴身项：actor 必须是场景角色，relativeOrder 必须是 -1 或 +1。
+ * - 贴身项：actor 必须是该帧场景注册的角色，relativeOrder 必须是 -1 或 +1；
+ * - replaceActor：world 项可以顶替某个角色精灵（角色瓦解等逐像素重绘），一个角色每帧至多一项；
+ * - screen 项按数组顺序最后绘制，不接受 groundPoint/actor/relativeOrder/replaceActor。
  */
-export function validateDrawItem(item, index, sampleId, t) {
+export function validateDrawItem(item, index, sampleId, t, options = {}) {
   const label = `样板 ${sampleId} frameAt(${Number(t).toFixed(3)}) 第 ${index} 项`;
+  const actorIds = Array.isArray(options.actorIds) && options.actorIds.length ? options.actorIds : DEFAULT_REGISTRY.actorIds;
   if (!item || typeof item !== "object") throw new TypeError(`${label}: 必须是对象`);
-  if (item.layer !== "ground" && item.layer !== "world") {
-    throw new TypeError(`${label}: layer 必须是 "ground" 或 "world"，收到 ${String(item.layer)}`);
+  if (item.layer !== "ground" && item.layer !== "world" && item.layer !== "screen") {
+    throw new TypeError(`${label}: layer 必须是 "ground" / "world" / "screen"，收到 ${String(item.layer)}`);
   }
   if (typeof item.draw !== "function") throw new TypeError(`${label}: draw 必须是函数`);
+  if (item.layer === "screen") {
+    if (item.groundPoint !== undefined) throw new TypeError(`${label}: screen 项不接受 groundPoint（屏幕坐标绘制）`);
+    if (item.actor !== undefined || item.relativeOrder !== undefined) {
+      throw new TypeError(`${label}: screen 项不接受 actor/relativeOrder（不参与角色深度排序）`);
+    }
+    if (item.replaceActor !== undefined) throw new TypeError(`${label}: screen 项不接受 replaceActor`);
+    return item;
+  }
   const attached = item.actor !== undefined;
   if (attached) {
-    if (!SAMPLE_ACTOR_IDS.includes(item.actor)) {
-      throw new TypeError(`${label}: actor 必须是 ${SAMPLE_ACTOR_IDS.join("/")}，收到 ${String(item.actor)}`);
+    if (!actorIds.includes(item.actor)) {
+      throw new TypeError(`${label}: actor 必须是该帧场景角色 ${actorIds.join("/")}，收到 ${String(item.actor)}`);
     }
     if (item.relativeOrder !== -1 && item.relativeOrder !== 1) {
       throw new TypeError(`${label}: 贴身项 relativeOrder 必须是 -1 或 +1，收到 ${String(item.relativeOrder)}`);
     }
   }
+  if (item.replaceActor !== undefined) {
+    if (item.layer !== "world") throw new TypeError(`${label}: replaceActor 只能用于 world 项`);
+    if (!actorIds.includes(item.replaceActor)) {
+      throw new TypeError(`${label}: replaceActor 必须是该帧场景角色 ${actorIds.join("/")}，收到 ${String(item.replaceActor)}`);
+    }
+    if (attached) throw new TypeError(`${label}: replaceActor 项不能同时声明 actor/relativeOrder`);
+  }
   if (item.layer === "world") {
     if (item.groundPoint !== undefined) {
       assertItemPoint(item.groundPoint, `${label}.groundPoint`);
-    } else if (!attached) {
-      throw new TypeError(`${label}: world 项必须提供 groundPoint {x,y}（贴身项可省略）`);
+    } else if (!attached && item.replaceActor === undefined) {
+      throw new TypeError(`${label}: world 项必须提供 groundPoint {x,y}（贴身项/替换角色项可省略）`);
     }
   }
   return item;
@@ -169,8 +194,20 @@ export function createScene(options = {}) {
     const seed = planOptions.seed ?? 1;
     const debug = planOptions.debug === true;
     const facingSnapshot = { ...facing };
+    // 每个样板可选声明额外目标 / 道具锚点 / 角色位移（`export const scene = {...}`），默认帧与首轮一致。
+    const registry = createActorRegistry(sample.scene ?? {});
     const anchorFn = (actorId, hook, time) =>
-      resolveAnchor(actorId, hook, time, { facing: facingSnapshot, actors: ACTORS });
+      resolveAnchor(actorId, hook, time, { facing: facingSnapshot, registry });
+    const facingAt = (actorId, time) => actorFacingAt(actorId, time, { facing: facingSnapshot, registry });
+
+    /** 角色可见像素（角色瓦解等逐像素样板用）：任意时刻可查询，含该时刻移动/朝向。 */
+    const characterPixels = (actorId, time = t) => {
+      if (!registry.actors[actorId]) {
+        throw new TypeError(`characterPixels: 场景里没有角色 ${String(actorId)}（actors: ${registry.actorIds.join("/")}）`);
+      }
+      const at = Number.isFinite(time) ? time : t;
+      return recordCharacterPixels({ actorId, facing: facingAt(actorId, at), time: at, registry });
+    };
 
     let rawItems;
     try {
@@ -178,6 +215,7 @@ export function createScene(options = {}) {
         seed,
         facing: { ...facingSnapshot },
         resolveAnchor: anchorFn,
+        characterPixels,
       });
     } catch (error) {
       const wrapped = new Error(`[oblique] 样板 ${sample.id} frameAt(${Number(t).toFixed(3)}) 抛错：${error?.message ?? error}`);
@@ -190,10 +228,26 @@ export function createScene(options = {}) {
 
     const groundItems = [];
     const worldItems = [];
+    const screenItems = [];
+    const replaceByActor = new Map();
     rawItems.forEach((item, index) => {
-      validateDrawItem(item, index, sample.id, t);
-      if (item.layer === "ground") groundItems.push(item);
-      else worldItems.push(item);
+      validateDrawItem(item, index, sample.id, t, { actorIds: registry.actorIds });
+      if (item.layer === "ground") {
+        groundItems.push(item);
+        return;
+      }
+      if (item.layer === "screen") {
+        screenItems.push(item);
+        return;
+      }
+      if (item.replaceActor !== undefined) {
+        if (replaceByActor.has(item.replaceActor)) {
+          throw new TypeError(`[oblique] 样板 ${sample.id} frameAt(${Number(t).toFixed(3)}) 对角色 ${item.replaceActor} 声明了多个 replaceActor 项`);
+        }
+        replaceByActor.set(item.replaceActor, item);
+        return;
+      }
+      worldItems.push(item);
     });
 
     let seq = 0;
@@ -201,10 +255,12 @@ export function createScene(options = {}) {
     const attachments = new Map();
     const actorEntries = new Map();
 
-    for (const actorId of SAMPLE_ACTOR_IDS) {
-      const actor = ACTORS[actorId];
-      const foot = projectFn({ x: actor.world.x, y: actor.world.y, z: 0 });
-      const actorFace = actorFacing(actorId, facingSnapshot, ACTORS);
+    for (const actorId of registry.actorIds) {
+      const actorDef = registry.actors[actorId];
+      const position = actorDef.positionAt(t);
+      const foot = projectFn({ x: position.x, y: position.y, z: 0 });
+      const actorFace = facingAt(actorId, t);
+      const replacement = replaceByActor.get(actorId) ?? null;
       const entry = {
         kind: "actor",
         actorId,
@@ -213,8 +269,10 @@ export function createScene(options = {}) {
         anchorX: foot.x,
         sortY: foot.y,
         tier: 0,
+        replaced: Boolean(replacement),
         draw(ctx) {
-          drawCharacter(ctx, { actorId, facing: actorFace, time: t });
+          if (replacement) replacement.draw(ctx, projectFn);
+          else drawCharacter(ctx, { actorId, facing: actorFace, time: t, registry });
         },
       };
       atoms.push(entry);
@@ -222,22 +280,27 @@ export function createScene(options = {}) {
       attachments.set(actorId, { before: [], after: [] });
     }
 
-    const pillarFoot = projectFn({ x: PILLAR.world.x, y: PILLAR.world.y, z: 0 });
-    atoms.push({
-      kind: "pillar",
-      label: PILLAR.id,
-      seq: seq++,
-      anchorX: pillarFoot.x,
-      sortY: pillarFoot.y,
-      tier: 0,
-      draw(ctx) {
-        drawPillar(ctx);
-      },
-    });
+    for (const propId of registry.propIds) {
+      const prop = registry.props[propId];
+      const foot = projectFn({ x: prop.world.x, y: prop.world.y, z: 0 });
+      atoms.push({
+        kind: prop.kind === "pillar" ? "pillar" : "prop",
+        propId,
+        label: propId,
+        seq: seq++,
+        anchorX: foot.x,
+        sortY: foot.y,
+        tier: 0,
+        draw(ctx) {
+          drawPillar(ctx, prop);
+        },
+      });
+    }
 
     worldItems.forEach((item, index) => {
       const attached = item.actor !== undefined;
       const baseLabel = typeof item.id === "string" && item.id ? item.id : `world#${index}`;
+      const owner = attached ? actorEntries.get(item.actor) : null;
       const entry = {
         kind: "world",
         label: attached ? `${baseLabel}(${item.actor}${item.relativeOrder > 0 ? "+1" : "-1"})` : baseLabel,
@@ -245,7 +308,11 @@ export function createScene(options = {}) {
         id: item.id,
         actor: item.actor,
         relativeOrder: item.relativeOrder,
-        groundPoint: item.groundPoint ? { ...item.groundPoint } : attached ? { ...ACTORS[item.actor].world } : null,
+        groundPoint: item.groundPoint
+          ? { ...item.groundPoint }
+          : attached
+            ? { x: owner ? owner.anchorX - PROJECTION.originX : ACTORS[item.actor].world.x, y: owner ? (owner.sortY - PROJECTION.originY) / PROJECTION.depthY : ACTORS[item.actor].world.y }
+            : null,
         seq: seq++,
         tier: 0,
         draw(ctx, projectArg) {
@@ -254,7 +321,7 @@ export function createScene(options = {}) {
       };
       if (attached) {
         // 贴身项：钉在某角色深度槽，-1 紧贴角色前一层（先画/被角色遮挡），+1 紧贴角色后一层（后画/遮挡角色）
-        const owner = actorEntries.get(item.actor);
+        entry.groundPoint = { ...registry.actors[item.actor].positionAt(t) };
         entry.anchorX = owner.anchorX;
         entry.sortY = owner.sortY;
         entry.tier = item.relativeOrder;
@@ -268,7 +335,7 @@ export function createScene(options = {}) {
       }
     });
 
-    // 排序：角色/石柱/普通 world 项一起按地面接触点的投影 Y 从远到近（Y 小 = 远 = 先画）；
+    // 排序：角色/道具/普通 world 项一起按地面接触点的投影 Y 从远到近（Y 小 = 远 = 先画）；
     // 同一锚点时用创建顺序做稳定 tie-break。贴身项随后插入所属角色的深度槽，保证紧邻角色，
     // 不会被同 Y 的普通项插在中间。
     atoms.sort((a, b) => a.sortY - b.sortY || a.seq - b.seq);
@@ -315,11 +382,28 @@ export function createScene(options = {}) {
       return a.seq - b.seq;
     });
 
+    // screen 层：屏幕坐标内容（全屏转场 / 正立数字 / 近景雨幕），按数组顺序最后绘制。
+    const screen = screenItems.map((item, index) => ({
+      kind: "screen",
+      label: typeof item.id === "string" && item.id ? item.id : `screen#${index}`,
+      id: item.id,
+      item,
+      seq: index,
+      draw(ctx, projectArg) {
+        item.draw(ctx, projectArg);
+      },
+    }));
+
     // 该帧的挂点快照：调试叠层/历史帧重绘只用这里的数据，不再按当前场景朝向重算。
     const anchors = [];
-    for (const actorId of SAMPLE_ACTOR_IDS) {
+    for (const actorId of registry.actorIds) {
       for (const hook of HOOKS) {
         anchors.push({ actor: actorId, hook, world: anchorFn(actorId, hook, t) });
+      }
+    }
+    for (const propId of registry.propIds) {
+      for (const hook of PROP_HOOKS) {
+        anchors.push({ actor: propId, hook, world: anchorFn(propId, hook, t) });
       }
     }
 
@@ -333,26 +417,31 @@ export function createScene(options = {}) {
       facing: facingSnapshot,
       design: DESIGN,
       projection: PROJECTION,
+      actorIds: registry.actorIds,
+      propIds: registry.propIds,
       ground,
       entries,
+      screen,
       anchors,
       order: entries.map((entry) => entry.label),
-      items: { all: rawItems, ground: groundItems, world: worldItems },
+      screenOrder: screen.map((entry) => entry.label),
+      items: { all: rawItems, ground: groundItems, world: worldItems, screen: screenItems },
       counts: {
         effectGround: groundItems.length,
         effectWorld: worldItems.length,
-        scene: 3,
+        effectScreen: screenItems.length,
+        scene: registry.actorIds.length + registry.propIds.length,
         ordered: entries.length,
       },
       debugMarkers: {
         worldProjections: worldItems.filter((item) => item.groundPoint).length,
-        anchors: SAMPLE_ACTOR_IDS.length * HOOKS.length,
+        anchors: registry.actorIds.length * HOOKS.length + registry.propIds.length * PROP_HOOKS.length,
         sortAnchors: entries.length,
       },
     };
   }
 
-  /** 渲染 plan：清屏 -> ground 层 -> 排序后的 world 层 -> 调试叠层。 */
+  /** 渲染 plan：清屏 -> ground 层 -> 排序后的 world 层 -> screen 层 -> 调试叠层。 */
   function renderPlan(ctx, plan, renderOptions = {}) {
     if (!ctx || typeof ctx.fillRect !== "function" || typeof ctx.save !== "function") {
       throw new TypeError("renderPlan: 需要一个 Canvas 2D 上下文");
@@ -367,6 +456,9 @@ export function createScene(options = {}) {
         withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
       }
       for (const entry of plan.entries) {
+        withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
+      }
+      for (const entry of plan.screen ?? []) {
         withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
       }
       if (debug) {
@@ -399,7 +491,7 @@ export function createScene(options = {}) {
     anchorSnapshot(time = 0) {
       assertFiniteNumber(time, "anchorSnapshot: time");
       const snapshot = [];
-      for (const actorId of SAMPLE_ACTOR_IDS) {
+      for (const actorId of DEFAULT_REGISTRY.actorIds) {
         for (const hook of HOOKS) {
           snapshot.push({ actor: actorId, hook, world: anchorAt(actorId, hook, time) });
         }
