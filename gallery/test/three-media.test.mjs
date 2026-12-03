@@ -12,7 +12,13 @@
 //      8-bit、colorType 2/3、只含 IHDR/PLTE/IDAT/IEND）、文件字节数与 index 一致；逐帧 sha256 与 frameHashes 一致；
 //      ≥2 帧非空（内容占比 ≥ NONEMPTY_MIN_CONTENT_RATIO）且 ≥2 个不同画面；frames ≤48、fps 8–15、
 //      duration = frames/fps、loop=true、帧宽 ≤200；generation 记录 exampleUrl/视口/采样参数；
+//   2b. 生成替换素材（CC0）：project.replacementAssets 与生成器逐字节一致、project.assetCredits 记录
+//      许可依据/replacedOriginal、使用替换的 media 条目 generation.assetOverrides 的 SHA256/实际服务字节；
+//      固定第三方 vendor（postprocessing@6.39.1 / three-good-godrays@0.12.0）：许可全文 + 版本 + SHA256、
+//      godrays 页面实际 import map 已改写为本地 /vendor 路径且零外部请求；linkedparticles 原作者
+//      Christophe Choffel / 原实验链接 / MIT 依据进入 asset 与 project 署名；
 //   3. blocked 条目：outcome=blocked、reason 是具体的实际加载结果（含禁止的笼统措辞检查）、
+//      blockers 是结构化原因（static-frames / asset-license / cdn-dependency…）、
 //      checkedInputs 非空且字段合法（至少一个真实存在的输入）、previewUrl 为官方 examples 链接、observed 非空；
 //   4. 全部 46 条帧条总字节 ≤10 MB 预算；
 //   5. spawn `node gallery/tools/bake-three-media.mjs --check` 只读校验退出码 0 且输出 "check ok"；
@@ -47,6 +53,15 @@ import {
   analyzeFrameRgb,
   verifyCheckout,
 } from "../tools/bake-three-media.mjs";
+import {
+  EXAMPLE_ATTRIBUTIONS,
+  EXPECTED_OVERRIDES_BY_EXAMPLE,
+  IMPORT_MAP_REWRITES,
+  REPLACEMENT_CREDITS,
+  VENDOR_PACKAGES,
+  replacementAssetDigests,
+  verifyVendorPackages,
+} from "../tools/three-generated-assets.mjs";
 import { decodePng, extractFrameRgba, parsePngHeader, sha256 } from "../tools/native-media-strip.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -225,6 +240,157 @@ await run("media 条目字段完整且与 catalog 对齐", () => {
   return `${checked} 条 media 字段完整`;
 });
 
+// ---- 2b. 生成替换素材（CC0）与固定 vendor 模块 ----------------------------
+
+await run("生成替换素材（CC0）：清单与生成器一致、media 条目记录 assetOverrides", () => {
+  const recorded = Array.isArray(index.project.replacementAssets) ? index.project.replacementAssets : [];
+  const expected = replacementAssetDigests();
+  assertEqual(recorded.length, expected.length, "project.replacementAssets 数量");
+  for (const item of expected) {
+    const entry = recorded.find((record) => record.path === item.path);
+    assert(!!entry, `project.replacementAssets 缺 ${item.path}`);
+    assertEqual(entry.bytes, item.bytes, `${item.path}: 字节数应与生成器一致`);
+    assertEqual(entry.sha256, item.sha256, `${item.path}: SHA256 应与生成器一致`);
+    assertEqual(entry.replacedOriginal, item.replacedOriginal, `${item.path}: replacedOriginal`);
+  }
+  const credits = Array.isArray(index.project.assetCredits) ? index.project.assetCredits : [];
+  assertEqual(credits.length, REPLACEMENT_CREDITS.length, "project.assetCredits 数量");
+  for (const credit of credits) {
+    assertEqual(credit.license, "CC0-1.0", `assetCredits ${credit.title}: 许可`);
+    assertEqual(credit.licenseUrl, "https://creativecommons.org/publicdomain/zero/1.0/", `assetCredits ${credit.title}: CC0 链接`);
+    assert(typeof credit.basis === "string" && credit.basis.length > 40, `assetCredits ${credit.title}: 替换依据`);
+    assert(typeof credit.replacedOriginal === "string" && credit.replacedOriginal.length > 10, `assetCredits ${credit.title}: replacedOriginal`);
+  }
+  assert(
+    !JSON.stringify(index.project.assetLicenses || []).includes("Reallusion"),
+    "project.assetLicenses 不应再包含未核实的 Reallusion 素材许可"
+  );
+  let overrideAssets = 0;
+  for (const asset of assets) {
+    const expectedPaths = EXPECTED_OVERRIDES_BY_EXAMPLE[asset.sourceId] || [];
+    const generation = asset.generation || {};
+    const overrides = Array.isArray(generation.assetOverrides) ? generation.assetOverrides : [];
+    if (!expectedPaths.length) {
+      assertEqual(overrides.length, 0, `${asset.uid}: 无替换计划不应记录 assetOverrides`);
+      continue;
+    }
+    overrideAssets++;
+    assertEqual(overrides.length, expectedPaths.length, `${asset.uid}: assetOverrides 数量`);
+    for (const path of expectedPaths) {
+      const record = overrides.find((entry) => entry.path === path);
+      assert(!!record, `${asset.uid}: assetOverrides 缺 ${path}`);
+      const plan = expected.find((item) => item.path === path);
+      assertEqual(record.sha256, plan.sha256, `${asset.uid}/${path}: SHA256`);
+      assertEqual(record.bytes, plan.bytes, `${asset.uid}/${path}: 字节数`);
+      assertEqual(record.servedBytes, plan.bytes, `${asset.uid}/${path}: 实际服务字节（页面必须拿到替换素材）`);
+      assert(typeof record.replacedOriginal === "string" && record.replacedOriginal.length > 10, `${asset.uid}/${path}: replacedOriginal`);
+    }
+    const cc0 = (asset.assetLicenses || []).filter((credit) => credit.license === "CC0-1.0" && credit.replacedOriginal);
+    assert(cc0.length > 0, `${asset.uid}: asset.assetLicenses 缺 CC0 替换署名`);
+  }
+  assert(overrideAssets >= 3, `应至少有 3 条示例使用生成替换素材（实际 ${overrideAssets}）`);
+  return `${expected.length} 个 CC0 替换素材 · ${overrideAssets} 条示例记录 assetOverrides`;
+});
+
+await run("固定第三方 vendor：文件 SHA256/许可全文/版本 + import map 改写为本地路径", () => {
+  const vendorCheck = verifyVendorPackages({ readFile: (rel) => readFileSync(join(ROOT, rel)) });
+  assert(vendorCheck.ok, `vendor 校验失败：\n${vendorCheck.problems.join("\n")}`);
+  const recorded = Array.isArray(index.project.vendorPackages) ? index.project.vendorPackages : [];
+  assertEqual(recorded.length, VENDOR_PACKAGES.length, "project.vendorPackages 数量");
+  for (const pkg of VENDOR_PACKAGES) {
+    const entry = recorded.find((record) => record.id === pkg.id);
+    assert(!!entry, `project.vendorPackages 缺 ${pkg.id}`);
+    assertEqual(entry.version, pkg.version, `${pkg.id}: 版本`);
+    assertEqual(entry.license, pkg.license, `${pkg.id}: 许可`);
+    assertEqual(entry.localUrl, pkg.localUrl, `${pkg.id}: 本地 URL`);
+    assertEqual(entry.cdnUrl, pkg.cdnUrl, `${pkg.id}: 原 CDN URL`);
+    const licenseText = readFileSync(join(ROOT, pkg.licenseFile), "utf8");
+    for (const keyword of pkg.licenseTextIncludes) assert(licenseText.includes(keyword), `${pkg.licenseFile}: 缺许可关键词 ${keyword}`);
+    for (const file of pkg.files) {
+      const rec = (entry.files || []).find((item) => item.path === file.path);
+      assert(!!rec, `${pkg.id}: 缺文件记录 ${file.path}`);
+      assertEqual(rec.bytes, file.bytes, `${file.path}: 字节数`);
+      assertEqual(rec.sha256, file.sha256, `${file.path}: SHA256`);
+    }
+  }
+  const godrays = assetByUid.get("three:webgl_postprocessing_godrays");
+  assert(!!godrays, "godrays 应为 media（本地 vendor + 生成模型后可离线出帧）");
+  const generation = godrays.generation || {};
+  const rules = IMPORT_MAP_REWRITES.webgl_postprocessing_godrays;
+  assert(Array.isArray(generation.vendorModules) && generation.vendorModules.length === rules.length, "godrays: generation.vendorModules 数量");
+  for (const rule of rules) {
+    const rec = generation.vendorModules.find((entry) => entry.id === rule.vendorId);
+    assert(!!rec, `godrays: 缺 vendor 记录 ${rule.vendorId}`);
+    assertEqual(rec.localUrl, rule.to, `godrays: ${rule.vendorId} 本地 URL`);
+    assertEqual(rec.cdnUrl, rule.from, `godrays: ${rule.vendorId} 原 CDN URL`);
+    const pkg = VENDOR_PACKAGES.find((item) => item.id === rule.vendorId);
+    assertEqual(rec.sha256, pkg.files[0].sha256, `godrays: ${rule.vendorId} SHA256`);
+    assertEqual(rec.servedBytes, rec.bytes, `godrays: ${rule.vendorId} 必须真的从本地 vendor 被服务`);
+  }
+  const rewrite = generation.importMapRewrite || {};
+  assert(Array.isArray(rewrite.rewrites) && rewrite.rewrites.length === rules.length, "godrays: importMapRewrite.rewrites");
+  const imports = (rewrite.observedImportMap && rewrite.observedImportMap.imports) || {};
+  for (const rule of rules) assertEqual(imports[rule.module], rule.to, `页面 import map 的 ${rule.module} 应为本地路径`);
+  assert(!JSON.stringify(rewrite.observedImportMap || {}).includes("cdn.jsdelivr.net"), "页面 import map 不应残留 jsdelivr CDN URL");
+  assert(Array.isArray(rewrite.servedVendorRequests) && rewrite.servedVendorRequests.length >= rules.length, "godrays: 缺本地 vendor 请求证据");
+  assertEqual(((generation.observed && generation.observed.externalRequests) || []).length, 0, "godrays: 不应有外部网络请求");
+  return `${VENDOR_PACKAGES.length} 个固定 vendor 包 · godrays import map 本地改写 + 零外部请求`;
+});
+
+await run("linkedparticles 原作者署名（Christophe Choffel / MIT 依据）", () => {
+  const uid = "three:webgpu_tsl_vfx_linkedparticles";
+  const asset = assetByUid.get(uid);
+  assert(!!asset, `${uid} 应为 media`);
+  const expected = Object.values(EXAMPLE_ATTRIBUTIONS).flat();
+  assert(expected.length > 0, "EXAMPLE_ATTRIBUTIONS 不应为空");
+  const recorded = Array.isArray(index.project.exampleAttributions) ? index.project.exampleAttributions : [];
+  for (const attribution of expected) {
+    const entry = recorded.find((record) => record.creator === attribution.creator && record.sourceUrl === attribution.sourceUrl);
+    assert(!!entry, `project.exampleAttributions 缺 ${attribution.creator}/${attribution.sourceUrl}`);
+    assertEqual(entry.license, "MIT", `${attribution.creator}: 许可`);
+    assert(entry.basis.includes(attribution.sourceUrl), `${attribution.creator}: 依据应引用页面注释/原实验链接`);
+  }
+  const licenses = asset.assetLicenses || [];
+  const license = licenses.find(
+    (credit) => credit.creator === "Christophe Choffel" && credit.sourceUrl === "https://github.com/ULuIQ12/webgpu-tsl-linkedparticles"
+  );
+  assert(!!license, "linkedparticles asset.assetLicenses 缺 Christophe Choffel 署名");
+  assertEqual(license.license, "MIT", "linkedparticles 许可");
+  assert(
+    typeof license.basis === "string" && license.basis.includes("Based on") && license.basis.includes("Christophe Choffel"),
+    "linkedparticles 许可依据应引用示例页 #info 注释"
+  );
+  const creditsRaw = JSON.stringify(asset.credits || []);
+  assert(creditsRaw.includes("Christophe Choffel"), "asset.credits 缺原作者 Christophe Choffel");
+  assert(creditsRaw.includes("https://github.com/ULuIQ12/webgpu-tsl-linkedparticles"), "asset.credits 缺原实验链接");
+  return "Christophe Choffel + 原实验链接 + MIT 依据已进入 asset/project 署名";
+});
+
+await run("新接入案例：backgrounds/godrays 交互采样、points_dynamic 替换模型", () => {
+  const backgrounds = assetByUid.get("three:webgl_postprocessing_backgrounds");
+  const godrays = assetByUid.get("three:webgl_postprocessing_godrays");
+  assert(!!backgrounds, "backgrounds 应为 media（OrbitControls 拖拽采样）");
+  assert(!!godrays, "godrays 应为 media（本地 vendor + 生成模型）");
+  assert(!blockedByUid.has("three:webgl_postprocessing_backgrounds"), "backgrounds 不应在 blocked");
+  assert(!blockedByUid.has("three:webgl_postprocessing_godrays"), "godrays 不应在 blocked");
+  for (const asset of [backgrounds, godrays]) {
+    assertEqual(asset.generation.interaction, "orbit-drag", `${asset.uid}: 应记录 orbit-drag 交互采样`);
+    assert(Array.isArray(asset.generation.interactionEvents) && asset.generation.interactionEvents.length > 2, `${asset.uid}: 缺交互事件证据`);
+    assert(asset.frames >= 16, `${asset.uid}: 交互型示例应至少 16 帧`);
+  }
+  assertEqual(backgrounds.frames, 16, "backgrounds 帧数应为 EXAMPLES 配置的 16");
+  assertEqual(godrays.frames, 16, "godrays 帧数应为 EXAMPLES 配置的 16");
+  const pointsDynamic = assetByUid.get("three:webgl_points_dynamic");
+  assert(!!pointsDynamic, "points_dynamic 应为 media");
+  const overrides = pointsDynamic.generation.assetOverrides || [];
+  assert(overrides.some((entry) => entry.path.endsWith("male02.obj")), "points_dynamic: 缺 male02 替换记录");
+  assert(overrides.some((entry) => entry.path.endsWith("female02.obj")), "points_dynamic: 缺 female02 替换记录");
+  const backgroundsOverrides = backgrounds.generation.assetOverrides || [];
+  assert(backgroundsOverrides.some((entry) => entry.path.endsWith("hardwood2_diffuse.jpg")), "backgrounds: 缺 hardwood 替换记录");
+  assertEqual(backgroundsOverrides.filter((entry) => entry.path.includes("/cube/pisa/")).length, 6, "backgrounds: 应有 6 个 cube face 替换记录");
+  return `backgrounds ${backgrounds.frames}f / godrays ${godrays.frames}f 交互采样 · points_dynamic 替换 ${overrides.length} 个素材`;
+});
+
 // ---- 3. PNG 帧条逐帧校验 --------------------------------------------------
 
 await run("media PNG 帧条：尺寸/字节/colorType/帧哈希/非空且不同", () => {
@@ -309,10 +475,26 @@ await run("blocked 条目：具体 reason + checkedInputs + observed + 官方预
     assert(existing >= 1, `${label}: checkedInputs 至少要有一个存在的本地输入`);
     assertEqual(entry.previewUrl, `https://threejs.org/examples/${entry.sourceId}.html`, `${label}: previewUrl 官方链接`);
     assert(entry.observed && typeof entry.observed === "object" && Object.keys(entry.observed).length > 0, `${label}: observed 为空`);
+    assert(Array.isArray(entry.blockers) && entry.blockers.length > 0, `${label}: blockers 为空（需结构化落盘原因）`);
+    for (const blocker of entry.blockers) {
+      assert(typeof blocker.code === "string" && blocker.code.length > 2, `${label}: blockers[].code 非法`);
+      assert(typeof blocker.detail === "string" && blocker.detail.length >= 10, `${label}: blockers[].detail 太短`);
+    }
     const raw = JSON.stringify(entry.observed);
     assert(/rAF|canvas|external|exception|contentRatio|uniqueFrames|frames|webgpu|error/i.test(raw), `${label}: observed 应含实际加载/采样证据`);
   }
-  return `${blockedEntries.length} 条 blocked · 均含具体 reason + checkedInputs + observed`;
+  // 剩下的 3 条 blocked 必须带“静态帧 / 素材许可”这类具体落盘原因（不是笼统的未处理）。
+  const expectedBlockers = {
+    "three:webgl_postprocessing_3dlut": ["static-frames", "asset-license"],
+    "three:webgl_postprocessing_procedural": ["static-frames"],
+    "three:webgl_lensflares": ["static-frames", "asset-license"],
+  };
+  for (const [uid, codes] of Object.entries(expectedBlockers)) {
+    assert(blockedByUid.has(uid), `${uid}: 应为 blocked（带具体静态帧/素材许可证据）`);
+    const blockerCodes = (blockedByUid.get(uid).blockers || []).map((blocker) => blocker.code);
+    for (const code of codes) assert(blockerCodes.includes(code), `${uid}: blockers 缺 ${code}（实际 ${blockerCodes.join(",")}）`);
+  }
+  return `${blockedEntries.length} 条 blocked · 均含具体 reason + blockers + checkedInputs + observed`;
 });
 
 // ---- 5. 帧条总字节预算 ----------------------------------------------------

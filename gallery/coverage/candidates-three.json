@@ -8,9 +8,9 @@
  "method": "headless Chrome（--headless=new，硬件 ANGLE/WebGPU；WebGPU 示例用本机 adapter）+ 本地 node:http 静态服务器（127.0.0.1，只读挂载固定版本检出）；固定步进虚拟时钟驱动 rAF，CDP 合成 pointer 事件处理交互型示例；--host-resolver-rules=MAP * ~NOTFOUND 保证不联网。",
  "summary": {
   "candidates": 46,
-  "media": 41,
-  "blocked": 5,
-  "totalBytes": 9498296,
+  "media": 43,
+  "blocked": 3,
+  "totalBytes": 9983383,
   "maxAsset": {
    "uid": "three:webgl_shader",
    "bytes": 764338
@@ -23,7 +23,17 @@
    "sourceId": "webgl_postprocessing_3dlut",
    "projectId": "three",
    "outcome": "blocked",
-   "reason": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；画面主体 DamagedHelmet 仅有 CC BY-NC 许可，禁止商业再分发（examples/models/gltf/DamagedHelmet/README.md），故不由本仓库分发该图集",
+   "reason": "webgl_postprocessing_3dlut: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；素材许可：Battle Damaged Sci-fi Helmet：CC BY-NC (non-commercial)（examples/models/gltf/DamagedHelmet/README.md）",
+   "blockers": [
+    {
+     "code": "static-frames",
+     "detail": "采样 20 帧只有 1 个不同画面：示例在固定采样窗口内没有时间维动画（该示例是静态 LUT 对比画面（固定采样 20 帧中仅 2 个不同画面，其余逐字节相同），无时间维动画；且画面主体为 CC BY-NC 授权的 DamagedHelmet 模型（examples/models/gltf/DamagedHelmet/README.md），不纳入按仓库 MIT 口径再分发的离线媒体）"
+    },
+    {
+     "code": "asset-license",
+     "detail": "Battle Damaged Sci-fi Helmet：CC BY-NC (non-commercial)（examples/models/gltf/DamagedHelmet/README.md）"
+    }
+   ],
    "checkedInputs": [
     {
      "path": "examples/webgl_postprocessing_3dlut.html",
@@ -47,13 +57,13 @@
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_3dlut.html",
    "observed": {
     "sourceId": "webgl_postprocessing_3dlut",
-    "url": "http://127.0.0.1:11217/examples/webgl_postprocessing_3dlut.html",
+    "url": "http://127.0.0.1:7302/examples/webgl_postprocessing_3dlut.html",
     "viewport": {
      "width": 384,
      "height": 216
     },
     "deviceScaleFactor": 1,
-    "loadMs": 1393,
+    "loadMs": 2695,
     "readyState": "complete",
     "animationLoop": true,
     "canvases": [
@@ -72,7 +82,243 @@
     "externalRequests": [],
     "localFailures": [],
     "httpErrors": [],
-    "captureMs": 694,
+    "servedRequests": [
+     {
+      "path": "/examples/webgl_postprocessing_3dlut.html",
+      "bytes": 5874,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/main.css",
+      "bytes": 1494,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/build/three.module.js",
+      "bytes": 678219,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/controls/OrbitControls.js",
+      "bytes": 42997,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/loaders/GLTFLoader.js",
+      "bytes": 124867,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/loaders/UltraHDRLoader.js",
+      "bytes": 20525,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/OutputPass.js",
+      "bytes": 4332,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/LUTPass.js",
+      "bytes": 2376,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/EffectComposer.js",
+      "bytes": 8866,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/RenderPass.js",
+      "bytes": 4473,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/loaders/LUTCubeLoader.js",
+      "bytes": 5021,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/loaders/LUT3dlLoader.js",
+      "bytes": 5226,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/loaders/LUTImageLoader.js",
+      "bytes": 4570,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/libs/lil-gui.module.min.js",
+      "bytes": 29534,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/Pass.js",
+      "bytes": 4409,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/shaders/OutputShader.js",
+      "bytes": 1979,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/utils/BufferGeometryUtils.js",
+      "bytes": 41626,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/utils/SkeletonUtils.js",
+      "bytes": 12031,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/build/three.core.js",
+      "bytes": 1555476,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/ShaderPass.js",
+      "bytes": 3363,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/shaders/CopyShader.js",
+      "bytes": 781,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/postprocessing/MaskPass.js",
+      "bytes": 4889,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/textures/equirectangular/royal_esplanade_2k.hdr.jpg",
+      "bytes": 552463,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/Bourbon 64.CUBE",
+      "bytes": 917732,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/Chemical 168.CUBE",
+      "bytes": 917736,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/Clayton 33.CUBE",
+      "bytes": 917743,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/Cubicle 99.CUBE",
+      "bytes": 917733,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/Remy 24.CUBE",
+      "bytes": 917736,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/Presetpro-Cinematic.3dl",
+      "bytes": 483187,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/NeutralLUT.png",
+      "bytes": 295,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/B&WLUT.png",
+      "bytes": 4275,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/luts/NightLUT.png",
+      "bytes": 12890,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.gltf",
+      "bytes": 4741,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/DamagedHelmet.bin",
+      "bytes": 558504,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/Default_albedo.jpg",
+      "bytes": 935629,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/Default_metalRoughness.jpg",
+      "bytes": 1300661,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/Default_normal.jpg",
+      "bytes": 517757,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/Default_AO.jpg",
+      "bytes": 361678,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/models/gltf/DamagedHelmet/glTF/Default_emissive.jpg",
+      "bytes": 97499,
+      "source": "checkout",
+      "rewrites": 0
+     }
+    ],
+    "captureMs": 601,
     "capture": {
      "srcSize": {
       "width": 384,
@@ -184,257 +430,17 @@
    "blockedCategory": "licence-and-static"
   },
   {
-   "uid": "three:webgl_postprocessing_backgrounds",
-   "sourceId": "webgl_postprocessing_backgrounds",
-   "projectId": "three",
-   "outcome": "blocked",
-   "reason": "webgl_postprocessing_backgrounds: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；示例没有时间维动画，画面随原有 Orbit/GUI 交互变化而非自动播放",
-   "checkedInputs": [
-    {
-     "path": "examples/webgl_postprocessing_backgrounds.html",
-     "exists": true,
-     "bytes": 7148,
-     "sha256": "ee4a517c8ef485eaefdab8ddc2df85fbdd1016fb427e08ca751de1a3c9dfb602"
-    },
-    {
-     "path": "LICENSE",
-     "exists": true,
-     "bytes": 1102,
-     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-    }
-   ],
-   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html",
-   "observed": {
-    "sourceId": "webgl_postprocessing_backgrounds",
-    "url": "http://127.0.0.1:11217/examples/webgl_postprocessing_backgrounds.html",
-    "viewport": {
-     "width": 384,
-     "height": 216
-    },
-    "deviceScaleFactor": 1,
-    "loadMs": 574,
-    "readyState": "complete",
-    "animationLoop": true,
-    "canvases": [
-     {
-      "width": 80,
-      "height": 48,
-      "clientWidth": 80,
-      "clientHeight": 48
-     },
-     {
-      "width": 80,
-      "height": 48,
-      "clientWidth": 0,
-      "clientHeight": 0
-     },
-     {
-      "width": 80,
-      "height": 48,
-      "clientWidth": 0,
-      "clientHeight": 0
-     },
-     {
-      "width": 384,
-      "height": 216,
-      "clientWidth": 384,
-      "clientHeight": 216
-     }
-    ],
-    "webgl2": true,
-    "webgpu": "object",
-    "exceptions": [],
-    "consoleErrors": [],
-    "consoleWarnings": [],
-    "externalRequests": [],
-    "localFailures": [],
-    "httpErrors": [],
-    "captureMs": 362,
-    "capture": {
-     "srcSize": {
-      "width": 384,
-      "height": 216
-     },
-     "mode": "canvas",
-     "frames": 20,
-     "interactionEvents": []
-    },
-    "samples": {
-     "frames": 20,
-     "nonEmptyFrames": 20,
-     "uniqueFrames": 1,
-     "contentRatio": [
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914,
-      0.9914
-     ],
-     "uniqueColors": [
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204,
-      8204
-     ],
-     "frameHashes": [
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe",
-      "a0d5460d9da0dafe"
-     ]
-    },
-    "credits": [
-     {
-      "text": "- Backgrounds: ClearPass, TexturePass and CubeTexturePass by",
-      "links": [
-       {
-        "text": "three.js",
-        "url": "https://threejs.org"
-       },
-       {
-        "text": "Ben Houston",
-        "url": "https://ben3d.ca/"
-       }
-      ]
-     }
-    ]
-   },
-   "blockedCategory": "static-no-time-dimension"
-  },
-  {
-   "uid": "three:webgl_postprocessing_godrays",
-   "sourceId": "webgl_postprocessing_godrays",
-   "projectId": "three",
-   "outcome": "blocked",
-   "reason": "webgl_postprocessing_godrays: 页面尝试第三方网络请求（离线 DNS 被 --host-resolver-rules 阻断）：https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js, https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js；缺少 jsDelivr 上的 postprocessing 模块，离线无法加载",
-   "checkedInputs": [
-    {
-     "path": "examples/webgl_postprocessing_godrays.html",
-     "exists": true,
-     "bytes": 6612,
-     "sha256": "409cefc16be361662b2ecae7e658cf03af5a944d47de6d8213a6f52c8915b426"
-    },
-    {
-     "path": "LICENSE",
-     "exists": true,
-     "bytes": 1102,
-     "sha256": "5d5dad8147523d59bc15cca838ae0bdaae7075230ec49132c551a1d18e7b3412"
-    }
-   ],
-   "previewUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html",
-   "observed": {
-    "sourceId": "webgl_postprocessing_godrays",
-    "url": "http://127.0.0.1:11217/examples/webgl_postprocessing_godrays.html",
-    "viewport": {
-     "width": 384,
-     "height": 216
-    },
-    "deviceScaleFactor": 1,
-    "loadMs": 1295,
-    "readyState": "complete",
-    "animationLoop": false,
-    "canvases": [],
-    "webgl2": true,
-    "webgpu": "object",
-    "exceptions": [],
-    "consoleErrors": [
-     "error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
-     "error: Failed to load resource: net::ERR_NAME_NOT_RESOLVED"
-    ],
-    "consoleWarnings": [
-     "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
-     "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
-     "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
-     "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
-     "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost.",
-     "warning: WARNING: Too many active WebGL contexts. Oldest context will be lost."
-    ],
-    "externalRequests": [
-     "https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js",
-     "https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js"
-    ],
-    "localFailures": [
-     {
-      "errorText": "net::ERR_NAME_NOT_RESOLVED",
-      "blockedReason": null
-     },
-     {
-      "errorText": "net::ERR_NAME_NOT_RESOLVED",
-      "blockedReason": null
-     }
-    ],
-    "httpErrors": [],
-    "credits": [
-     {
-      "text": "- webgl god-rays example -",
-      "links": [
-       {
-        "text": "three.js",
-        "url": "https://threejs.org"
-       },
-       {
-        "text": "three-good-godrays extension",
-        "url": "https://github.com/Ameobea/three-good-godrays"
-       }
-      ]
-     }
-    ]
-   },
-   "blockedCategory": "missing-dependency"
-  },
-  {
    "uid": "three:webgl_postprocessing_procedural",
    "sourceId": "webgl_postprocessing_procedural",
    "projectId": "three",
    "outcome": "blocked",
-   "reason": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；示例没有时间维动画，画面为静态噪声对比",
+   "reason": "webgl_postprocessing_procedural: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有",
+   "blockers": [
+    {
+     "code": "static-frames",
+     "detail": "采样 20 帧只有 1 个不同画面：示例在固定采样窗口内没有时间维动画（画面依赖原生交互而非自动播放）"
+    }
+   ],
    "checkedInputs": [
     {
      "path": "examples/webgl_postprocessing_procedural.html",
@@ -452,13 +458,13 @@
    "previewUrl": "https://threejs.org/examples/webgl_postprocessing_procedural.html",
    "observed": {
     "sourceId": "webgl_postprocessing_procedural",
-    "url": "http://127.0.0.1:11217/examples/webgl_postprocessing_procedural.html",
+    "url": "http://127.0.0.1:7302/examples/webgl_postprocessing_procedural.html",
     "viewport": {
      "width": 384,
      "height": 216
     },
     "deviceScaleFactor": 1,
-    "loadMs": 532,
+    "loadMs": 651,
     "readyState": "complete",
     "animationLoop": true,
     "canvases": [
@@ -495,7 +501,45 @@
     "externalRequests": [],
     "localFailures": [],
     "httpErrors": [],
-    "captureMs": 208,
+    "servedRequests": [
+     {
+      "path": "/examples/webgl_postprocessing_procedural.html",
+      "bytes": 4882,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/main.css",
+      "bytes": 1494,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/build/three.module.js",
+      "bytes": 678219,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/libs/stats.module.js",
+      "bytes": 3681,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/libs/lil-gui.module.min.js",
+      "bytes": 29534,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/build/three.core.js",
+      "bytes": 1555476,
+      "source": "checkout",
+      "rewrites": 0
+     }
+    ],
+    "captureMs": 231,
     "capture": {
      "srcSize": {
       "width": 384,
@@ -599,7 +643,17 @@
    "sourceId": "webgl_lensflares",
    "projectId": "three",
    "outcome": "blocked",
-   "reason": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；ROME lensflare 贴图许可为 CC BY-NC-SA（README.txt），故不由本仓库分发该图集",
+   "reason": "webgl_lensflares: 采样 20 帧画面完全相同（uniqueFrames=1），该示例在固定采样窗口内无动画；页面动画循环=有；素材许可：ROME lensflare textures：CC BY-NC-SA 3.0 Unported（examples/textures/lensflare/LICENSE.txt）",
+   "blockers": [
+    {
+     "code": "static-frames",
+     "detail": "采样 20 帧只有 1 个不同画面：示例在固定采样窗口内没有时间维动画（画面依赖原生交互而非自动播放）"
+    },
+    {
+     "code": "asset-license",
+     "detail": "ROME lensflare textures：CC BY-NC-SA 3.0 Unported（examples/textures/lensflare/LICENSE.txt）"
+    }
+   ],
    "checkedInputs": [
     {
      "path": "examples/webgl_lensflares.html",
@@ -623,13 +677,13 @@
    "previewUrl": "https://threejs.org/examples/webgl_lensflares.html",
    "observed": {
     "sourceId": "webgl_lensflares",
-    "url": "http://127.0.0.1:11217/examples/webgl_lensflares.html",
+    "url": "http://127.0.0.1:7302/examples/webgl_lensflares.html",
     "viewport": {
      "width": 384,
      "height": 216
     },
     "deviceScaleFactor": 1,
-    "loadMs": 556,
+    "loadMs": 549,
     "readyState": "complete",
     "animationLoop": true,
     "canvases": [
@@ -666,7 +720,63 @@
     "externalRequests": [],
     "localFailures": [],
     "httpErrors": [],
-    "captureMs": 363,
+    "servedRequests": [
+     {
+      "path": "/examples/webgl_lensflares.html",
+      "bytes": 5246,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/main.css",
+      "bytes": 1494,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/build/three.module.js",
+      "bytes": 678219,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/libs/stats.module.js",
+      "bytes": 3681,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/controls/FlyControls.js",
+      "bytes": 9409,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/jsm/objects/Lensflare.js",
+      "bytes": 11616,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/build/three.core.js",
+      "bytes": 1555476,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/textures/lensflare/lensflare0.png",
+      "bytes": 65361,
+      "source": "checkout",
+      "rewrites": 0
+     },
+     {
+      "path": "/examples/textures/lensflare/lensflare3.png",
+      "bytes": 3112,
+      "source": "checkout",
+      "rewrites": 0
+     }
+    ],
+    "captureMs": 262,
     "capture": {
      "srcSize": {
       "width": 384,

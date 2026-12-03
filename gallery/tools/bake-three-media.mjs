@@ -6,6 +6,9 @@
 //   node gallery/tools/bake-three-media.mjs                          # 烘焙并写盘（可重复）
 //   node gallery/tools/bake-three-media.mjs --check                  # 只读校验产物（PNG 尺寸/字节/frameHashes/media index/coverage），失败 exit 1
 //   node gallery/tools/bake-three-media.mjs --checkout <refs父目录> --out <worktree>
+//   node gallery/tools/bake-three-media.mjs --only <sourceId>... --merge
+//       # 只重烘部分示例，并把结果合并进已提交的 index/coverage（其余帧条保持磁盘原字节，
+//       # 不再重新量化旧帧条；会核对合并后的总字节预算）。不带 --merge 的 --only 只出证据不写盘。
 //
 // 数据来源（只读固定版本检出）：
 //   - 缺省 <repo>/work/reference/three；--checkout 可指向共享 refs 父目录（其下的 three/）或 three 目录本身，
@@ -47,6 +50,22 @@
 //   贴图（CC BY-NC-SA 3.0）、Humus cube maps（免费使用需署名，商业发布需授权）等；媒体索引的
 //   assetLicenses / 每条 asset.credits 逐项列出（见下方 ASSET_CREDITS）。
 //
+// 无许可素材的生成替换（gallery/tools/three-generated-assets.mjs，CC0-1.0）：
+//   - webgl_postprocessing_backgrounds 的 examples/textures/hardwood2_diffuse.jpg 与
+//     examples/textures/cube/pisa/*.png 旁没有 README/许可声明 → 内存替换为生成的木纹 + 庭院 cube map；
+//   - webgl_postprocessing_godrays 的 examples/models/gltf/godrays_demo.glb 没有 README/许可 → 替换为
+//     生成的 glTF 2.0 模型（节点名 concrete/base 保持不变）；
+//   - webgl_points_dynamic 的 Reallusion iClone male02/female02 模型 readme 只有来源链接、没有许可 →
+//     替换为生成的简化人形 OBJ。
+//   替换响应由本地静态服务器按 URL 精确覆写（`source: "override"`），示例逻辑不变；原素材不发布，
+//   generation.assetOverrides 记录替换清单与 SHA256，project.assetCredits 记录 replacedOriginal/依据。
+//
+// 固定第三方模块（gallery/vendor，只读、未修改、含许可全文与 SHA256）：
+//   - webgl_postprocessing_godrays 的 import map 从 jsDelivr CDN 引 postprocessing@6.39.1（Zlib）与
+//     three-good-godrays@0.12.0（Zlib）；烘焙服务器把 HTML 里的 CDN URL 改写成本地 /vendor/... 路径，
+//     再把页面实际 import map 与 vendor 文件 SHA256 记录进 generation.vendor / generation.importMapRewrite。
+//   全程不联网（--host-resolver-rules=MAP * ~NOTFOUND）。
+//
 // 依赖：Node 内置模块（fs/path/os/zlib/crypto/url/http/child_process）+ Node 25 白带 fetch/WebSocket；
 //   复用 gallery/tools/native-media-strip.mjs 的 PNG 编解码/帧哈希实现。
 
@@ -70,6 +89,19 @@ import {
   rgbToRgba,
   sha256,
 } from "./native-media-strip.mjs";
+import {
+  EXAMPLE_ATTRIBUTIONS,
+  EXAMPLE_CREDITS,
+  EXPECTED_OVERRIDES_BY_EXAMPLE,
+  IMPORT_MAP_REWRITES,
+  REPLACEMENT_ASSETS,
+  REPLACEMENT_CREDITS,
+  VENDOR_PACKAGES,
+  VENDOR_ROOT_REL,
+  buildOverrideMap,
+  replacementAssetDigests,
+  verifyVendorPackages,
+} from "./three-generated-assets.mjs";
 
 // ---- 固定版本与产物口径 ---------------------------------------------------
 
@@ -102,6 +134,10 @@ export const NONEMPTY_MIN_CONTENT_RATIO = 0.002;
 
 export const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
+/** 固定第三方模块目录（gallery/vendor，只读；烘焙服务器把它挂到 /vendor/）。 */
+export const VENDOR_DIR = join(MODULE_ROOT, VENDOR_ROOT_REL);
+export const VENDOR_MOUNT_PREFIX = "/vendor/";
+
 /** 随机种子（Math.random 在页面加载前被替换为 mulberry32）。 */
 export const SEED = 0x5eed2026;
 
@@ -119,12 +155,23 @@ export const EXAMPLES = Object.freeze([
   { sourceId: "webgl_postprocessing_3dlut", minUniqueFrames: 5, minUniqueReason: "该示例是静态 LUT 对比画面（固定采样 20 帧中仅 2 个不同画面，其余逐字节相同），无时间维动画；且画面主体为 CC BY-NC 授权的 DamagedHelmet 模型（examples/models/gltf/DamagedHelmet/README.md），不纳入按仓库 MIT 口径再分发的离线媒体" },
   { sourceId: "webgl_postprocessing_advanced" },
   { sourceId: "webgl_postprocessing_afterimage" },
-  { sourceId: "webgl_postprocessing_backgrounds" },
+  // 静态场景 + 原生 OrbitControls：用 CDP 合成拖拽产生相机运动（ClearPass/TexturePass/CubeTexturePass
+  // 逻辑不变）。原纹理无许可声明，服务器内存替换为生成的 CC0 木纹 + pisa 式 cube map。
+  { sourceId: "webgl_postprocessing_backgrounds", interaction: "orbit-drag", interactionDrag: { dx: 0.1, dy: 0.05 }, frames: 16 },
   { sourceId: "webgl_postprocessing_dof" },
   { sourceId: "webgl_postprocessing_dof2" },
   { sourceId: "webgl_postprocessing_fxaa" },
   { sourceId: "webgl_postprocessing_glitch", preAction: { clickSelector: "#startButton", note: '示例页先显示 "Okay" 遮罩，点击 #startButton 后才创建渲染器（CDP Runtime click 合成）' } },
-  { sourceId: "webgl_postprocessing_godrays" },
+  // import map 的 CDN 依赖由服务器改写为本地 /vendor（postprocessing@6.39.1 + three-good-godrays@0.12.0）；
+  // 模型无许可声明 → 内存替换为生成的 GLB；静态光照场景用原生 OrbitControls 拖拽出帧（小幅旋转，
+  // 保持“遮光墙 + 2×2 光斑”的构图）。
+  {
+    sourceId: "webgl_postprocessing_godrays",
+    interaction: "orbit-drag",
+    interactionDrag: { dx: 0.05, dy: 0.02 },
+    frames: 16,
+    vendorModules: ["postprocessing", "three-good-godrays"],
+  },
   { sourceId: "webgl_postprocessing_gtao" },
   { sourceId: "webgl_postprocessing_masking" },
   { sourceId: "webgl_postprocessing_outline", preAction: { clickCheckboxLabel: "rotate", note: '该示例的时间维动画由 GUI 复选框 params.rotate 控制（默认 false），点击 lil-gui 的 rotate 复选框开启（CDP Runtime click 合成）' } },
@@ -201,16 +248,10 @@ export const ASSET_CREDITS = Object.freeze([
     licenseFile: "examples/textures/lensflare/LICENSE.txt",
     usedIn: ["webgl_lensflares"],
   },
-  {
-    title: "male02 / female02 models",
-    creator: "Reallusion iClone via Google 3D Warehouse",
-    sourceUrl: "https://3dwarehouse.sketchup.com/",
-    license: "来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件）",
-    licenseUrl: null,
-    licenseFile: "examples/models/obj/male02/readme.txt",
-    usedIn: ["webgl_points_dynamic"],
-  },
 ]);
+// 注意：Reallusion iClone male02/female02（examples/models/obj/{male,female}02）只有来源 readme、没有
+// 许可条款，已改为用 gallery/tools/three-generated-assets.mjs 生成的 CC0 人形 OBJ 内存替换，
+// 见 REPLACEMENT_CREDITS（写入 index.project.assetCredits）与下方 renderExample 的 generation.assetOverrides。
 
 // ---- 固定版本检出 ---------------------------------------------------------
 
@@ -316,47 +357,106 @@ const MIME = {
 };
 
 /**
- * 启动本地静态服务器（127.0.0.1 随机端口）。所有请求都映射到 checkout 根目录内，
- * 目录穿越/不存在返回 404；/favicon.ico 返回 204（避免与页面资源失败混淆）。
+ * 启动本地静态服务器（127.0.0.1 随机端口）。解析顺序：
+ *   1) 内存覆写表 `overrides`（生成的 CC0 替换素材，按 URL 精确命中，优先于磁盘文件）；
+ *   2) `mounts` 虚拟挂载（gallery/vendor 固定第三方模块 → /vendor/...）；
+ *   3) checkout 根目录（只读）；`rewrites` 里的规则对文本响应做字符串替换，例如把 godrays 示例
+ *      import map 里的 jsDelivr CDN URL 改成本地 /vendor 路径。
+ * 目录穿越/不存在返回 404；/favicon.ico 返回 204。每条响应记进 requests（path/status/bytes/source/
+ * rewrites/sha256），供 bake 记录“哪些替换素材/本地 vendor 文件真的被该页面请求”的证据。
+ *
+ * @param {string} checkoutDir
+ * @param {{log?:Function, mounts?:{prefix:string,root:string}[], overrides?:Map<string,{type?:string,body:Buffer}>, rewrites?:Map<string,{from:string,to:string}[]>}} [options]
  */
-export async function startStaticServer(checkoutDir, { log = () => {} } = {}) {
+export async function startStaticServer(checkoutDir, { log = () => {}, mounts = [], overrides = new Map(), rewrites = new Map() } = {}) {
   const root = resolve(checkoutDir);
+  const mountRoots = (mounts || []).map((mount) => ({ prefix: mount.prefix, root: resolve(mount.root) }));
   const requests = [];
+  const sendText = (res, status, text) => {
+    res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end(text);
+  };
+  const serveFile = (res, abs, buf) => {
+    res.writeHead(200, {
+      "Content-Type": MIME[extname(abs).toLowerCase()] || "application/octet-stream",
+      "Cache-Control": "no-store",
+      "Access-Control-Allow-Origin": "*",
+    });
+    res.end(buf);
+  };
   const server = createServer((req, res) => {
     let rel;
     try {
-      const url = new URL(req.url, "http://127.0.0.1");
-      rel = decodeURIComponent(url.pathname);
+      rel = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
     } catch {
-      res.writeHead(400);
-      res.end("bad url");
+      sendText(res, 400, "bad url");
       return;
     }
     if (rel === "/favicon.ico") {
+      requests.push({ path: rel, status: 204, bytes: 0, source: "favicon" });
       res.writeHead(204);
       res.end();
       return;
     }
-    const abs = resolve(join(root, rel));
-    if (!abs.startsWith(root + sep) || !existsSync(abs) || !statSync(abs).isFile()) {
-      requests.push({ path: rel, status: 404 });
-      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-      res.end("not found: " + rel);
-      return;
-    }
-    try {
-      const buf = readFileSync(abs);
-      requests.push({ path: rel, status: 200, bytes: buf.length });
+    // 1) 内存覆写：生成的 CC0 替换素材（原素材不发布，示例逻辑不变）。
+    const override = overrides.get(rel);
+    if (override) {
+      requests.push({
+        path: rel,
+        status: 200,
+        bytes: override.body.length,
+        source: "override",
+        replacedOriginal: override.replacedOriginal || null,
+      });
       res.writeHead(200, {
-        "Content-Type": MIME[extname(abs).toLowerCase()] || "application/octet-stream",
+        "Content-Type": override.type || "application/octet-stream",
         "Cache-Control": "no-store",
         "Access-Control-Allow-Origin": "*",
       });
-      res.end(buf);
+      res.end(override.body);
+      return;
+    }
+    // 2) 虚拟挂载：gallery/vendor 固定第三方模块。
+    const mount = mountRoots.find((candidate) => rel.startsWith(candidate.prefix));
+    if (mount) {
+      const abs = resolve(join(mount.root, rel.slice(mount.prefix.length)));
+      if (!abs.startsWith(mount.root + sep) || !existsSync(abs) || !statSync(abs).isFile()) {
+        requests.push({ path: rel, status: 404, source: "vendor" });
+        sendText(res, 404, "not found: " + rel);
+        return;
+      }
+      const buf = readFileSync(abs);
+      requests.push({ path: rel, status: 200, bytes: buf.length, source: "vendor", sha256: sha256(buf) });
+      serveFile(res, abs, buf);
+      return;
+    }
+    // 3) 只读 mount 检出根目录 + 可选的文本改写（import map CDN → 本地 vendor）。
+    const abs = resolve(join(root, rel));
+    if (!abs.startsWith(root + sep) || !existsSync(abs) || !statSync(abs).isFile()) {
+      requests.push({ path: rel, status: 404, source: "checkout" });
+      sendText(res, 404, "not found: " + rel);
+      return;
+    }
+    try {
+      let buf = readFileSync(abs);
+      let rewriteCount = 0;
+      const rules = rewrites.get(rel) || rewrites.get(rel.startsWith("/") ? rel.slice(1) : `/${rel}`);
+      if (rules && rules.length) {
+        let text = buf.toString("utf8");
+        for (const rule of rules) {
+          const parts = text.split(rule.from);
+          if (parts.length > 1) {
+            rewriteCount += parts.length - 1;
+            text = parts.join(rule.to);
+          }
+        }
+        if (rewriteCount) buf = Buffer.from(text, "utf8");
+      }
+      requests.push({ path: rel, status: 200, bytes: buf.length, source: "checkout", rewrites: rewriteCount });
+      serveFile(res, abs, buf);
     } catch (err) {
-      requests.push({ path: rel, status: 500 });
-      res.writeHead(500);
-      res.end(String((err && err.message) || err));
+      requests.push({ path: rel, status: 500, source: "checkout" });
+      sendText(res, 500, String((err && err.message) || err));
     }
   });
   await new Promise((done, fail) => {
@@ -364,7 +464,7 @@ export async function startStaticServer(checkoutDir, { log = () => {} } = {}) {
     server.listen(0, "127.0.0.1", done);
   });
   const port = server.address().port;
-  log(`[bake-three-media] static server http://127.0.0.1:${port} ← ${root}`);
+  log(`[bake-three-media] static server http://127.0.0.1:${port} ← ${root}` + (mountRoots.length ? ` (+${mountRoots.map((m) => `${m.prefix}←${m.root}`).join(", ")})` : ""));
   return {
     port,
     root,
@@ -764,6 +864,7 @@ export async function loadExample({ cdp, server, example, log = () => {} }) {
   const url = `http://127.0.0.1:${server.port}/${sourcePath}`;
   const viewport = viewportOf(example);
   cdp.resetEvents();
+  const requestStart = server.requests.length;
   await cdp.send("Emulation.setDeviceMetricsOverride", { width: viewport.width, height: viewport.height, deviceScaleFactor: 1, mobile: false });
   const started = Date.now();
   await cdp.send("Page.navigate", { url });
@@ -817,6 +918,10 @@ export async function loadExample({ cdp, server, example, log = () => {} }) {
 
   const errors = summarizeErrors(cdp);
   const net = summarizeNetwork(cdp, server.port);
+  const served = server.requests
+    .slice(requestStart)
+    .filter((entry) => entry && entry.status === 200)
+    .map((entry) => ({ path: entry.path, bytes: entry.bytes, source: entry.source, rewrites: entry.rewrites || 0 }));
   const metrics = {
     sourceId: example.sourceId,
     url,
@@ -834,10 +939,26 @@ export async function loadExample({ cdp, server, example, log = () => {} }) {
     externalRequests: net.externalRequests,
     localFailures: net.localFailures,
     httpErrors: net.httpErrors,
+    servedRequests: served,
   };
   if (!state) {
     metrics.timeout = true;
     return { metrics, ready: false };
+  }
+  // 固定第三方模块示例：读回页面实际生效的 import map（应为服务器改写后的本地 /vendor 路径），
+  // 作为“CDN 依赖已替换成本地文件、烘焙未联网”的直接证据。
+  if (IMPORT_MAP_REWRITES[example.sourceId]) {
+    try {
+      metrics.importMap = await cdp.evaluateJson(
+        `(function () {
+          var node = document.querySelector('script[type="importmap"]');
+          if (!node) return { missing: true };
+          try { return JSON.parse(node.textContent); } catch (err) { return { parseError: String(err) }; }
+        })()`
+      );
+    } catch (err) {
+      metrics.importMap = { error: String((err && err.message) || err) };
+    }
   }
   // WebGPU 示例：记录 navigator.gpu.requestAdapter() 实测结果（headless SwiftShader 下通常为 null，
   // three r180 的 WebGPURenderer 会自动回退 WebGL2 backend，因此仍可能出帧）。
@@ -963,10 +1084,12 @@ function captureCanvasExpr(ticks = CAPTURE_EVERY) {
 })()`;
 }
 
-/** 隐藏示例页的说明/GUI/stats 浮层（截图型抓帧用）。 */
+/** 隐藏示例页的说明/GUI/stats 浮层（截图型抓帧用）。新版 Stats 是无 class 的裸 div（行内样式含
+ *  z-index:10000，可能挂在 body 或 #container 下），用行内样式属性选择器命中；不能误伤 DOM 型示例的
+ *  渲染容器（AsciiEffect 的 div 没有这类行内样式）。 */
 const HIDE_OVERLAYS_EXPR = `(function () {
   var style = document.createElement("style");
-  style.textContent = "#info,.lil-gui,#stats,.stats{display:none !important}";
+  style.textContent = "#info,.lil-gui,#stats,.stats,div[style*='z-index: 10000'],div[style*='z-index:10000']{display:none !important}";
   document.head.appendChild(style);
   return true;
 })()`;
@@ -985,8 +1108,10 @@ export async function captureFrames({ cdp, example, log = () => {} }) {
   const lead = leadTicksOf(example);
   const viewport = viewportOf(example);
   const interaction = example.interaction || null;
-  // 交互型一律走截图模式：render 由输入事件触发，跨 task 后 WebGL drawing buffer 可能被合成器清空。
-  const mode = interaction ? "screenshot" : example.capture || "canvas";
+  // 交互型默认走截图模式（输入事件触发、跨 task 读回），但带自有动画循环的示例可以显式用
+  // capture:"canvas"：CDP 输入事件改相机后，同一次 __tick 内 rAF 渲染 + 读回，仍是 384×216
+  // 渲染再在页面内双线性降采样到 192×108（等效 2×SSAA，PNG 更小）。
+  const mode = example.capture || (interaction ? "screenshot" : "canvas");
   const interactionEvents = [];
 
   await cdp.evaluateJson(`(function () { window.__tick(${lead}); return true; })()`);
@@ -1007,11 +1132,13 @@ export async function captureFrames({ cdp, example, log = () => {} }) {
   // 交互型：先按下，再逐帧拖动；无动画循环的页面每步由 pointer 事件触发 render。
   let drag = null;
   if (interaction === "orbit-drag") {
+    const spec = example.interactionDrag || {};
     drag = {
       x: Math.round(viewport.width * 0.5),
       y: Math.round(viewport.height * 0.5),
-      dx: Math.round(viewport.width * 0.22),
-      dy: Math.round(viewport.height * 0.1),
+      dx: Math.round(viewport.width * (typeof spec.dx === "number" ? spec.dx : 0.22)),
+      dy: Math.round(viewport.height * (typeof spec.dy === "number" ? spec.dy : 0.1)),
+      centered: !!example.interactionDrag,
     };
     await cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: drag.x, y: drag.y, button: "left", buttons: 1, clickCount: 1 });
     interactionEvents.push({ type: "mousePressed", x: drag.x, y: drag.y });
@@ -1019,8 +1146,11 @@ export async function captureFrames({ cdp, example, log = () => {} }) {
 
   for (let f = 0; f < count; f++) {
     if (interaction === "orbit-drag") {
-      const t = count === 1 ? 1 : f / (count - 1);
-      const x = Math.round(drag.x + drag.dx * t);
+      const t = count === 1 ? 0 : f / (count - 1);
+      // 自定义 interactionDrag 时绕初始视角做对称扫掠（保持在示例默认构图附近）；
+      // 未配置时沿用旧的“从中心单向拖到 +dx”行为（sobel 等已提交示例不变）。
+      const sweep = drag.centered ? t - 0.5 : t;
+      const x = Math.round(drag.x + drag.dx * sweep);
       const y = Math.round(drag.y + drag.dy * Math.sin(t * Math.PI));
       await cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y, button: "left", buttons: 1 });
       interactionEvents.push({ type: "mouseMoved", x, y });
@@ -1050,16 +1180,18 @@ export async function captureFrames({ cdp, example, log = () => {} }) {
     }
   }
   if (interaction === "orbit-drag") {
-    const t = 1;
+    const finalSweep = drag.centered ? 0.5 : 1;
+    const releaseX = Math.round(drag.x + drag.dx * finalSweep);
+    const releaseY = Math.round(drag.y + drag.dy * Math.sin(finalSweep * Math.PI));
     await cdp.send("Input.dispatchMouseEvent", {
       type: "mouseReleased",
-      x: Math.round(drag.x + drag.dx * t),
-      y: Math.round(drag.y + drag.dy * Math.sin(t * Math.PI)),
+      x: releaseX,
+      y: releaseY,
       button: "left",
       buttons: 0,
       clickCount: 1,
     });
-    interactionEvents.push({ type: "mouseReleased", x: Math.round(drag.x + drag.dx), y: drag.y });
+    interactionEvents.push({ type: "mouseReleased", x: releaseX, y: releaseY });
   }
   return { frames, srcSize, mode, interactionEvents };
 }
@@ -1208,6 +1340,37 @@ async function renderExample(context, example, log) {
     throw blockedError(`${example.sourceId}: 页面未创建 canvas（无 WebGL 渲染输出）${webglError ? "；" + webglError : ""}`, observed);
   }
 
+  // 替换素材核对：带内存替换的示例必须真的请求到 `source: "override"` 响应，否则说明页面用了原素材
+  // （无许可素材）或素材路径变了 —— 直接判 blocked，绝不把未替换的原素材烘进帧条。
+  const expectedOverrides = EXPECTED_OVERRIDES_BY_EXAMPLE[example.sourceId] || [];
+  const servedOverrides = new Set(observed.servedRequests.filter((entry) => entry.source === "override").map((entry) => entry.path));
+  const missingOverrides = expectedOverrides.filter((path) => !servedOverrides.has(path));
+  if (missingOverrides.length) {
+    throw blockedError(
+      `${example.sourceId}: 替换素材未被页面请求（${missingOverrides.join(", ")}），拒绝把无许可的原素材烘进帧条`,
+      observed
+    );
+  }
+
+  // 固定第三方模块核对：import map 必须已被服务器改写成本地 /vendor 路径、页面实际 import map 与之一致、
+  // 且本地 vendor 文件真的被请求；否则说明仍在依赖 CDN（离线烘焙失败或改写失效）。
+  const vendorRewrites = IMPORT_MAP_REWRITES[example.sourceId] || [];
+  if (vendorRewrites.length) {
+    const servedVendor = new Set(observed.servedRequests.filter((entry) => entry.source === "vendor").map((entry) => entry.path));
+    const missingVendor = vendorRewrites.map((rule) => rule.to).filter((path) => !servedVendor.has(path));
+    const importMap = observed.importMap || {};
+    const imports = (importMap && importMap.imports) || {};
+    const mismatch = vendorRewrites.filter((rule) => imports[rule.module] !== rule.to).map((rule) => rule.module);
+    const cdnLeft = JSON.stringify(importMap).includes("cdn.jsdelivr.net");
+    if (missingVendor.length || mismatch.length || cdnLeft) {
+      throw blockedError(
+        `${example.sourceId}: import map 未改写成本地 vendor 路径（未被请求：${missingVendor.join(", ") || "无"}；` +
+          `map 不符：${mismatch.join(", ") || "无"}；CDN 残留：${cdnLeft}）`,
+        observed
+      );
+    }
+  }
+
   let captured;
   const captureStarted = Date.now();
   try {
@@ -1258,6 +1421,40 @@ async function renderExample(context, example, log) {
   const sourcePath = `examples/${example.sourceId}.html`;
   const sourceFile = join(context.checkout.dir, sourcePath);
   const sourceSha256 = sha256(readFileSync(sourceFile));
+  // 替换素材/固定 vendor 的逐条记录（路径、版本、许可、SHA256、本次实际服务字节数）写进 generation。
+  const overrideDetails = expectedOverrides.map((path) => {
+    const plan = REPLACEMENT_ASSETS.find((item) => item.path === path);
+    const servedEntry = observed.servedRequests.find((entry) => entry.path === path && entry.source === "override");
+    return {
+      path,
+      replacement: plan.replacement,
+      replacedOriginal: plan.replacedOriginal,
+      bytes: plan.bytes,
+      sha256: plan.sha256,
+      servedBytes: servedEntry ? servedEntry.bytes : null,
+    };
+  });
+  const vendorIds = example.vendorModules || [...new Set(vendorRewrites.map((rule) => rule.vendorId))];
+  const vendorDetails = vendorIds.map((id) => {
+    const pkg = VENDOR_PACKAGES.find((item) => item.id === id);
+    if (!pkg) throw new Error(`${example.sourceId}: 未知 vendor 模块 ${id}`);
+    const entry = pkg.files.find((file) => file.path === pkg.entryFile) || pkg.files[0];
+    const servedEntry = observed.servedRequests.find((item) => item.source === "vendor" && item.path === pkg.localUrl);
+    return {
+      id: pkg.id,
+      name: pkg.name,
+      version: pkg.version,
+      repo: pkg.repo,
+      license: pkg.license,
+      licenseFile: pkg.licenseFile,
+      cdnUrl: pkg.cdnUrl,
+      localUrl: pkg.localUrl,
+      entryFile: pkg.entryFile,
+      bytes: entry.bytes,
+      sha256: entry.sha256,
+      servedBytes: servedEntry ? servedEntry.bytes : null,
+    };
+  });
   const asset = {
     uid: `${PROJECT_ID}:${example.sourceId}`,
     sourceId: example.sourceId,
@@ -1288,6 +1485,7 @@ async function renderExample(context, example, log) {
       sampling: `virtual-clock rAF stepping @ ${SIM_HZ} Hz; capture every ${CAPTURE_EVERY} steps (${FPS} fps); render viewport ${viewportOf(example).width}×${viewportOf(example).height} downscaled to ${WIDTH}×${HEIGHT} in page`,
       colorQuantization: "none (8-bit RGB)",
       interaction: example.interaction || null,
+      interactionDrag: example.interactionDrag || null,
       interactionEvents: captured.interactionEvents,
       preAction: metrics.preAction || null,
       renderer: metrics.webgpuAdapter && metrics.webgpuAdapter.adapter
@@ -1297,6 +1495,17 @@ async function renderExample(context, example, log) {
           : "software rendering",
       webgpuAdapter: metrics.webgpuAdapter || null,
       capturedVia: captured.mode === "canvas" ? "in-page canvas.toDataURL after scale to frame size" : "CDP Page.captureScreenshot (viewport clip)",
+      assetOverrides: overrideDetails.length ? overrideDetails : null,
+      vendorModules: vendorDetails.length ? vendorDetails : null,
+      importMapRewrite: vendorRewrites.length
+        ? {
+            rewrites: vendorRewrites.map((rule) => ({ module: rule.module, from: rule.from, to: rule.to })),
+            observedImportMap: observed.importMap || null,
+            servedVendorRequests: observed.servedRequests
+              .filter((entry) => entry.source === "vendor")
+              .map((entry) => ({ path: entry.path, bytes: entry.bytes })),
+          }
+        : null,
     },
   };
   return { asset, png: encoded.png, rgbFrames: encoded.rgbFrames, observed, metrics };
@@ -1351,7 +1560,14 @@ export function buildAttribution({ commit } = {}) {
     "抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。" +
     "个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；" +
     "DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），" +
-    "逐条见 assetLicenses 与 asset.credits。"
+    "逐条见 assetLicenses 与 asset.credits。" +
+    "检出内无作者/来源/许可声明的示例素材（examples/textures/hardwood2_diffuse.jpg、examples/textures/cube/pisa/*.png、" +
+    "examples/models/gltf/godrays_demo.glb、Reallusion iClone male02/female02）未发布，改用 " +
+    "gallery/tools/three-generated-assets.mjs 生成的 CC0-1.0 替代素材在烘焙服务器内存替换，示例逻辑不变；" +
+    "替换清单与 SHA256 见 generation.assetOverrides，替换依据/replacedOriginal 见 project.assetCredits。" +
+    "webgl_postprocessing_godrays 的 jsDelivr CDN 依赖（postprocessing@6.39.1、three-good-godrays@0.12.0，均 Zlib 许可）" +
+    "固定为 gallery/vendor 下的本地副本，烘焙时把示例 import map 的 CDN URL 改写为本地 /vendor 路径，" +
+    "版本/许可全文/SHA256 记录在 project.vendorPackages 与每条 asset 的 generation.vendorModules。"
   );
 }
 
@@ -1372,6 +1588,27 @@ export function buildMediaIndex({ checkout, project, assets, demoMeta }) {
       licenseText,
       attribution: buildAttribution({ commit: checkout.commit }),
       assetLicenses: ASSET_CREDITS,
+      // 生成替换素材（CC0-1.0）：build.mjs 会把 basis/replacedOriginal 渲染进 HTML 许可区。
+      assetCredits: REPLACEMENT_CREDITS,
+      replacementAssets: replacementAssetDigests(),
+      // 非替换素材的页面署名（目前是 linkedparticles 的原作者，见 three-generated-assets.mjs）。
+      exampleAttributions: Object.values(EXAMPLE_ATTRIBUTIONS).flat(),
+      // 固定本地第三方模块：版本/许可/许可全文路径/CDN 原 URL/本地 URL/SHA256。
+      vendorPackages: VENDOR_PACKAGES.map((pkg) => ({
+        id: pkg.id,
+        name: pkg.name,
+        version: pkg.version,
+        repo: pkg.repo,
+        license: pkg.license,
+        licenseFile: pkg.licenseFile,
+        packageFile: pkg.packageFile,
+        readmeFile: pkg.readmeFile,
+        moduleSpecifier: pkg.moduleSpecifier,
+        cdnUrl: pkg.cdnUrl,
+        localUrl: pkg.localUrl,
+        entryFile: pkg.entryFile,
+        files: pkg.files.map(({ path, bytes, sha256: fileSha }) => ({ path, bytes, sha256: fileSha })),
+      })),
     },
     generator: BAKER_REL,
     generation: {
@@ -1393,6 +1630,14 @@ export function buildMediaIndex({ checkout, project, assets, demoMeta }) {
       colorPolicy:
         "Frames are encoded as 8-bit RGB by default; if the total exceeds 90% of the 10 MB budget, the largest strips are deterministically re-encoded with per-channel quantization " +
         "(step 4 -> 8 -> 16) only until the budget fits. The actual step is recorded per asset in generation.colorQuantization; frameHashes always describe the committed quantized pixels.",
+      assetPolicy:
+        "Original third-party art without a verifiable redistribution licence in the pinned checkout is never published: the served bytes are " +
+        "generated in memory by gallery/tools/three-generated-assets.mjs (CC0-1.0) and recorded per asset in generation.assetOverrides " +
+        "(path / replacedOriginal / bytes / SHA256); project.assetCredits records the licence basis. The example logic itself is unchanged.",
+      vendorPolicy:
+        "For examples whose import map pulls npm modules from jsDelivr (postprocessing@6.39.1, three-good-godrays@0.12.0; both Zlib), unmodified copies " +
+        "are pinned under gallery/vendor with full licence text + SHA256, mounted read-only at /vendor/ during the bake, and the served import map is " +
+        "rewritten to those local URLs; the observed import map and served vendor files are recorded per asset in generation.importMapRewrite.",
       sampling: {
         framesPerAsset: "20 (interactive/very heavy: 16)",
         cadence: "capture every 2 virtual steps @ 20 Hz => 10 fps",
@@ -1400,6 +1645,8 @@ export function buildMediaIndex({ checkout, project, assets, demoMeta }) {
         renderViewport: "384×216 (2×SSAA) by default, downscaled to 192×108 in page; DOM/interactive examples use 192×108 or their own viewport (per-asset generation.viewport)",
         frameSize: [WIDTH, HEIGHT],
         background: BACKGROUND_HEX,
+        replacements: "webgl_postprocessing_backgrounds / webgl_postprocessing_godrays / webgl_points_dynamic serve generated CC0 assets from memory (gallery/tools/three-generated-assets.mjs)",
+        vendor: "webgl_postprocessing_godrays loads postprocessing@6.39.1 + three-good-godrays@0.12.0 from gallery/vendor via an import-map rewrite",
       },
     },
     assets,
@@ -1421,6 +1668,43 @@ export function buildCoverage({ checkout, blocked, summary }) {
     summary,
     entries: blocked,
   };
+}
+
+/**
+ * blocked 条目的结构化原因（静态帧 / 空帧 / 加载失败 / 素材许可 / CDN 依赖 / 替换失败），
+ * 写进 candidates-three.json 的 `blockers` 数组，供 --check 与测试复核。
+ */
+export function describeBlockers(example, failure) {
+  const blockers = [];
+  const observed = (failure && failure.observed) || {};
+  const samples = observed.samples;
+  if (samples) {
+    if (samples.uniqueFrames <= 1) {
+      blockers.push({
+        code: "static-frames",
+        detail:
+          `采样 ${samples.frames} 帧只有 ${samples.uniqueFrames} 个不同画面：示例在固定采样窗口内没有时间维动画` +
+          (example.minUniqueReason ? `（${example.minUniqueReason}）` : "（画面依赖原生交互而非自动播放）"),
+      });
+    }
+    if (samples.nonEmptyFrames < 2) {
+      blockers.push({ code: "empty-frames", detail: `采样 ${samples.frames} 帧仅 ${samples.nonEmptyFrames} 帧非空（内容占比低于阈值）` });
+    }
+  }
+  if (observed.timeout) blockers.push({ code: "load-timeout", detail: "页面 45s 内未进入可采样状态（readyState 未完成或本地请求未静默）" });
+  const licenses = ASSET_CREDITS.filter((credit) => credit.usedIn.includes(example.sourceId));
+  if (licenses.length) {
+    blockers.push({
+      code: "asset-license",
+      detail: licenses.map((credit) => `${credit.title}：${credit.license}（${credit.licenseFile}）`).join("；"),
+    });
+  }
+  const message = String((failure && failure.message) || "");
+  if (/第三方网络请求|cdn\.jsdelivr/i.test(message) && !/import map 未改写/.test(message)) {
+    blockers.push({ code: "cdn-dependency", detail: "页面依赖 jsDelivr CDN 的第三方模块，离线烘焙下加载失败（需固定本地 vendor 副本 + import map 改写）" });
+  }
+  if (/替换素材未被/.test(message)) blockers.push({ code: "asset-replacement", detail: "无许可原素材的生成替换未被页面请求，拒绝发布该帧条" });
+  return blockers;
 }
 
 /** 只读校验：JSON 结构、PNG 尺寸/字节/frameHashes、许可/commit、46 UID 覆盖、blocked 证据。 */
@@ -1460,6 +1744,64 @@ export function checkArtifacts({ root = MODULE_ROOT, checkoutDir } = {}) {
   check(index.project && typeof index.project.attribution === "string" && index.project.attribution.includes("MIT"), `${INDEX_FILE}: project.attribution 缺 MIT 署名`);
   check(Array.isArray(index.assets) && index.assets.length > 0, `${INDEX_FILE}: assets 为空`);
 
+  // ---- 生成替换素材（CC0）契约：清单必须与生成器逐字节一致 ----
+  const replacementByPath = new Map(replacementAssetDigests().map((item) => [item.path, item]));
+  const recordedReplacements = Array.isArray(index.project && index.project.replacementAssets) ? index.project.replacementAssets : [];
+  check(recordedReplacements.length === replacementByPath.size, `${INDEX_FILE}: project.replacementAssets 数量 ${recordedReplacements.length} != ${replacementByPath.size}`);
+  for (const item of replacementByPath.values()) {
+    const recorded = recordedReplacements.find((entry) => entry.path === item.path);
+    check(!!recorded, `${INDEX_FILE}: project.replacementAssets 缺 ${item.path}`);
+    if (!recorded) continue;
+    check(recorded.bytes === item.bytes, `${INDEX_FILE}: 替换素材 ${item.path} 字节 ${recorded.bytes} != 生成器 ${item.bytes}`);
+    check(recorded.sha256 === item.sha256, `${INDEX_FILE}: 替换素材 ${item.path} SHA256 与生成器不一致（生成器有改动需重新烘焙）`);
+    check(recorded.replacedOriginal === item.replacedOriginal, `${INDEX_FILE}: 替换素材 ${item.path} replacedOriginal 不符`);
+  }
+  const replacementCredits = Array.isArray(index.project && index.project.assetCredits) ? index.project.assetCredits : [];
+  check(replacementCredits.length === REPLACEMENT_CREDITS.length, `${INDEX_FILE}: project.assetCredits 数量 ${replacementCredits.length} != ${REPLACEMENT_CREDITS.length}`);
+  for (const credit of replacementCredits) {
+    check(typeof credit.title === "string" && credit.title.length > 10, `${INDEX_FILE}: assetCredits 条目缺 title`);
+    check(credit.license === "CC0-1.0", `${INDEX_FILE}: assetCredits “${credit.title}” 许可应为 CC0-1.0（实际 ${credit.license}）`);
+    check(typeof credit.basis === "string" && credit.basis.length > 40, `${INDEX_FILE}: assetCredits “${credit.title}” 缺替换依据 basis`);
+    check(typeof credit.replacedOriginal === "string" && credit.replacedOriginal.length > 10, `${INDEX_FILE}: assetCredits “${credit.title}” 缺 replacedOriginal`);
+    check(credit.licenseUrl === "https://creativecommons.org/publicdomain/zero/1.0/", `${INDEX_FILE}: assetCredits “${credit.title}” 缺 CC0 许可链接`);
+  }
+
+  // ---- 固定第三方模块（gallery/vendor）契约：文件 SHA256 + 许可全文 + 版本 ----
+  const recordedVendorPackages = Array.isArray(index.project && index.project.vendorPackages) ? index.project.vendorPackages : [];
+  check(recordedVendorPackages.length === VENDOR_PACKAGES.length, `${INDEX_FILE}: project.vendorPackages 数量 ${recordedVendorPackages.length} != ${VENDOR_PACKAGES.length}`);
+  const vendorDiskCheck = verifyVendorPackages({ readFile: (rel) => readFileSync(join(targetRoot, rel)) });
+  for (const problem of vendorDiskCheck.problems) problems.push(`vendor：${problem}`);
+  for (const pkg of VENDOR_PACKAGES) {
+    const recorded = recordedVendorPackages.find((entry) => entry.id === pkg.id);
+    check(!!recorded, `${INDEX_FILE}: project.vendorPackages 缺 ${pkg.id}`);
+    if (!recorded) continue;
+    check(recorded.version === pkg.version, `${INDEX_FILE}: vendor ${pkg.name} 版本 ${recorded.version} != ${pkg.version}`);
+    check(recorded.license === pkg.license, `${INDEX_FILE}: vendor ${pkg.name} 许可 ${recorded.license} != ${pkg.license}`);
+    check(recorded.licenseFile === pkg.licenseFile, `${INDEX_FILE}: vendor ${pkg.name} licenseFile 不符`);
+    check(recorded.cdnUrl === pkg.cdnUrl && recorded.localUrl === pkg.localUrl, `${INDEX_FILE}: vendor ${pkg.name} CDN/本地 URL 记录不符`);
+    for (const file of pkg.files) {
+      const rec = (recorded.files || []).find((entry) => entry.path === file.path);
+      check(!!rec, `${INDEX_FILE}: vendor ${pkg.name} 缺文件记录 ${file.path}`);
+      if (rec) {
+        check(rec.bytes === file.bytes, `${INDEX_FILE}: vendor ${file.path} 字节记录不符`);
+        check(rec.sha256 === file.sha256, `${INDEX_FILE}: vendor ${file.path} SHA256 记录不符`);
+      }
+    }
+  }
+
+  // ---- 非替换素材署名（linkedparticles 原作者）契约 ----
+  const recordedAttributions = Array.isArray(index.project && index.project.exampleAttributions) ? index.project.exampleAttributions : [];
+  const expectedAttributions = Object.values(EXAMPLE_ATTRIBUTIONS).flat();
+  check(recordedAttributions.length === expectedAttributions.length, `${INDEX_FILE}: project.exampleAttributions 数量不符`);
+  for (const attribution of expectedAttributions) {
+    const recorded = recordedAttributions.find((entry) => entry.creator === attribution.creator && entry.sourceUrl === attribution.sourceUrl);
+    check(!!recorded, `${INDEX_FILE}: project.exampleAttributions 缺 ${attribution.creator} / ${attribution.sourceUrl}`);
+    if (recorded) {
+      check(recorded.license === attribution.license && recorded.licenseUrl === attribution.licenseUrl, `${INDEX_FILE}: ${attribution.creator} 的许可记录不符`);
+      check(recorded.basis === attribution.basis, `${INDEX_FILE}: ${attribution.creator} 的许可依据不符`);
+    }
+  }
+
   const catalog = readCatalogProject({ root: targetRoot });
   const expectedUids = new Set(catalog.effects.map((e) => `${PROJECT_ID}:${e.id}`));
   const seen = new Set();
@@ -1484,6 +1826,77 @@ export function checkArtifacts({ root = MODULE_ROOT, checkoutDir } = {}) {
     check(asset.file === `${MEDIA_DIR}/${asset.sourceId}.png`, `${label}: file 路径非法（期望 ${MEDIA_DIR}/<sourceId>.png）`);
     check(asset.generation && asset.generation.exampleUrl === `https://threejs.org/examples/${asset.sourceId}.html`, `${label}: generation.exampleUrl 非法`);
     check(asset.generation && Array.isArray(asset.generation.viewport), `${label}: generation.viewport 缺失`);
+    // 配置一致性：EXAMPLES 里的交互方式/帧数必须反映到产物 generation 里。
+    const exampleConfig = EXAMPLES.find((entry) => entry.sourceId === asset.sourceId);
+    if (exampleConfig && exampleConfig.interaction) {
+      check(asset.generation.interaction === exampleConfig.interaction, `${label}: generation.interaction 应为 ${exampleConfig.interaction}`);
+      check(Array.isArray(asset.generation.interactionEvents) && asset.generation.interactionEvents.length > 0, `${label}: 交互型示例缺 interactionEvents 证据`);
+    }
+    if (exampleConfig && exampleConfig.frames) check(asset.frames === exampleConfig.frames, `${label}: frames 应为 ${exampleConfig.frames}（实际 ${asset.frames}）`);
+    // 生成替换素材（CC0）：逐路径核对生成器 SHA256、replacedOriginal、实际服务字节数。
+    const expectedOverrides = EXPECTED_OVERRIDES_BY_EXAMPLE[asset.sourceId] || [];
+    const recordedOverrides = Array.isArray(asset.generation.assetOverrides) ? asset.generation.assetOverrides : [];
+    if (expectedOverrides.length) {
+      check(recordedOverrides.length === expectedOverrides.length, `${label}: generation.assetOverrides 数量 ${recordedOverrides.length} != ${expectedOverrides.length}`);
+      for (const path of expectedOverrides) {
+        const rec = recordedOverrides.find((entry) => entry.path === path);
+        check(!!rec, `${label}: generation.assetOverrides 缺 ${path}`);
+        if (!rec) continue;
+        const plan = replacementByPath.get(path);
+        check(!!plan, `${label}: 替换素材 ${path} 不在生成清单内`);
+        if (plan) {
+          check(rec.bytes === plan.bytes && rec.sha256 === plan.sha256, `${label}: ${path} 字节/SHA256 与生成器不一致`);
+          check(rec.sha256 === plan.sha256, `${label}: ${path} SHA256 与生成器不一致`);
+        }
+        check(typeof rec.replacedOriginal === "string" && rec.replacedOriginal.length > 0, `${label}: ${path} 缺 replacedOriginal`);
+        check(rec.servedBytes === rec.bytes, `${label}: ${path} 实际服务字节 ${rec.servedBytes} != 替换字节 ${rec.bytes}（页面可能用了原素材）`);
+      }
+      const cc0Credits = (asset.assetLicenses || []).filter((credit) => credit.license === "CC0-1.0" && credit.replacedOriginal);
+      check(cc0Credits.length > 0, `${label}: asset.assetLicenses 缺 CC0 替换素材署名（含 replacedOriginal）`);
+    } else {
+      check(recordedOverrides.length === 0, `${label}: 无替换计划的示例不应记录 generation.assetOverrides`);
+    }
+    // 固定第三方模块：import map 改写 + 本地 vendor 服务 + 版本/许可/SHA256 证据。
+    const vendorRules = IMPORT_MAP_REWRITES[asset.sourceId] || [];
+    const recordedVendor = Array.isArray(asset.generation.vendorModules) ? asset.generation.vendorModules : [];
+    if (vendorRules.length) {
+      const rewrite = asset.generation.importMapRewrite || {};
+      check(Array.isArray(rewrite.rewrites), `${label}: generation.importMapRewrite.rewrites 缺失`);
+      const observedImports = (rewrite.observedImportMap && rewrite.observedImportMap.imports) || {};
+      for (const rule of vendorRules) {
+        check((rewrite.rewrites || []).some((entry) => entry.to === rule.to), `${label}: importMapRewrite 缺 ${rule.module} → ${rule.to}`);
+        check(observedImports[rule.module] === rule.to, `${label}: 页面实际 import map 的 ${rule.module} 不是本地路径（${observedImports[rule.module]}）`);
+      }
+      check(!JSON.stringify(rewrite.observedImportMap || {}).includes("cdn.jsdelivr.net"), `${label}: 页面 import map 仍含 jsdelivr CDN URL`);
+      check(recordedVendor.length === vendorRules.length, `${label}: generation.vendorModules 数量 ${recordedVendor.length} != ${vendorRules.length}`);
+      for (const rule of vendorRules) {
+        const pkg = VENDOR_PACKAGES.find((item) => item.id === rule.vendorId);
+        const rec = recordedVendor.find((entry) => entry.id === rule.vendorId);
+        check(!!rec, `${label}: generation.vendorModules 缺 ${rule.vendorId}`);
+        if (!rec || !pkg) continue;
+        check(rec.version === pkg.version && rec.license === pkg.license, `${label}: ${pkg.id} 版本/许可记录不符`);
+        check(rec.licenseFile === pkg.licenseFile, `${label}: ${pkg.id} licenseFile 记录不符`);
+        check(rec.sha256 === pkg.files[0].sha256 && rec.bytes === pkg.files[0].bytes, `${label}: ${pkg.id} SHA256/字节与 vendor 清单不符`);
+        check(rec.localUrl === pkg.localUrl && rec.cdnUrl === pkg.cdnUrl, `${label}: ${pkg.id} CDN/本地 URL 记录不符`);
+        check(rec.servedBytes === rec.bytes, `${label}: ${pkg.id} 本地 vendor 文件未被服务（servedBytes=${rec.servedBytes}）`);
+      }
+      check(Array.isArray(rewrite.servedVendorRequests) && rewrite.servedVendorRequests.length > 0, `${label}: 缺本地 vendor 请求证据`);
+    } else {
+      check(recordedVendor.length === 0, `${label}: 未使用 vendor 的示例不应记录 generation.vendorModules`);
+    }
+    // 非替换素材署名（linkedparticles 原作者）必须同时出现在 asset.assetLicenses 与 asset.credits。
+    for (const attribution of EXAMPLE_ATTRIBUTIONS[asset.sourceId] || []) {
+      const rec = (asset.assetLicenses || []).find((credit) => credit.creator === attribution.creator && credit.sourceUrl === attribution.sourceUrl);
+      check(!!rec, `${label}: asset.assetLicenses 缺原作者署名 ${attribution.creator}（${attribution.sourceUrl}）`);
+      if (rec) {
+        check(rec.license === attribution.license, `${label}: 原作者署名许可应为 ${attribution.license}`);
+        check(rec.licenseUrl === attribution.licenseUrl, `${label}: 原作者署名缺 MIT 许可链接`);
+        check(rec.basis === attribution.basis, `${label}: 原作者署名缺许可依据 basis`);
+      }
+      const creditsRaw = JSON.stringify(asset.credits || []);
+      check(creditsRaw.includes(attribution.creator), `${label}: asset.credits 缺原作者 ${attribution.creator}`);
+      check(creditsRaw.includes(attribution.sourceUrl), `${label}: asset.credits 缺原实验链接 ${attribution.sourceUrl}`);
+    }
     check(Array.isArray(asset.frameHashes) && asset.frameHashes.length === asset.frames, `${label}: frameHashes 数量与 frames 不一致`);
     if (Array.isArray(asset.frameHashes)) {
       for (const hash of asset.frameHashes) check(/^[0-9a-f]{16}$/.test(hash), `${label}: frameHash 格式错误 ${hash}`);
@@ -1546,6 +1959,11 @@ export function checkArtifacts({ root = MODULE_ROOT, checkoutDir } = {}) {
     check(entry.outcome === "blocked", `${label}: outcome 应为 blocked`);
     check(typeof entry.reason === "string" && entry.reason.length >= 20, `${label}: reason 太短/缺失`);
     check(typeof entry.reason === "string" && !banned.test(entry.reason), `${label}: reason 含禁止的笼统措辞（未烘焙/未内置/本轮未…）`);
+    check(Array.isArray(entry.blockers) && entry.blockers.length > 0, `${label}: blockers 为空（需结构化原因，如 static-frames / asset-license / cdn-dependency）`);
+    for (const blocker of entry.blockers || []) {
+      check(typeof blocker.code === "string" && blocker.code.length > 2, `${label}: blockers[].code 非法`);
+      check(typeof blocker.detail === "string" && blocker.detail.length >= 10, `${label}: blockers[].detail 太短（需具体证据）`);
+    }
     check(Array.isArray(entry.checkedInputs) && entry.checkedInputs.length > 0, `${label}: checkedInputs 为空`);
     for (const input of entry.checkedInputs || []) {
       check(typeof input.path === "string" && input.path.length > 0, `${label}: checkedInputs.path 非法`);
@@ -1560,6 +1978,13 @@ export function checkArtifacts({ root = MODULE_ROOT, checkoutDir } = {}) {
   }
   for (const uid of expectedUids) check(seen.has(uid), `catalog 条目 ${uid} 既无 media 也无 blocked 结论`);
   for (const uid of seen) check(expectedUids.has(uid), `多余 UID ${uid}`);
+  check(coverage.summary && coverage.summary.media === assets.length, `${COVERAGE_FILE}: summary.media 与实际 media 数量不符`);
+  check(coverage.summary && coverage.summary.blocked === entries.length, `${COVERAGE_FILE}: summary.blocked 与实际 blocked 数量不符`);
+  check(coverage.summary && coverage.summary.uids === expectedUids.size, `${COVERAGE_FILE}: summary.uids 应为 ${expectedUids.size}`);
+  check(
+    coverage.summary && coverage.summary.candidates === EXAMPLES.length && coverage.summary.uids === coverage.summary.candidates,
+    `${COVERAGE_FILE}: summary.candidates 应为 ${EXAMPLES.length} 且等于 uids`
+  );
 
   // 可选深度校验：给了 --checkout 或检出可用时，核对 sourceSha256 与 blocked checkedInputs 的实际文件。
   let checkout = null;
@@ -1616,9 +2041,9 @@ function rgbToRgb(rgba) {
 
 /**
  * 烘焙全部 46 条。
- * @param {{root?:string, checkoutDir?:string, outDir?:string, write?:boolean, only?:string[], log?:(msg:string)=>void, evidenceDir?:string}} options
+ * @param {{root?:string, checkoutDir?:string, outDir?:string, write?:boolean, only?:string[], merge?:boolean, log?:(msg:string)=>void, evidenceDir?:string}} options
  */
-export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, write = true, only, log = () => {}, evidenceDir } = {}) {
+export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, write = true, only, merge = false, log = () => {}, evidenceDir } = {}) {
   const checkout = verifyCheckout({ root, checkoutDir });
   const { project, effects, byId } = readCatalogProject({ root });
   const targetRoot = resolve(outDir || root);
@@ -1628,7 +2053,22 @@ export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, 
   const selected = only && only.length ? EXAMPLES.filter((e) => only.some((o) => o === e.sourceId || o === `${PROJECT_ID}:${e.sourceId}`)) : EXAMPLES;
   if (!selected.length) throw new Error(`${PROJECT_ID}: --only 没有匹配任何 EXAMPLES 条目（${only.join(",")}）`);
 
-  const server = await startStaticServer(checkout.dir, { log });
+  // 固定第三方模块先做完整性校验：缺文件/SHA256 不符时直接失败，避免烘焙静默用到被改过的 vendor。
+  const vendorCheck = verifyVendorPackages({ readFile: (rel) => readFileSync(join(root, rel)) });
+  if (!vendorCheck.ok) throw new Error(`${PROJECT_ID}: vendor 模块校验失败：\n  ${vendorCheck.problems.join("\n  ")}`);
+  // 生成替换素材（CC0）与 import map 改写规则交给本地静态服务器；vendor 只读挂载在 /vendor/。
+  const serverOverrides = buildOverrideMap();
+  const serverMounts = [{ prefix: VENDOR_MOUNT_PREFIX, root: join(root, VENDOR_ROOT_REL) }];
+  const serverRewrites = new Map(
+    Object.entries(IMPORT_MAP_REWRITES).map(([sourceId, rules]) => [`examples/${sourceId}.html`, rules.map(({ from, to }) => ({ from, to }))])
+  );
+
+  const server = await startStaticServer(checkout.dir, {
+    log,
+    mounts: serverMounts,
+    overrides: serverOverrides,
+    rewrites: serverRewrites,
+  });
   const browser = await launchChrome({ log });
   const demoMeta = { browser: browser.chromePath, chromeArgs: browser.chromeArgs };
   const pngByUid = new Map();
@@ -1643,9 +2083,23 @@ export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, 
     for (const example of selected) {
       const sourcePath = `examples/${example.sourceId}.html`;
       const html = readFileSync(join(checkout.dir, sourcePath), "utf8");
+      const replacementCredits = REPLACEMENT_CREDITS.filter((credit) => credit.usedIn.includes(example.sourceId));
+      const attributions = EXAMPLE_ATTRIBUTIONS[example.sourceId] || [];
+      const extraCredits = EXAMPLE_CREDITS[example.sourceId] || [];
       demoMetaBySource.set(example.sourceId, {
-        credits: extractDemoCredits(html),
-        assetLicenses: ASSET_CREDITS.filter((credit) => credit.usedIn.includes(example.sourceId)).map(({ licenseFile, usedIn, ...rest }) => rest),
+        credits: [
+          ...extractDemoCredits(html),
+          ...extraCredits,
+          ...replacementCredits.map((credit) => ({
+            text: `原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：${credit.replacedOriginal}（依据见 project.assetCredits）`,
+            links: [],
+          })),
+        ],
+        assetLicenses: [
+          ...ASSET_CREDITS.filter((credit) => credit.usedIn.includes(example.sourceId)).map(({ licenseFile, usedIn, ...rest }) => rest),
+          ...attributions.map(({ usedIn, ...rest }) => rest),
+          ...replacementCredits.map(({ usedIn, ...rest }) => rest),
+        ],
         assetLicenseFiles: ASSET_CREDITS.filter((credit) => credit.usedIn.includes(example.sourceId)).map((credit) => credit.licenseFile),
       });
     }
@@ -1687,6 +2141,12 @@ export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, 
           canvasCount: (rendered.observed.canvases || []).length,
           externalRequests: rendered.observed.externalRequests,
           consoleWarnings: rendered.observed.consoleWarnings,
+          served: {
+            checkoutRequests: (rendered.observed.servedRequests || []).filter((entry) => entry.source === "checkout").length,
+            vendorRequests: (rendered.observed.servedRequests || []).filter((entry) => entry.source === "vendor").map((entry) => entry.path),
+            overrideRequests: (rendered.observed.servedRequests || []).filter((entry) => entry.source === "override").map((entry) => entry.path),
+            rewrittenHtml: (rendered.observed.servedRequests || []).filter((entry) => entry.rewrites > 0).map((entry) => entry.path),
+          },
           samples: rendered.observed.samples
             ? {
                 nonEmptyFrames: rendered.observed.samples.nonEmptyFrames,
@@ -1703,19 +2163,26 @@ export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, 
       } else if (failure) {
         const meta = demoMetaBySource.get(example.sourceId);
         const checkedPaths = [`examples/${example.sourceId}.html`, "LICENSE", ...meta.assetLicenseFiles];
+        const failureBlockers = describeBlockers(example, failure);
+        // reason 里同时写明静态/许可等落盘原因（blockers 是结构化版本），避免只看 reason 时漏掉许可信息。
+        const licenseBlockers = failureBlockers.filter((blocker) => blocker.code === "asset-license");
+        const reason = licenseBlockers.length
+          ? `${failure.message}；素材许可：${licenseBlockers.map((blocker) => blocker.detail).join("；")}`
+          : failure.message;
         const entry = {
           uid: `${PROJECT_ID}:${example.sourceId}`,
           sourceId: example.sourceId,
           projectId: PROJECT_ID,
           outcome: "blocked",
-          reason: failure.message,
+          reason,
+          blockers: failureBlockers,
           checkedInputs: readCheckedInputs(checkout.dir, [...new Set(checkedPaths)]),
           previewUrl: `https://threejs.org/examples/${example.sourceId}.html`,
           observed: { ...(failure.observed || {}), credits: meta.credits },
         };
         blocked.push(entry);
-        if (evidenceDir) evidenceBySource.set(example.sourceId, { outcome: "blocked", reason: failure.message, metrics: failure.observed });
-        log(`  ${example.sourceId}: BLOCKED — ${failure.message.slice(0, 180)}`);
+        if (evidenceDir) evidenceBySource.set(example.sourceId, { outcome: "blocked", reason, metrics: failure.observed });
+        log(`  ${example.sourceId}: BLOCKED — ${reason.slice(0, 180)}`);
       }
     }
   } finally {
@@ -1766,35 +2233,83 @@ export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, 
       if (asset) writeFileSync(join(evidenceDir, `${sourceId}.png`), pngByUid.get(asset.uid));
     }
   }
-  const mediaIndex = buildMediaIndex({ checkout, project, assets, demoMeta });
+  // --only 局部运行 + --merge：把本轮结果合并进已提交的 index/coverage（其余条目保持磁盘原样，
+  // 不重新量化/重编码旧帧条），并核对合并后的总字节仍 ≤10 MB 预算。
+  const indexPathAbs = join(targetRoot, INDEX_FILE);
+  const coveragePathAbs = join(targetRoot, COVERAGE_FILE);
+  const mergeRun = write && !fullRun && merge;
+  let writtenAssets = assets;
+  let writtenBlocked = blocked;
+  let mergedTotal = totalBytes;
+  let mergedMaxAsset = maxAsset;
+  if (mergeRun) {
+    if (!existsSync(indexPathAbs) || !existsSync(coveragePathAbs)) {
+      throw new Error(`${PROJECT_ID}: --merge 需要已存在的 ${INDEX_FILE} 与 ${COVERAGE_FILE}；首次烘焙请全量运行 ${BAKER_CMD}`);
+    }
+    const previousIndex = JSON.parse(readFileSync(indexPathAbs, "utf8"));
+    const previousCoverage = JSON.parse(readFileSync(coveragePathAbs, "utf8"));
+    const selectedIds = new Set(selected.map((example) => example.sourceId));
+    const orderOf = (sourceId) => {
+      const index = EXAMPLES.findIndex((example) => example.sourceId === sourceId);
+      return index < 0 ? EXAMPLES.length : index;
+    };
+    writtenAssets = [...(previousIndex.assets || []).filter((asset) => !selectedIds.has(asset.sourceId)), ...assets].sort(
+      (a, b) => orderOf(a.sourceId) - orderOf(b.sourceId)
+    );
+    writtenBlocked = [...(previousCoverage.entries || []).filter((entry) => !selectedIds.has(entry.sourceId)), ...blocked].sort(
+      (a, b) => orderOf(a.sourceId) - orderOf(b.sourceId)
+    );
+    mergedTotal = writtenAssets.reduce((n, asset) => n + asset.bytes, 0);
+    mergedMaxAsset = writtenAssets.reduce((max, asset) => (!max || asset.bytes > max.bytes ? asset : max), null);
+    if (mergedTotal > BUDGET_BYTES) {
+      throw new Error(`${PROJECT_ID}: 合并后帧条合计 ${mergedTotal} 字节超过预算 ${BUDGET_BYTES}（10 MiB）；需要全量重烘做通道量化`);
+    }
+    log(
+      `[bake-three-media] --merge：保留 ${writtenAssets.length - assets.length} 条磁盘帧条，合并本轮 ${assets.length} media + ${blocked.length} blocked ` +
+        `（合计 ${(mergedTotal / 1024).toFixed(1)} KB）`
+    );
+  }
+  const mediaIndex = buildMediaIndex({ checkout, project, assets: writtenAssets, demoMeta });
   if (mediaIndex.project.commit !== PINNED_COMMIT) throw new Error(`${PROJECT_ID}: commit 与固定版本不一致`);
-  if (totalBytes > BUDGET_BYTES) {
-    throw new Error(`${PROJECT_ID}: 帧条合计 ${totalBytes} 字节，超过预算 ${BUDGET_BYTES}（10 MiB）。可减少 EXAMPLES 的 frames 或降低 FPS 后重跑 ${BAKER_CMD}`);
+  if (mergedTotal > BUDGET_BYTES) {
+    throw new Error(`${PROJECT_ID}: 帧条合计 ${mergedTotal} 字节，超过预算 ${BUDGET_BYTES}（10 MiB）。可减少 EXAMPLES 的 frames 或降低 FPS 后重跑 ${BAKER_CMD}`);
   }
   const summary = {
     candidates: EXAMPLES.length,
-    media: assets.length,
-    blocked: blocked.length,
-    totalBytes,
-    maxAsset: maxAsset ? { uid: maxAsset.uid, bytes: maxAsset.bytes } : null,
-    uids: assets.length + blocked.length,
+    media: writtenAssets.length,
+    blocked: writtenBlocked.length,
+    totalBytes: mergedTotal,
+    maxAsset: mergedMaxAsset ? { uid: mergedMaxAsset.uid, bytes: mergedMaxAsset.bytes } : null,
+    uids: writtenAssets.length + writtenBlocked.length,
   };
-  const coverage = buildCoverage({ checkout, blocked, summary });
+  const coverage = buildCoverage({ checkout, blocked: writtenBlocked, summary });
 
   if (write && fullRun) {
     mkdirSync(join(targetRoot, MEDIA_DIR), { recursive: true });
     for (const asset of assets) writeFileSync(join(targetRoot, asset.file), pngByUid.get(asset.uid));
-    mkdirSync(dirname(join(targetRoot, INDEX_FILE)), { recursive: true });
-    writeFileSync(join(targetRoot, INDEX_FILE), JSON.stringify(mediaIndex, null, 1) + "\n");
-    writeFileSync(join(targetRoot, COVERAGE_FILE), JSON.stringify(coverage, null, 1) + "\n");
+    mkdirSync(dirname(indexPathAbs), { recursive: true });
+    writeFileSync(indexPathAbs, JSON.stringify(mediaIndex, null, 1) + "\n");
+    writeFileSync(coveragePathAbs, JSON.stringify(coverage, null, 1) + "\n");
+  } else if (mergeRun) {
+    mkdirSync(join(targetRoot, MEDIA_DIR), { recursive: true });
+    for (const asset of assets) writeFileSync(join(targetRoot, asset.file), pngByUid.get(asset.uid));
+    // 本轮从 media 变 blocked 的示例：删除磁盘上的旧帧条，避免孤儿文件。
+    for (const entry of blocked) {
+      const file = join(targetRoot, MEDIA_DIR, `${entry.sourceId}.png`);
+      if (existsSync(file)) rmSync(file);
+    }
+    mkdirSync(dirname(indexPathAbs), { recursive: true });
+    writeFileSync(indexPathAbs, JSON.stringify(mediaIndex, null, 1) + "\n");
+    writeFileSync(coveragePathAbs, JSON.stringify(coverage, null, 1) + "\n");
+    log(`[bake-three-media] 已写盘：${INDEX_FILE} + ${COVERAGE_FILE} + ${assets.length} 张新帧条（其余条目保持磁盘原字节）`);
   } else if (write && !fullRun) {
-    log(`[bake-three-media] --only 局部运行：不写盘（需要全量烘焙才会更新 ${INDEX_FILE}）`);
+    log(`[bake-three-media] --only 局部运行：不写盘（加 --merge 可把本轮结果合并进已提交的 index/coverage）`);
   }
   return {
     index: mediaIndex,
     coverage,
     pngs: pngByUid,
-    totalBytes,
+    totalBytes: mergedTotal,
     checkout,
     summary,
   };
@@ -1803,10 +2318,11 @@ export async function bakeThreeMedia({ root = MODULE_ROOT, checkoutDir, outDir, 
 // ---- CLI ------------------------------------------------------------------
 
 function parseArgs(argv) {
-  const opts = { check: false, checkoutDir: undefined, outDir: undefined, evidenceDir: undefined, only: [], help: false };
+  const opts = { check: false, merge: false, checkoutDir: undefined, outDir: undefined, evidenceDir: undefined, only: [], help: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--check") opts.check = true;
+    else if (arg === "--merge") opts.merge = true;
     else if (arg === "--checkout" || arg === "--out" || arg === "--only" || arg === "--evidence") {
       const value = argv[++i];
       if (!value || value.startsWith("--")) throw new Error(`${arg} 需要一个参数`);
@@ -1815,7 +2331,7 @@ function parseArgs(argv) {
       else if (arg === "--evidence") opts.evidenceDir = value;
       else opts.only.push(value);
     } else if (arg === "--help" || arg === "-h") opts.help = true;
-    else throw new Error(`未知参数：${arg}（可用：--check --checkout <dir> --out <worktree> --evidence <dir> --only <sourceId>）`);
+    else throw new Error(`未知参数：${arg}（可用：--check --merge --checkout <dir> --out <worktree> --evidence <dir> --only <sourceId>）`);
   }
   return opts;
 }
@@ -1829,7 +2345,9 @@ async function main() {
     process.exit(2);
   }
   if (opts.help) {
-    console.log(`用法：${BAKER_CMD} [--check] [--checkout <共享 refs 父目录或 three 目录>] [--out <worktree>] [--evidence <dir>] [--only <sourceId>...]`);
+    console.log(
+      `用法：${BAKER_CMD} [--check] [--checkout <共享 refs 父目录或 three 目录>] [--out <worktree>] [--evidence <dir>] [--only <sourceId>...] [--merge]`
+    );
     return;
   }
   if (opts.check) {
@@ -1855,6 +2373,7 @@ async function main() {
       outDir: opts.outDir,
       evidenceDir: opts.evidenceDir,
       only: opts.only.length ? opts.only : undefined,
+      merge: opts.merge,
       write: true,
       log: (message) => console.log(message),
     });

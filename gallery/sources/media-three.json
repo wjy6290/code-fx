@@ -5,7 +5,7 @@
   "commit": "8c808ac855be78ef06f37f28f4ef5465254e03c9",
   "license": "MIT",
   "licenseText": "The MIT License\n\nCopyright © 2010-2026 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n",
-  "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（硬件 ANGLE + WebGPU）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。",
+  "attribution": "three.js examples © 2010-2026 three.js authors (https://github.com/mrdoob/three.js), MIT License。 帧条由 gallery/tools/bake-three-media.mjs 在 headless Chrome（硬件 ANGLE + WebGPU）中加载固定 commit 8c808ac855be78ef06f37f28f4ef5465254e03c9 的 examples/*.html 离线烘焙：本地 node:http 静态服务器只读挂载检出根目录，import map 只解析 build/three.module.js 与 examples/jsm，贴图/模型均取自检出内；--host-resolver-rules=MAP * ~NOTFOUND 阻断一切外部域名解析，未联网。逐页用固定步进的虚拟时钟驱动 rAF/定时器并固定 Math.random seed，按 10 fps 抓取 20 帧等间隔画面，编码为 192×108 横向 PNG 帧条。上游源码/贴图/模型不复制进本仓库，仅提交预渲染帧与署名。个别示例使用仓库内自带第三方资产，其许可声明保留在固定版本检出中（LeePerrySmith 头模 CC BY 3.0；DamagedHelmet CC BY-NC；ROME lensflare 贴图 CC BY-NC-SA 3.0；Humus cube maps 免费使用需署名、商业发布需授权），逐条见 assetLicenses 与 asset.credits。检出内无作者/来源/许可声明的示例素材（examples/textures/hardwood2_diffuse.jpg、examples/textures/cube/pisa/*.png、examples/models/gltf/godrays_demo.glb、Reallusion iClone male02/female02）未发布，改用 gallery/tools/three-generated-assets.mjs 生成的 CC0-1.0 替代素材在烘焙服务器内存替换，示例逻辑不变；替换清单与 SHA256 见 generation.assetOverrides，替换依据/replacedOriginal 见 project.assetCredits。webgl_postprocessing_godrays 的 jsDelivr CDN 依赖（postprocessing@6.39.1、three-good-godrays@0.12.0，均 Zlib 许可）固定为 gallery/vendor 下的本地副本，烘焙时把示例 import map 的 CDN URL 改写为本地 /vendor 路径，版本/许可全文/SHA256 记录在 project.vendorPackages 与每条 asset 的 generation.vendorModules。",
   "assetLicenses": [
    {
     "title": "Lee Perry-Smith head scan",
@@ -51,16 +51,232 @@
     "usedIn": [
      "webgl_lensflares"
     ]
+   }
+  ],
+  "assetCredits": [
+   {
+    "title": "Generated hardwood texture + Pisa-style cube map (replace three.js example textures)",
+    "creator": "code-fx generated replacement",
+    "sourceUrl": "gallery/tools/three-generated-assets.mjs",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "replacedOriginal": "examples/textures/hardwood2_diffuse.jpg; examples/textures/cube/pisa/{px,nx,py,ny,pz,nz}.png（固定版本 three.js 检出内无作者/来源/许可声明或 README）",
+    "basis": "固定版本 three.js 检出里 examples/textures/hardwood2_diffuse.jpg 与 examples/textures/cube/pisa/*.png 旁没有 README/许可文件，仓库 LICENSE 也未逐项声明这些示例素材可再分发，无法确认许可；改用本仓库生成的 CC0 木纹与庭院 cube map 在烘焙服务器内存替换，ClearPass/TexturePass/CubeTexturePass 与 OrbitControls 逻辑不变，原素材未发布。"
    },
    {
-    "title": "male02 / female02 models",
-    "creator": "Reallusion iClone via Google 3D Warehouse",
-    "sourceUrl": "https://3dwarehouse.sketchup.com/",
-    "license": "来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件）",
-    "licenseUrl": null,
-    "licenseFile": "examples/models/obj/male02/readme.txt",
+    "title": "Generated godrays demo scene GLB (replace examples/models/gltf/godrays_demo.glb)",
+    "creator": "code-fx generated replacement",
+    "sourceUrl": "gallery/tools/three-generated-assets.mjs",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "usedIn": [
+     "webgl_postprocessing_godrays"
+    ],
+    "replacedOriginal": "examples/models/gltf/godrays_demo.glb（固定版本 three.js 检出内无 README/许可声明）",
+    "basis": "godrays_demo.glb 在 examples/models/gltf 下没有随附 README/许可文件，无法确认再分发依据；用本仓库生成的 glTF 2.0 模型（名为 concrete 的 2×2 开孔遮光墙 + 名为 base 的 400×400 地面，示例按 getObjectByName 取用）在烘焙服务器内存替换，GodraysPass 的 raymarch/阴影逻辑不变，原模型未发布。"
+   },
+   {
+    "title": "Generated male/female humanoid OBJ (replace Reallusion iClone male02/female02)",
+    "creator": "code-fx generated replacement",
+    "sourceUrl": "gallery/tools/three-generated-assets.mjs",
+    "license": "CC0-1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
     "usedIn": [
      "webgl_points_dynamic"
+    ],
+    "replacedOriginal": "examples/models/obj/male02/male02.obj + examples/models/obj/female02/female02.obj（原 readme.txt 只写 “Model by Reallusion iClone from Google 3d Warehouse” 并给出 3D Warehouse 链接，没有可核实/可再分发的许可条款）",
+    "basis": "male02/female02 的 readme.txt 只标注原作者与 Google 3D Warehouse 链接，没有明确许可或再分发授权；改用本仓库生成的简化人形 OBJ（椭球拼装，male/female 两种比例）在烘焙服务器内存替换，webgl_points_dynamic 的顶点采样、下落/回升动态与 Bloom/Film/Focus 后处理链不变，原模型未发布。"
+   }
+  ],
+  "replacementAssets": [
+   {
+    "path": "/examples/textures/hardwood2_diffuse.jpg",
+    "bytes": 148330,
+    "sha256": "7581ecf3a2379bc1638cb761f9cacf333479888b61055fa5eb3e00a6c45b7040",
+    "replacedOriginal": "examples/textures/hardwood2_diffuse.jpg",
+    "replacement": "generated hardwood plank texture 512×512 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated hardwood plank texture"
+   },
+   {
+    "path": "/examples/textures/cube/pisa/px.png",
+    "bytes": 5805,
+    "sha256": "d2c2d8db95930771a3de8a9574abd688473241e16cde2054e1718e79ad189cfe",
+    "replacedOriginal": "examples/textures/cube/pisa/px.png",
+    "replacement": "generated courtyard cube-map face \"px\" 256×256 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated courtyard cube map face px"
+   },
+   {
+    "path": "/examples/textures/cube/pisa/nx.png",
+    "bytes": 5810,
+    "sha256": "f4dcd2ac941058ed623f5dde703962091b780288064ad7a1f74e1d241ae4d347",
+    "replacedOriginal": "examples/textures/cube/pisa/nx.png",
+    "replacement": "generated courtyard cube-map face \"nx\" 256×256 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated courtyard cube map face nx"
+   },
+   {
+    "path": "/examples/textures/cube/pisa/py.png",
+    "bytes": 20975,
+    "sha256": "e8b564ed22e5d867ac18597c58379f66320a6de30a873e8ef9bf80362835375c",
+    "replacedOriginal": "examples/textures/cube/pisa/py.png",
+    "replacement": "generated courtyard cube-map face \"py\" 256×256 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated courtyard cube map face py"
+   },
+   {
+    "path": "/examples/textures/cube/pisa/ny.png",
+    "bytes": 48988,
+    "sha256": "13394c6a15c3722f0e0cdb18c9924acedb6d725cda4e0e1b5c5bbe46b94eec2c",
+    "replacedOriginal": "examples/textures/cube/pisa/ny.png",
+    "replacement": "generated courtyard cube-map face \"ny\" 256×256 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated courtyard cube map face ny"
+   },
+   {
+    "path": "/examples/textures/cube/pisa/pz.png",
+    "bytes": 5734,
+    "sha256": "aa7c589bb38d4c7a6928b1fe02575d6031da22c65b9bbd417cbe033c53a9d3b4",
+    "replacedOriginal": "examples/textures/cube/pisa/pz.png",
+    "replacement": "generated courtyard cube-map face \"pz\" 256×256 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated courtyard cube map face pz"
+   },
+   {
+    "path": "/examples/textures/cube/pisa/nz.png",
+    "bytes": 5672,
+    "sha256": "9bb5ccaf7f56ca7c51b43946b2856a10264c56b80dcb1e0f92fd2402deada8ba",
+    "replacedOriginal": "examples/textures/cube/pisa/nz.png",
+    "replacement": "generated courtyard cube-map face \"nz\" 256×256 (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_backgrounds"
+    ],
+    "creditTitle": "Generated courtyard cube map face nz"
+   },
+   {
+    "path": "/examples/models/gltf/godrays_demo.glb",
+    "bytes": 8560,
+    "sha256": "63df989b0821a512be5bf0978a35c4873ce7bc6926585598d9e52026f3386c02",
+    "replacedOriginal": "examples/models/gltf/godrays_demo.glb",
+    "replacement": "generated glTF 2.0 GLB: occluder wall with a 2×2 opening grid named \"concrete\" + 400×400 ground slab named \"base\" (CC0-1.0)",
+    "usedIn": [
+     "webgl_postprocessing_godrays"
+    ],
+    "creditTitle": "Generated godrays demo scene (glTF 2.0)"
+   },
+   {
+    "path": "/examples/models/obj/male02/male02.obj",
+    "bytes": 219196,
+    "sha256": "204c14582b6524635bdc48029ed1357d9896fb1e2267654f862a211689cde0e2",
+    "replacedOriginal": "examples/models/obj/male02/male02.obj",
+    "replacement": "generated male humanoid OBJ (ellipsoid parts, CC0-1.0)",
+    "usedIn": [
+     "webgl_points_dynamic"
+    ],
+    "creditTitle": "Generated male humanoid mesh"
+   },
+   {
+    "path": "/examples/models/obj/female02/female02.obj",
+    "bytes": 219313,
+    "sha256": "b1265c852f229bc9d406cd893e86dad23f3ffb0e041ac833058204e2c6769d65",
+    "replacedOriginal": "examples/models/obj/female02/female02.obj",
+    "replacement": "generated female humanoid OBJ (ellipsoid parts incl. hair volume, CC0-1.0)",
+    "usedIn": [
+     "webgl_points_dynamic"
+    ],
+    "creditTitle": "Generated female humanoid mesh"
+   }
+  ],
+  "exampleAttributions": [
+   {
+    "title": "webgpu-tsl-linkedparticles — original WebGPU/TSL linked-particle experiment",
+    "creator": "Christophe Choffel",
+    "sourceUrl": "https://github.com/ULuIQ12/webgpu-tsl-linkedparticles",
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "usedIn": [
+     "webgpu_tsl_vfx_linkedparticles"
+    ],
+    "basis": "three.js 示例页 examples/webgpu_tsl_vfx_linkedparticles.html 的 #info 注释明确写 “Based on <a>this experiment</a> by Christophe Choffel.”，并链接 https://github.com/ULuIQ12/webgpu-tsl-linkedparticles；该示例随 three.js 以 MIT 分发，本画廊发布的帧条烘焙自该示例，因此在这里补齐原作者署名、原实验来源链接与 MIT 许可依据（页面注释即上游署名依据）。"
+   }
+  ],
+  "vendorPackages": [
+   {
+    "id": "postprocessing",
+    "name": "postprocessing",
+    "version": "6.39.1",
+    "repo": "https://github.com/pmndrs/postprocessing",
+    "license": "Zlib",
+    "licenseFile": "gallery/vendor/postprocessing-6.39.1/LICENSE.md",
+    "packageFile": "gallery/vendor/postprocessing-6.39.1/package.json",
+    "readmeFile": "gallery/vendor/postprocessing-6.39.1/README.md",
+    "moduleSpecifier": "postprocessing",
+    "cdnUrl": "https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js",
+    "localUrl": "/vendor/postprocessing-6.39.1/build/index.js",
+    "entryFile": "gallery/vendor/postprocessing-6.39.1/build/index.js",
+    "files": [
+     {
+      "path": "gallery/vendor/postprocessing-6.39.1/build/index.js",
+      "bytes": 633319,
+      "sha256": "e60a269a663f9cf4dcf8848a6571782dd9494ca7e84d6331c987cb4a984b3f9d"
+     },
+     {
+      "path": "gallery/vendor/postprocessing-6.39.1/LICENSE.md",
+      "bytes": 858,
+      "sha256": "b7650918449bd5fb011ce30ce0e5bcda27aa9639db1fb3aef8c67c32945237f2"
+     },
+     {
+      "path": "gallery/vendor/postprocessing-6.39.1/package.json",
+      "bytes": 3405,
+      "sha256": "38bfcd18bec61df67f4e6571e3566811e3de1bd41e6a77295416a8c938ae68c3"
+     }
+    ]
+   },
+   {
+    "id": "three-good-godrays",
+    "name": "three-good-godrays",
+    "version": "0.12.0",
+    "repo": "https://github.com/ameobea/three-good-godrays",
+    "license": "Zlib",
+    "licenseFile": "gallery/vendor/three-good-godrays-0.12.0/LICENSE",
+    "packageFile": "gallery/vendor/three-good-godrays-0.12.0/package.json",
+    "readmeFile": "gallery/vendor/three-good-godrays-0.12.0/README.md",
+    "moduleSpecifier": "goodrays",
+    "cdnUrl": "https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js",
+    "localUrl": "/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js",
+    "entryFile": "gallery/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js",
+    "files": [
+     {
+      "path": "gallery/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js",
+      "bytes": 39081,
+      "sha256": "610536cdfbf7ecf60953f8d2c76559104c0e45fe052ee5f4e635dc78d4bc1ab7"
+     },
+     {
+      "path": "gallery/vendor/three-good-godrays-0.12.0/LICENSE",
+      "bytes": 955,
+      "sha256": "0bd2424efc74db216c49ac37cde475856a36a9e0911762cc41b6bf238340de40"
+     },
+     {
+      "path": "gallery/vendor/three-good-godrays-0.12.0/package.json",
+      "bytes": 2271,
+      "sha256": "1aae17c3951072ddf7f432a7afbb39d14fa501aa442240ae96aea3426197e5ad"
+     }
     ]
    }
   ]
@@ -99,6 +315,8 @@
   "rendererNote": "WebGL2 via hardware ANGLE; WebGPU examples use the machine WebGPU adapter (headless Chrome 158 without --use-angle=swiftshader). navigator.gpu.requestAdapter() result is recorded per asset in observed.webgpuAdapter.",
   "reproducibility": "Virtual clock + fixed Math.random seed + network-quiet wait before stepping + fixed PNG encoder; repeated bakes on the same machine/Chrome version are byte-identical. Cross-Chrome/OS rasterization differences can change pixels; --check validates the committed artifacts themselves (PNG structure, bytes, frameHashes, index), not a browser re-run.",
   "colorPolicy": "Frames are encoded as 8-bit RGB by default; if the total exceeds 90% of the 10 MB budget, the largest strips are deterministically re-encoded with per-channel quantization (step 4 -> 8 -> 16) only until the budget fits. The actual step is recorded per asset in generation.colorQuantization; frameHashes always describe the committed quantized pixels.",
+  "assetPolicy": "Original third-party art without a verifiable redistribution licence in the pinned checkout is never published: the served bytes are generated in memory by gallery/tools/three-generated-assets.mjs (CC0-1.0) and recorded per asset in generation.assetOverrides (path / replacedOriginal / bytes / SHA256); project.assetCredits records the licence basis. The example logic itself is unchanged.",
+  "vendorPolicy": "For examples whose import map pulls npm modules from jsDelivr (postprocessing@6.39.1, three-good-godrays@0.12.0; both Zlib), unmodified copies are pinned under gallery/vendor with full licence text + SHA256, mounted read-only at /vendor/ during the bake, and the served import map is rewritten to those local URLs; the observed import map and served vendor files are recorded per asset in generation.importMapRewrite.",
   "sampling": {
    "framesPerAsset": "20 (interactive/very heavy: 16)",
    "cadence": "capture every 2 virtual steps @ 20 Hz => 10 fps",
@@ -108,7 +326,9 @@
     192,
     108
    ],
-   "background": "#1a1220"
+   "background": "#1a1220",
+   "replacements": "webgl_postprocessing_backgrounds / webgl_postprocessing_godrays / webgl_points_dynamic serve generated CC0 assets from memory (gallery/tools/three-generated-assets.mjs)",
+   "vendor": "webgl_postprocessing_godrays loads postprocessing@6.39.1 + three-good-godrays@0.12.0 from gallery/vendor via an import-map rewrite"
   }
  },
  "assets": [
@@ -444,6 +664,297 @@
     }
    },
    "credits": []
+  },
+  {
+   "uid": "three:webgl_postprocessing_backgrounds",
+   "sourceId": "webgl_postprocessing_backgrounds",
+   "name": "Post-processing backgrounds",
+   "sourcePath": "examples/webgl_postprocessing_backgrounds.html",
+   "sourceSha256": "ee4a517c8ef485eaefdab8ddc2df85fbdd1016fb427e08ca751de1a3c9dfb602",
+   "file": "gallery/media/three/webgl_postprocessing_backgrounds.png",
+   "width": 192,
+   "height": 108,
+   "frames": 16,
+   "fps": 10,
+   "duration": 1.6,
+   "loop": true,
+   "bytes": 216784,
+   "colorType": 2,
+   "frameHashes": [
+    "6786cbdfd91a6a05",
+    "f1bb47869dbe0cd8",
+    "667d7ac90a6cc1b4",
+    "3478128367fd5486",
+    "733667c4e200f348",
+    "2d6ac9e20ad49ff8",
+    "b699b00496a735f5",
+    "5b3074f6ae6dfc9d",
+    "0525f0b1d0a7a7db",
+    "ba6b6360718d8f4a",
+    "7a6b1f801672032f",
+    "7f7f8b5fa2cc8c51",
+    "a8d80c6e0df01bf2",
+    "e5369880586677ed",
+    "d6d6ab514f11f82f",
+    "06b2eda6e96f6de0"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_backgrounds.html",
+    "capture": "screenshot",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 16,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": "orbit-drag",
+    "interactionDrag": {
+     "dx": 0.1,
+     "dy": 0.05
+    },
+    "interactionEvents": [
+     {
+      "type": "mousePressed",
+      "x": 192,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 173,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 176,
+      "y": 110
+     },
+     {
+      "type": "mouseMoved",
+      "x": 178,
+      "y": 112
+     },
+     {
+      "type": "mouseMoved",
+      "x": 181,
+      "y": 114
+     },
+     {
+      "type": "mouseMoved",
+      "x": 183,
+      "y": 116
+     },
+     {
+      "type": "mouseMoved",
+      "x": 186,
+      "y": 118
+     },
+     {
+      "type": "mouseMoved",
+      "x": 188,
+      "y": 118
+     },
+     {
+      "type": "mouseMoved",
+      "x": 191,
+      "y": 119
+     },
+     {
+      "type": "mouseMoved",
+      "x": 193,
+      "y": 119
+     },
+     {
+      "type": "mouseMoved",
+      "x": 196,
+      "y": 118
+     },
+     {
+      "type": "mouseMoved",
+      "x": 198,
+      "y": 118
+     },
+     {
+      "type": "mouseMoved",
+      "x": 201,
+      "y": 116
+     },
+     {
+      "type": "mouseMoved",
+      "x": 203,
+      "y": 114
+     },
+     {
+      "type": "mouseMoved",
+      "x": 206,
+      "y": 112
+     },
+     {
+      "type": "mouseMoved",
+      "x": 208,
+      "y": 110
+     },
+     {
+      "type": "mouseMoved",
+      "x": 211,
+      "y": 108
+     },
+     {
+      "type": "mouseReleased",
+      "x": 211,
+      "y": 119
+     }
+    ],
+    "preAction": null,
+    "renderer": "WebGL2 (hardware ANGLE)",
+    "webgpuAdapter": null,
+    "capturedVia": "CDP Page.captureScreenshot (viewport clip)",
+    "assetOverrides": [
+     {
+      "path": "/examples/textures/hardwood2_diffuse.jpg",
+      "replacement": "generated hardwood plank texture 512×512 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/hardwood2_diffuse.jpg",
+      "bytes": 148330,
+      "sha256": "7581ecf3a2379bc1638cb761f9cacf333479888b61055fa5eb3e00a6c45b7040",
+      "servedBytes": 148330
+     },
+     {
+      "path": "/examples/textures/cube/pisa/px.png",
+      "replacement": "generated courtyard cube-map face \"px\" 256×256 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/cube/pisa/px.png",
+      "bytes": 5805,
+      "sha256": "d2c2d8db95930771a3de8a9574abd688473241e16cde2054e1718e79ad189cfe",
+      "servedBytes": 5805
+     },
+     {
+      "path": "/examples/textures/cube/pisa/nx.png",
+      "replacement": "generated courtyard cube-map face \"nx\" 256×256 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/cube/pisa/nx.png",
+      "bytes": 5810,
+      "sha256": "f4dcd2ac941058ed623f5dde703962091b780288064ad7a1f74e1d241ae4d347",
+      "servedBytes": 5810
+     },
+     {
+      "path": "/examples/textures/cube/pisa/py.png",
+      "replacement": "generated courtyard cube-map face \"py\" 256×256 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/cube/pisa/py.png",
+      "bytes": 20975,
+      "sha256": "e8b564ed22e5d867ac18597c58379f66320a6de30a873e8ef9bf80362835375c",
+      "servedBytes": 20975
+     },
+     {
+      "path": "/examples/textures/cube/pisa/ny.png",
+      "replacement": "generated courtyard cube-map face \"ny\" 256×256 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/cube/pisa/ny.png",
+      "bytes": 48988,
+      "sha256": "13394c6a15c3722f0e0cdb18c9924acedb6d725cda4e0e1b5c5bbe46b94eec2c",
+      "servedBytes": 48988
+     },
+     {
+      "path": "/examples/textures/cube/pisa/pz.png",
+      "replacement": "generated courtyard cube-map face \"pz\" 256×256 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/cube/pisa/pz.png",
+      "bytes": 5734,
+      "sha256": "aa7c589bb38d4c7a6928b1fe02575d6031da22c65b9bbd417cbe033c53a9d3b4",
+      "servedBytes": 5734
+     },
+     {
+      "path": "/examples/textures/cube/pisa/nz.png",
+      "replacement": "generated courtyard cube-map face \"nz\" 256×256 (CC0-1.0)",
+      "replacedOriginal": "examples/textures/cube/pisa/nz.png",
+      "bytes": 5672,
+      "sha256": "9bb5ccaf7f56ca7c51b43946b2856a10264c56b80dcb1e0f92fd2402deada8ba",
+      "servedBytes": 5672
+     }
+    ],
+    "vendorModules": null,
+    "importMapRewrite": null,
+    "observed": {
+     "loadMs": 703,
+     "captureMs": 913,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [],
+     "served": {
+      "checkoutRequests": 18,
+      "vendorRequests": [],
+      "overrideRequests": [
+       "/examples/textures/hardwood2_diffuse.jpg",
+       "/examples/textures/cube/pisa/px.png",
+       "/examples/textures/cube/pisa/nx.png",
+       "/examples/textures/cube/pisa/py.png",
+       "/examples/textures/cube/pisa/ny.png",
+       "/examples/textures/cube/pisa/pz.png",
+       "/examples/textures/cube/pisa/nz.png"
+      ],
+      "rewrittenHtml": []
+     },
+     "samples": {
+      "nonEmptyFrames": 16,
+      "uniqueFrames": 16,
+      "contentRatio": [
+       0.7579,
+       0.7523,
+       0.7532,
+       0.7653,
+       0.7961,
+       0.8468,
+       0.8455,
+       0.8712,
+       0.8712,
+       0.8455,
+       0.8468,
+       0.7961,
+       0.7654,
+       0.7532,
+       0.7523,
+       0.7579
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- Backgrounds: ClearPass, TexturePass and CubeTexturePass by",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Ben Houston",
+       "url": "https://ben3d.ca/"
+      }
+     ]
+    },
+    {
+     "text": "原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：examples/textures/hardwood2_diffuse.jpg; examples/textures/cube/pisa/{px,nx,py,ny,pz,nz}.png（固定版本 three.js 检出内无作者/来源/许可声明或 README）（依据见 project.assetCredits）",
+     "links": []
+    }
+   ],
+   "assetLicenses": [
+    {
+     "title": "Generated hardwood texture + Pisa-style cube map (replace three.js example textures)",
+     "creator": "code-fx generated replacement",
+     "sourceUrl": "gallery/tools/three-generated-assets.mjs",
+     "license": "CC0-1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "replacedOriginal": "examples/textures/hardwood2_diffuse.jpg; examples/textures/cube/pisa/{px,nx,py,ny,pz,nz}.png（固定版本 three.js 检出内无作者/来源/许可声明或 README）",
+     "basis": "固定版本 three.js 检出里 examples/textures/hardwood2_diffuse.jpg 与 examples/textures/cube/pisa/*.png 旁没有 README/许可文件，仓库 LICENSE 也未逐项声明这些示例素材可再分发，无法确认许可；改用本仓库生成的 CC0 木纹与庭院 cube map 在烘焙服务器内存替换，ClearPass/TexturePass/CubeTexturePass 与 OrbitControls 逻辑不变，原素材未发布。"
+    }
+   ]
   },
   {
    "uid": "three:webgl_postprocessing_dof",
@@ -909,6 +1420,308 @@
     {
      "text": "Glitch me wild:",
      "links": []
+    }
+   ]
+  },
+  {
+   "uid": "three:webgl_postprocessing_godrays",
+   "sourceId": "webgl_postprocessing_godrays",
+   "name": "God rays",
+   "sourcePath": "examples/webgl_postprocessing_godrays.html",
+   "sourceSha256": "409cefc16be361662b2ecae7e658cf03af5a944d47de6d8213a6f52c8915b426",
+   "file": "gallery/media/three/webgl_postprocessing_godrays.png",
+   "width": 192,
+   "height": 108,
+   "frames": 16,
+   "fps": 10,
+   "duration": 1.6,
+   "loop": true,
+   "bytes": 267961,
+   "colorType": 2,
+   "frameHashes": [
+    "2890cce12a10cef2",
+    "03913b31fa60d50e",
+    "181199070505ca85",
+    "16766bda836b955e",
+    "8f6412eed4519a9b",
+    "1277bf972de47cc8",
+    "9ecd55f551b8c461",
+    "61a2937551b93123",
+    "b5ce5d72cdba4f3b",
+    "d93322d81ff6ffb5",
+    "9eb96ce0f2506559",
+    "a4da8faa975b1690",
+    "5b5415a1ddcda98e",
+    "a3fd3dadb328e474",
+    "57d66d4e33a98a23",
+    "0473fe25a0b8f1bd"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_godrays.html",
+    "capture": "screenshot",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 8,
+    "frames": 16,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": "orbit-drag",
+    "interactionDrag": {
+     "dx": 0.05,
+     "dy": 0.02
+    },
+    "interactionEvents": [
+     {
+      "type": "mousePressed",
+      "x": 192,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 183,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 184,
+      "y": 109
+     },
+     {
+      "type": "mouseMoved",
+      "x": 185,
+      "y": 110
+     },
+     {
+      "type": "mouseMoved",
+      "x": 186,
+      "y": 110
+     },
+     {
+      "type": "mouseMoved",
+      "x": 188,
+      "y": 111
+     },
+     {
+      "type": "mouseMoved",
+      "x": 189,
+      "y": 111
+     },
+     {
+      "type": "mouseMoved",
+      "x": 190,
+      "y": 112
+     },
+     {
+      "type": "mouseMoved",
+      "x": 191,
+      "y": 112
+     },
+     {
+      "type": "mouseMoved",
+      "x": 193,
+      "y": 112
+     },
+     {
+      "type": "mouseMoved",
+      "x": 194,
+      "y": 112
+     },
+     {
+      "type": "mouseMoved",
+      "x": 195,
+      "y": 111
+     },
+     {
+      "type": "mouseMoved",
+      "x": 196,
+      "y": 111
+     },
+     {
+      "type": "mouseMoved",
+      "x": 198,
+      "y": 110
+     },
+     {
+      "type": "mouseMoved",
+      "x": 199,
+      "y": 110
+     },
+     {
+      "type": "mouseMoved",
+      "x": 200,
+      "y": 109
+     },
+     {
+      "type": "mouseMoved",
+      "x": 202,
+      "y": 108
+     },
+     {
+      "type": "mouseReleased",
+      "x": 202,
+      "y": 112
+     }
+    ],
+    "preAction": null,
+    "renderer": "WebGL2 (hardware ANGLE)",
+    "webgpuAdapter": null,
+    "capturedVia": "CDP Page.captureScreenshot (viewport clip)",
+    "assetOverrides": [
+     {
+      "path": "/examples/models/gltf/godrays_demo.glb",
+      "replacement": "generated glTF 2.0 GLB: occluder wall with a 2×2 opening grid named \"concrete\" + 400×400 ground slab named \"base\" (CC0-1.0)",
+      "replacedOriginal": "examples/models/gltf/godrays_demo.glb",
+      "bytes": 8560,
+      "sha256": "63df989b0821a512be5bf0978a35c4873ce7bc6926585598d9e52026f3386c02",
+      "servedBytes": 8560
+     }
+    ],
+    "vendorModules": [
+     {
+      "id": "postprocessing",
+      "name": "postprocessing",
+      "version": "6.39.1",
+      "repo": "https://github.com/pmndrs/postprocessing",
+      "license": "Zlib",
+      "licenseFile": "gallery/vendor/postprocessing-6.39.1/LICENSE.md",
+      "cdnUrl": "https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js",
+      "localUrl": "/vendor/postprocessing-6.39.1/build/index.js",
+      "entryFile": "gallery/vendor/postprocessing-6.39.1/build/index.js",
+      "bytes": 633319,
+      "sha256": "e60a269a663f9cf4dcf8848a6571782dd9494ca7e84d6331c987cb4a984b3f9d",
+      "servedBytes": 633319
+     },
+     {
+      "id": "three-good-godrays",
+      "name": "three-good-godrays",
+      "version": "0.12.0",
+      "repo": "https://github.com/ameobea/three-good-godrays",
+      "license": "Zlib",
+      "licenseFile": "gallery/vendor/three-good-godrays-0.12.0/LICENSE",
+      "cdnUrl": "https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js",
+      "localUrl": "/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js",
+      "entryFile": "gallery/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js",
+      "bytes": 39081,
+      "sha256": "610536cdfbf7ecf60953f8d2c76559104c0e45fe052ee5f4e635dc78d4bc1ab7",
+      "servedBytes": 39081
+     }
+    ],
+    "importMapRewrite": {
+     "rewrites": [
+      {
+       "module": "postprocessing",
+       "from": "https://cdn.jsdelivr.net/npm/postprocessing@6.39.1/build/index.js",
+       "to": "/vendor/postprocessing-6.39.1/build/index.js"
+      },
+      {
+       "module": "goodrays",
+       "from": "https://cdn.jsdelivr.net/npm/three-good-godrays@0.12.0/build/three-good-godrays.esm.js",
+       "to": "/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js"
+      }
+     ],
+     "observedImportMap": {
+      "imports": {
+       "three": "../build/three.module.js",
+       "three/addons/": "./jsm/",
+       "postprocessing": "/vendor/postprocessing-6.39.1/build/index.js",
+       "goodrays": "/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js"
+      }
+     },
+     "servedVendorRequests": [
+      {
+       "path": "/vendor/postprocessing-6.39.1/build/index.js",
+       "bytes": 633319
+      },
+      {
+       "path": "/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js",
+       "bytes": 39081
+      }
+     ]
+    },
+    "observed": {
+     "loadMs": 499,
+     "captureMs": 1221,
+     "animationLoop": true,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 4,
+     "externalRequests": [],
+     "consoleWarnings": [],
+     "served": {
+      "checkoutRequests": 9,
+      "vendorRequests": [
+       "/vendor/postprocessing-6.39.1/build/index.js",
+       "/vendor/three-good-godrays-0.12.0/build/three-good-godrays.esm.js"
+      ],
+      "overrideRequests": [
+       "/examples/models/gltf/godrays_demo.glb"
+      ],
+      "rewrittenHtml": [
+       "/examples/webgl_postprocessing_godrays.html"
+      ]
+     },
+     "samples": {
+      "nonEmptyFrames": 16,
+      "uniqueFrames": 16,
+      "contentRatio": [
+       0.9416,
+       0.9417,
+       0.9408,
+       0.9412,
+       0.9417,
+       0.9428,
+       0.9443,
+       0.9456,
+       0.9477,
+       0.9485,
+       0.9494,
+       0.9494,
+       0.9493,
+       0.9484,
+       0.948,
+       0.947
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "- webgl god-rays example -",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "three-good-godrays extension",
+       "url": "https://github.com/Ameobea/three-good-godrays"
+      }
+     ]
+    },
+    {
+     "text": "原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：examples/models/gltf/godrays_demo.glb（固定版本 three.js 检出内无 README/许可声明）（依据见 project.assetCredits）",
+     "links": []
+    }
+   ],
+   "assetLicenses": [
+    {
+     "title": "Generated godrays demo scene GLB (replace examples/models/gltf/godrays_demo.glb)",
+     "creator": "code-fx generated replacement",
+     "sourceUrl": "gallery/tools/three-generated-assets.mjs",
+     "license": "CC0-1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "replacedOriginal": "examples/models/gltf/godrays_demo.glb（固定版本 three.js 检出内无 README/许可声明）",
+     "basis": "godrays_demo.glb 在 examples/models/gltf 下没有随附 README/许可文件，无法确认再分发依据；用本仓库生成的 glTF 2.0 模型（名为 concrete 的 2×2 开孔遮光墙 + 名为 base 的 400×400 地面，示例按 getObjectByName 取用）在烘焙服务器内存替换，GodraysPass 的 raymarch/阴影逻辑不变，原模型未发布。"
     }
    ]
   },
@@ -2363,211 +3176,6 @@
    ]
   },
   {
-   "uid": "three:webgl_postprocessing_unreal_bloom_selective",
-   "sourceId": "webgl_postprocessing_unreal_bloom_selective",
-   "name": "Selective unreal bloom",
-   "sourcePath": "examples/webgl_postprocessing_unreal_bloom_selective.html",
-   "sourceSha256": "42395406dd5e0c639983ab443d0754439948af0855678dc0323fa3a6fbc132cd",
-   "file": "gallery/media/three/webgl_postprocessing_unreal_bloom_selective.png",
-   "width": 192,
-   "height": 108,
-   "frames": 16,
-   "fps": 10,
-   "duration": 1.6,
-   "loop": true,
-   "bytes": 340621,
-   "colorType": 2,
-   "frameHashes": [
-    "2a2a0773acd99d55",
-    "66dd46ab565bfbcd",
-    "04ffb90f736d3444",
-    "7a66f1416750b4b4",
-    "d0fdfb40c8289b18",
-    "4ead300517917b41",
-    "40438fd634126659",
-    "c66ed4bb0d3e9783",
-    "fcad5260d0e1badd",
-    "871183ab1e7a57d3",
-    "2a7c6889c73f6dd2",
-    "3178f520f666df10",
-    "dd8f954489406c2b",
-    "5547892ba3bfae6b",
-    "0c67d98b96e5cce9",
-    "70db48a71de30acd"
-   ],
-   "generation": {
-    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom_selective.html",
-    "capture": "screenshot",
-    "viewport": [
-     384,
-     216
-    ],
-    "deviceScaleFactor": 1,
-    "frameSize": [
-     192,
-     108
-    ],
-    "simHz": 20,
-    "fps": 10,
-    "captureEvery": 2,
-    "leadTicks": 0,
-    "frames": 16,
-    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
-    "colorQuantization": "none (8-bit RGB)",
-    "interaction": "orbit-drag",
-    "interactionEvents": [
-     {
-      "type": "mousePressed",
-      "x": 192,
-      "y": 108
-     },
-     {
-      "type": "mouseMoved",
-      "x": 192,
-      "y": 108
-     },
-     {
-      "type": "mouseMoved",
-      "x": 198,
-      "y": 113
-     },
-     {
-      "type": "mouseMoved",
-      "x": 203,
-      "y": 117
-     },
-     {
-      "type": "mouseMoved",
-      "x": 209,
-      "y": 121
-     },
-     {
-      "type": "mouseMoved",
-      "x": 214,
-      "y": 124
-     },
-     {
-      "type": "mouseMoved",
-      "x": 220,
-      "y": 127
-     },
-     {
-      "type": "mouseMoved",
-      "x": 226,
-      "y": 129
-     },
-     {
-      "type": "mouseMoved",
-      "x": 231,
-      "y": 130
-     },
-     {
-      "type": "mouseMoved",
-      "x": 237,
-      "y": 130
-     },
-     {
-      "type": "mouseMoved",
-      "x": 242,
-      "y": 129
-     },
-     {
-      "type": "mouseMoved",
-      "x": 248,
-      "y": 127
-     },
-     {
-      "type": "mouseMoved",
-      "x": 254,
-      "y": 124
-     },
-     {
-      "type": "mouseMoved",
-      "x": 259,
-      "y": 121
-     },
-     {
-      "type": "mouseMoved",
-      "x": 265,
-      "y": 117
-     },
-     {
-      "type": "mouseMoved",
-      "x": 270,
-      "y": 113
-     },
-     {
-      "type": "mouseMoved",
-      "x": 276,
-      "y": 108
-     },
-     {
-      "type": "mouseReleased",
-      "x": 276,
-      "y": 108
-     }
-    ],
-    "preAction": null,
-    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
-    "capturedVia": "CDP Page.captureScreenshot (viewport clip)",
-    "webgpuAdapter": null,
-    "observed": {
-     "loadMs": 2782,
-     "captureMs": 2193,
-     "animationLoop": false,
-     "webgl2": true,
-     "webgpu": "object",
-     "canvasCount": 1,
-     "externalRequests": [],
-     "consoleWarnings": [
-      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
-      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
-      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
-      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
-      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
-      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
-     ],
-     "samples": {
-      "nonEmptyFrames": 16,
-      "uniqueFrames": 16,
-      "contentRatio": [
-       0.9766,
-       0.9768,
-       0.9739,
-       0.9683,
-       0.961,
-       0.9764,
-       0.9737,
-       0.9746,
-       0.9716,
-       0.9709,
-       0.9463,
-       0.9289,
-       0.9413,
-       0.953,
-       0.9421,
-       0.9515
-      ]
-     }
-    }
-   },
-   "credits": [
-    {
-     "text": "Click on a sphere to toggle bloom By",
-     "links": [
-      {
-       "text": "three.js",
-       "url": "https://threejs.org"
-      },
-      {
-       "text": "Temdog007",
-       "url": "https://github.com/Temdog007"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "uid": "three:webgl_postprocessing_transition",
    "sourceId": "webgl_postprocessing_transition",
    "name": "Scene transition",
@@ -2814,6 +3422,211 @@
    ]
   },
   {
+   "uid": "three:webgl_postprocessing_unreal_bloom_selective",
+   "sourceId": "webgl_postprocessing_unreal_bloom_selective",
+   "name": "Selective unreal bloom",
+   "sourcePath": "examples/webgl_postprocessing_unreal_bloom_selective.html",
+   "sourceSha256": "42395406dd5e0c639983ab443d0754439948af0855678dc0323fa3a6fbc132cd",
+   "file": "gallery/media/three/webgl_postprocessing_unreal_bloom_selective.png",
+   "width": 192,
+   "height": 108,
+   "frames": 16,
+   "fps": 10,
+   "duration": 1.6,
+   "loop": true,
+   "bytes": 340621,
+   "colorType": 2,
+   "frameHashes": [
+    "2a2a0773acd99d55",
+    "66dd46ab565bfbcd",
+    "04ffb90f736d3444",
+    "7a66f1416750b4b4",
+    "d0fdfb40c8289b18",
+    "4ead300517917b41",
+    "40438fd634126659",
+    "c66ed4bb0d3e9783",
+    "fcad5260d0e1badd",
+    "871183ab1e7a57d3",
+    "2a7c6889c73f6dd2",
+    "3178f520f666df10",
+    "dd8f954489406c2b",
+    "5547892ba3bfae6b",
+    "0c67d98b96e5cce9",
+    "70db48a71de30acd"
+   ],
+   "generation": {
+    "exampleUrl": "https://threejs.org/examples/webgl_postprocessing_unreal_bloom_selective.html",
+    "capture": "screenshot",
+    "viewport": [
+     384,
+     216
+    ],
+    "deviceScaleFactor": 1,
+    "frameSize": [
+     192,
+     108
+    ],
+    "simHz": 20,
+    "fps": 10,
+    "captureEvery": 2,
+    "leadTicks": 0,
+    "frames": 16,
+    "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
+    "colorQuantization": "none (8-bit RGB)",
+    "interaction": "orbit-drag",
+    "interactionEvents": [
+     {
+      "type": "mousePressed",
+      "x": 192,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 192,
+      "y": 108
+     },
+     {
+      "type": "mouseMoved",
+      "x": 198,
+      "y": 113
+     },
+     {
+      "type": "mouseMoved",
+      "x": 203,
+      "y": 117
+     },
+     {
+      "type": "mouseMoved",
+      "x": 209,
+      "y": 121
+     },
+     {
+      "type": "mouseMoved",
+      "x": 214,
+      "y": 124
+     },
+     {
+      "type": "mouseMoved",
+      "x": 220,
+      "y": 127
+     },
+     {
+      "type": "mouseMoved",
+      "x": 226,
+      "y": 129
+     },
+     {
+      "type": "mouseMoved",
+      "x": 231,
+      "y": 130
+     },
+     {
+      "type": "mouseMoved",
+      "x": 237,
+      "y": 130
+     },
+     {
+      "type": "mouseMoved",
+      "x": 242,
+      "y": 129
+     },
+     {
+      "type": "mouseMoved",
+      "x": 248,
+      "y": 127
+     },
+     {
+      "type": "mouseMoved",
+      "x": 254,
+      "y": 124
+     },
+     {
+      "type": "mouseMoved",
+      "x": 259,
+      "y": 121
+     },
+     {
+      "type": "mouseMoved",
+      "x": 265,
+      "y": 117
+     },
+     {
+      "type": "mouseMoved",
+      "x": 270,
+      "y": 113
+     },
+     {
+      "type": "mouseMoved",
+      "x": 276,
+      "y": 108
+     },
+     {
+      "type": "mouseReleased",
+      "x": 276,
+      "y": 108
+     }
+    ],
+    "preAction": null,
+    "renderer": "WebGL2 (ANGLE/SwiftShader software rendering)",
+    "capturedVia": "CDP Page.captureScreenshot (viewport clip)",
+    "webgpuAdapter": null,
+    "observed": {
+     "loadMs": 2782,
+     "captureMs": 2193,
+     "animationLoop": false,
+     "webgl2": true,
+     "webgpu": "object",
+     "canvasCount": 1,
+     "externalRequests": [],
+     "consoleWarnings": [
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+      "warning: []Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+     ],
+     "samples": {
+      "nonEmptyFrames": 16,
+      "uniqueFrames": 16,
+      "contentRatio": [
+       0.9766,
+       0.9768,
+       0.9739,
+       0.9683,
+       0.961,
+       0.9764,
+       0.9737,
+       0.9746,
+       0.9716,
+       0.9709,
+       0.9463,
+       0.9289,
+       0.9413,
+       0.953,
+       0.9421,
+       0.9515
+      ]
+     }
+    }
+   },
+   "credits": [
+    {
+     "text": "Click on a sphere to toggle bloom By",
+     "links": [
+      {
+       "text": "three.js",
+       "url": "https://threejs.org"
+      },
+      {
+       "text": "Temdog007",
+       "url": "https://github.com/Temdog007"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "uid": "three:webgl_points_billboards",
    "sourceId": "webgl_points_billboards",
    "name": "Particle billboards",
@@ -2937,29 +3750,29 @@
    "fps": 10,
    "duration": 2,
    "loop": true,
-   "bytes": 523857,
+   "bytes": 524199,
    "colorType": 2,
    "frameHashes": [
-    "e47c16ed458157fa",
-    "f8dcef2ed80b384d",
-    "df02ca9d7e856d9d",
-    "3f7469c3736cbb82",
-    "206394c06e111f67",
-    "23734cdd9a7dc4dd",
-    "8d3d6e6a0c828215",
-    "e043374330bedfde",
-    "42f3b70fb596885e",
-    "9742452e61e555a5",
-    "171dd619d027f171",
-    "0302abd5ff5cf893",
-    "3f7333da77f8f9c7",
-    "46b8bee12f7d35ab",
-    "6c9389ee42cfc5ec",
-    "2e3fc30e4fd19bb1",
-    "26eca33a0e5f24dd",
-    "a5907ebcba973994",
-    "f43b0ed291f9f024",
-    "0833fa2fd97d6af8"
+    "edb76cd3c9abdc28",
+    "0e5aa3d17241a1e3",
+    "5f09fdf9cc5a31d0",
+    "418e829980f40bb7",
+    "73d75d8f46d90481",
+    "6e5dd2e42980c88d",
+    "99c4eb62a8479352",
+    "be1b2f17078ac231",
+    "0a0853a084905b7a",
+    "c90e6c0a18408b14",
+    "b2c0d2a5b9848762",
+    "c7120216ce29faa1",
+    "83d37d7edaed6f49",
+    "f6a0a3ccb6586fc3",
+    "8a374c41abdf62b1",
+    "19e3a84cee8ad011",
+    "4f87dff8eaa12c06",
+    "2c91bcd91201140c",
+    "2c3ec7ff1c4845a5",
+    "6117d7fc88f62bcc"
    ],
    "generation": {
     "exampleUrl": "https://threejs.org/examples/webgl_points_dynamic.html",
@@ -2981,44 +3794,74 @@
     "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
     "colorQuantization": "none (8-bit RGB)",
     "interaction": null,
+    "interactionDrag": null,
     "interactionEvents": [],
     "preAction": null,
     "renderer": "WebGL2 (hardware ANGLE)",
     "webgpuAdapter": null,
     "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "assetOverrides": [
+     {
+      "path": "/examples/models/obj/male02/male02.obj",
+      "replacement": "generated male humanoid OBJ (ellipsoid parts, CC0-1.0)",
+      "replacedOriginal": "examples/models/obj/male02/male02.obj",
+      "bytes": 219196,
+      "sha256": "204c14582b6524635bdc48029ed1357d9896fb1e2267654f862a211689cde0e2",
+      "servedBytes": 219196
+     },
+     {
+      "path": "/examples/models/obj/female02/female02.obj",
+      "replacement": "generated female humanoid OBJ (ellipsoid parts incl. hair volume, CC0-1.0)",
+      "replacedOriginal": "examples/models/obj/female02/female02.obj",
+      "bytes": 219313,
+      "sha256": "b1265c852f229bc9d406cd893e86dad23f3ffb0e041ac833058204e2c6769d65",
+      "servedBytes": 219313
+     }
+    ],
+    "vendorModules": null,
+    "importMapRewrite": null,
     "observed": {
-     "loadMs": 578,
-     "captureMs": 360,
+     "loadMs": 596,
+     "captureMs": 387,
      "animationLoop": true,
      "webgl2": true,
      "webgpu": "object",
      "canvasCount": 4,
      "externalRequests": [],
      "consoleWarnings": [],
+     "served": {
+      "checkoutRequests": 19,
+      "vendorRequests": [],
+      "overrideRequests": [
+       "/examples/models/obj/male02/male02.obj",
+       "/examples/models/obj/female02/female02.obj"
+      ],
+      "rewrittenHtml": []
+     },
      "samples": {
       "nonEmptyFrames": 20,
       "uniqueFrames": 20,
       "contentRatio": [
-       0.7535,
-       0.7664,
-       0.7579,
-       0.7632,
-       0.7513,
-       0.7597,
-       0.7655,
-       0.7612,
-       0.7614,
-       0.7629,
-       0.7669,
-       0.767,
-       0.7683,
-       0.769,
-       0.7696,
+       0.7577,
+       0.7694,
+       0.762,
+       0.7666,
+       0.7549,
+       0.7602,
+       0.7646,
+       0.7625,
+       0.763,
+       0.7656,
+       0.7729,
+       0.775,
+       0.7752,
+       0.7737,
+       0.7737,
+       0.7727,
+       0.7677,
+       0.768,
        0.7716,
-       0.7658,
-       0.7662,
-       0.7724,
-       0.768
+       0.7679
       ]
      }
     }
@@ -3040,15 +3883,21 @@
        "url": "https://3dwarehouse.sketchup.com/model/f526cc4abf7cb68d76cab47c765b7255"
       }
      ]
+    },
+    {
+     "text": "原素材无可核实再分发许可，已用本仓库生成的 CC0-1.0 替换素材在内存替换：examples/models/obj/male02/male02.obj + examples/models/obj/female02/female02.obj（原 readme.txt 只写 “Model by Reallusion iClone from Google 3d Warehouse” 并给出 3D Warehouse 链接，没有可核实/可再分发的许可条款）（依据见 project.assetCredits）",
+     "links": []
     }
    ],
    "assetLicenses": [
     {
-     "title": "male02 / female02 models",
-     "creator": "Reallusion iClone via Google 3D Warehouse",
-     "sourceUrl": "https://3dwarehouse.sketchup.com/",
-     "license": "来源标注于仓库 readme（Google 3D Warehouse 条款；无独立许可文件）",
-     "licenseUrl": null
+     "title": "Generated male/female humanoid OBJ (replace Reallusion iClone male02/female02)",
+     "creator": "code-fx generated replacement",
+     "sourceUrl": "gallery/tools/three-generated-assets.mjs",
+     "license": "CC0-1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "replacedOriginal": "examples/models/obj/male02/male02.obj + examples/models/obj/female02/female02.obj（原 readme.txt 只写 “Model by Reallusion iClone from Google 3d Warehouse” 并给出 3D Warehouse 链接，没有可核实/可再分发的许可条款）",
+     "basis": "male02/female02 的 readme.txt 只标注原作者与 Google 3D Warehouse 链接，没有明确许可或再分发授权；改用本仓库生成的简化人形 OBJ（椭球拼装，male/female 两种比例）在烘焙服务器内存替换，webgl_points_dynamic 的顶点采样、下落/回升动态与 Bloom/Film/Focus 后处理链不变，原模型未发布。"
     }
    ]
   },
@@ -4885,28 +5734,34 @@
     "sampling": "virtual-clock rAF stepping @ 20 Hz; capture every 2 steps (10 fps); render viewport 384×216 downscaled to 192×108 in page",
     "colorQuantization": "none (8-bit RGB)",
     "interaction": null,
+    "interactionDrag": null,
     "interactionEvents": [],
     "preAction": null,
-    "renderer": "WebGPU (hardware adapter)",
+    "renderer": "WebGL2 (hardware ANGLE)",
     "webgpuAdapter": {
-     "available": true,
-     "adapter": {
-      "vendor": "nvidia",
-      "architecture": "lovelace",
-      "device": ""
-     },
-     "note": "recorded from headless Chrome 158 on this build host; no --use-angle=swiftshader"
+     "available": null,
+     "adapter": null,
+     "error": "cdp.evaluateAwaitJson is not a function"
     },
     "capturedVia": "in-page canvas.toDataURL after scale to frame size",
+    "assetOverrides": null,
+    "vendorModules": null,
+    "importMapRewrite": null,
     "observed": {
-     "loadMs": 818,
-     "captureMs": 1535,
+     "loadMs": 992,
+     "captureMs": 1965,
      "animationLoop": true,
      "webgl2": true,
      "webgpu": "object",
      "canvasCount": 5,
      "externalRequests": [],
      "consoleWarnings": [],
+     "served": {
+      "checkoutRequests": 27,
+      "vendorRequests": [],
+      "overrideRequests": [],
+      "rewrittenHtml": []
+     },
      "samples": {
       "nonEmptyFrames": 20,
       "uniqueFrames": 20,
@@ -4948,6 +5803,25 @@
        "url": "https://threejs.org/"
       }
      ]
+    },
+    {
+     "text": "原作者 Christophe Choffel — 原实验 “webgpu-tsl-linkedparticles”（MIT）；依据：three.js 示例页 #info 注释 “Based on this experiment by Christophe Choffel.”",
+     "links": [
+      {
+       "text": "Christophe Choffel — webgpu-tsl-linkedparticles",
+       "url": "https://github.com/ULuIQ12/webgpu-tsl-linkedparticles"
+      }
+     ]
+    }
+   ],
+   "assetLicenses": [
+    {
+     "title": "webgpu-tsl-linkedparticles — original WebGPU/TSL linked-particle experiment",
+     "creator": "Christophe Choffel",
+     "sourceUrl": "https://github.com/ULuIQ12/webgpu-tsl-linkedparticles",
+     "license": "MIT",
+     "licenseUrl": "https://opensource.org/license/mit",
+     "basis": "three.js 示例页 examples/webgpu_tsl_vfx_linkedparticles.html 的 #info 注释明确写 “Based on <a>this experiment</a> by Christophe Choffel.”，并链接 https://github.com/ULuIQ12/webgpu-tsl-linkedparticles；该示例随 three.js 以 MIT 分发，本画廊发布的帧条烘焙自该示例，因此在这里补齐原作者署名、原实验来源链接与 MIT 许可依据（页面注释即上游署名依据）。"
     }
    ]
   },
