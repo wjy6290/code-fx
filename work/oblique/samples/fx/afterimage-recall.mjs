@@ -150,23 +150,32 @@ function timeForS(arc, s) {
 }
 
 // ---- six crescents, oldest end first --------------------------------------------------------------
-function buildGhosts(arc, handNow) {
+/**
+ * Each crescent is born when the sweep edge reaches its far tip, so its arc is rebuilt from the hand anchor
+ * queried **at that crescent's own spawn time** and the resulting world midpoint is frozen. `arcRef` is only used
+ * for arc-length parameterisation (its length is translation-invariant), not as a shared position.
+ */
+function buildGhosts(arcRef, resolveAnchor, facing) {
   const ghosts = [];
-  const seglen = (arc.length - GAP * (N - 1)) / N;
+  const seglen = (arcRef.length - GAP * (N - 1)) / N;
   for (let j = 0; j < N; j++) {
     const s0 = j * (seglen + GAP);
     const s1 = s0 + seglen;
+    const ap = timeForS(arcRef, s0) + 0.006;
+    const spawnBase = anchorOf(resolveAnchor, "caster", "hand", ap, { x: 0, y: 0, z: 10 });
+    const arc = buildArc(facing, spawnBase);
     const mid = arc.atS(s0 + seglen / 2);
     ghosts.push({
       j,
       s0,
       s1,
-      a0: arc.atS(s0),
+      arc,
+      spawnBase,
       mid: mid.p,
       midTheta: mid.theta,
-      t0: timeForS(arc, s0),
-      t1: timeForS(arc, s1),
-      ap: timeForS(arc, s0) + 0.006,
+      t0: timeForS(arcRef, s0),
+      t1: timeForS(arcRef, s1),
+      ap,
       r: R0 + j * RSTEP,
       b: 0.2 + j * 0.07,
     });
@@ -458,12 +467,12 @@ export function frameAt(t, options = {}) {
   const resolveAnchor = options.resolveAnchor;
   const fallbackFacing = options.facing ?? (typeof options.resolveAnchor === "function" ? { x: 1, y: 0 } : { x: 1, y: 0 });
   const facing = normalizeFacing(fallbackFacing);
-  const base = anchorOf(resolveAnchor, "caster", "hand", 0, { x: 0, y: 0, z: 28 });
+  const base = anchorOf(resolveAnchor, "caster", "hand", 0, { x: 0, y: 0, z: 10 });
   const feet0 = anchorOf(resolveAnchor, "caster", "feet", 0, { x: 0, y: 0, z: 0 });
   const feetNow = anchorOf(resolveAnchor, "caster", "feet", time, { x: feet0.x, y: feet0.y, z: feet0.z });
   const handNow = anchorOf(resolveAnchor, "caster", "hand", time, { x: base.x, y: base.y, z: base.z });
-  const arc = buildArc(facing, base);
-  const ghosts = buildGhosts(arc, handNow);
+  const refArc = buildArc(facing, base); // length/segment parameterisation only (translation-invariant)
+  const ghosts = buildGhosts(refArc, resolveAnchor, facing);
   const items = [];
 
   // ---- ground layer: the floor remembers the cut ------------------------------------------------
@@ -496,7 +505,7 @@ export function frameAt(t, options = {}) {
       actor: "caster",
       relativeOrder: relativeOrderFor(ghost.mid, feetNow),
       draw(ctx, project) {
-        drawCrescent(ctx, project, arc, ghost, 0);
+        drawCrescent(ctx, project, ghost.arc, ghost, 0);
       },
     });
   }
@@ -508,11 +517,13 @@ export function frameAt(t, options = {}) {
       actor: "caster",
       relativeOrder: relativeOrderFor(flashing.mid, feetNow),
       draw(ctx, project) {
-        drawCrescent(ctx, project, arc, flashing, 1);
+        drawCrescent(ctx, project, flashing.arc, flashing, 1);
       },
     });
   }
   if (time >= SW0 - 0.01 && time <= SW1 + 0.05) {
+    // the visible edge follows the live hand through the sweep (each crescent snapped its own arc at birth)
+    const sweepArc = buildArc(facing, anchorOf(resolveAnchor, "caster", "hand", time, { x: handNow.x, y: handNow.y, z: handNow.z }));
     items.push({
       id: "recall-sweep",
       layer: "world",
@@ -520,18 +531,19 @@ export function frameAt(t, options = {}) {
       actor: "caster",
       relativeOrder: 1, // the blade edge passes in front of the caster
       draw(ctx, project) {
-        drawSweep(ctx, project, time, arc, seed);
+        drawSweep(ctx, project, time, sweepArc, seed);
       },
     });
   }
   if (time >= HIT_T && time < HIT_T + 0.42) {
-    const { p } = arc.atS(HIT_P * arc.length);
+    const hitArc = buildArc(facing, anchorOf(resolveAnchor, "caster", "hand", HIT_T, { x: base.x, y: base.y, z: base.z }));
+    const { p } = hitArc.atS(HIT_P * hitArc.length);
     items.push({
       id: "recall-hit",
       layer: "world",
       groundPoint: { x: p.x, y: p.y },
       draw(ctx, project) {
-        drawHit(ctx, project, time, arc, seed);
+        drawHit(ctx, project, time, hitArc, seed);
       },
     });
   }
@@ -589,13 +601,13 @@ export const debug = Object.freeze({
   appearT,
   beadAt,
   baseOf(resolveAnchor) {
-    return anchorOf(resolveAnchor, "caster", "hand", 0, { x: 0, y: 0, z: 28 });
+    return anchorOf(resolveAnchor, "caster", "hand", 0, { x: 0, y: 0, z: 10 });
   },
   handAt(resolveAnchor, time) {
-    return anchorOf(resolveAnchor, "caster", "hand", time, { x: 0, y: 0, z: 28 });
+    return anchorOf(resolveAnchor, "caster", "hand", time, { x: 0, y: 0, z: 10 });
   },
   ghostAnchors(resolveAnchor, facing) {
-    return buildGhosts(buildArc(facing, debug.baseOf(resolveAnchor)), null);
+    return buildGhosts(buildArc(facing, debug.baseOf(resolveAnchor)), resolveAnchor, normalizeFacing(facing));
   },
   recallSchedule() {
     return Array.from({ length: N }, (_, j) => ({ j, recall: R0 + j * RSTEP, flareEnd: R0 + j * RSTEP + FLASH, arrival: R0 + j * RSTEP + RUN }));

@@ -44,6 +44,7 @@ const suites = [
   await import("./test/heal.test.mjs"),
   await import("./test/fireball.test.mjs"),
   await import("./test/afterimage.test.mjs"),
+  await import("./test/anchor.test.mjs"),
   await import("./test/host.test.mjs"),
   await import("./test/refplayer.test.mjs"),
 ];

@@ -6,6 +6,7 @@ import { standardScene, trace } from "./support.mjs";
 
 const { frameAt, debug, defaultSeed } = healSample;
 const RING_RAMP = fitPalette(PALETTES.green, 8);
+const projectPoint = (project, wp) => project({ x: wp.x, y: wp.y, z: wp.z ?? 0 });
 
 export const title = "heal-aoe: equidistant ring timing + ring-born plus signs";
 
@@ -97,6 +98,44 @@ export async function run(h) {
   // the plus sign is a world item anchored at its ground point (z is animated inside draw, not the anchor)
   const plusItems = frameAt(1.0, { seed: defaultSeed, resolveAnchor: scene.resolveAnchor }).filter((item) => item.id.startsWith("heal-plus-"));
   h.check(plusItems.length > 0 && plusItems.every((item) => item.layer === "world"), `plus signs rise as world-layer items (${plusItems.length} active at t=1.0s)`);
+
+  // ---- the light thread from the floor to a rising plus sign ------------------------------------
+  // Regression: the old code derived its step count from the screen-space Y delta (p.y - ground.y), which is negative
+  // for a rising plus, so the thread loop never ran. Verify a projected thread is actually painted while u < 0.5.
+  const threadTime = 1.25;
+  const threadTrace = trace(healSample, threadTime, { scene });
+  let threadSite = null;
+  const threadAge = (site) => threadTime - site.t0;
+  const threadU = (site) => threadAge(site) / site.life;
+  for (const site of sites) {
+    const age = threadAge(site);
+    if (age <= 0 || threadU(site) >= 0.45) continue;
+    const u = threadU(site);
+    const z = site.rise * (1 - Math.pow(1 - u, 3)) + 1;
+    if (z > 6) {
+      threadSite = site;
+      break;
+    }
+  }
+  if (!threadSite) {
+    h.fail("no rising plus sign available for the thread regression frame");
+  } else {
+    const age = threadAge(threadSite);
+    const u = threadU(threadSite);
+    const z = threadSite.rise * (1 - Math.pow(1 - u, 3)) + 1;
+    const sway = Math.sin(age * 4 + threadSite.sway) * 1.5 * u;
+    const plusWorld = { x: threadSite.x + sway, y: threadSite.y, z };
+    const ground = projectPoint(scene.project, { x: threadSite.x, y: threadSite.y, z: 0 });
+    const plusPx = projectPoint(scene.project, plusWorld);
+    let hits = 0;
+    for (const q of [0.25, 0.5, 0.75]) {
+      const wp = { x: threadSite.x + (plusWorld.x - threadSite.x) * q, y: threadSite.y + (plusWorld.y - threadSite.y) * q, z: plusWorld.z * q };
+      const expected = projectPoint(scene.project, wp);
+      const hit = threadTrace.fills.some((fill) => Math.abs(fill.x + (fill.w - 1) / 2 - expected.x) <= 1.5 && Math.abs(fill.y + (fill.h - 1) / 2 - expected.y) <= 1.5);
+      if (hit) hits++;
+    }
+    h.check(hits >= 2, `a rising plus sign paints its projected light thread back to the floor (${hits}/3 sampled points, screen distance ${Math.hypot(plusPx.x - ground.x, plusPx.y - ground.y).toFixed(1)} px)`);
+  }
 
   // seed changes the site scatter (hash-derived), same seed reproduces it
   const sitesA = debug.sitesOf(scene.resolveAnchor, 6).sites;

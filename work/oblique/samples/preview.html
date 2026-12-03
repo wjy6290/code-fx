@@ -63,6 +63,14 @@
     background: rgba(9,7,14,.72); border: 1px solid var(--line); border-radius: 8px;
     padding: 6px 9px; pointer-events: none; white-space: pre;
   }
+  .ended-note {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    background: rgba(9,7,14,.85); border: 1px solid #6a4a2c; color: var(--accent2);
+    border-radius: 8px; padding: 6px 12px; display: none; pointer-events: none; white-space: nowrap;
+  }
+  .ended-note.on { display: block; }
+  .btn-tail { display: none; }
+  .btn-tail.on { display: inline-block; }
   .stage-hud b { color: var(--text); font-weight: 600; }
 
   .controls { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; border-top: 1px solid var(--line); background: var(--panel); }
@@ -137,6 +145,7 @@
     <div class="stage-wrap">
       <canvas id="stage" width="960" height="540"></canvas>
       <div class="stage-hud" id="stage-hud"></div>
+      <div class="ended-note" id="ended-note">斜俯视样板已结束</div>
     </div>
     <div class="controls">
       <div class="row" id="sample-buttons"></div>
@@ -163,6 +172,11 @@
         </div>
       </div>
       <div class="chips" id="keyframes"></div>
+      <div class="row">
+        <label>原版尾部</label>
+        <button id="btn-tail" class="btn-tail" title="跳到斜俯视样板结束后的横版原版帧">原版尾部 ▶</button>
+        <span class="hint" id="tail-hint">（火球横版原版 6.81s，斜俯视样板 2.90s 后为空；时间轴覆盖原版全长）</span>
+      </div>
     </div>
   </section>
 
@@ -208,10 +222,10 @@
 
 <script type="module">
 import { samples, sampleById } from "./index.mjs";
-import { createCanvasHost } from "./lib/host.mjs";
+import { createCanvasHost, drawFrame } from "./lib/host.mjs";
 import { createMockScene, createProjection, DESIGN } from "./lib/scene.mjs";
-import { FACING_8 } from "./lib/math.mjs";
-import { actorEntries, drawAnchorOverlay, drawFloor } from "./lib/actors.mjs";
+import { FACING_8, PALETTES, fitPalette } from "./lib/math.mjs";
+import { ACTOR_PALETTES, actorEntries, drawAnchorOverlay, drawFloor } from "./lib/actors.mjs";
 
 const BASELINE = "4f497a7477c94f4fc7ede890dcda1f58461c1a0a";
 const FACE_LABELS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
@@ -260,21 +274,52 @@ const sampleButtons = document.querySelector("#sample-buttons");
 const facingButtons = document.querySelector("#facing-buttons");
 const keyframesBox = document.querySelector("#keyframes");
 const keyframeTable = document.querySelector("#keyframe-table");
+const endedNote = document.querySelector("#ended-note");
+const tailButton = document.querySelector("#btn-tail");
+const tailHint = document.querySelector("#tail-hint");
 
 let sample = sampleById(state.sampleId);
 let reference = null;
+let refEpoch = 0;
+let refLoading = false;
 let lastPlan = null;
+let lastSummary = null;
 let raf = 0;
 let lastFrameAt = 0;
 let drift = false;
+
+// Publish the test/automation surface immediately: `state` is a *getter* over the last rendered summary (the old
+// code assigned to it every frame, which throws a TypeError in a module and killed the animation loop after frame 1).
+const obliqueApi = {
+  ready: false,
+  errors,
+  get state() {
+    return lastSummary;
+  },
+  render: () => render(),
+  selectSample: (id) => selectSample(id),
+  setTime: (t) => {
+    pause();
+    state.t = Number(t);
+    syncUrl();
+    render();
+  },
+  refProbe: () => refProbe(),
+  anchorEvidence: () => anchorEvidence(),
+  afterimageEvidence: () => afterimageEvidence(),
+  pathIsolation: () => pathIsolationProbe(),
+  layerOcclusion: () => layerOcclusionProbe(),
+  sampleInfo: () => ({ sample: sample.id, duration: sample.duration, seed: state.seed, facingIndex: state.facingIndex }),
+};
+window.__OBLIQUE__ = obliqueApi;
 
 function clampInt(v, lo, hi) {
   return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : lo;
 }
 
 // ---- scene -------------------------------------------------------------------------------------
-function buildScene(facing, driftOn) {
-  const delay = DRIFT_DELAY[state.sampleId] ?? 0.5;
+function buildScene(sampleId, facing, driftOn) {
+  const delay = DRIFT_DELAY[sampleId] ?? 0.5;
   const casterBase = { x: -40, y: -20 };
   const perp = { x: -facing.y, y: facing.x };
   const caster = {
@@ -292,27 +337,75 @@ function buildScene(facing, driftOn) {
   return createMockScene({ caster, target, projection: createProjection() });
 }
 
+// ---- timeline helpers --------------------------------------------------------------------------
+/** Duration of the horizontal original currently loaded (0 when the reference is off/unloaded). */
+function refDuration() {
+  return reference && reference.meta && Number.isFinite(reference.meta.duration) ? reference.meta.duration : 0;
+}
+/** The shared timeline covers the longer of the oblique sample and the side-view original. */
+function timelineEnd() {
+  return Math.max(sample.duration, state.showRef ? refDuration() : 0);
+}
+function applyTimelineRange() {
+  const end = timelineEnd();
+  timeInput.max = String(end);
+  const originalLonger = state.showRef && refDuration() > sample.duration + 0.01;
+  tailButton.classList.toggle("on", originalLonger);
+  tailHint.style.display = originalLonger ? "" : "none";
+  if (originalLonger) {
+    const tailT = Math.min(sample.duration + 0.6, refDuration() - 0.01);
+    tailButton.textContent = `原版尾部 ▶ ${tailT.toFixed(2)}s`;
+    tailHint.textContent = `原版 ${refDuration().toFixed(2)}s；斜俯样板 ${sample.duration.toFixed(2)}s 后为空，时间轴覆盖原版全长`;
+  }
+  if (state.t > end) {
+    if (!refLoading) state.t = end;
+  }
+}
+function publishEndedNote(ended) {
+  endedNote.classList.toggle("on", ended);
+  if (ended) {
+    endedNote.textContent = `斜俯视样板已结束（${sample.duration.toFixed(2)}s 后无绘制）；右侧横版原版继续播放 t=${state.t.toFixed(2)}s`;
+  }
+}
+
 // ---- rendering ---------------------------------------------------------------------------------
 function render() {
   const facing = FACING_8[state.facingIndex];
-  const scene = buildScene(facing, drift);
-  const duration = sample.duration;
-  state.t = Math.min(duration, Math.max(0, state.t));
-  const items = sample.frameAt(state.t, { seed: state.seed, facing, resolveAnchor: scene.resolveAnchor });
-  const actors = actorEntries(scene, state.t, { facing });
-  const overlay = state.overlay ? (ctx, project) => drawAnchorOverlay(ctx, project, scene, state.t) : null;
-  lastPlan = stageHost.render({ items, actors, overlay });
-
-  if (reference) reference.render(state.t);
-
-  hud.textContent =
-    `t ${state.t.toFixed(3)}s / ${duration.toFixed(3)}s\n` +
-    `items ${items.length}  ground ${lastPlan.ground}  world ${lastPlan.world}\n` +
-    `attached ${lastPlan.attached}  actors ${lastPlan.actors}\n` +
-    `seed ${state.seed}  facing ${FACE_LABELS[state.facingIndex]} (${FACE_NAMES[state.facingIndex]})${drift ? "\ndrift on" : ""}`;
+  const end = timelineEnd();
+  // while a longer original is still loading, keep a pending tail seek (e.g. ?t=3.5) instead of clamping it away
+  state.t = refLoading ? Math.max(0, state.t) : Math.min(end, Math.max(0, state.t));
+  const ended = state.t > sample.duration + 1e-9;
+  let scene = null;
+  let items = [];
+  let actors = [];
+  try {
+    scene = buildScene(sample.id, facing, drift);
+    if (!ended) items = sample.frameAt(state.t, { seed: state.seed, facing, resolveAnchor: scene.resolveAnchor });
+    actors = actorEntries(scene, state.t, { facing });
+    const overlay = state.overlay ? (ctx, project) => drawAnchorOverlay(ctx, project, scene, state.t) : null;
+    lastPlan = stageHost.render({ items, actors, overlay });
+  } catch (error) {
+    recordError(`render failed: ${error && error.stack ? error.stack : error}`);
+    pause();
+  }
+  if (reference) {
+    try {
+      reference.render(Math.min(state.t, refDuration() || state.t));
+    } catch (error) {
+      recordError(`reference render failed: ${error && error.message ? error.message : error}`);
+    }
+  }
+  const plan = lastPlan ?? { ground: 0, world: 0, attached: 0, actors: actors.length };
+  timeInput.max = String(end);
   timeInput.value = String(state.t);
-  timeLabel.textContent = `${state.t.toFixed(3)} / ${duration.toFixed(3)} s`;
+  timeLabel.textContent = `${state.t.toFixed(3)} / ${end.toFixed(3)} s${end > sample.duration + 0.01 ? `（斜俯 ${sample.duration.toFixed(2)}s）` : ""}`;
   playBtn.textContent = state.playing ? "暂停" : "播放";
+  publishEndedNote(ended);
+  hud.textContent =
+    `t ${state.t.toFixed(3)}s / ${end.toFixed(3)}s${ended ? "  ⏹ sample ended" : ""}\n` +
+    `items ${items.length}  ground ${plan.ground}  world ${plan.world}\n` +
+    `attached ${plan.attached}  actors ${plan.actors}\n` +
+    `seed ${state.seed}  facing ${FACE_LABELS[state.facingIndex]} (${FACE_NAMES[state.facingIndex]})${drift ? "\ndrift on" : ""}`;
 
   const summary = {
     ready: true,
@@ -321,7 +414,10 @@ function render() {
     sample: sample.id,
     referenceEffectId: sample.referenceEffectId,
     t: round3(state.t),
-    duration,
+    duration: sample.duration,
+    timelineEnd: round3(end),
+    sampleEnded: ended,
+    playing: state.playing,
     facingIndex: state.facingIndex,
     facing: { x: round3(facing.x), y: round3(facing.y) },
     seed: state.seed,
@@ -329,49 +425,406 @@ function render() {
     overlay: state.overlay,
     showRef: state.showRef,
     items: items.length,
-    layers: { ground: lastPlan.ground, world: lastPlan.world, attached: lastPlan.attached, actors: lastPlan.actors },
+    layers: { ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors },
     refReady: !!(reference && reference.player),
+    refT: reference && reference.player ? round3(reference.player.time) : null,
+    refDuration: round3(refDuration()),
     refScale: REF_SCALE[sample.id] ?? 1,
     errors: errors.length,
     url: location.href,
   };
+  lastSummary = summary;
   stateJson.textContent = JSON.stringify(summary, null, 2);
-  if (window.__OBLIQUE__) window.__OBLIQUE__.state = summary;
 }
 
 const round3 = (v) => Math.round(v * 1000) / 1000;
+const round2 = (v) => Math.round(v * 100) / 100;
+const round4 = (v) => Math.round(v * 10000) / 10000;
 
 // ---- reference player --------------------------------------------------------------------------
+/**
+ * Rebuild the side-view original player. Every call takes a generation token; a load that finishes after the user
+ * closed the reference, switched sample/seed or triggered another rebuild is ignored (it used to touch a cleared
+ * `reference` and report a bogus load failure).
+ */
 async function rebuildReference() {
+  const epoch = ++refEpoch;
+  const wantedSample = sample;
+  refLoading = true;
   if (reference) {
     reference.dispose();
     reference = null;
   }
+  applyTimelineRange();
   if (!state.showRef) {
+    refLoading = false;
     document.querySelector("#ref-note").textContent = "已关闭（?ref=0）";
     refCanvas.style.display = "none";
+    document.querySelector("#ref-title").textContent = "—";
+    applyTimelineRange();
+    buildKeyframes();
     return;
   }
   refCanvas.style.display = "";
   document.querySelector("#ref-note").textContent = "加载原版…";
+  let ref = null;
   try {
-    reference = sample.createReferencePlayer({
+    ref = wantedSample.createReferencePlayer({
       canvas: refCanvas,
       seed: state.seed,
-      scale: REF_SCALE[sample.id] ?? 1,
+      scale: REF_SCALE[wantedSample.id] ?? 1,
     });
-    await reference.ready;
-    const meta = reference.meta;
+    reference = ref;
+    // the reference player exposes meta synchronously, so the longer original timeline is known before it is ready
+    applyTimelineRange();
+    await ref.ready;
+    if (epoch !== refEpoch || reference !== ref) return; // stale load: ignore (a newer rebuild owns the flags)
+    const meta = ref.meta;
+    refLoading = false;
     document.querySelector("#ref-title").textContent = meta.name;
-    const longer = meta.duration > sample.duration + 0.01 ? `<br><span class="hint">原版完整时长 ${meta.duration.toFixed(2)}s；本页与斜俯样板共用 0–${sample.duration.toFixed(2)}s 时间轴，更长尾部可在 runtime/demo.html 查看。</span>` : "";
+    const tail = meta.duration > wantedSample.duration + 0.01
+      ? `<br><span class="hint">原版完整时长 ${meta.duration.toFixed(2)}s；共享时间轴覆盖全长，t > ${wantedSample.duration.toFixed(2)}s 时左侧为空（斜俯样板结束），右侧继续播放原版尾部。</span>`
+      : "";
     document.querySelector("#ref-note").innerHTML =
-      `<code>${sample.referenceEffectId}</code><br>${REF_SOURCE[sample.id]} · ${meta.size[0]}×${meta.size[1]} · ` +
-      `${meta.duration.toFixed(2)}s · ${meta.loop ? "loop" : "one-shot"} · 原版横向构图${longer}`;
-    reference.render(state.t);
+      `<code>${wantedSample.referenceEffectId}</code><br>${REF_SOURCE[wantedSample.id]} · ${meta.size[0]}×${meta.size[1]} · ` +
+      `${meta.duration.toFixed(2)}s · ${meta.loop ? "loop" : "one-shot"} · 原版横向构图${tail}`;
+    ref.render(Math.min(state.t, meta.duration));
+    applyTimelineRange();
+    buildKeyframes();
+    render();
   } catch (error) {
+    if (epoch !== refEpoch || reference !== ref) return; // cancelled/superseded load: ignore its failure
+    refLoading = false;
     recordError(`reference player failed: ${error && error.message ? error.message : error}`);
+    reference = null;
     document.querySelector("#ref-note").textContent = "原版加载失败（见错误面板）";
+    applyTimelineRange();
+    buildKeyframes();
+    render();
   }
+}
+
+// ---- self-check probes (browser only; used by tools/verify-interactive.mjs) ---------------------
+function colorInt(hex) {
+  const n = Number.parseInt(String(hex).replace("#", ""), 16);
+  return ((n >> 16) & 255) << 16 | ((n >> 8) & 255) << 8 | n & 255;
+}
+const FIRE_RAMP = fitPalette(PALETTES.fire, 8);
+const VOID_RAMP = fitPalette(PALETTES.void, 8);
+const FIRE_COLORS = new Set([4, 5, 6, 7].map((i) => colorInt(FIRE_RAMP[i])));
+const VOID_COLORS = new Set([4, 5, 6, 7].map((i) => colorInt(VOID_RAMP[i])));
+
+/** FNV-1a hash + "non-background" pixel count (pixels differing from the most common colour). */
+function canvasStats(canvas) {
+  const ctx = canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return null;
+  const { width, height } = canvas;
+  const img = ctx.getImageData(0, 0, width, height);
+  const data = img.data;
+  let hash = 2166136261 >>> 0;
+  const counts = new Map();
+  for (let i = 0; i < data.length; i += 4) {
+    const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    hash ^= key ^ data[i + 3];
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  let mode = 0;
+  for (const n of counts.values()) if (n > mode) mode = n;
+  return { width, height, hash, nonBackground: width * height - mode };
+}
+
+/** The side-view original frame currently on the reference canvas (for sync / tail evidence). */
+function refProbe() {
+  if (!reference) return { enabled: state.showRef, ready: false, t: null, duration: refDuration(), hash: null, nonBackground: 0 };
+  const stats = reference.player ? canvasStats(refCanvas) : null;
+  return {
+    enabled: state.showRef,
+    ready: !!reference.player,
+    t: reference.player ? round3(reference.player.time) : null,
+    duration: refDuration(),
+    ...(stats ?? {}),
+  };
+}
+
+/** Render one sample frame on a detached design canvas and return its pixels + anchors. */
+function sampleProbeFrame(sampleObj, facingIndex, t, { seed, driftOn = false } = {}) {
+  const facing = FACING_8[facingIndex];
+  const canvas = document.createElement("canvas");
+  const host = createCanvasHost({ canvas, scale: 1, width: DESIGN.width, height: DESIGN.height, project: createProjection(), background: drawFloor });
+  const scene = buildScene(sampleObj.id, facing, driftOn);
+  const items = sampleObj.frameAt(t, { seed: seed ?? sampleObj.defaultSeed, facing, resolveAnchor: scene.resolveAnchor });
+  const actors = actorEntries(scene, t, { facing });
+  host.render({ items, actors });
+  return { scene, items, image: host.snapshot() };
+}
+
+function countColorNear(image, color, px, py, radius) {
+  const { width, height, data } = image;
+  let count = 0;
+  const x0 = Math.max(0, Math.floor(px - radius));
+  const x1 = Math.min(width - 1, Math.ceil(px + radius));
+  const y0 = Math.max(0, Math.floor(py - radius));
+  const y1 = Math.min(height - 1, Math.ceil(py + radius));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x + 0.5 - px;
+      const dy = y + 0.5 - py;
+      if (dx * dx + dy * dy > radius * radius) continue;
+      const i = (y * width + x) * 4;
+      const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+      if (key === color && data[i + 3] > 0) count++;
+    }
+  }
+  return count;
+}
+
+function clusterNear(image, colors, px, py, radius) {
+  const { width, height, data } = image;
+  let count = 0;
+  let sx = 0;
+  let sy = 0;
+  const x0 = Math.max(0, Math.floor(px - radius));
+  const x1 = Math.min(width - 1, Math.ceil(px + radius));
+  const y0 = Math.max(0, Math.floor(py - radius));
+  const y1 = Math.min(height - 1, Math.ceil(py + radius));
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const dx = x + 0.5 - px;
+      const dy = y + 0.5 - py;
+      if (dx * dx + dy * dy > radius * radius) continue;
+      const i = (y * width + x) * 4;
+      if (data[i + 3] === 0) continue;
+      const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+      if (!colors.has(key)) continue;
+      count++;
+      sx += dx;
+      sy += dy;
+    }
+  }
+  return { count, dx: count ? round2(sx / count) : null, dy: count ? round2(sy / count) : null, offset: count ? round2(Math.hypot(sx / count, sy / count)) : null };
+}
+
+/**
+ * Eight-direction anchor evidence: the visible weapon grip and target chest must sit on the projected hand/hit
+ * hooks, the fireball charge must appear at the current hand, and the afterimage burst/recall must return to it.
+ */
+function anchorEvidence() {
+  const fireball = sampleById("fireball-throw");
+  const afterimage = sampleById("afterimage-recall");
+  const grip = colorInt(ACTOR_PALETTES.caster.grip);
+  const chest = colorInt(ACTOR_PALETTES.target.chest);
+  const facings = [];
+  let allOk = true;
+  for (let i = 0; i < 8; i++) {
+    const f = FACING_8[i];
+    // cleared frame (afterimage draws nothing at 1.55s): only the actors are visible
+    const cleared = sampleProbeFrame(afterimage, i, 1.55, { seed: afterimage.defaultSeed });
+    const handPx = cleared.scene.project(cleared.scene.resolveAnchor("caster", "hand", 1.55));
+    const hitPx = cleared.scene.project(cleared.scene.resolveAnchor("target", "hit", 1.55));
+    const gripPixels = countColorNear(cleared.image, grip, handPx.x, handPx.y, 2.5);
+    const chestPixels = countColorNear(cleared.image, chest, hitPx.x, hitPx.y, 2.5);
+
+    const charge = sampleProbeFrame(fireball, i, 0.75, { seed: fireball.defaultSeed });
+    const chargeHandPx = charge.scene.project(charge.scene.resolveAnchor("caster", "hand", 0.75));
+    const chargeCluster = clusterNear(charge.image, FIRE_COLORS, chargeHandPx.x, chargeHandPx.y, 14);
+
+    const burst = sampleProbeFrame(afterimage, i, 1.25, { seed: afterimage.defaultSeed });
+    const burstHandPx = burst.scene.project(burst.scene.resolveAnchor("caster", "hand", 1.25));
+    const burstCluster = clusterNear(burst.image, VOID_COLORS, burstHandPx.x, burstHandPx.y, 14);
+
+    const recall = sampleProbeFrame(afterimage, i, 1.19, { seed: afterimage.defaultSeed });
+    const recallHandPx = recall.scene.project(recall.scene.resolveAnchor("caster", "hand", 1.19));
+    const recallCluster = clusterNear(recall.image, VOID_COLORS, recallHandPx.x, recallHandPx.y, 12);
+    const recallHeadPixels = countColorNear(recall.image, colorInt("#ffffff"), recallHandPx.x, recallHandPx.y, 3);
+
+    const entry = {
+      facingIndex: i,
+      facing: { x: round4(f.x), y: round4(f.y) },
+      weapon: { handPx: { x: round2(handPx.x), y: round2(handPx.y) }, gripPixels, ok: gripPixels > 0 },
+      hit: { hitPx: { x: round2(hitPx.x), y: round2(hitPx.y) }, chestPixels, ok: chestPixels > 0 },
+      fireballCharge: { handPx: { x: round2(chargeHandPx.x), y: round2(chargeHandPx.y) }, ...chargeCluster, ok: chargeCluster.count >= 6 && chargeCluster.offset <= 4 },
+      afterimageBurst: { handPx: { x: round2(burstHandPx.x), y: round2(burstHandPx.y) }, ...burstCluster, ok: burstCluster.count >= 6 && burstCluster.offset <= 4.5 },
+      afterimageRecall: { handPx: { x: round2(recallHandPx.x), y: round2(recallHandPx.y) }, ...recallCluster, headPixels: recallHeadPixels, ok: recallCluster.count >= 2 && recallHeadPixels > 0 },
+    };
+    entry.ok = entry.weapon.ok && entry.hit.ok && entry.fireballCharge.ok && entry.afterimageBurst.ok && entry.afterimageRecall.ok;
+    allOk = allOk && entry.ok;
+    facings.push(entry);
+  }
+  return { allOk, facings };
+}
+
+/** Real-canvas proof that the host resets the Canvas path between items (fill() must not reuse a stale path). */
+function pathIsolationProbe() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext("2d");
+  const project = ({ x = 0, y = 0 }) => ({ x: 8 + x, y: 8 + y });
+  const items = [
+    {
+      id: "path-a",
+      layer: "world",
+      groundPoint: { x: 0, y: 0 },
+      draw(c) {
+        c.beginPath();
+        c.rect(2, 2, 8, 8);
+        c.fillStyle = "#ffffff";
+        c.fill();
+      },
+    },
+    {
+      id: "path-b",
+      layer: "world",
+      groundPoint: { x: 0, y: 1 },
+      draw(c) {
+        c.fillStyle = "#ff0000";
+        c.fill(); // no beginPath on purpose: isolation must make this a no-op
+      },
+    },
+  ];
+  drawFrame(ctx, { items, project, width: 32, height: 32 });
+  const data = ctx.getImageData(0, 0, 32, 32).data;
+  let white = 0;
+  let red = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    if (r > 240 && g > 240 && b > 240) white++;
+    else if (r > 240 && g < 20 && b < 20) red++;
+  }
+  return { white, red, isolated: white === 64 && red === 0 };
+}
+
+/** Movement / freeze / layer evidence for the afterimage sweep (deliverable evidence, not just an assertion). */
+function afterimageEvidence() {
+  const afterimage = sampleById("afterimage-recall");
+  const dbg = afterimage.debug;
+  const facing = { x: 1, y: 0 };
+  const baseSpec = {
+    caster: { x: -40, y: -20, facing },
+    target: { x: 78, y: -20, facing: { x: -1, y: 0 } },
+  };
+  const staticScene = createMockScene(baseSpec);
+  const movingScene = createMockScene({
+    ...baseSpec,
+    caster: {
+      x: -40,
+      y: -20,
+      facing,
+      moveAt: (t) => ({ x: -40 + (t > 0.1 ? 60 * Math.min(1, (t - 0.1) / 0.23) : 0), y: -20 }),
+    },
+  });
+  const staticGhosts = dbg.ghostAnchors(staticScene.resolveAnchor, facing);
+  const movingGhosts = dbg.ghostAnchors(movingScene.resolveAnchor, facing);
+  const perGhost = [];
+  let movedCount = 0;
+  let spawnOk = true;
+  for (let j = 0; j < movingGhosts.length; j++) {
+    const g = movingGhosts[j];
+    const hand = dbg.handAt(movingScene.resolveAnchor, g.ap);
+    const expected = dbg.buildArc(facing, hand).atS(g.s0 + (g.s1 - g.s0) / 2).p;
+    const expectedOk = Math.hypot(g.mid.x - expected.x, g.mid.y - expected.y, g.mid.z - expected.z) <= 1e-9;
+    if (!expectedOk) spawnOk = false;
+    const delta = Math.hypot(g.mid.x - staticGhosts[j].mid.x, g.mid.y - staticGhosts[j].mid.y);
+    if (delta > 0.5) movedCount++;
+    perGhost.push({
+      j,
+      ap: round3(g.ap),
+      staticAnchor: { x: round2(staticGhosts[j].mid.x), y: round2(staticGhosts[j].mid.y) },
+      movingAnchor: { x: round2(g.mid.x), y: round2(g.mid.y) },
+      delta: round2(delta),
+      spawnHand: { x: round2(hand.x), y: round2(hand.y), z: round2(hand.z) },
+      spawnOk: expectedOk,
+    });
+  }
+  const groundMap = (items) => new Map(items.filter((item) => /^recall-ghost-\d+$/.test(item.id)).map((item) => [item.id, `${item.groundPoint.x.toFixed(6)},${item.groundPoint.y.toFixed(6)}`]));
+  const frozen1 = groundMap(afterimage.frameAt(0.33, { seed: afterimage.defaultSeed, facing, resolveAnchor: movingScene.resolveAnchor }));
+  const frozen2 = groundMap(afterimage.frameAt(0.42, { seed: afterimage.defaultSeed, facing, resolveAnchor: movingScene.resolveAnchor }));
+  let frozen = frozen1.size === 6;
+  for (const [id, key] of frozen1) if (frozen2.get(id) !== key) frozen = false;
+
+  const northFacing = { x: 0, y: -1 };
+  const northScene = createMockScene({ caster: { x: 0, y: 0, facing: northFacing }, target: { x: 50, y: 0, facing: { x: 0, y: 1 } } });
+  const northOrders = afterimage
+    .frameAt(0.33, { seed: afterimage.defaultSeed, facing: northFacing, resolveAnchor: northScene.resolveAnchor })
+    .filter((item) => /^recall-ghost-\d+$/.test(item.id))
+    .map((item) => item.relativeOrder);
+
+  const eastScene = createMockScene({ caster: { x: 0, y: 0, facing }, target: { x: 60, y: 0, facing: { x: -1, y: 0 } } });
+  const eastOrders = afterimage
+    .frameAt(0.33, { seed: afterimage.defaultSeed, facing, resolveAnchor: eastScene.resolveAnchor })
+    .filter((item) => /^recall-ghost-\d+$/.test(item.id))
+    .map((item) => item.relativeOrder);
+
+  return {
+    movedCount,
+    spawnOk,
+    frozen,
+    northAllBehind: northOrders.length === 6 && northOrders.every((o) => o === -1),
+    eastBothLayers: eastOrders.includes(1) && eastOrders.includes(-1),
+    northOrders,
+    eastOrders,
+    perGhost,
+  };
+}
+
+/** Real-canvas proof of the actor-relative layers: -1 behind the actor, +1 in front of it. */
+function layerOcclusionProbe() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 16;
+  const ctx = canvas.getContext("2d");
+  const project = ({ x = 0, y = 0 }) => ({ x: 8 + x, y: 8 + y });
+  const items = [
+    {
+      id: "behind",
+      layer: "world",
+      groundPoint: { x: 0, y: 0 },
+      actor: "caster",
+      relativeOrder: -1,
+      draw(c) {
+        c.fillStyle = "#ff0000";
+        c.fillRect(4, 4, 8, 8);
+      },
+    },
+    {
+      id: "front",
+      layer: "world",
+      groundPoint: { x: 0, y: 0 },
+      actor: "caster",
+      relativeOrder: 1,
+      draw(c) {
+        c.fillStyle = "#0000ff";
+        c.fillRect(5, 5, 4, 4);
+      },
+    },
+  ];
+  const actors = [
+    {
+      id: "caster",
+      groundPoint: { x: 0, y: 0 },
+      draw(c) {
+        c.fillStyle = "#00ff00";
+        c.fillRect(5, 5, 6, 6);
+      },
+    },
+  ];
+  drawFrame(ctx, { items, actors, project, width: 16, height: 16 });
+  const px = (x, y) => {
+    const d = ctx.getImageData(x, y, 1, 1).data;
+    return `${d[0]},${d[1]},${d[2]}`;
+  };
+  const behindCovered = px(9, 6); // actor over the -1 rect, but outside the +1 rect
+  const frontOnTop = px(6, 6); // +1 rect over the actor
+  const behindVisible = px(4, 4); // -1 rect not covered by actor
+  return {
+    behindCovered,
+    frontOnTop,
+    behindVisible,
+    ok: behindCovered === "0,255,0" && frontOnTop === "0,0,255" && behindVisible === "255,0,0",
+  };
 }
 
 // ---- UI ----------------------------------------------------------------------------------------
@@ -422,6 +875,26 @@ function buildKeyframes() {
     tr.innerHTML = `<td class="t">${k.t.toFixed(2)}s</td><td class="d">${k.label}</td>`;
     keyframeTable.append(tr);
   }
+  // when the horizontal original runs longer than the oblique sample, expose the original tail on the same timeline
+  if (state.showRef && refDuration() > sample.duration + 0.01) {
+    const tailTimes = [sample.duration + 0.6, sample.duration + 1.4, refDuration() - 0.2].filter((t) => t > sample.duration + 0.01 && t < refDuration() - 0.01);
+    for (const t of tailTimes) {
+      const chip = document.createElement("button");
+      chip.className = "tail";
+      chip.innerHTML = `<span class="chip-t">${t.toFixed(2)}s</span> 原版尾部`;
+      chip.title = `斜俯样板已结束，跳到横版原版 ${t.toFixed(2)}s`;
+      chip.addEventListener("click", () => {
+        pause();
+        state.t = t;
+        syncUrl();
+        render();
+      });
+      keyframesBox.append(chip);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="t">${t.toFixed(2)}s</td><td class="d">原版尾部（斜俯视样板已结束）</td>`;
+      keyframeTable.append(tr);
+    }
+  }
 }
 
 function syncUrl() {
@@ -445,14 +918,14 @@ async function selectSample(id) {
   if (state.drift === null) drift = id === "fireball-throw";
   else drift = state.drift;
   driftBox.checked = drift;
-  state.t = Math.min(state.t, sample.duration);
   document.querySelector("#sample-title").textContent = `${sample.name} · ${sample.referenceEffectId}`;
-  timeInput.max = String(sample.duration);
   timeInput.step = String(FRAME);
   buildSampleButtons();
   buildFacingButtons();
   buildKeyframes();
   await rebuildReference();
+  state.t = Math.min(timelineEnd(), Math.max(0, state.t));
+  applyTimelineRange();
   syncUrl();
   render();
 }
@@ -463,14 +936,23 @@ function pause() {
   cancelAnimationFrame(raf);
   raf = 0;
   playBtn.textContent = "播放";
+  // publish the pause immediately: the next render may be far away, and automation reads __OBLIQUE__.state
+  if (lastSummary) {
+    lastSummary = { ...lastSummary, playing: false, t: round3(state.t) };
+    stateJson.textContent = JSON.stringify(lastSummary, null, 2);
+  }
 }
 
 function play() {
   if (state.playing) return;
-  if (state.t >= sample.duration) state.t = 0;
+  if (state.t >= timelineEnd()) state.t = 0;
   state.playing = true;
   lastFrameAt = 0;
   playBtn.textContent = "暂停";
+  if (lastSummary) {
+    lastSummary = { ...lastSummary, playing: true };
+    stateJson.textContent = JSON.stringify(lastSummary, null, 2);
+  }
   raf = requestAnimationFrame(tick);
 }
 
@@ -480,15 +962,21 @@ function tick(now) {
   const dt = Math.min(0.05, (now - lastFrameAt) / 1000);
   lastFrameAt = now;
   state.t += dt;
-  if (state.t >= sample.duration) {
+  const end = timelineEnd();
+  if (state.t >= end) {
     if (state.loop) {
       state.t = 0;
     } else {
-      state.t = sample.duration;
+      state.t = end;
       pause();
     }
   }
-  render();
+  try {
+    render();
+  } catch (error) {
+    recordError(`animation frame failed: ${error && error.stack ? error.stack : error}`);
+    pause();
+  }
   if (state.playing) raf = requestAnimationFrame(tick);
 }
 
@@ -525,7 +1013,7 @@ function bindControls() {
   });
   document.querySelector("#btn-next").addEventListener("click", () => {
     pause();
-    state.t = Math.min(sample.duration, Math.round(state.t / FRAME) * FRAME + FRAME);
+    state.t = Math.min(timelineEnd(), Math.round(state.t / FRAME) * FRAME + FRAME);
     syncUrl();
     render();
   });
@@ -562,6 +1050,15 @@ function bindControls() {
   refBox.addEventListener("change", async () => {
     state.showRef = refBox.checked;
     await rebuildReference();
+    state.t = Math.min(timelineEnd(), Math.max(0, state.t));
+    applyTimelineRange();
+    syncUrl();
+    render();
+  });
+  tailButton.addEventListener("click", () => {
+    pause();
+    const end = timelineEnd();
+    state.t = Math.min(sample.duration + 0.6, end - 0.01);
     syncUrl();
     render();
   });
@@ -577,7 +1074,7 @@ function bindControls() {
       render();
     } else if (event.code === "ArrowRight") {
       pause();
-      state.t = Math.min(sample.duration, Math.round(state.t / FRAME) * FRAME + FRAME);
+      state.t = Math.min(timelineEnd(), Math.round(state.t / FRAME) * FRAME + FRAME);
       syncUrl();
       render();
     } else if (event.code === "KeyF") {
@@ -593,30 +1090,20 @@ function bindControls() {
 
 // ---- boot --------------------------------------------------------------------------------------
 async function boot() {
-  state.t = Math.max(0, Math.min(state.t, sampleById(state.sampleId).duration));
+  state.t = Math.max(0, state.t); // a URL may jump straight into the original tail (> sample.duration)
   drift = state.drift === null ? state.sampleId === "fireball-throw" : state.drift;
   await selectSample(state.sampleId);
   bindControls();
+  applyTimelineRange();
   if (!state.paused) play();
   readyBadge.textContent = "ready";
   readyBadge.className = "badge good";
   document.body.dataset.ready = "1";
-  window.__OBLIQUE__ = {
+  Object.assign(obliqueApi, {
     ready: true,
-    errors,
-    sample: sample.id,
-    get state() {
-      return JSON.parse(stateJson.textContent || "{}");
-    },
-    render,
-    selectSample,
-    setTime(t) {
-      pause();
-      state.t = Number(t);
-      syncUrl();
-      render();
-    },
-  };
+    sampleId: sample.id,
+    timelineEnd: timelineEnd(),
+  });
 }
 
 boot().catch((error) => {
@@ -624,7 +1111,7 @@ boot().catch((error) => {
   readyBadge.textContent = "failed";
   readyBadge.className = "badge bad";
   document.body.dataset.ready = "0";
-  window.__OBLIQUE__ = { ready: false, errors, bootError: String(error) };
+  Object.assign(obliqueApi, { ready: false, bootError: String(error) });
 });
 
 window.__OBLIQUE_ERRORS__ = errors;

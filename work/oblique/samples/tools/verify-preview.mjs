@@ -57,6 +57,7 @@ const scenarios = [
   { name: "fireball-06-drift", sample: "fireball-throw", t: 1.18, seed: 1, drift: 1 },
   { name: "fireball-07-overlay", sample: "fireball-throw", t: 1.18, seed: 1, overlay: 1 },
   { name: "fireball-08-ref-off", sample: "fireball-throw", t: 1.62, seed: 1, ref: false },
+  { name: "fireball-09-original-tail", sample: "fireball-throw", t: 3.5, seed: 1 },
   { name: "afterimage-01-charge", sample: "afterimage-recall", t: 0.12, seed: 3 },
   { name: "afterimage-02-sweep", sample: "afterimage-recall", t: 0.2, seed: 3 },
   { name: "afterimage-03-hold", sample: "afterimage-recall", t: 0.33, seed: 3 },
@@ -64,6 +65,7 @@ const scenarios = [
   { name: "afterimage-05-mid", sample: "afterimage-recall", t: 0.85, seed: 3 },
   { name: "afterimage-06-burst", sample: "afterimage-recall", t: 1.25, seed: 3 },
   { name: "afterimage-07-facing-hold", sample: "afterimage-recall", t: 0.33, seed: 3, facing: 2 },
+  { name: "afterimage-08-north-hold", sample: "afterimage-recall", t: 0.33, seed: 3, facing: 6, overlay: 1 },
   ...Array.from({ length: 8 }, (_, i) => ({ name: `fireball-dir-${i}`, sample: "fireball-throw", t: 1.41, seed: 1, facing: i })),
 ];
 
@@ -210,6 +212,16 @@ async function main() {
         }
         if (scenario.ref === false && state.refReady !== false) fail("reference player should be disabled (ref=0)");
         if (scenario.ref !== false && state.refReady !== true) fail("reference player not ready");
+        if (scenario.overlay !== undefined && state.overlay !== !!scenario.overlay) fail(`state.overlay=${state.overlay}`);
+        if (scenario.t > state.duration + 0.01) {
+          // after the oblique sample ends the shared timeline must keep running on the original reference
+          if (state.sampleEnded !== true) fail("expected sampleEnded=true beyond the oblique duration");
+          if (!(state.timelineEnd >= scenario.t - 0.01)) fail(`timelineEnd=${state.timelineEnd} does not cover t=${scenario.t}`);
+          if (!(state.refT >= scenario.t - 0.05)) fail(`refT=${state.refT} (original tail not rendered at ${scenario.t})`);
+          pass(`original tail: sampleEnded t=${state.t} refT=${state.refT} timelineEnd=${state.timelineEnd}`);
+        } else if (state.sampleEnded === true) {
+          fail("sampleEnded=true before the oblique duration");
+        }
         pass(`t=${state.t} items=${state.items} ground=${state.layers.ground} world=${state.layers.world} attached=${state.layers.attached}`);
       }
       const shot = join(OUT, `${scenario.name}.png`);

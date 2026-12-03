@@ -66,8 +66,8 @@ const TRAIL_STEP = 0.045; // world-space trail emission interval (fixed in time,
 
 const RAMP = fitPalette(PALETTES.fire, 8);
 
-const fallbackHand = (facing) => ({ x: facing.x * 7, y: facing.y * 7, z: 28 });
-const fallbackHit = (facing) => ({ x: facing.x * 130, y: facing.y * 130, z: 15 });
+const fallbackHand = (facing) => ({ x: facing.x * 6, y: facing.y * 6, z: 10 });
+const fallbackHit = (facing) => ({ x: facing.x * 130, y: facing.y * 130, z: 10 });
 const fallbackFeet = (facing) => ({ x: facing.x * 130, y: facing.y * 130, z: 0 });
 
 /** Capture everything the cast commits to at fixed times: launch hand (0.95 s), target hit/feet (1.41 s). */

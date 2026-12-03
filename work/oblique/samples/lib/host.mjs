@@ -122,6 +122,10 @@ const isolate = (ctx, fn) => {
     if (ctx) {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
+      // Canvas paths are NOT part of the save()/restore() state stack: a leftover path from one item would be
+      // reused by a later ctx.fill() (even inside its own save/restore). Start every isolated draw with an empty
+      // path so items cannot inherit each other's geometry.
+      if (typeof ctx.beginPath === "function") ctx.beginPath();
     }
     fn();
   } finally {
@@ -186,10 +190,16 @@ export function createCanvasHost({ canvas, scale = 2, width = 480, height = 270,
   let disposed = false;
   return {
     canvas,
+    design: off,
+    designCtx: offCtx,
     scale: s,
     width: W,
     height: H,
     project,
+    /** Design-resolution RGBA snapshot (browser canvas only): used by the preview self-checks. */
+    snapshot() {
+      return offCtx.getImageData(0, 0, W, H);
+    },
     render(frame = {}) {
       if (disposed) return null;
       const plan = drawFrame(offCtx, {

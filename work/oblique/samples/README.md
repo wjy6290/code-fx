@@ -3,11 +3,12 @@
 > 任务：code-fx 固定镜头 2D 斜俯视像素特效原型 — 斜俯视像素样板及横版参考播放器。
 > 分支：`codex/fx-oblique-pixel-samples`；写入范围：`work/oblique/samples/**`。
 > **基线 SHA：`4f497a7477c94f4fc7ede890dcda1f58461c1a0a`**（从该 `origin/main` 新建独立 worktree）。
+> Codex 验收基线：远端提交 `1ed06ec`（任务 23 返修在其上继续，改动仍限 `work/oblique/samples/**`）。
 > 任务 20（画廊动画）在另一分支开发，本轮不依赖其改动；本目录自带独立预览页，可单独运行、单独验收。
 
 三个样板都按「世界坐标定义 + 场景投影绘制」重写：`heal-aoe`（Pixelfx 治疗阵）、`fireball-throw`（Pixelfx 火球投掷）、
 `afterimage-recall`（自研残影回锋）。每个样板同时交付**可播放的横版原版对照**（上游/本仓库原特效经 `runtime/player.js`
-回放）和**关键时点说明**，并有 187 条 Node 断言 + 29 个 headless Chrome 场景的自动验证。
+回放）和**关键时点说明**，并有 203 条 Node 断言 + 31 个静态 headless Chrome 场景 + 23 条真实控件交互断言（任务 23 返修补齐）。
 
 ---
 
@@ -21,9 +22,10 @@
 | 绘制项 | `layer: "ground" \| "world"`、`groundPoint: {x,y}`、`draw(ctx, project)`；贴身项带 `actor` + `relativeOrder` |
 | 层语义 | `relativeOrder: -1` = 在角色**之前**绘制（角色后层，被角色遮挡）；`+1` = 在角色**之后**绘制（角色前层，覆盖角色） |
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
-| 运行测试 | `node work/oblique/samples/test.mjs` → `ok 6 suites, 187 checks, 0 failures` |
+| 运行测试 | `node work/oblique/samples/test.mjs` → `ok 7 suites, 203 checks, 0 failures` |
 | 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html> |
-| 浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs`（Chrome）→ 截图与 `verify-report.json` 在 `work/tmp/oblique-shots/` |
+| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs`（Chrome）→ 31 场景，截图与 `verify-report.json` 在 `work/tmp/oblique-shots/` |
+| 真实控件交互验证 | `node work/oblique/samples/tools/verify-interactive.mjs`（Chrome/CDP）→ 23 条断言，`interactive-report.json` |
 | 像素边缘 | 设计分辨率 480×270（横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
 
 ---
@@ -43,9 +45,10 @@ work/oblique/samples/
   lib/actors.mjs               # 预览用地面网格 + 两个像素角色（非接口，仅供独立预览）
   lib/refplayer.mjs            # 横版原版播放器：runtime/player.js 的 seek+render 封装
   test.mjs                     # Node 验收（零依赖，按 runtime/test.mjs 风格输出 ok/FAIL）
-  test/*.test.mjs              # 6 个套件：接口/治疗阵/火球/残影/宿主/横版原版
-  preview.html                 # 独立预览页（斜俯视 + 横版原版对照 + 时间轴 + 8 方向 + 截图状态 JSON）
-  tools/verify-preview.mjs     # headless Chrome 自动验证 + 截图（需要 Chrome/Chromium）
+  test/*.test.mjs              # 7 个套件：接口/治疗阵/火球/残影/挂点像素/宿主/横版原版
+  preview.html                 # 独立预览页（斜俯视 + 横版原版对照 + 共享全长时间轴 + 8 方向 + 截图状态 JSON）
+  tools/verify-preview.mjs     # headless Chrome 静态场景验证 + 截图（需要 Chrome/Chromium）
+  tools/verify-interactive.mjs # 真实控件交互回归（CDP 鼠标输入：播放/暂停/拖轴/切样板/切方向/开关原版/尾部）
   vendor/pixelfx/              # 横版原版源码（pixelfx @ 5294518c，MIT，逐字节拷贝 + core shim），见 PROVENANCE.md
 ```
 
@@ -62,7 +65,7 @@ work/oblique/samples/
 
 ```bash
 node work/oblique/samples/test.mjs
-# ok 6 suites, 187 checks, 0 failures (0.5s)
+# ok 7 suites, 203 checks, 0 failures (0.5s)
 ```
 
 覆盖：接口字段、绘制项契约、同 seed 复现、从任意时间跳帧（乱序求值一致）、一次性结束清空、整数像素；
@@ -79,11 +82,20 @@ node runtime/serve.mjs 8123
 页面内容：左侧斜俯视舞台（设计分辨率 480×270，2× 最近邻放大）；右上看横版原版对照（同 seed、同时间轴）；
 右侧关键时点表；下方时间轴/播放/单帧/关键帧按钮；可切换三个样板、8 个地面朝向、seed、施法后移动、挂点/朝向叠加。
 
+交互与时间轴（任务 23 返修）：
+
+- 状态发布用 getter 读取内部 `lastSummary`，`render()` 不再给只读 getter 赋值；播放循环不会因状态发布抛错而停住；
+- 横版原版延迟加载带 generation token：快速关闭/重开原版、切换样板/seed 时，过期的 `runtime/player.js` 回调被忽略，
+  不会访问已清空的 reference；
+- 共享时间轴覆盖 `max(斜俯样板 duration, 横版原版 duration)`。火球原版 6.81s > 样板 2.9s：时间轴自动变长，
+  `t > 2.9s` 时左侧舞台显示「斜俯视样板已结束」占位、右侧继续播放原版尾部；另有「原版尾部 ▶ 3.50s」按钮与
+  3.50/4.30/6.61s 尾部关键帧。全部控制都走真实 DOM 事件（见 §2.3）。
+
 URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）：
 
 ```
 ?sample=heal-aoe|fireball-throw|afterimage-recall
-&t=1.18            # 直接停在该秒（自动暂停）
+&t=1.18            # 直接停在该秒（自动暂停；允许 > 斜俯样板 duration 的原版尾部时间）
 &paused=1          # 暂停
 &seed=1
 &facing=0..7       # 8 个地面方向（FACING_8：0=屏幕右，顺时针每 45°）
@@ -93,9 +105,12 @@ URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）�
 &loop=1
 ```
 
-例：火球命中帧截图 = `...preview.html?sample=fireball-throw&t=1.41&seed=1&paused=1&ref=0`。
+例：火球命中帧截图 = `...preview.html?sample=fireball-throw&t=1.41&seed=1&paused=1&ref=0`；
+火球原版尾部 = `...preview.html?sample=fireball-throw&t=3.5&seed=1&paused=1`。
 
 ### 2.3 浏览器自动验证（可选，需要 Chrome）
+
+#### 2.3.1 静态场景（31 个）
 
 ```bash
 node work/oblique/samples/tools/verify-preview.mjs
@@ -103,13 +118,34 @@ node work/oblique/samples/tools/verify-preview.mjs
 # 可用 --out <dir> 改输出目录、--port <n> 改端口、--only <name 子串> 只跑部分场景
 ```
 
-脚本起 `runtime/serve.mjs`，对 29 个场景分别跑一次 `--dump-dom`（断言 `body[data-ready=1]`、`JS errors: 0`、
-`#state-json` 可解析且 sample/t/seed/facing/层计数一致、原版播放器 ready 或按 `ref=0` 关闭）和一次 `--screenshot`。产物（gitignored）：
+脚本起 `runtime/serve.mjs`，对 31 个场景分别跑一次 `--dump-dom`（断言 `body[data-ready=1]`、`JS errors: 0`、
+`#state-json` 可解析且 sample/t/seed/facing/层计数一致、原版播放器 ready 或按 `ref=0` 关闭；t > 样板时长时断言
+`sampleEnded`、`timelineEnd`、`refT` 覆盖原版尾部）和一次 `--screenshot`。产物（gitignored）：
 
 ```
-work/tmp/oblique-shots/*.png              # 每个关键时点/方向一张证据截图
+work/tmp/oblique-shots/*.png              # 每个关键时点/方向/原版尾部一张证据截图
 work/tmp/oblique-shots/verify-report.json # 场景、URL、断言与页面内 state 快照
 ```
+
+#### 2.3.2 真实控件交互回归（23 条断言）
+
+```bash
+node work/oblique/samples/tools/verify-interactive.mjs
+```
+
+用 Node 内置 WebSocket + Chrome DevTools Protocol 发送真实鼠标事件操作页面控件并读取页面 state：
+
+- 点 Play → 0.7s 后时间从 0 连续推进到 ≥0.35s；点 Pause → 时间冻结（旧版状态发布抛错后停在 0.75s 的问题）；
+- 拖动时间轴 seek；切样板（双栏重建/同步）；切 8 方向；快速开关横版原版、切样板后立即开关原版
+  （延迟加载 race：无 stale 报错、`refReady` 最终为 true、`refT ≈ t`）；
+- 点「原版尾部」→ t=3.5s > 样板 2.9s，`sampleEnded=true`、左侧「已结束」提示可见，右侧原版画布真实绘制
+  3.5s 帧（`nonBackground=22923`）；
+- 真实 Canvas 探针：连续两个绘制项的 path 隔离（后一项 `fill()` 复用上一项 path 会画红；实测 red=0）、
+  `relativeOrder -1/+1` 与角色精灵的实际像素遮挡、
+  八方向 hand/hit/蓄力/回收挂点像素对齐（8/8）、残影出生时刻/凝固/分层证据。
+
+产物（gitignored）：`work/tmp/oblique-shots/interactive-*.png` 与 `interactive-report.json`
+（含 `probes.afterimage.perGhost`、`anchorEvidence.facings[].handPx/hitPx/offset` 等证据）。
 
 ---
 
@@ -180,16 +216,34 @@ ref.dispose();
 ```
 
 宿主必须做：① 每帧清屏一次；② `ground` 项按 `project(groundPoint).y` 从远到近排序绘制；③ `world` 项与场景角色
-精灵按同一深度顺序交错；④ 带 `actor` 的项插入该角色槽：`-1` 在角色精灵**之前**、`+1` 在**之后**；⑤ 每次
-`item.draw` 包在 `ctx.save()/restore()` 里。参考实现（也是测试对象）见 `lib/host.mjs`。
+精灵按同一深度顺序交错；④ 带 `actor` 的项插入该角色**当前**深度槽：`-1` 在角色精灵**之前**、`+1` 在**之后**
+（贴身项本身的世界锚点可以固定在出生位置，只要按角色当前位置判断前后层即可——afterimage 就是这样做的）；
+⑤ 每次 `item.draw` 包在 `ctx.save()/restore()` 里；⑥ 每次 `item.draw` 前 **`ctx.beginPath()`**——Canvas 的
+当前路径不在 `save()/restore()` 状态栈里，不重置会让后一项的 `fill()` 复用前一项的路径。参考实现（也是测试对象）
+见 `lib/host.mjs`。
 
 注意事项：
 
-- `draw(ctx, project)` 只允许画自己的内容，不得清屏、不得依赖其他项留下的 Canvas 状态；
+- `draw(ctx, project)` 只允许画自己的内容，不得清屏、不得依赖其他项留下的 Canvas 状态/路径；
 - `frameAt` 在 `t >= duration` 返回 `[]`（一次性结束契约）；残影在 1.5s 提前清空、`duration=1.6`
   （与原版一致：1.5s 后不再绘制），两者都返回空；
 - `groundPoint` 是**地面**点：空中项也用它做深度排序，不要传屏幕坐标；
 - 投影函数可以是任意单调斜俯视（不要求仿射），样板不假设投影形状。
+
+### 3.5 参考场景的姿态与挂点（任务 23 统一）
+
+参考场景把「锚点」与「可见像素」统一为同一套姿态数据，避免手部挂点悬空：
+
+| hook | 世界位置 | 参考 pawn 的可见像素 |
+|---|---|---|
+| `feet` | 角色地面位置，z=0 | 双脚/影子/地面朝向箭头 |
+| `hand` | `feet + facing*6`（世界单位），z=10 | 刀刃握把像素**正好画在** `project(hand)`，手臂从肩连到该点 |
+| `hit` | `feet + facing*3`，z=10 | 胸口标记像素**正好画在** `project(hit)`（目标为草靶十字） |
+
+z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干/握点高度一致；旧版 hand z=30 而武器画在
+屏幕固定位置，西北朝向时掌心收束比可见武器高约 22 设计像素。`test/anchor.test.mjs` 与浏览器的
+`anchorEvidence()` 对 8 个朝向逐一验证：握点/胸口像素落在投影挂点 ≤2.5px 内，火球蓄力、残影收束、回收光点
+的可见像素质心落在当前手部挂点 ≤4.5px 内。
 
 ---
 
@@ -204,6 +258,8 @@ ref.dispose();
   outCubic 函数，其反函数给出「距离 d 的地面点被扫过的精确时刻」；26 个 plus sign 的地面位置按 seed 散布在半径
   `sqrt(0.04..0.92)*REACH` 上，出生时刻 = 该半径的环到达时刻 + 0..0.06s 抖动，z 从 1 独立上升到 18–34，
   地面锚点永不随 z 变化（绘制时 plus 允许 ±1.5 世界单位的横向摇摆）；屏幕朝向的 crest/sparkle 用投影位置画。
+  光丝：plus 上升时从地面连到当前投影点，采样点密度由**投影后的实际距离**决定（旧实现用屏幕 Y 差值取步数，
+  `p.y - ground.y` 为负导致循环不执行、光丝永远不画）；`test/heal.test.mjs` 用投影后的世界线段回归此问题。
 
 | t | 关键时点 |
 |---:|---|
@@ -226,6 +282,8 @@ ref.dispose();
   `target.hit@1.41s` 作为命中点、`target.feet@1.41s` 作为脚点。飞行 = 地面直线轨迹（发射点→命中点的 x/y）
   + 独立 z 弹道（`lerp(z0,z1,p) + 11·sin(πp)`）。火球核心按**投影后的飞行方向**旋转；影子贴当前地面点；
   尾迹按固定时间间隔发射，所以每个尾迹点留在它飞过的空间位置。爆焰中心 = 受击点，焦痕/地面冲击环 = 脚点。
+- 横版原版完整时长 6.81s（斜俯样板 2.9s）：预览页共享时间轴覆盖 6.81s，`t > 2.9s` 时左侧显示样板已结束、
+  右侧继续渲染原版尾部，并有「原版尾部」按钮/尾部关键帧（见 §2.2）；Node/浏览器验证覆盖 3.5s 原版帧。
 
 | t | 关键时点 |
 |---:|---|
@@ -247,11 +305,12 @@ ref.dispose();
   原版 240×152 / 1.6s / 30fps）。
 - 保留节拍：起手聚光 → 0.12–0.22s 扫掠 → 六道月牙残影悬停 → 0.45s 起从最老（远端）一道开始逐个回收：
   白闪、光点沿微弯路径回到掌心、残影消失 → 1.25s 最后一道回到拳心、收束爆点 → 1.5s 后清空。
-- 斜俯视重建：扫掠弧由**地面朝向**重建（世界椭圆，半径 38，绕施法开始时的手部锚点，从远端侧扫到近端）；
-  每道残影的空间锚点 = 它出生时扫掠边缘到达的弧点（固定在世界空间，角色移动也不动）；回收光点终点 =
-  **当前** `caster.hand@t`；弧的靠近相机的一半交给 `actor:"caster", relativeOrder:+1`（角色前层），远的一半
-  `-1`（角色后层）——层归属按**角色当前脚点**判定（宿主把贴身项插到角色当前深度槽），所以角色走动时同一批
-  固定锚点的残影会重新分到前后层；地面紫光属于 `ground` 层。
+- 斜俯视重建：扫掠弧由**地面朝向**重建（世界椭圆，半径 38）；每道残影在**自己的出生时刻**查询
+  `caster.hand@ap`，用当时的手部锚点重建该道的弧并把弧中点锁在世界空间（弧长参数化用参考弧，长度与平移无关）；
+  扫掠边缘跟随当前手部（`hand@t`），命中标记用 `hand@HIT_T`；回收光点终点 = **当前** `caster.hand@t`。
+  前后层按**弧段相对角色当前脚点的深度**分配：近相机（ground y 大）→ `actor:"caster", relativeOrder:+1`
+  （角色前层），远相机 → `-1`（角色后层）——因此朝北挥砍时六道残影全部在角色后方（全 -1），朝东时弧线跨越
+  角色前后（-1/+1 都有），角色走动时同一批固定锚点的残影会按**当前**深度槽重新分层；地面紫光属于 `ground` 层。
 
 | t | 关键时点 |
 |---:|---|
@@ -263,9 +322,12 @@ ref.dispose();
 | 1.25s | 掌心收束 |
 | 1.50s | 清空 |
 
-验收（`test/afterimage.test.mjs`）：朝向 +90° 使弧上每点绕手旋转 +90°（z 不变）；残影空间锚点在角色移动时保持不变；
-回收顺序严格从 0→5；每颗回收光点在到达时刻终点 == 当前手部挂点（含角色移动场景）；最后一颗与收束对齐当前掌心；
-八方向下每道残影的层归属都符合「近相机 → +1、远相机 → -1」规则，且标准朝向下前后层都非空。
+验收（`test/afterimage.test.mjs`）：朝向 +90° 使弧上每点绕手旋转 +90°（z 不变）；**挥砍期间移动**：令施法者从
+0.10s 起移动 60 世界单位，六道残影的锚点全部改变（实测位移 6.78/20.83/24.78/27.58/31.02/31.92 世界单位，
+旧实现因统一用 t=0 手部而全部与静止用例重合，是本次修复的 bug）；**凝固后继续移动**：0.30s 起移动时六道锚点与
+静止用例完全一致且在 0.33/0.42s 保持不变；**直接跳到停留帧**与顺序播放一致；回收顺序严格 0→5；每颗回收光点在
+到达时刻终点 == 当前手部挂点（含角色移动场景）；最后一颗与收束对齐当前掌心；朝北全后层、朝东跨越前后层，
+宿主对 ±1 层的实际像素遮挡另由浏览器真实 Canvas 探针验证（§2.3.2）。
 
 ---
 
@@ -282,9 +344,10 @@ ref.dispose();
 - `runtime/player.js` 需要 DOM；Node 测试用 `test/dom-stub.mjs` 的 canvas/ImageData stub 驱动真实播放器，
   断言原版帧非空、同 seed 确定性、不同 seed 变化、整数放大、dispose 后 render 为 no-op；
 - 预览页右侧即横版原版画布，与左侧斜俯视共用时间轴/seed；URL `ref=0` 可关闭以加速截图；
-- 注意：预览时间轴与斜俯视样板共用 `0..sample.duration`，而火球横版原版完整时长 6.81s（斜俯视样板 2.9s）。
-  原版更长的尾部可直接调用 `createReferencePlayer` 后 `render(t)`（Node 测试已覆盖 3.5s 尾部帧），或使用
-  `runtime/demo.html?fx=moves/fireball-throw`；预览页会在原版说明里标注该截断。
+- **原版尾部直接可播**：共享时间轴覆盖 `max(样板 duration, 原版 duration)`（火球 6.81s）。`t > 2.9s` 时左侧舞台
+  显示「斜俯视样板已结束」，右侧继续渲染原版；有「原版尾部 ▶」按钮和尾部关键帧，URL 直接带 `t=3.5` 也可进入。
+  静态浏览器验证覆盖 `t=3.5s`（`sampleEnded/refT/timelineEnd`），交互回归读取原版画布实际像素
+  （3.5s 帧 nonBackground=22923），Node 测试覆盖 3.5s 尾部 seek 确定性。
 
 ### 许可与署名
 
@@ -304,23 +367,30 @@ ref.dispose();
 
 | 验证 | 命令 | 结果 |
 |---|---|---|
-| Node 验收 | `node work/oblique/samples/test.mjs` | **ok 6 suites, 187 checks, 0 failures**（0.5s） |
-| 浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs` | **29 scenarios, 0 failures**；`JS errors: 0`、`body[data-ready=1]`、state JSON 一致 |
-| 截图证据 | 同上 | `work/tmp/oblique-shots/*.png`（治疗阵 6 帧、火球 7 帧 + 8 方向、残影 7 帧）+ `verify-report.json` |
+| Node 验收 | `node work/oblique/samples/test.mjs` | **ok 7 suites, 203 checks, 0 failures**（0.5s） |
+| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs` | **31 scenarios, 0 failures**；`JS errors: 0`、`body[data-ready=1]`、state JSON 一致、原版尾部场景通过 |
+| 真实控件交互 | `node work/oblique/samples/tools/verify-interactive.mjs` | **ok 23 interactive checks, 0 failures**（Chrome/CDP 真实鼠标输入） |
+| 截图/遥测证据 | 同上 | `work/tmp/oblique-shots/*.png`、`verify-report.json`、`interactive-report.json` |
 
 已覆盖的验收场景：
 
 - **八方向**：三个样板在 8 个 `facing` 下均可绘制（接口套件）；火球 8 方向命中对齐（误差 1e-9）；
-  残影 8 方向层归属符合深度规则；浏览器 8 张火球命中截图（`fireball-dir-0..7.png`）。
+  残影 8 方向层归属符合深度规则（朝北全 -1、朝东 -1/+1）；浏览器 8 张火球命中截图（`fireball-dir-0..7.png`）；
+  八方向 hand/hit 挂点与实际像素对齐（`anchorEvidence` 8/8：武器握点像素在投影 hand ≤2.5px、目标胸口像素在
+  hit ≤2.5px、蓄力/收束/回收光点质心 ≤4.5px）。
 - **同 seed 复现**：每样板关键帧同 seed 两次求值绘制哈希一致；Node 套件覆盖；不同 seed 必定改变至少一个关键帧。
 - **从任意时间跳到关键帧**：关键帧按正序/逆序/乱序求值结果一致（`test/interface.test.mjs`）；
   浏览器 `?t=` 直接进入关键帧并与 `#state-json` 对账。
 - **结束清空**：三样板 `frameAt(duration) == []`、`frameAt(duration+1.5) == []`；残影 1.5s 提前清空。
-- **横版原版**：三样板原版播放器非空、seek 确定性、不同 seed 变化、整数放大、dispose 后 no-op。
+- **横版原版**：三样板原版播放器非空、seek 确定性、不同 seed 变化、整数放大、dispose 后 no-op；
+  火球原版 3.5s 尾部可播（Node seek 确定性 + 交互回归 `refT=3.5 / nonBackground=22923`）。
 - **像素边缘**：所有 `fillRect` 坐标为整数（接口/宿主套件），宿主整数倍最近邻放大。
+- **真实控件交互（任务 23）**：Play 0.7s 内时间连续推进；Pause 冻结；拖时间轴 seek；切样板/方向/双栏同步；
+  快速开关原版与切换样板期间的延迟加载 race 无残留错误；路径隔离（后一项 `fill()` 不再复用前一项路径）；
+  `relativeOrder` 前后层的真实像素遮挡。
 
-> 产物路径为 worktree 内 `work/tmp/`（ `.gitignore` 忽略，不入库）；`verify-report.json` 记录每个场景的 URL 与页面内
-> state 快照，可用于复跑对账。
+> 产物路径为 worktree 内 `work/tmp/`（ `.gitignore` 忽略，不入库）；`verify-report.json` / `interactive-report.json`
+> 记录每个场景/操作的 URL、断言与页面内 state 快照，可用于复跑对账。
 
 ---
 
@@ -333,13 +403,19 @@ ref.dispose();
    0.95/1.41s 固定查询，残影按每道残影的出生时刻查询手部基准并查询当前手部。
 3. **`facing` 视为整段施法固定**（首轮约定）：残影弧在施法时按该朝向重建；若游戏在施法中途转身，宿主应传入
    施法开始时的朝向，或未来扩展为时间函数（接口不变，样板当前按常量处理）。
-4. **`relativeOrder` 语义**：`-1` 先于角色绘制（角色后层/被遮挡），`+1` 后于角色绘制（角色前层/覆盖角色）。
-   若宿主层排序方向相反，请在集成层翻转符号，而不是改样板。
-5. **设计分辨率与放大**：480×270 是预览设计分辨率，样板对分辨率无硬编码（投影可换）；宿主须用整数倍最近邻放大，
+4. **`relativeOrder` 语义**：`-1` 先于角色绘制（角色后层/被遮挡），`+1` 后于角色绘制（角色前层/覆盖角色），
+   按角色**当前**深度槽比较；若宿主层排序方向相反，请在集成层翻转符号，而不是改样板。
+5. **Canvas 路径隔离**：宿主在每次 `item.draw` 前必须 `beginPath()`（save/restore 不管路径），否则后一项的
+   `fill()` 会复用前一项路径。`lib/host.mjs` 已实现，Node/浏览器测试均有回归。
+6. **参考场景挂点**：`lib/actors.mjs` 的 pawn 使用与样板相同的 `resolveAnchor` 计算画握点/胸口；生产场景换角色
+   时也应让可见手部与 `hand`、胸口与 `hit` 对齐（§3.5），否则残影收束/火球蓄力会看起来偏离角色。
+7. **设计分辨率与放大**：480×270 是预览设计分辨率，样板对分辨率无硬编码（投影可换）；宿主须用整数倍最近邻放大，
    否则像素边缘会糊。样板绘制全部落在整数设计像素（测试有断言）。
-6. **参考版本**：`referenceEffectId` 与 `vendor/pixelfx/PROVENANCE.md` 的 SHA 对应；上游升级后需重新 vendor 并复跑
+8. **时间轴**：预览页共享时间轴覆盖原版全长（`max(sample.duration, refDuration)`），`t > sample.duration` 时
+   `frameAt` 为空、由宿主画「已结束」占位，横版原版可继续播放到 6.81s；生产接入时可选择同样的策略或只播样板区间。
+9. **参考版本**：`referenceEffectId` 与 `vendor/pixelfx/PROVENANCE.md` 的 SHA 对应；上游升级后需重新 vendor 并复跑
    `test.mjs`（原版节拍/尺寸若变，横版对照与关键时点说明需同步）。
-7. **任务 20**：本分支不包含画廊动画相关改动，也不依赖 `gallery/`；集成时按 `work/oblique/samples/**` 整体合并即可。
+10. **任务 20**：本分支不包含画廊动画相关改动，也不依赖 `gallery/`；集成时按 `work/oblique/samples/**` 整体合并即可。
 
 ---
 
@@ -348,10 +424,27 @@ ref.dispose();
 - 斜俯视样板是**节拍/空间关系重写**，不是上游模拟粒子逐帧复刻：为支持任意跳帧，粒子/拖尾用封闭形式（hash 随机 +
   时间函数）表达，视觉密度与原版不同；
 - 残影扫掠弧在斜俯视里采用手部高度的世界椭圆（160° 扫掠）；原版是屏幕平面上的斜椭圆（约 92°）。为表达
-  「前后层交给场景」与朝向重建做了几何适配；
+  「逐道出生时刻挂点 + 前后层交给场景」做了几何适配；弧半径 38 世界单位，角色精灵与弧在屏幕上基本不重叠，
+  因此前后层实际遮挡由真实 Canvas 探针用合成角色/项验证（宿主规则），逐个残影的层归属则由深度规则断言；
 - 治疗阵地面 wash 用 2 世界单位网格 + Bayer 抖动填充，单帧约数万次 1px 填充（桌面 Chrome 无压力；移动端可加大 step 或缓存）；
 - 参考宿主（`lib/host.mjs`）是**参考实现**，未实现相机旋转/缩放、角色动画、角色遮挡裁剪等生产需求；
-- 浏览器自动验证脚本依赖本机 Chrome；CI 环境需自行提供 Chrome 路径（`CHROME` 环境变量）。
+- 浏览器/交互验证脚本依赖本机 Chrome；CI 环境需自行提供 Chrome 路径（`CHROME` 环境变量），交互回归还需要
+  Node ≥22 的全局 WebSocket（本机 Node v25 实测）。
+
+---
+
+## 9. 任务 23 返修对照（Codex 验收基线 `1ed06ec`）
+
+| # | 返修项 | 修复 | 证据 |
+|---|---|---|---|
+| 1 | 预览状态发布中断动画/拖轴/切方向切移动报错 | `render()` 写只读 getter → TypeError；改为内部 `lastSummary` + getter，`pause/play` 立即发布状态；tick/render 捕获异常不中断循环 | 交互：Play 0.7s 内 t 0→0.8 连续；Pause 冻结；拖轴 1.25→1.9；全程 `JS errors: 0` |
+| 1 | 横版延迟加载竞态 | 每次加载 generation token，过期回调忽略；关闭/切样板/重开原版不会访问已清空的 reference | 交互：快速开关原版、切样板后立即开关，`refReady=true`、无 stale 报错 |
+| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 23 条断言全过；path 探针 white=64/red=0 |
+| 2 | 参考场景姿态/挂点对齐 | `createActor` hand=`+facing*6,z=10`、hit=`+facing*3,z=10`；pawn 在 `project(hand)` 画握把、`project(hit)` 画胸口 | `test/anchor.test.mjs` + `anchorEvidence` 八方向 8/8；握点/胸口 ≤2.5px、蓄力/收束/回收 ≤4.5px |
+| 3 | 残影出生位置 | 每道在 `ap` 查询手部、重建自身弧并锁世界中点；扫掠边缘跟当前手、命中用 `hand@HIT_T` | 挥砍期间移动 60 单位：六道锚点全部改变（6.78/20.83/24.78/27.58/31.02/31.92）；凝固后移动/0.33→0.42/跳帧均保持一致 |
+| 3 | 扫掠分层 | 按弧段相对角色当前脚点的深度分 -1/+1；朝北全后层、朝东跨越前后；真实像素遮挡探针 | 交互：`north=[-1×6]`、`east=[-1,-1,-1,1,1,1]`、层遮挡 probe ok |
+| 4 | 治疗阵光丝 | 步数用投影后的实际距离，位置用 `project(世界点@z)` 采样；不再依赖负的屏幕 Y 差值 | `test/heal.test.mjs` 在上升 plus 上采样 3 个投影点 ≥2 命中；等距环到达断言保留 |
+| 4 | 火球原版尾部入口 | 共享时间轴覆盖原版全长 + 尾部按钮/关键帧/URL t>样板；左侧结束提示 | 静态场景 `fireball-09-original-tail` t=3.5s 通过；交互 `refT=3.5 / nonBackground=22923` + 截图 |
 
 ---
 

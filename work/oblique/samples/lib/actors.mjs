@@ -5,7 +5,7 @@
 // the floor is drawn by the host background hook, the actors are handed to the host as depth-sorted sprites.
 
 import { normalizeFacing, rand } from "./math.mjs";
-import { ellipseFill, linePx, pixel, rect, style, worldLine, worldPx } from "./pixel.mjs";
+import { ellipseFill, linePx, pixel, px, rect, style, worldLine, worldPx } from "./pixel.mjs";
 
 /** Oblique floor: a dark plane with world-aligned grid lines and dithered speckles (drawn in design pixels). */
 export function drawFloor(ctx, project, { width = 480, height = 270 } = {}) {
@@ -41,6 +41,8 @@ const CASTER_PALETTE = {
   skin: "#f0c9a0",
   hair: "#12101a",
   accent: "#9fd0ff",
+  grip: "#f4fbff", // exactly one pixel on the projected hand anchor (weapon grip)
+  chest: "#d8e6ff", // exactly one pixel on the projected chest/hit anchor
 };
 const TARGET_PALETTE = {
   cloth: "#a8543f",
@@ -49,15 +51,27 @@ const TARGET_PALETTE = {
   skin: "#c9a27a",
   hair: "#241a12",
   accent: "#ffcf6b",
+  grip: "#f4fbff",
+  chest: "#ffcf6b",
 };
+/** Exposed so the preview self-checks can look for these exact colours when verifying anchor alignment. */
+export const ACTOR_PALETTES = Object.freeze({ caster: CASTER_PALETTE, target: TARGET_PALETTE });
 
 /**
- * One tiny pixel actor standing on a world ground point. Body pixels are screen-facing (vertical body), the feet
- * shadow and facing arrow lie on the ground plane and are projected through `project`.
+ * One tiny pixel actor standing on a world ground point.
+ *
+ * The pose is derived from the *same* scene anchors the effects use: the blade grip is drawn exactly on
+ * `project(actor.anchor("hand", t))` and the chest marker exactly on `project(actor.anchor("hit", t))`. That keeps
+ * the hand/hit hooks and the visible pixels aligned for every facing (the previous fixed screen-space weapon drew
+ * a grip ~22 design px below the 30-unit hand hook at north-west facings).
  */
 export function drawActorPawn(ctx, project, actor, time, { variant = "caster", facing } = {}) {
   const feet = actor.anchor("feet", time);
+  const hand = actor.anchor("hand", time);
+  const hit = actor.anchor("hit", time);
   const p = project(feet);
+  const hp = project(hand);
+  const cp = project(hit);
   const f = normalizeFacing(facing ?? actor.facingNow(time));
   const pal = variant === "target" ? TARGET_PALETTE : CASTER_PALETTE;
   // ground shadow
@@ -91,27 +105,39 @@ export function drawActorPawn(ctx, project, actor, time, { variant = "caster", f
   rect(ctx, X - 4, baseY - 15, 8, 9, pal.cloth, 1);
   rect(ctx, X - 4, baseY - 15, 8, 1, pal.trim, 1);
   rect(ctx, X - 4, baseY - 7, 8, 1, pal.clothDark, 1);
-  // arm hint on the facing side
-  if (f.x >= 0) rect(ctx, X + 3, baseY - 13, 2, 4, pal.clothDark, 1);
-  else rect(ctx, X - 5, baseY - 13, 2, 4, pal.clothDark, 1);
   // head + hair + eye towards the facing
   rect(ctx, X - 2, baseY - 21, 5, 5, pal.skin, 1);
   rect(ctx, X - 2, baseY - 21, 5, 1, pal.hair, 1);
   rect(ctx, X - 2, baseY - 20, 1, 2, pal.hair, 1);
   const eyeRight = f.x >= 0;
-  pixel(ctx, eyeRight ? X + 1 : X - 1, baseY - 18, pal.hair);
+  px(ctx, eyeRight ? X + 1 : X - 1, baseY - 18, pal.hair);
+
+  // arm from the shoulder to the actual hand anchor, then the blade/grip exactly on the anchor
+  const shoulder = { x: X + (f.x >= 0 ? 2 : -2), y: baseY - 13 };
+  if (Math.hypot(hp.x - shoulder.x, hp.y - shoulder.y) > 1.5) linePx(ctx, shoulder.x, shoulder.y, hp.x, hp.y, pal.clothDark, 1);
+  let bx = -(hp.y - shoulder.y);
+  let by = hp.x - shoulder.x;
+  const bl = Math.hypot(bx, by) || 1;
+  bx /= bl;
+  by /= bl;
+  if (by > 0) {
+    bx = -bx;
+    by = -by;
+  }
+  const blade = variant === "target" ? 3 : 6;
+  linePx(ctx, hp.x, hp.y, hp.x + bx * blade, hp.y + by * blade, pal.trim, 1);
+  px(ctx, hp.x + bx * (blade + 1), hp.y + by * (blade + 1), "#ffffff");
+  px(ctx, hp.x, hp.y, pal.grip);
+
+  // chest marker on the actual hit anchor (target: straw cross; caster: breastplate glint)
+  style(ctx, pal.chest, 1);
+  pixel(ctx, cp.x, cp.y);
   if (variant === "target") {
-    // a straw training dummy: crossed straps on the chest
-    style(ctx, pal.trim, 0.9);
-    pixel(ctx, X - 2, baseY - 13);
-    pixel(ctx, X + 1, baseY - 12);
-    pixel(ctx, X - 1, baseY - 11);
-    pixel(ctx, X + 2, baseY - 10);
+    pixel(ctx, cp.x - 1, cp.y - 1);
+    pixel(ctx, cp.x + 1, cp.y + 1);
   } else {
-    // a little blade held on the facing side
-    style(ctx, pal.trim, 1);
-    rect(ctx, eyeRight ? X + 5 : X - 6, baseY - 14, 1, 5, pal.trim, 1);
-    pixel(ctx, eyeRight ? X + 5 : X - 6, baseY - 15, "#ffffff");
+    pixel(ctx, cp.x - 1, cp.y);
+    pixel(ctx, cp.x + 1, cp.y);
   }
 }
 
