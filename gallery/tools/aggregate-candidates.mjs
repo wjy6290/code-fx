@@ -98,7 +98,7 @@ function build() {
     if (normalized && Array.isArray(record.checkedInputs) && record.checkedInputs.length) {
       records.push({
         uid, projectId, outcome: "blocked", sourcePath: record.sourcePath || null, previewUrl: record.previewUrl || null,
-        reason: normalized,
+        reason: { ...normalized, category: record.blockedCategory || normalized.category || null },
         checkedInputs: record.checkedInputs,
         evidence: { kind: "runtime-check", file: record.evidenceFile || null, observed: record.observed || null },
       });
@@ -141,16 +141,17 @@ if (result.records.length !== 131) {
   process.exit(1);
 }
 const text = JSON.stringify({ summary: result.summary, records: result.records }, null, 1) + "\n";
+const normalizeLf = (value) => value.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
 if (check) {
   if (!existsSync(OUT)) {
     console.error(`[candidates] 缺少 ${OUT}；先运行 node gallery/tools/aggregate-candidates.mjs`);
     process.exit(1);
   }
-  if (readFileSync(OUT, "utf8") !== text) {
+  if (normalizeLf(readFileSync(OUT, "utf8")) !== normalizeLf(text)) {
     console.error("[candidates] candidate-dispositions.json 与当前 media/blocked 输入不一致；重新生成并提交");
     process.exit(1);
   }
-  console.log(`[candidates] CHECK PASS · ${result.summary.total} 条 · new-offline ${result.summary.newOffline} / blocked ${result.summary.blocked}`);
+  console.log(`[candidates] CHECK PASS · ${result.summary.total} 条 · new-offline ${result.summary.newOffline} / blocked ${result.summary.blocked}（LF/CRLF 检出均通过）`);
 } else {
   writeFileSync(OUT, text);
   console.log(`[candidates] wrote ${OUT} · ${result.summary.total} 条 · new-offline ${result.summary.newOffline} / blocked ${result.summary.blocked}`);
