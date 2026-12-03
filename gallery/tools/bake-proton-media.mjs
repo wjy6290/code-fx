@@ -34,6 +34,7 @@ import {
   readCatalogProject,
   runBake,
 } from "./bake-browser-media.mjs";
+import { PROTON_ASSET_OVERRIDES, PROTON_REPLACEMENT_CREDITS } from "./generated-assets.mjs";
 
 export const PROJECT_ID = "proton";
 export const REPO = "https://github.com/drawcall/Proton";
@@ -70,6 +71,7 @@ const windowPage = (sourceId, extra = {}) => ({
   sourceId,
   viewport: { ...WINDOW_VIEWPORT },
   canvasSelector: "canvas#testCanvas",
+  capture: "canvas",
   settleMs: SETTLE_MS,
   frameCount: FRAME_COUNT,
   fps: FPS,
@@ -82,6 +84,7 @@ const fixedPage = (sourceId, extra = {}) => ({
   sourceId,
   viewport: { ...FIXED_VIEWPORT },
   canvasSelector: "canvas#testCanvas",
+  capture: "canvas",
   settleMs: SETTLE_MS,
   frameCount: FRAME_COUNT,
   fps: FPS,
@@ -147,7 +150,8 @@ export const ATTRIBUTION =
   "仅在内存中改写为同源静态路径；无任何第三方网络请求）；上游源码不复制进本仓库，仅提交预渲染帧。" +
   "需要鼠标交互的示例（attraction/force/linebug/eightDiagrams/repulsion/rotate/fireflies/collisionBall/" +
   "followEmitter/mouseDown/drugs/fireball/sun/imagezone/bg-particle）使用 CDP Input.dispatchMouseEvent 合成指针事件，" +
-  "具体轨迹记录在 media index 各资产的 input 字段。";
+  "具体轨迹记录在 media index 各资产的 input 字段。testDestroy 的 Firefox/Safari/Chrome 浏览器图标没有可核实许可/" +
+  "商标授权，已用本仓库生成的三个中性图标（CC0-1.0）在内存中替换后烘焙，原始图标未发布；替换记录见 assetCredits。";
 
 export function readLicense(checkoutDir) {
   const licensePath = join(checkoutDir, LICENSE_PATH);
@@ -183,6 +187,8 @@ export const CONFIG = Object.freeze({
   targetWidth: TARGET_WIDTH,
   runtimeFiles: RUNTIME_FILES,
   rewrites: REWRITES,
+  assetOverrides: PROTON_ASSET_OVERRIDES,
+  extraIndexProject: { assetCredits: PROTON_REPLACEMENT_CREDITS },
   readLicense,
   assets: ASSET_SPECS,
 });

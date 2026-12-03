@@ -38,6 +38,9 @@ export const TARGET_WIDTH = 200;
 export const DEFAULT_FPS = 10;
 export const MAX_FRAMES = 48; // 契约：≤48 帧
 export const MIN_FRAMES = 4;
+/** Deterministic virtual-clock sampling used by the shared OGL/Proton browser bakers. */
+export const SIM_HZ = 60;
+export const PRNG_SEED = 0x5eed2026;
 /** 两个项目新增媒体的合计预算（契约：≤6 MiB）。 */
 export const BUDGET_BYTES = Math.floor(6 * 1024 * 1024);
 /** 内容判定的默认口径。 */
@@ -591,13 +594,20 @@ const MIME = {
  * //localhost:3001 运行时路径），只在内存里改写，不写检出。
  * 返回 { origin, port, requests, close }。
  */
-export async function startStaticServer({ rootDir, rewrites = [] }) {
+export async function startStaticServer({ rootDir, rewrites = [], overrides = {} }) {
   const root = resolve(rootDir);
   const requests = [];
   const server = createServer((req, res) => {
     try {
       const urlPath = decodeURIComponent(String(req.url || "/").split("?")[0]);
       const rel = normalize(urlPath).replace(/^([/\\])+/, "");
+      const override = overrides[rel] || overrides["/" + rel] || null;
+      if (override) {
+        requests.push({ path: urlPath, status: 200, override: true });
+        res.writeHead(200, { "content-type": override.type || "application/octet-stream", "content-length": override.body.length });
+        res.end(override.body);
+        return;
+      }
       const abs = resolve(root, rel);
       if (abs !== root && !abs.startsWith(root + sep)) {
         requests.push({ path: urlPath, status: 403 });
@@ -735,6 +745,19 @@ export class CdpClient {
   }
 
   /** 求值一个表达式并返回 JSON.parse 后的结果。 */
+  async evaluateAwaitJson(expression, timeoutMs = 30000) {
+    const result = await this.send(
+      "Runtime.evaluate",
+      { expression: `JSON.stringify(${expression})`, returnByValue: true, awaitPromise: true },
+      timeoutMs
+    );
+    if (result.exceptionDetails) {
+      throw new Error(`页面异步求值异常：${(result.exceptionDetails.exception && result.exceptionDetails.exception.description) || result.exceptionDetails.text || ""}`.slice(0, 500));
+    }
+    const value = result.result && result.result.value;
+    return value === undefined ? undefined : JSON.parse(value);
+  }
+
   async evaluateJson(expression, timeoutMs = 30000) {
     const result = await this.send(
       "Runtime.evaluate",
@@ -979,6 +1002,82 @@ function describeInput(plan) {
   return out;
 }
 
+/** Install a fixed-seed, fixed-step virtual clock before any example script runs. Screenshots are then taken
+ *  after explicit tick advances instead of relying on wall-clock timing, so two bakes on the same Chrome build
+ *  see the same simulation state (the remaining source of byte drift is GPU rasterization, which the rebake
+ *  verifier checks explicitly). */
+export function deterministicClockPrelude() {
+  return `(function () {
+  "use strict";
+  var SIM_HZ = ${SIM_HZ};
+  var state = ${PRNG_SEED >>> 0};
+  Math.random = function () {
+    state = (state + 0x6D2B79F5) | 0;
+    var t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  var now = 0;
+  Date.now = function () { return now; };
+  var RealDate = Date;
+  function VirtualDate() {
+    if (!(this instanceof VirtualDate)) return new RealDate(now).toString();
+    var args = Array.prototype.slice.call(arguments);
+    if (!args.length) return new RealDate(now);
+    return new (Function.prototype.bind.apply(RealDate, [null].concat(args)))();
+  }
+  VirtualDate.now = function () { return now; };
+  VirtualDate.parse = RealDate.parse;
+  VirtualDate.UTC = RealDate.UTC;
+  VirtualDate.prototype = RealDate.prototype;
+  window.Date = VirtualDate;
+  try { Object.defineProperty(performance, "now", { configurable: true, value: function () { return now; } }); }
+  catch (e) { performance.now = function () { return now; }; }
+  var rafQueue = new Map();
+  var nextRafId = 1;
+  window.requestAnimationFrame = function (cb) { var id = nextRafId++; rafQueue.set(id, cb); return id; };
+  window.cancelAnimationFrame = function (id) { rafQueue.delete(id); };
+  var timers = new Map();
+  var nextTimerId = 1;
+  var timerSeq = 0;
+  function schedule(fn, delay, args, repeat) {
+    var id = nextTimerId++;
+    var ms = Number(delay);
+    if (!isFinite(ms) || ms < 0) ms = 0;
+    timers.set(id, { due: now + ms, seq: timerSeq++, fn: fn, args: args, interval: repeat ? Math.max(1, ms) : 0 });
+    return id;
+  }
+  window.setTimeout = function (fn, delay) { return schedule(fn, delay, Array.prototype.slice.call(arguments, 2), false); };
+  window.setInterval = function (fn, delay) { return schedule(fn, delay, Array.prototype.slice.call(arguments, 2), true); };
+  window.clearTimeout = function (id) { timers.delete(id); };
+  window.clearInterval = function (id) { timers.delete(id); };
+  function runDueTimers() {
+    for (;;) {
+      var bestId = -1, best = null;
+      timers.forEach(function (timer, id) {
+        if (timer.due <= now && (!best || timer.due < best.due || (timer.due === best.due && timer.seq < best.seq))) { best = timer; bestId = id; }
+      });
+      if (!best) return;
+      if (best.interval) { best.due += best.interval; best.seq = timerSeq++; timers.set(bestId, best); }
+      else timers.delete(bestId);
+      best.fn.apply(null, best.args);
+    }
+  }
+  function flushRaf() {
+    if (!rafQueue.size) return;
+    var batch = [];
+    rafQueue.forEach(function (cb) { batch.push(cb); });
+    rafQueue.clear();
+    for (var i = 0; i < batch.length; i++) batch[i](now);
+  }
+  window.__tick = function (n) {
+    for (var i = 0; i < n; i++) { now += 1000 / SIM_HZ; runDueTimers(); flushRaf(); }
+    return now;
+  };
+  window.__rafPending = function () { return rafQueue.size; };
+})();`;
+}
+
 /**
  * 打开一个示例页并采样。
  * spec: {
@@ -1072,7 +1171,18 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
     /* overlay 隐藏是尽力而为 */
   }
 
-  // 等资源（图片/字体）与首帧稳定。
+  const tick = async (steps) => browser.cdp.evaluateJson(`window.__tick(${Math.max(1, Math.round(steps))})`, 60000);
+  // 固定版本 Proton 的 fireworks 示例调用 Proton.MathUtils.randomColor，但该版本只导出 MathUtil；真实浏览器
+  // 通常还没触发粒子死亡所以不报错，确定性的长采样会触发。只在本页面补别名，效果逻辑不变并记录到 observed。
+  const runtimeShims = await browser.cdp.evaluateJson(`(() => {
+    if (window.Proton && window.Proton.MathUtil && !window.Proton.MathUtils) {
+      window.Proton.MathUtils = window.Proton.MathUtil;
+      return ["Proton.MathUtils aliased to Proton.MathUtil (fixed-build demo API name mismatch)"];
+    }
+    return [];
+  })()`, 10000);
+  // Wait for images/resources with real network time, then advance the deterministic virtual clock instead of
+  // sleeping: the example's rAF/timers only progress through __tick, so both bakes start from identical state.
   const settleMs = spec.settleMs ?? 2000;
   const settleStart = Date.now();
   try {
@@ -1084,7 +1194,19 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
   } catch {
     /* ignore */
   }
-  await sleep(settleMs);
+  // Let real image/load event handlers finish registering their rAF loop before we take over virtual time.
+  const loopDeadline = Date.now() + 2000;
+  while (Date.now() < loopDeadline) {
+    try {
+      const pending = await browser.cdp.evaluateJson("window.__rafPending ? window.__rafPending() : 0");
+      if (pending > 0) break;
+    } catch {
+      /* page may still be initializing */
+    }
+    await sleep(40);
+  }
+  await sleep(80);
+  await tick(Math.round((settleMs / 1000) * SIM_HZ));
 
   // 重新取 canvas 矩形（页面可能在 settle 期间 resize）。
   const rect = await browser.cdp.evaluateJson(
@@ -1126,11 +1248,9 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
 
   const rawFrames = [];
   const captureTimes = [];
-  const startedAt = performance.now();
+  const captureMode = spec.capture || "screenshot";
+  const frameSteps = Math.max(1, Math.round(SIM_HZ / fps));
   for (let index = 0; index < frameCount; index++) {
-    const targetAt = startedAt + (index * 1000) / fps;
-    const wait = targetAt - performance.now();
-    if (wait > 0) await sleep(wait);
     if (plan) {
       const pointer = pointerPosition(plan, index, frameCount);
       const position = toViewport(pointer.fx, pointer.fy);
@@ -1158,23 +1278,39 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
         /* 输入失败不应中断采样 */
       }
     }
-    const capturedAt = performance.now() - startedAt;
-    let shot;
-    try {
-      shot = await browser.cdp.send(
-        "Page.captureScreenshot",
-        {
-          format: "png",
-          fromSurface: true,
-          captureBeyondViewport: true,
-          clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale: 1 },
-        },
+    // Let CDP deliver synthetic input before stepping the virtual frame.
+    await sleep(8);
+    const capturedAt = (index * 1000) / fps;
+    let png;
+    if (captureMode === "canvas") {
+      // Tick and read the canvas in the SAME JS task before the browser composites: works for Canvas2D and for
+      // WebGL canvases without preserveDrawingBuffer, and removes compositor timing from the sampled pixels.
+      const dataUrl = await browser.cdp.evaluateJson(
+        `(() => { window.__tick(${frameSteps}); const canvas = document.querySelector(${JSON.stringify(selector)}); if (!canvas) return null; return canvas.toDataURL("image/png"); })()`,
         30000
       );
-    } catch (err) {
-      throw fail(`第 ${index} 帧截图失败：${err.message}`, { rect, targetSize });
+      if (!dataUrl || !dataUrl.startsWith("data:image/png;base64,")) throw fail(`第 ${index} 帧 canvas.toDataURL 失败`, { rect, targetSize });
+      png = Buffer.from(dataUrl.slice(dataUrl.indexOf(",") + 1), "base64");
+    } else {
+      await tick(frameSteps);
+      await sleep(50);
+      let shot;
+      try {
+        shot = await browser.cdp.send(
+          "Page.captureScreenshot",
+          {
+            format: "png",
+            fromSurface: true,
+            captureBeyondViewport: true,
+            clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale: 1 },
+          },
+          30000
+        );
+      } catch (err) {
+        throw fail(`第 ${index} 帧截图失败：${err.message}`, { rect, targetSize });
+      }
+      png = Buffer.from(shot.data, "base64");
     }
-    const png = Buffer.from(shot.data, "base64");
     let decoded;
     try {
       decoded = decodePng(png);
@@ -1200,7 +1336,10 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
   }
 
   const frames = rawFrames.map((decoded) => resizeRgbaBox(decoded.rgba, decoded.width, decoded.height, targetSize.width, targetSize.height));
-  const analysis = analyzeFrames(frames, targetSize.width, targetSize.height);
+  const analysis = analyzeFrames(frames, targetSize.width, targetSize.height, {
+    minPixels: spec.minContentPixels ?? undefined,
+    minRatio: spec.minContentRatio ?? undefined,
+  });
   const fatal = context.exceptions.find((exception) => /未捕获|Uncaught/i.test(exception.text));
   const observed = {
     url,
@@ -1213,6 +1352,10 @@ export async function captureAsset({ browser, origin, spec, log = () => {} }) {
     frameCount,
     fps,
     settleMs,
+    samplingClock: "virtual",
+    simHz: SIM_HZ,
+    prngSeed: `0x${PRNG_SEED.toString(16)}`,
+    runtimeShims,
     sampling: captureTimes,
     distinctHashes: analysis.distinctHashes,
     nonEmptyFrames: analysis.nonEmptyFrames,
@@ -1307,8 +1450,11 @@ function buildBlockedRecord(config, checkout, catalogEffect, sourcePath, failure
 async function bakeAssets(config, { root, outRoot, checkoutDir, catalogProject, byId, log }) {
   const checkout = verifyCheckout(config, { root, checkoutDir });
   const licenseText = normalizeLf(config.readLicense(checkout.dir));
-  const server = await startStaticServer({ rootDir: checkout.dir, rewrites: config.rewrites || [] });
+  const server = await startStaticServer({ rootDir: checkout.dir, rewrites: config.rewrites || [], overrides: config.assetOverrides || {} });
   const browser = await launchChrome({ profilePrefix: `code-fx-${config.projectId}-` });
+  // Deterministic sampling: install the virtual clock/PRNG before any example navigation. Without this the
+  // previous wall-clock screenshots produced different frame hashes on every bake (OGL 8/8, Proton samples).
+  await browser.cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: deterministicClockPrelude() });
   const capturedAssets = [];
   const blocked = [];
   try {

@@ -33,6 +33,7 @@ import {
   readCatalogProject,
   runBake,
 } from "./bake-browser-media.mjs";
+import { OGL_ASSET_OVERRIDES, OGL_REPLACEMENT_CREDITS } from "./generated-assets.mjs";
 
 export const PROJECT_ID = "ogl";
 export const REPO = "https://github.com/oframe/ogl";
@@ -63,6 +64,7 @@ const base = (sourceId, extra = {}) => ({
   sourcePath: `examples/${sourceId}.html`,
   viewport: { ...VIEWPORT },
   canvasSelector: "canvas",
+  capture: "canvas",
   hideSelectors: [".Info"],
   settleMs: SETTLE_MS,
   frameCount: FRAME_COUNT,
@@ -97,28 +99,13 @@ export const ATTRIBUTION =
   "固定版本 385ce65c352c70734a36dc98c787fdd1d30ddb3b 无 LICENSE 文件：README.md「## Unlicense」段内嵌 Unlicense 全文，" +
   "package.json 声明 \"license\": \"Unlicense\"（catalog 亦记录 GitHub API 原始 SPDX 值为 NOASSERTION）。" +
   "帧条由 gallery/tools/bake-ogl-media.mjs 在 headless Chrome 中通过 127.0.0.1 本地静态服务器加载固定版本 " +
-  "examples/*.html 采样（CDP Page.captureScreenshot canvas clip，固定间隔；无任何第三方网络请求），上游源码不复制进本仓库，" +
-  "仅提交预渲染帧。mouse-flowmap 示例的 water.jpg 纹理在上游页面署名 \"Texture by BerserKitty\" (DeviantArt)，" +
-  "wireframe-shader 示例的模型在上游页面署名 \"Model by Google Poly\"；两者随固定版本仓库以 Unlicense 分发，帧条仅作为示例预览。" +
+  "examples/*.html 采样（CDP Page.captureScreenshot canvas clip，固定虚拟时间步；无任何第三方网络请求），上游源码不复制进本仓库，" +
+  "仅提交预渲染帧。mouse-flowmap 的原始 DeviantArt 水纹与 wireframe-shader 的 Google Poly 山羊模型在固定版本中没有可核实的" +
+  "素材许可/作者信息，故用本仓库生成的水纹/球体网格（CC0-1.0）在内存中替换后烘焙，原始素材未发布；替换记录见 assetCredits。" +
   "8 个示例的交互演示参数由上游页面代码原样驱动，交互示例的合成鼠标轨迹记录在各资产 input 字段。";
 
 /** 示例页里来自第三方、上游页面已署名的素材（写进 media index，便于画廊许可区展示）。 */
-export const ASSET_CREDITS = Object.freeze([
-  {
-    title: "Seamless Cartoon styled Water Texture",
-    creator: "BerserKitty",
-    sourceUrl: "https://www.deviantart.com/berserkitty/art/Seamless-Cartoon-styled-Water-Texture-743787929",
-    usedIn: "mouse-flowmap",
-    basis: "上游 examples/mouse-flowmap.html 页面内明示署名；素材随固定版本 OGL 仓库以 Unlicense 分发。",
-  },
-  {
-    title: "Goat model (Google Poly)",
-    creator: "Google Poly",
-    sourceUrl: "https://poly.google.com/",
-    usedIn: "wireframe-shader",
-    basis: "上游 examples/wireframe-shader.html 页面内明示 'Model by Google Poly'；模型随固定版本 OGL 仓库分发。",
-  },
-]);
+export const ASSET_CREDITS = Object.freeze(OGL_REPLACEMENT_CREDITS);
 
 /** 校验运行依赖文件是否齐全（不含许可文件时也要给出清晰错误）。 */
 export const REQUIRED_FILES = Object.freeze(["examples/particles.html", "src/index.js", "README.md"]);
@@ -171,6 +158,7 @@ export const CONFIG = Object.freeze({
   runtimeFiles: RUNTIME_FILES,
   readLicense,
   assets: ASSET_SPECS,
+  assetOverrides: OGL_ASSET_OVERRIDES,
   extraIndexProject: { assetCredits: ASSET_CREDITS },
 });
 
