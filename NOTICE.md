@@ -127,15 +127,24 @@
 - [Proton](https://github.com/drawcall/Proton) —— **MIT License**；固定版本
   `b4fdef5e5416d70a788978bec0fb4a1be26514b4`。36/36 离线；15 条鼠标交互示例以 CDP 合成事件采样。
   `testDestroy` 的 Firefox/Safari/Chrome 图标没有素材许可/商标授权，未分发原图；改用
-  `gallery/tools/generated-assets.mjs` 生成的 **CC0-1.0** 中性图标替换后烘焙。
+  `gallery/tools/generated-assets.mjs` 生成的 **CC0-1.0** 中性图标替换后烘焙。`fireflies` 的
+  `image/bg.jpg` 林地照片没有作者/来源/许可记录，改用同脚本生成的 **CC0-1.0** 林地夜景背景替换；
+  其余粒子贴图与示例逻辑不变。
 - [Three.js](https://github.com/mrdoob/three.js) —— **MIT License, Copyright © 2010-2026 three.js authors**；
-  固定版本 `8c808ac855be78ef06f37f28f4ef5465254e03c9`。41 条离线；5 条 blocked 的具体证据（静态无时间维、
-  CC BY-NC 的 DamagedHelmet/Lensflare 素材、jsDelivr import 被离线拦截）写入
-  `gallery/coverage/candidates-three.json`。示例涉及的第三方作者/来源/许可（如 Lee Perry-Smith、Humus）
-  记录在媒体索引 `assetLicenses`/`credits`，并由构建输出到 HTML「许可与署名」区。
+  固定版本 `8c808ac855be78ef06f37f28f4ef5465254e03c9`。43 条离线；3 条 blocked 的具体证据（静态无时间维、
+  CC BY-NC 的 DamagedHelmet、CC BY-NC-SA 的 ROME lensflare 素材）写入
+  `gallery/coverage/candidates-three.json`。示例涉及的第三方作者/来源/许可（如 Lee Perry-Smith、Humus、
+  `webgpu_tsl_vfx_linkedparticles` 原作者 **Christophe Choffel**、原实验
+  <https://github.com/ULuIQ12/webgpu-tsl-linkedparticles>、MIT）记录在媒体索引 `assetLicenses`/`credits`，
+  并由构建输出到 HTML「许可与署名」区。`webgl_postprocessing_backgrounds` 的硬盘/cube-map 纹理、
+  `webgl_postprocessing_godrays` 的 `godrays_demo.glb`、`webgl_points_dynamic` 的 Reallusion/iClone
+  模型在固定检出中没有可核实再分发许可，未发布原素材；改用 `gallery/tools/three-generated-assets.mjs`
+  生成的 **CC0-1.0** 纹理/GLTF/OBJ 在内存替换后烘焙，替换记录见各资产 `generation.assetOverrides`。
+  Godrays 的 `postprocessing@6.39.1` 与 `three-good-godrays@0.12.0` 固化为本地 vendor（Zlib，LICENSE
+  全文与 SHA256 见 `gallery/vendor/`），仅作为烘焙阶段输入，不改变上游示例逻辑。
 - [Shader Particle Engine](https://github.com/squarefeet/ShaderParticleEngine) —— **MIT License**；固定版本
-  `05c3cbfdb44dff33b7b597452f81c0216da96e59`。13 条候选全部离线；第 14 条裸 Emitter 预设
-  `presets/wheres-the-floor` 没有页面入口，保留索引并记录实测缺失证据。
+  `05c3cbfdb44dff33b7b597452f81c0216da96e59`。14/14 离线（13 个固定版本示例页 + `presets/wheres-the-floor`
+  的本地自生成宿主页；preset 的 SPE.Emitter 选项对象原样应用，宿主/参数/实测值写入媒体索引）。
 - [Lottie](https://github.com/airbnb/lottie-web) —— **MIT License**；固定版本
   `bede03d25d232826e0c9dca1733d542d8a7754fb`。8/8 离线，使用固定版本 `build/player/lottie.js` 与
   `goToAndStop` 精确取样；动画数据来自该仓库 demo。
