@@ -66,6 +66,9 @@ const scenarios = [
   { name: "afterimage-06-burst", sample: "afterimage-recall", t: 1.25, seed: 3 },
   { name: "afterimage-07-facing-hold", sample: "afterimage-recall", t: 0.33, seed: 3, facing: 2 },
   { name: "afterimage-08-north-hold", sample: "afterimage-recall", t: 0.33, seed: 3, facing: 6, overlay: 1 },
+  { name: "afterimage-09-live-sweep-north", sample: "afterimage-recall", t: 0.205, seed: 3, facing: 6, overlay: 1, expectSweep: [-1] },
+  { name: "afterimage-10-live-sweep-east", sample: "afterimage-recall", t: 0.2, seed: 3, facing: 0, overlay: 1, expectSweep: [-1, 1] },
+  { name: "afterimage-11-live-sweep-nw-occlusion", sample: "afterimage-recall", t: 0.215, seed: 3, facing: 5, overlay: 1, proj: "0.15,0.7", expectSweep: [-1] },
   ...Array.from({ length: 8 }, (_, i) => ({ name: `fireball-dir-${i}`, sample: "fireball-throw", t: 1.41, seed: 1, facing: i })),
 ];
 
@@ -149,6 +152,7 @@ const scenarioUrl = (scenario) => {
   if (scenario.drift !== undefined) params.set("drift", scenario.drift ? "1" : "0");
   if (scenario.overlay) params.set("overlay", "1");
   if (scenario.ref === false) params.set("ref", "0");
+  if (scenario.proj) params.set("proj", scenario.proj);
   params.set("paused", "1");
   return `http://127.0.0.1:${PORT}/work/oblique/samples/preview.html?${params.toString()}`;
 };
@@ -213,6 +217,18 @@ async function main() {
         if (scenario.ref === false && state.refReady !== false) fail("reference player should be disabled (ref=0)");
         if (scenario.ref !== false && state.refReady !== true) fail("reference player not ready");
         if (scenario.overlay !== undefined && state.overlay !== !!scenario.overlay) fail(`state.overlay=${state.overlay}`);
+        if (scenario.proj) {
+          const [depth, height] = scenario.proj.split(",").map(Number);
+          if (!state.projection || Math.abs(state.projection.depth - depth) > 1e-9 || Math.abs(state.projection.height - height) > 1e-9) {
+            fail(`state.projection=${JSON.stringify(state.projection)} (wanted ${scenario.proj})`);
+          } else pass(`custom projection ${scenario.proj}`);
+        }
+        if (scenario.expectSweep) {
+          const orders = (state.sweep ?? []).map((item) => item.order).sort((a, b) => a - b);
+          const expected = [...scenario.expectSweep].sort((a, b) => a - b);
+          if (JSON.stringify(orders) !== JSON.stringify(expected)) fail(`live sweep orders ${JSON.stringify(orders)} (wanted ${JSON.stringify(expected)})`);
+          else pass(`live sweep layers ${JSON.stringify(orders)}`);
+        }
         if (scenario.t > state.duration + 0.01) {
           // after the oblique sample ends the shared timeline must keep running on the original reference
           if (state.sampleEnded !== true) fail("expected sampleEnded=true beyond the oblique duration");

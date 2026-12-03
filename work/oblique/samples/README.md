@@ -8,7 +8,7 @@
 
 三个样板都按「世界坐标定义 + 场景投影绘制」重写：`heal-aoe`（Pixelfx 治疗阵）、`fireball-throw`（Pixelfx 火球投掷）、
 `afterimage-recall`（自研残影回锋）。每个样板同时交付**可播放的横版原版对照**（上游/本仓库原特效经 `runtime/player.js`
-回放）和**关键时点说明**，并有 203 条 Node 断言 + 31 个静态 headless Chrome 场景 + 23 条真实控件交互断言（任务 23 返修补齐）。
+回放）和**关键时点说明**，并有 213 条 Node 断言 + 34 个静态 headless Chrome 场景 + 27 条真实控件交互断言（任务 23 返修补齐，含实时刀光分层）。
 
 ---
 
@@ -22,10 +22,10 @@
 | 绘制项 | `layer: "ground" \| "world"`、`groundPoint: {x,y}`、`draw(ctx, project)`；贴身项带 `actor` + `relativeOrder` |
 | 层语义 | `relativeOrder: -1` = 在角色**之前**绘制（角色后层，被角色遮挡）；`+1` = 在角色**之后**绘制（角色前层，覆盖角色） |
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
-| 运行测试 | `node work/oblique/samples/test.mjs` → `ok 7 suites, 203 checks, 0 failures` |
+| 运行测试 | `node work/oblique/samples/test.mjs` → `ok 7 suites, 213 checks, 0 failures` |
 | 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html> |
-| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs`（Chrome）→ 31 场景，截图与 `verify-report.json` 在 `work/tmp/oblique-shots/` |
-| 真实控件交互验证 | `node work/oblique/samples/tools/verify-interactive.mjs`（Chrome/CDP）→ 23 条断言，`interactive-report.json` |
+| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs`（Chrome）→ 34 场景，截图与 `verify-report.json` 在 `work/tmp/oblique-shots/` |
+| 真实控件交互验证 | `node work/oblique/samples/tools/verify-interactive.mjs`（Chrome/CDP）→ 27 条断言，`interactive-report.json` |
 | 像素边缘 | 设计分辨率 480×270（横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
 
 ---
@@ -65,7 +65,7 @@ work/oblique/samples/
 
 ```bash
 node work/oblique/samples/test.mjs
-# ok 7 suites, 203 checks, 0 failures (0.5s)
+# ok 7 suites, 213 checks, 0 failures (0.4s)
 ```
 
 覆盖：接口字段、绘制项契约、同 seed 复现、从任意时间跳帧（乱序求值一致）、一次性结束清空、整数像素；
@@ -110,7 +110,7 @@ URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）�
 
 ### 2.3 浏览器自动验证（可选，需要 Chrome）
 
-#### 2.3.1 静态场景（31 个）
+#### 2.3.1 静态场景（34 个）
 
 ```bash
 node work/oblique/samples/tools/verify-preview.mjs
@@ -118,16 +118,17 @@ node work/oblique/samples/tools/verify-preview.mjs
 # 可用 --out <dir> 改输出目录、--port <n> 改端口、--only <name 子串> 只跑部分场景
 ```
 
-脚本起 `runtime/serve.mjs`，对 31 个场景分别跑一次 `--dump-dom`（断言 `body[data-ready=1]`、`JS errors: 0`、
+脚本起 `runtime/serve.mjs`，对 34 个场景分别跑一次 `--dump-dom`（断言 `body[data-ready=1]`、`JS errors: 0`、
 `#state-json` 可解析且 sample/t/seed/facing/层计数一致、原版播放器 ready 或按 `ref=0` 关闭；t > 样板时长时断言
-`sampleEnded`、`timelineEnd`、`refT` 覆盖原版尾部）和一次 `--screenshot`。产物（gitignored）：
+`sampleEnded`、`timelineEnd`、`refT` 覆盖原版尾部；`afterimage-09/10/11-live-sweep-*` 场景额外断言实时刀光
+`recall-sweep` 的前后层集合，其中 11 号用 `proj=0.15,0.7` 复现西北向遮挡场景）和一次 `--screenshot`。产物（gitignored）：
 
 ```
 work/tmp/oblique-shots/*.png              # 每个关键时点/方向/原版尾部一张证据截图
 work/tmp/oblique-shots/verify-report.json # 场景、URL、断言与页面内 state 快照
 ```
 
-#### 2.3.2 真实控件交互回归（23 条断言）
+#### 2.3.2 真实控件交互回归（27 条断言）
 
 ```bash
 node work/oblique/samples/tools/verify-interactive.mjs
@@ -142,7 +143,11 @@ node work/oblique/samples/tools/verify-interactive.mjs
   3.5s 帧（`nonBackground=22923`）；
 - 真实 Canvas 探针：连续两个绘制项的 path 隔离（后一项 `fill()` 复用上一项 path 会画红；实测 red=0）、
   `relativeOrder -1/+1` 与角色精灵的实际像素遮挡、
-  八方向 hand/hit/蓄力/回收挂点像素对齐（8/8）、残影出生时刻/凝固/分层证据。
+  八方向 hand/hit/蓄力/回收挂点像素对齐（8/8）、残影出生时刻/凝固/分层证据；
+- **实时刀光证据（返修二轮）**：朝北 0.205s 只有 `recall-sweep-back` 且在角色之前绘制；朝东 0.20s 拆成
+  `recall-sweep-back/-front` 且 split boundary=0，角色之前/之后各一段；西北向 0.215s + 纵深 0.15/高度 0.7 的
+  真实像素回归：旧渲染覆盖 17 个角色像素、修复后后层重叠像素全部恢复角色颜色（16/16），南向 0.20s 前方刀光
+  仍正常覆盖角色（42/42）。数据写入 `interactive-report.json.probes.sweep / sweepOcclusion`。
 
 产物（gitignored）：`work/tmp/oblique-shots/interactive-*.png` 与 `interactive-report.json`
 （含 `probes.afterimage.perGhost`、`anchorEvidence.facings[].handPx/hitPx/offset` 等证据）。
@@ -311,6 +316,13 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
   前后层按**弧段相对角色当前脚点的深度**分配：近相机（ground y 大）→ `actor:"caster", relativeOrder:+1`
   （角色前层），远相机 → `-1`（角色后层）——因此朝北挥砍时六道残影全部在角色后方（全 -1），朝东时弧线跨越
   角色前后（-1/+1 都有），角色走动时同一批固定锚点的残影会按**当前**深度槽重新分层；地面紫光属于 `ground` 层。
+- **实时刀光分层（返修二轮）**：正在挥出的 `recall-sweep` 按**当前**刀锋/短尾迹/火星各自的世界地面位置与施法者
+  当前脚点比较：后方段 `relativeOrder:-1`、前方段 `+1`。同一帧弧线跨越角色深度时，在弧长方向二分出精确交界，
+  把实时刀锋 span 拆成两段分别交给前后层；短尾迹和从刀锋脱落的火星也按各自位置归层。朝北 0.205s 只有
+  `recall-sweep-back` 且在角色精灵之前绘制；朝东 0.20s 同一帧输出 `recall-sweep-back/-front`，split boundary=0，
+  角色精灵夹在两段之间。已凝固六道残影的出生锚点/凝固位置/回收顺序/落手行为保持不变。
+  真实像素回归（西北向 0.215s、投影 depth=0.15/height=0.7）：旧整段 `+1` 渲染覆盖 17 个角色像素，修复后
+  后层刀光与角色的重叠像素全部保留角色颜色（16/16）；南向 0.20s 前方刀光仍正常覆盖角色（42/42）。
 
 | t | 关键时点 |
 |---:|---|
@@ -367,9 +379,9 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 
 | 验证 | 命令 | 结果 |
 |---|---|---|
-| Node 验收 | `node work/oblique/samples/test.mjs` | **ok 7 suites, 203 checks, 0 failures**（0.5s） |
-| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs` | **31 scenarios, 0 failures**；`JS errors: 0`、`body[data-ready=1]`、state JSON 一致、原版尾部场景通过 |
-| 真实控件交互 | `node work/oblique/samples/tools/verify-interactive.mjs` | **ok 23 interactive checks, 0 failures**（Chrome/CDP 真实鼠标输入） |
+| Node 验收 | `node work/oblique/samples/test.mjs` | **ok 7 suites, 213 checks, 0 failures**（0.4s） |
+| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs` | **34 scenarios, 0 failures**；含 `afterimage-09/10/11-live-sweep-*` |
+| 真实控件交互 | `node work/oblique/samples/tools/verify-interactive.mjs` | **ok 27 interactive checks, 0 failures**（Chrome/CDP 真实鼠标输入） |
 | 截图/遥测证据 | 同上 | `work/tmp/oblique-shots/*.png`、`verify-report.json`、`interactive-report.json` |
 
 已覆盖的验收场景：
@@ -385,6 +397,11 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 - **横版原版**：三样板原版播放器非空、seek 确定性、不同 seed 变化、整数放大、dispose 后 no-op；
   火球原版 3.5s 尾部可播（Node seek 确定性 + 交互回归 `refT=3.5 / nonBackground=22923`）。
 - **像素边缘**：所有 `fillRect` 坐标为整数（接口/宿主套件），宿主整数倍最近邻放大。
+- **实时刀光（返修二轮）**：Node `test/afterimage.test.mjs` 直接调用真实 `frameAt` + 扫掠 draw：朝北 0.205s
+  刀光 item 为 `recall-sweep-back`（-1）且绘制顺序在 `actor:caster` 之前；朝东 0.20s 同一帧拆成
+  `recall-sweep-back/-front`（-1/+1），split boundary=0，后段在角色前绘制、前段在角色后绘制；两层 draw 都实际
+  产生像素。浏览器 `sweepEvidence()/sweepOcclusion()` 提供同一组排序证据和真实画布像素遮挡回归；静态场景
+  `afterimage-09/10/11-live-sweep-*` 将其固化为可截图、可由任务 22 联合验收直接试载的证据。
 - **真实控件交互（任务 23）**：Play 0.7s 内时间连续推进；Pause 冻结；拖时间轴 seek；切样板/方向/双栏同步；
   快速开关原版与切换样板期间的延迟加载 race 无残留错误；路径隔离（后一项 `fill()` 不再复用前一项路径）；
   `relativeOrder` 前后层的真实像素遮挡。
@@ -439,10 +456,11 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 |---|---|---|---|
 | 1 | 预览状态发布中断动画/拖轴/切方向切移动报错 | `render()` 写只读 getter → TypeError；改为内部 `lastSummary` + getter，`pause/play` 立即发布状态；tick/render 捕获异常不中断循环 | 交互：Play 0.7s 内 t 0→0.8 连续；Pause 冻结；拖轴 1.25→1.9；全程 `JS errors: 0` |
 | 1 | 横版延迟加载竞态 | 每次加载 generation token，过期回调忽略；关闭/切样板/重开原版不会访问已清空的 reference | 交互：快速开关原版、切样板后立即开关，`refReady=true`、无 stale 报错 |
-| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 23 条断言全过；path 探针 white=64/red=0 |
+| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 27 条断言全过；path 探针 white=64/red=0 |
 | 2 | 参考场景姿态/挂点对齐 | `createActor` hand=`+facing*6,z=10`、hit=`+facing*3,z=10`；pawn 在 `project(hand)` 画握把、`project(hit)` 画胸口 | `test/anchor.test.mjs` + `anchorEvidence` 八方向 8/8；握点/胸口 ≤2.5px、蓄力/收束/回收 ≤4.5px |
 | 3 | 残影出生位置 | 每道在 `ap` 查询手部、重建自身弧并锁世界中点；扫掠边缘跟当前手、命中用 `hand@HIT_T` | 挥砍期间移动 60 单位：六道锚点全部改变（6.78/20.83/24.78/27.58/31.02/31.92）；凝固后移动/0.33→0.42/跳帧均保持一致 |
 | 3 | 扫掠分层 | 按弧段相对角色当前脚点的深度分 -1/+1；朝北全后层、朝东跨越前后；真实像素遮挡探针 | 交互：`north=[-1×6]`、`east=[-1,-1,-1,1,1,1]`、层遮挡 probe ok |
+| 3 | 实时刀光分层（返修二轮） | `recall-sweep` 不再整段 `+1`：刀锋 span 按当前脚点深度二分拆分，短尾迹/火星按各自位置归层；六道残影逻辑不变 | Node：north 0.205s 单后层且在 actor 前；east 0.20s 前后层 boundary=0 且夹住 actor；浏览器：legacy 覆盖 17 像素→修复后 16/16 恢复、前方 42/42 正常覆盖；静态 34 场景含 3 个 live-sweep |
 | 4 | 治疗阵光丝 | 步数用投影后的实际距离，位置用 `project(世界点@z)` 采样；不再依赖负的屏幕 Y 差值 | `test/heal.test.mjs` 在上升 plus 上采样 3 个投影点 ≥2 命中；等距环到达断言保留 |
 | 4 | 火球原版尾部入口 | 共享时间轴覆盖原版全长 + 尾部按钮/关键帧/URL t>样板；左侧结束提示 | 静态场景 `fireball-09-original-tail` t=3.5s 通过；交互 `refT=3.5 / nonBackground=22923` + 截图 |
 
