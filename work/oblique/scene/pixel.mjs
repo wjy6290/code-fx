@@ -55,6 +55,26 @@ export function fillPolygonPx(ctx, points, color) {
   }
 }
 
+/**
+ * 世界地面平面（z=0）上的椭圆：在世界坐标里采样椭圆点，再交给宿主 project 逐个投影。
+ * 这样屏幕高度由投影的纵深压缩决定，样板不写死 depthY（不同投影下同一个世界椭圆会变形）。
+ */
+export function fillProjectedGroundEllipse(ctx, projectGroundFn, center, radiusX, radiusY, color, steps = 28) {
+  if (typeof projectGroundFn !== "function") throw new TypeError("fillProjectedGroundEllipse: projectGroundFn 必须是函数");
+  const count = Math.max(12, Math.floor(steps));
+  const points = [];
+  for (let i = 0; i < count; i += 1) {
+    const angle = (i / count) * Math.PI * 2;
+    points.push(
+      projectGroundFn({
+        x: center.x + Math.cos(angle) * radiusX,
+        y: center.y + Math.sin(angle) * radiusY,
+      }),
+    );
+  }
+  fillPolygonPx(ctx, points, color);
+}
+
 /** 1px 折线（Bresenham），用于地面弧线 / 指向线。 */
 export function strokePolylinePx(ctx, points, color) {
   if (!Array.isArray(points) || points.length === 0) return;

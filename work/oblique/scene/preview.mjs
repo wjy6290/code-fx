@@ -13,12 +13,15 @@ import {
   FIXTURE_TIMELINE,
   PROJECTION,
   SCENE_COLORS,
+  actorFacing,
   assertSampleContract,
   createObliqueScene,
   createScenePlayer,
   fixtureSamples,
   project,
 } from "./index.mjs";
+import { createReferenceView } from "./reference-view.mjs";
+import { CHARACTER_PALETTES, bootBottomY, characterPose, drawCharacter } from "./art.mjs";
 
 // ---------------------------------------------------------------------------
 // 错误面板 / 徽标
@@ -198,7 +201,6 @@ const player = scene.createPlayer({
   debug: state.debug,
 });
 
-let referencePlayer = null;
 let lastPlan = null;
 let obliqueHash = null;
 let referenceHash = null;
@@ -209,41 +211,36 @@ let sliderWasPlaying = false;
 
 const duration = () => scene.getSample(state.sampleId).duration;
 
-function disposeReference() {
-  if (!referencePlayer) return;
-  try {
-    referencePlayer.dispose?.();
-  } catch (error) {
-    recordError(error, "reference.dispose");
-  }
-  referencePlayer = null;
-}
+// 横版原版播放器生命周期（唯一创建 / 异步 ready / 快速切换 / 清旧帧 / 过期回调释放）
+const referenceStatus = document.getElementById("reference-status");
+const referenceView = createReferenceView({
+  canvas: referenceCanvas,
+  onStatus(status) {
+    if (status === "loading") {
+      referenceStatus.hidden = false;
+      referenceStatus.classList.remove("error");
+      referenceStatus.textContent = "横版原版加载中…";
+    } else if (status === "error") {
+      referenceStatus.hidden = false;
+      referenceStatus.classList.add("error");
+      referenceStatus.textContent = "横版原版加载失败\n（详见页面底部错误面板）";
+    } else {
+      referenceStatus.hidden = true;
+      referenceStatus.classList.remove("error");
+    }
+    if (status === "ready") {
+      // 异步样板就绪：按就绪后的画布尺寸重新布局，并用当前共享时间轴补一帧
+      syncScale();
+      dirty = true;
+      renderAll();
+    }
+  },
+});
 
-function recreateReference() {
-  disposeReference();
+function loadReference() {
   const sample = scene.getSample(state.sampleId);
-  let created = null;
-  try {
-    created = sample.createReferencePlayer({ canvas: referenceCanvas, seed: state.seed });
-    referencePlayer = created;
-  } catch (error) {
-    recordError(error, "createReferencePlayer");
-    referencePlayer = null;
-  }
+  referenceView.load(sample, { seed: state.seed, time: state.t });
   syncScale();
-  // 23 的 samples 原版播放器会异步加载 runtime/player.js：ready 之后重新测量画布尺寸并补一帧
-  if (created && created.ready && typeof created.ready.then === "function") {
-    Promise.resolve(created.ready)
-      .then(() => {
-        if (referencePlayer !== created) return;
-        syncScale();
-        dirty = true;
-        if (!state.playing) renderAll();
-      })
-      .catch((error) => {
-        if (referencePlayer === created) recordError(error, "reference.ready");
-      });
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -414,6 +411,14 @@ function updateStatePayload() {
         z: Number(entry.world.z.toFixed(3)),
       },
     })),
+    reference: {
+      status: referenceView.status,
+      ready: referenceView.ready,
+      creates: referenceView.creates,
+      disposes: referenceView.disposes,
+      generation: referenceView.generation,
+      lastTime: Number(referenceView.lastTime.toFixed(4)),
+    },
     projection: { ...PROJECTION },
     design: { ...DESIGN },
     hash: obliqueHash,
@@ -453,18 +458,11 @@ function renderAll() {
     const plan = player.render(state.t);
     lastPlan = plan;
 
-    if (referencePlayer) {
-      try {
-        referencePlayer.render(state.t);
-      } catch (error) {
-        recordError(error, "reference.render");
-        disposeReference();
-      }
-    }
+    referenceView.render(state.t);
 
     const wantHash = state.forceHash || state.playing === false || selftestRan;
     obliqueHash = wantHash ? hashCanvas(canvas) : null;
-    referenceHash = wantHash && referencePlayer ? hashCanvas(referenceCanvas) : null;
+    referenceHash = wantHash && referenceView.ready ? hashCanvas(referenceCanvas) : null;
 
     updateControls();
     updateDebugPanel();
@@ -479,11 +477,56 @@ function renderAll() {
 // 浏览器自检（?selftest=1 或点「自检」按钮）
 // ---------------------------------------------------------------------------
 
-function runBrowserSelftest() {
+function hexToRgba(hex) {
+  const raw = hex.replace("#", "");
+  const full = raw.length === 3 ? raw.split("").map((char) => char + char).join("") : raw;
+  return [Number.parseInt(full.slice(0, 2), 16), Number.parseInt(full.slice(2, 4), 16), Number.parseInt(full.slice(4, 6), 16), 255];
+}
+
+function pixelEquals(canvas, x, y, hex) {
+  const targetCtx = canvas.getContext("2d");
+  const data = targetCtx.getImageData(Math.round(x), Math.round(y), 1, 1).data;
+  const [r, g, b, a] = hexToRgba(hex);
+  return data[0] === r && data[1] === g && data[2] === b && data[3] === a;
+}
+
+function findColorWithin(canvas, x, y, hex, radius = 1) {
+  const targetCtx = canvas.getContext("2d");
+  const [r, g, b, a] = hexToRgba(hex);
+  const x0 = Math.max(0, Math.round(x) - radius);
+  const y0 = Math.max(0, Math.round(y) - radius);
+  const w = Math.min(canvas.width - x0, radius * 2 + 1);
+  const h = Math.min(canvas.height - y0, radius * 2 + 1);
+  if (w <= 0 || h <= 0) return false;
+  const data = targetCtx.getImageData(x0, y0, w, h).data;
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i] === r && data[i + 1] === g && data[i + 2] === b && data[i + 3] === a) return true;
+  }
+  return false;
+}
+
+function colorBottomRow(canvas, hex) {
+  const targetCtx = canvas.getContext("2d");
+  const [r, g, b, a] = hexToRgba(hex);
+  const { data } = targetCtx.getImageData(0, 0, canvas.width, canvas.height);
+  let bottom = -1;
+  for (let y = 0; y < canvas.height; y += 1) {
+    for (let x = 0; x < canvas.width; x += 1) {
+      const i = (y * canvas.width + x) * 4;
+      if (data[i] === r && data[i + 1] === g && data[i + 2] === b && data[i + 3] === a) {
+        bottom = y;
+        break;
+      }
+    }
+  }
+  return bottom;
+}
+
+async function runBrowserSelftest() {
   const checks = [];
-  const check = (name, fn) => {
+  const check = async (name, fn) => {
     try {
-      const detail = fn();
+      const detail = await fn();
       checks.push({ name, ok: true, detail: detail === undefined ? "" : String(detail) });
     } catch (error) {
       checks.push({ name, ok: false, detail: error?.message ?? String(error) });
@@ -507,7 +550,7 @@ function runBrowserSelftest() {
     return { plan, hash: hashCanvas(offscreen) };
   };
 
-  check("同 t / seed / facing 稳定重现", () => {
+  await check("同 t / seed / facing 稳定重现", () => {
     const first = fireballAt(1.05);
     const second = fireballAt(1.05);
     if (!first.hash || first.hash !== second.hash) throw new Error(`两次渲染 hash 不一致：${first.hash} vs ${second.hash}`);
@@ -515,7 +558,7 @@ function runBrowserSelftest() {
     return `hash=${first.hash} order=${first.plan.order.length}`;
   });
 
-  check("任意时间跳转稳定（0.2 → 1.7 → 0.2）", () => {
+  await check("任意时间跳转稳定（0.2 → 1.7 → 0.2）", () => {
     const first = fireballAt(0.2);
     fireballAt(1.7);
     const back = fireballAt(0.2);
@@ -523,7 +566,7 @@ function runBrowserSelftest() {
     return `hash=${back.hash}`;
   });
 
-  check("八方向产生 8 个不同画面", () => {
+  await check("八方向产生 8 个不同画面", () => {
     host.setSample("fixture-direction");
     const hashes = new Set();
     for (const direction of DIRECTIONS) {
@@ -537,7 +580,7 @@ function runBrowserSelftest() {
     return `${hashes.size} 个方向 / ${hashes.size} 个画面`;
   });
 
-  check("调试开关不改变排序", () => {
+  await check("调试开关不改变排序", () => {
     const plain = fireballAt(1.2, { debug: false });
     const debug = fireballAt(1.2, { debug: true });
     if (JSON.stringify(plain.plan.order) !== JSON.stringify(debug.plan.order)) throw new Error("排序改变");
@@ -547,9 +590,8 @@ function runBrowserSelftest() {
     return `${debug.plan.debugMarkers.sortAnchors} 个排序锚点 / ${debug.plan.debugMarkers.worldProjections} 个地面投影`;
   });
 
-  check("一次性样板结束后为空、场景仍绘制", () => {
+  await check("一次性样板结束后为空、场景仍绘制", () => {
     const end = fireballAt(1e9, { debug: false });
-    // 1e9 超出 duration，frameAt 返回空数组（播放器不 clamp，宿主仍绘制场景）
     if (end.plan.counts.effectWorld !== 0 || end.plan.counts.effectGround !== 0) {
       throw new Error(`结束后仍有特效项 ground=${end.plan.counts.effectGround} world=${end.plan.counts.effectWorld}`);
     }
@@ -557,7 +599,7 @@ function runBrowserSelftest() {
     return "0 特效项 / 3 场景项";
   });
 
-  check("石柱前后遮挡顺序切换", () => {
+  await check("石柱前后遮挡顺序切换", () => {
     host.setSample("fixture-occlusion");
     host.setFacing(directionById.get("s").facing);
     const behind = host.render(0.1).order;
@@ -573,7 +615,7 @@ function runBrowserSelftest() {
     return `柱后 order=${wispBehind}<${pillarBehind} / 柱前 order=${pillarFront}<${wispFront}`;
   });
 
-  check("z 改变绘制高度但脚点/排序锚点稳定", () => {
+  await check("z 改变绘制高度但脚点/排序锚点稳定", () => {
     const ground = project({ x: 3, y: 5, z: 0 });
     const elevated = project({ x: 3, y: 5, z: 40 });
     if (Math.abs(elevated.y - (ground.y - 40 * PROJECTION.heightZ)) > 1e-9) throw new Error("z 投影高度不符合 heightZ");
@@ -583,7 +625,243 @@ function runBrowserSelftest() {
     return `z=40 上抬 ${(40 * PROJECTION.heightZ).toFixed(2)}px，脚点不变`;
   });
 
-  check("横版原版播放器同 t 可复现", () => {
+  await check("八方向 × 多时刻：手部/胸口绘制像素与挂点投影对齐 ≤1px", () => {
+    const charCanvas = document.createElement("canvas");
+    charCanvas.width = DESIGN.width;
+    charCanvas.height = DESIGN.height;
+    const charCtx = charCanvas.getContext("2d");
+    const times = [0, 0.38, 0.9, 1.6, 2.3];
+    for (const actorId of ["caster", "target"]) {
+      const palette = CHARACTER_PALETTES[actorId];
+      for (const direction of DIRECTIONS) {
+        const facing = actorId === "caster" ? direction.facing : actorFacing("target", direction.facing);
+        for (const time of times) {
+          charCtx.clearRect(0, 0, charCanvas.width, charCanvas.height);
+          drawCharacter(charCtx, { actorId, facing, time });
+          const pose = characterPose(actorId, facing, time);
+          const handOk =
+            findColorWithin(charCanvas, pose.handPx.x, pose.handPx.y, palette.hand, 1) ||
+            findColorWithin(charCanvas, pose.handPx.x, pose.handPx.y, palette.handLight, 1);
+          if (!handOk) {
+            throw new Error(`${actorId}/${direction.id}/t=${time}：手部挂点 (${pose.handPx.x},${pose.handPx.y}) 附近没有手部像素`);
+          }
+          if (!findColorWithin(charCanvas, pose.hitPx.x, pose.hitPx.y, palette.chest, 1)) {
+            throw new Error(`${actorId}/${direction.id}/t=${time}：受击挂点 (${pose.hitPx.x},${pose.hitPx.y}) 附近没有胸口像素`);
+          }
+        }
+      }
+    }
+    return "8 方向 × 5 时刻 × 2 角色：手/胸口像素均在挂点投影 ±1px 内";
+  });
+
+  await check("呼吸只动上身：逐帧靴底与脚点对齐", () => {
+    const charCanvas = document.createElement("canvas");
+    charCanvas.width = DESIGN.width;
+    charCanvas.height = DESIGN.height;
+    const charCtx = charCanvas.getContext("2d");
+    const times = [0, 0.15, 0.3, 0.45, 0.9, 1.6, 2.3];
+    for (const actorId of ["caster", "target"]) {
+      const bootColor = CHARACTER_PALETTES[actorId].boot;
+      for (const direction of DIRECTIONS) {
+        const facing = actorId === "caster" ? direction.facing : actorFacing("target", direction.facing);
+        for (const time of times) {
+          charCtx.clearRect(0, 0, charCanvas.width, charCanvas.height);
+          drawCharacter(charCtx, { actorId, facing, time });
+          const pose = characterPose(actorId, facing, time);
+          const expected = pose.feetPx.y - 1;
+          const actual = colorBottomRow(charCanvas, bootColor);
+          if (actual !== expected) {
+            throw new Error(`${actorId}/${direction.id}/t=${time}：靴底=${actual}，脚点=${pose.feetPx.y}（期望 ${expected}）`);
+          }
+          if (bootBottomY(actorId, facing, time) !== expected) throw new Error("bootBottomY 与姿态数据不一致");
+        }
+      }
+    }
+    return "7 个时刻 × 8 方向 × 2 角色：靴底恒为 round(脚点投影Y)-1";
+  });
+
+  await check("历史帧重绘：切换当前朝向前后同一 plan 像素一致", () => {
+    const historyCanvas = document.createElement("canvas");
+    historyCanvas.width = DESIGN.width;
+    historyCanvas.height = DESIGN.height;
+    const historyHost = createScenePlayer({
+      canvas: historyCanvas,
+      samples: fixtureSamples,
+      sampleId: "fixture-fireball",
+      seed: 5,
+      facing: directionById.get("e").facing,
+      debug: true,
+    });
+    const historyCtx = historyCanvas.getContext("2d");
+    const savedPlan = historyHost.plan(0.9);
+    const anchorsBefore = JSON.stringify(savedPlan.anchors);
+    historyHost.scene.renderPlan(historyCtx, savedPlan);
+    const hashEast = hashCanvas(historyCanvas);
+    historyHost.setFacing(directionById.get("w").facing);
+    historyHost.scene.renderPlan(historyCtx, savedPlan);
+    const hashAfterSwitch = hashCanvas(historyCanvas);
+    if (!hashEast || hashEast !== hashAfterSwitch) throw new Error(`旧帧在切换朝向后像素改变：${hashEast} vs ${hashAfterSwitch}`);
+    if (JSON.stringify(savedPlan.anchors) !== anchorsBefore) throw new Error("旧 plan 的挂点快照被当前朝向改写");
+    return `hash=${hashEast}（east plan 在 scene 切到 west 后重绘一致）`;
+  });
+
+  await check("Canvas 路径隔离：后续 fill() 不重复填充上一项路径", () => {
+    const pathCanvas = document.createElement("canvas");
+    pathCanvas.width = DESIGN.width;
+    pathCanvas.height = DESIGN.height;
+    let checkedInPath = false;
+    const pathSample = {
+      id: "path-isolation",
+      name: "path-isolation",
+      referenceEffectId: "pixelfx:test",
+      duration: 10,
+      frameAt() {
+        return [
+          {
+            layer: "ground",
+            draw(drawCtx) {
+              drawCtx.beginPath();
+              drawCtx.rect(8, 8, 24, 24); // 只建路径、不填充
+            },
+          },
+          {
+            layer: "ground",
+            draw(drawCtx) {
+              if (drawCtx.isPointInPath(20, 20)) throw new Error("第二项读到了上一项留下的路径");
+              checkedInPath = true;
+              drawCtx.beginPath();
+              drawCtx.rect(80, 8, 24, 24);
+              drawCtx.fillStyle = "#123456";
+              drawCtx.fill();
+            },
+          },
+        ];
+      },
+      createReferencePlayer() {
+        return { render() {}, dispose() {} };
+      },
+    };
+    const pathHost = createScenePlayer({ canvas: pathCanvas, samples: [pathSample], sampleId: "path-isolation", seed: 1 });
+    pathHost.render(0.5);
+    if (!checkedInPath) throw new Error("第二项未执行");
+    if (pixelEquals(pathCanvas, 20, 20, "#123456")) throw new Error("后续 fill() 重复填充了上一项留下的路径区域");
+    if (!pixelEquals(pathCanvas, 92, 20, "#123456")) throw new Error("第二项自身路径没有被填充");
+    return "第二项看不到 first item 路径；像素 A 未被染色、B 正常填充";
+  });
+
+  await check("异步原版播放器生命周期：单次创建 / 快速切换 / 陈旧 ready / 共享时间轴", async () => {
+    function makeMockSample(id, delayMs, color) {
+      const state = { created: 0, players: [] };
+      const sample = {
+        id,
+        name: id,
+        referenceEffectId: "pixelfx:test",
+        duration: 2,
+        frameAt() {
+          return [];
+        },
+        createReferencePlayer({ canvas: targetCanvas }) {
+          state.created += 1;
+          let playerDisposed = false;
+          let lastT = -1;
+          const targetCtx = targetCanvas.getContext("2d");
+          const ready = new Promise((resolve) => setTimeout(resolve, delayMs));
+          const player = {
+            ready,
+            get disposed() {
+              return playerDisposed;
+            },
+            get lastT() {
+              return lastT;
+            },
+            render(t) {
+              if (playerDisposed) return;
+              lastT = t;
+              targetCtx.fillStyle = color;
+              targetCtx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+            },
+            dispose() {
+              playerDisposed = true;
+            },
+          };
+          state.players.push(player);
+          return player;
+        },
+      };
+      return { sample, state };
+    }
+
+    const lifecycleCanvas = document.createElement("canvas");
+    lifecycleCanvas.width = 64;
+    lifecycleCanvas.height = 36;
+    const statuses = [];
+    const view = createReferenceView({ canvas: lifecycleCanvas, onStatus: (status) => statuses.push(status) });
+    const mockA = makeMockSample("mock-a", 40, "#ff0000");
+    const loadA = view.load(mockA.sample, { seed: 1, time: 0.4 });
+    if (view.status !== "loading" || view.ready) throw new Error("load 后应处于 loading 且未 ready");
+    view.render(0.7); // 加载中拖时间轴：只更新共享时间，不应画旧帧
+    if (canvasHasPixels(lifecycleCanvas)) throw new Error("加载期间画布不应残留旧帧");
+    await loadA;
+    if (!view.ready || view.status !== "ready") throw new Error("第一次 load 的 ready 状态不正确");
+    if (!pixelEquals(lifecycleCanvas, 10, 10, "#ff0000")) throw new Error("首次创建的原版帧未绘制");
+    if (view.lastTime !== 0.7 || mockA.state.players[0].lastT !== 0.7) {
+      throw new Error(`就绪后应用共享时间 0.7，实际 ${view.lastTime}/${mockA.state.players[0].lastT}`);
+    }
+    if (mockA.state.created !== 1) throw new Error(`首次应只创建一次播放器，实际 ${mockA.state.created}`);
+
+    const mockB = makeMockSample("mock-b", 60, "#00ff00");
+    const loadB = view.load(mockB.sample, { seed: 1, time: 0.2 });
+    const mockBPlayer = mockB.state.players[0];
+    if (canvasHasPixels(lifecycleCanvas)) throw new Error("切换样板时应清除旧帧");
+    if (view.status !== "loading") throw new Error("切换后应进入 loading");
+    const mockC = makeMockSample("mock-c", 15, "#0000ff");
+    const loadC = view.load(mockC.sample, { seed: 1, time: 0.2 });
+    const mockCPlayer = mockC.state.players[0];
+    if (!mockBPlayer.disposed) throw new Error("快速切换后旧播放器应立即释放");
+    view.render(1.05); // 加载中拖到 1.05，就绪后应补渲染这个共享时间
+    await loadC;
+    if (!view.ready) throw new Error("最新样板应 ready");
+    if (!pixelEquals(lifecycleCanvas, 10, 10, "#0000ff")) throw new Error("就绪后未绘制最新样板");
+    if (mockCPlayer.lastT !== 1.05) throw new Error(`就绪后应补渲染共享时间 1.05，实际 ${mockCPlayer.lastT}`);
+    await loadB; // 过期 ready 不应覆盖最新画面
+    if (!pixelEquals(lifecycleCanvas, 10, 10, "#0000ff")) throw new Error("过期 ready 覆盖了最新样板画面");
+    if (!mockBPlayer.disposed) throw new Error("过期播放器未释放");
+    if (view.creates !== 3) throw new Error(`creates 应为 3，实际 ${view.creates}`);
+    view.render(0.6);
+    if (mockCPlayer.lastT !== 0.6) throw new Error("两栏共享时间轴未恢复同步");
+    view.dispose();
+    if (view.status !== "disposed" || !mockCPlayer.disposed) throw new Error("dispose 后状态不正确");
+    return `creates=${view.creates} disposes=${view.disposes} status=${statuses.join("→")}`;
+  });
+
+  await check("plan.ground 公开 groundPoint 且与 item.groundPoint 一致", () => {
+    const plan = fireballAt(0.3).plan;
+    const withGroundPoint = plan.ground.find((entry) => entry.groundPoint);
+    if (!withGroundPoint) throw new Error("plan.ground 中没有公开 groundPoint 的条目");
+    if (JSON.stringify(withGroundPoint.groundPoint) !== JSON.stringify(withGroundPoint.item.groundPoint)) {
+      throw new Error("plan.ground.groundPoint 与 item.groundPoint 不一致");
+    }
+    return `${plan.ground.length} 个 ground 项均保留 item.groundPoint 访问方式`;
+  });
+
+  await check("倒序/乱序拖时间轴：同一时间的挂点结果一致", () => {
+    const facing = directionById.get("nw").facing;
+    host.setFacing(facing);
+    const order = [2.1, 0.38, 1.7, 0, 0.38, 2.1];
+    const seen = new Map();
+    for (const time of order) {
+      const key = String(time);
+      const hand = JSON.stringify(host.scene.resolveAnchor("caster", "hand", time));
+      const hit = JSON.stringify(host.scene.resolveAnchor("target", "hit", time));
+      if (seen.has(key) && (seen.get(key).hand !== hand || seen.get(key).hit !== hit)) {
+        throw new Error(`t=${time} 重复查询结果不一致`);
+      }
+      seen.set(key, { hand, hit });
+    }
+    return `时间序列 ${order.join("→")}：手部/受击挂点可复现`;
+  });
+
+  await check("横版原版播放器同 t 可复现", () => {
     const refCanvas = document.createElement("canvas");
     const reference = fixtureSamples[0].createReferencePlayer({ canvas: refCanvas, seed: 11 });
     reference.render(0.9);
@@ -596,13 +874,13 @@ function runBrowserSelftest() {
     return `hash=${first}`;
   });
 
-  check("斜俯视画布有实际像素", () => {
+  await check("斜俯视画布有实际像素", () => {
     fireballAt(1.1);
     if (!canvasHasPixels(offscreen)) throw new Error("画布为空");
     return "非空画布";
   });
 
-  check("夹具样板满足共同接口", () => {
+  await check("夹具样板满足共同接口", () => {
     for (const sample of fixtureSamples) assertSampleContract(sample);
     return `${fixtureSamples.length} 个夹具样板`;
   });
@@ -657,7 +935,7 @@ function selectSample(sampleId, options = {}) {
   }
   if (Number.isFinite(previousDuration)) state.t = clamp(state.t, 0, duration());
   timeSlider.max = String(duration());
-  recreateReference();
+  loadReference();
   updateControls();
   dirty = true;
   renderAll();
@@ -696,8 +974,8 @@ function syncUrl() {
   history.replaceState(null, "", url);
 }
 
-function runSelftestAndShow() {
-  selftestResults = runBrowserSelftest();
+async function runSelftestAndShow() {
+  selftestResults = await runBrowserSelftest();
   selftestRan = true;
   updateSelftestPanel();
   dirty = true;
@@ -726,7 +1004,9 @@ document.getElementById("replay-btn").addEventListener("click", () => {
   syncUrl();
 });
 
-document.getElementById("selftest-btn").addEventListener("click", runSelftestAndShow);
+document.getElementById("selftest-btn").addEventListener("click", () => {
+  runSelftestAndShow().catch((error) => recordError(error, "selftest"));
+});
 
 timeSlider.addEventListener("input", () => {
   if (state.playing) {
@@ -753,7 +1033,7 @@ document.getElementById("seed-input").addEventListener("change", (event) => {
   state.seed = Number.isFinite(next) ? clamp(next, 1, 999999) : 1;
   event.target.value = String(state.seed);
   player.setSeed(state.seed);
-  recreateReference();
+  loadReference();
   dirty = true;
   if (!state.playing) renderAll();
   syncUrl();
@@ -807,13 +1087,14 @@ document.getElementById("debug-toggle").checked = state.debug;
 document.getElementById("scale-select").value = state.scale;
 buildSampleSelect();
 buildFacingGrid();
-recreateReference();
+// 只在这里创建一次原版播放器：selectSample 内部 loadReference 会同步清旧帧/进入 loading，
+// 异步 ready 后再补渲染；不再在初始化里额外调用一次 recreate，避免同一样板创建两次。
 selectSample(state.sampleId, { reset: false });
 state.t = clamp(state.t, 0, duration());
 syncScale();
 updateControls();
 
-if (state.wantSelftest) runSelftestAndShow();
+if (state.wantSelftest) await runSelftestAndShow();
 else {
   dirty = true;
   renderAll();

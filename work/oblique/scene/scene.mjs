@@ -119,12 +119,22 @@ function resetCanvasState(ctx) {
   if (typeof ctx.setLineDash === "function") ctx.setLineDash([]);
 }
 
+/**
+ * Canvas 的 save()/restore() 不会隔离「当前路径」。所以每个绘制回调前 beginPath() 给一条干净路径，
+ * 回调结束后再 beginPath() 清掉它留下的路径，避免下一次 fill()/stroke() 误用上一个绘制项的路径。
+ */
+function clearCanvasPath(ctx) {
+  if (typeof ctx.beginPath === "function") ctx.beginPath();
+}
+
 function withIsolatedState(ctx, fn) {
   ctx.save();
   try {
     resetCanvasState(ctx);
+    clearCanvasPath(ctx);
     fn();
   } finally {
+    clearCanvasPath(ctx);
     ctx.restore();
   }
 }
@@ -288,6 +298,8 @@ export function createScene(options = {}) {
         label: typeof item.id === "string" && item.id ? item.id : `ground#${index}`,
         id: item.id,
         item,
+        // README 约定的公开字段：plan.ground[].groundPoint；item.groundPoint 仍然可访问
+        groundPoint: groundPoint ? { x: groundPoint.x, y: groundPoint.y } : null,
         seq: index,
         hasDepth: Boolean(hasDepth),
         sortY: screen ? screen.y : null,
@@ -303,6 +315,14 @@ export function createScene(options = {}) {
       return a.seq - b.seq;
     });
 
+    // 该帧的挂点快照：调试叠层/历史帧重绘只用这里的数据，不再按当前场景朝向重算。
+    const anchors = [];
+    for (const actorId of SAMPLE_ACTOR_IDS) {
+      for (const hook of HOOKS) {
+        anchors.push({ actor: actorId, hook, world: anchorFn(actorId, hook, t) });
+      }
+    }
+
     return {
       sampleId: sample.id,
       sampleName: sample.name,
@@ -315,6 +335,7 @@ export function createScene(options = {}) {
       projection: PROJECTION,
       ground,
       entries,
+      anchors,
       order: entries.map((entry) => entry.label),
       items: { all: rawItems, ground: groundItems, world: worldItems },
       counts: {
@@ -340,6 +361,7 @@ export function createScene(options = {}) {
     ctx.save();
     try {
       resetCanvasState(ctx);
+      clearCanvasPath(ctx);
       drawGroundBackground(ctx);
       for (const entry of plan.ground) {
         withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
@@ -348,14 +370,10 @@ export function createScene(options = {}) {
         withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
       }
       if (debug) {
-        withIsolatedState(ctx, () =>
-          drawDebugOverlay(ctx, plan, {
-            project: projectFn,
-            resolveAnchor: (actorId, hook, time) => anchorAt(actorId, hook, time),
-          }),
-        );
+        withIsolatedState(ctx, () => drawDebugOverlay(ctx, plan, { project: projectFn }));
       }
     } finally {
+      clearCanvasPath(ctx);
       ctx.restore();
     }
     return plan;

@@ -19,6 +19,7 @@ import {
   clamp,
   fillEllipsePx,
   fillPolygonPx,
+  fillProjectedGroundEllipse,
   fillRectPx,
   lerp,
   plotPixelsPx,
@@ -102,10 +103,17 @@ function pxCircle(ctx, cx, cy, radius, color) {
   fillEllipsePx(ctx, cx, cy, radius, radius, color);
 }
 
-/** 地面椭圆（世界 z=0，按投影压扁）：扫描线像素椭圆。 */
+/** 地面椭圆（世界 z=0 平面上的椭圆）：采样世界点后经宿主 project 投影，不写死纵深系数。 */
 function groundEllipse(ctx, projectFn, center, radiusX, radiusY, color) {
-  const screen = projectFn({ x: center.x, y: center.y, z: 0 });
-  fillEllipsePx(ctx, screen.x, screen.y, radiusX, Math.max(1, radiusY * PROJECTION.depthY), color);
+  fillProjectedGroundEllipse(
+    ctx,
+    (point) => projectFn({ x: point.x, y: point.y, z: 0 }),
+    center,
+    radiusX,
+    radiusY,
+    color,
+    28,
+  );
 }
 
 /** 地面圆环/弧：采样世界点 -> 投影 -> 逐像素。 */

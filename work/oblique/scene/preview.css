@@ -291,6 +291,7 @@ button:active {
 }
 
 .canvas-box {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -303,6 +304,28 @@ button:active {
   background-position: 0 0, 0 6px, 6px -6px, -6px 0;
   border: 1px solid #1a2932;
   padding: 4px;
+}
+
+.canvas-status {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  background: rgba(7, 11, 16, 0.82);
+  border: 1px dashed var(--line-bright);
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  pointer-events: none;
+  white-space: pre-line;
+  text-align: center;
+}
+
+.canvas-status.error {
+  color: #ffb3b3;
+  border-color: #6d2a2a;
+  background: rgba(29, 17, 19, 0.9);
 }
 
 canvas {

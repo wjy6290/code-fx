@@ -45,6 +45,8 @@ export {
   validateDrawItem,
 } from "./scene.mjs";
 
+export { createReferenceView } from "./reference-view.mjs";
+
 export {
   FIXTURE_META,
   FIXTURE_TIMELINE,
@@ -54,4 +56,4 @@ export {
   fixtureSamples,
 } from "./fixture.mjs";
 
-export { DEBUG_LEGEND, SCENE_COLORS } from "./art.mjs";
+export { CHARACTER_PALETTES, DEBUG_LEGEND, SCENE_COLORS, bootBottomY, characterPose, drawCharacter } from "./art.mjs";

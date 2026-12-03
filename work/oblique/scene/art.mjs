@@ -60,6 +60,9 @@ export const CHARACTER_PALETTES = Object.freeze({
     belt: "#d9b45a",
     beltDark: "#a8842f",
     boot: "#33281f",
+    hand: "#f2c9a0",
+    handLight: "#ffe0b8",
+    chest: "#bfe4ff",
     weapon: "#7a5230",
     weaponLight: "#a97a45",
     metal: "#8ff2ff",
@@ -79,6 +82,9 @@ export const CHARACTER_PALETTES = Object.freeze({
     belt: "#d9b45a",
     beltDark: "#a8842f",
     boot: "#2f2620",
+    hand: "#f2c9a0",
+    handLight: "#ffe0b8",
+    chest: "#ffd98a",
     weapon: "#9aa7b0",
     weaponLight: "#d5dee3",
     metal: "#ffe08a",
@@ -228,53 +234,35 @@ function thickLine(ctx, x0, y0, x1, y1, thickness, color) {
   }
 }
 
-function drawWeapon(ctx, plan) {
-  const { originX, baseY, mirror, view, palette, actorId, facing } = plan;
-  // 武器永远画在「世界朝向对应的屏幕一侧」：朝东画在右侧、朝西画在左侧；
-  // 正南/正北时退化为角色默认持械侧（镜像后的右手位）。
+function weaponTip(plan) {
+  const { handPx, view, facing, mirror } = plan;
   const side = Math.abs(facing.x) > 0.2 ? Math.sign(facing.x) : mirror ? -1 : 1;
-  // 手的位置（屏幕像素，相对脚点基准）
-  const handX = originX + side * 6;
-  const handY = baseY - 13;
-  if (view === "up" || view === "up-side") {
-    // 背对镜头：武器先画（在身体后方），尖端从肩上露出
-    thickLine(ctx, handX, handY, handX + side * 4, baseY - 26, 2, palette.weapon);
-    if (actorId === "caster") {
-      rect(ctx, handX + side * 4, baseY - 29, 3, 3, palette.metal);
-      rect(ctx, handX + side * 4 - 1, baseY - 28, 1, 1, palette.bowGlow ?? "#d8fcff");
-    } else {
-      rect(ctx, handX + side * 4, baseY - 29, 2, 4, palette.weaponLight);
-    }
-    return;
-  }
-  // 面向镜头 / 侧向：武器画在身前
-  if (view === "down") {
-    thickLine(ctx, handX, handY, handX + side * 6, baseY - 30, 2, palette.weapon);
-    if (actorId === "caster") {
-      rect(ctx, handX + side * 6, baseY - 32, 3, 3, palette.metal);
-    } else {
-      rect(ctx, handX + side * 6, baseY - 33, 2, 4, palette.weaponLight);
-    }
-    return;
-  }
-  // side / down-side：斜向身前
-  thickLine(ctx, handX, handY, handX + side * 11, baseY - 25, 2, palette.weapon);
+  if (view === "up" || view === "up-side") return { x: handPx.x + side * 4, y: handPx.y - 11, side };
+  if (view === "down") return { x: handPx.x + side * 5, y: handPx.y - 13, side };
+  return { x: handPx.x + side * 10, y: handPx.y - 9, side };
+}
+
+/** 武器：握点 = resolveAnchor(actor,"hand",t) 的投影，与手部完全共用同一姿态数据。 */
+function drawWeapon(ctx, plan) {
+  const { handPx, palette, actorId } = plan;
+  const tip = weaponTip(plan);
+  thickLine(ctx, handPx.x, handPx.y, tip.x, tip.y, 2, palette.weapon);
   if (actorId === "caster") {
-    rect(ctx, handX + side * 11, baseY - 27, 3, 3, palette.metal);
-    rect(ctx, handX + side * 12, baseY - 26, 1, 1, "#ffffff");
+    rect(ctx, tip.x - 1, tip.y - 1, 3, 3, palette.metal);
+    rect(ctx, tip.x, tip.y - 1, 1, 1, "#ffffff");
   } else {
-    rect(ctx, handX + side * 11, baseY - 27, 2, 4, palette.weaponLight);
-    rect(ctx, handX + side * 10, baseY - 28, 2, 2, palette.weapon);
+    rect(ctx, tip.x - 1, tip.y - 2, 2, 4, palette.weaponLight);
+    rect(ctx, tip.x, tip.y - 2, 1, 2, "#ffffff");
   }
 }
 
 function drawCharacterHead(ctx, plan) {
-  const { originX, baseY, mirror, view, palette } = plan;
+  const { originX, torsoTop, mirror, view, palette } = plan;
   const m = mirror ? -1 : 1;
   const headShift = view === "side" ? m * 1 : 0;
   const headW = view === "down" || view === "up" ? 6 : 5;
   const headH = 6;
-  const headTop = baseY - 21;
+  const headTop = torsoTop - headH;
   const left = originX + headShift - Math.floor(headW / 2);
   // 兜帽 / 头发轮廓
   rect(ctx, left - 1, headTop + 1, headW + 2, 2, palette.outline);
@@ -320,28 +308,65 @@ function drawCharacterHead(ctx, plan) {
   }
 }
 
+/**
+ * 角色姿态快照：手部/武器握点/命中胸口全部来自 resolveAnchor 的同一套世界挂点，
+ * 再经场景投影得到屏幕位置。渲染与测试都以这份数据为准，避免「画出来的手」和
+ * 「样板查询到的手」各算一套。
+ */
+export function characterPose(actorId, facingInput, timeInput, projectFn = project) {
+  const actor = ACTORS[actorId];
+  if (!actor) throw new TypeError(`characterPose: 未知 actor ${String(actorId)}`);
+  const facing = normalizeFacing(facingInput ?? { x: 1, y: 0 });
+  const time = Number.isFinite(timeInput) ? timeInput : 0;
+  const feetWorld = resolveAnchor(actorId, "feet", time, { facing, actors: ACTORS });
+  const handWorld = resolveAnchor(actorId, "hand", time, { facing, actors: ACTORS });
+  const hitWorld = resolveAnchor(actorId, "hit", time, { facing, actors: ACTORS });
+  const feet = projectFn(feetWorld);
+  const hand = projectFn(handWorld);
+  const hit = projectFn(hitWorld);
+  const sprite = spriteFacing(facing);
+  const feetPx = { x: Math.round(feet.x), y: Math.round(feet.y) };
+  const handPx = { x: Math.round(hand.x), y: Math.round(hand.y) };
+  const hitPx = { x: Math.round(hit.x), y: Math.round(hit.y) };
+  return {
+    actorId,
+    facing,
+    time,
+    view: sprite.view,
+    mirror: sprite.mirror,
+    feet,
+    hand,
+    hit,
+    feetPx,
+    handPx,
+    hitPx,
+    weaponGripPx: { x: handPx.x, y: handPx.y },
+    // 方便调试/测试核对：屏幕坐标与对应世界挂点
+    anchors: { feet: feetWorld, hand: handWorld, hit: hitWorld },
+  };
+}
+
 function drawCharacterBody(ctx, plan) {
-  const { originX, baseY, mirror, view, palette, actorId } = plan;
+  const { originX, feetY, torsoTop, mirror, view, palette, actorId } = plan;
   const m = mirror ? -1 : 1;
   const shift = view === "side" ? m : 0;
   const torsoW = view === "side" ? 6 : view === "down" || view === "up" ? 8 : 7;
-  const torsoTop = baseY - 15;
   const torsoLeft = originX + shift - Math.floor(torsoW / 2);
   const outline = palette.outline;
 
-  // 腿 + 靴（脚点位置固定，呼吸只动上身）
-  localRect(ctx, originX, mirror, -3, baseY - 5, 2, 5, palette.clothDark);
-  localRect(ctx, originX, mirror, 1, baseY - 5, 2, 5, palette.clothDark);
-  localRect(ctx, originX, mirror, -3, baseY - 2, 3, 2, palette.boot);
-  localRect(ctx, originX, mirror, 1, baseY - 2, 3, 2, palette.boot);
-  rect(ctx, originX - 2, baseY - 5, 1, 3, outline);
+  // 腿 + 靴：脚点固定，呼吸只动胸膛及以上；靴底始终落在脚点上方 1px（见 bootBottomY 约定）
+  localRect(ctx, originX, mirror, -3, feetY - 5, 2, 5, palette.clothDark);
+  localRect(ctx, originX, mirror, 1, feetY - 5, 2, 5, palette.clothDark);
+  localRect(ctx, originX, mirror, -3, feetY - 2, 3, 2, palette.boot);
+  localRect(ctx, originX, mirror, 1, feetY - 2, 3, 2, palette.boot);
+  rect(ctx, originX - 2, feetY - 5, 1, 3, outline);
 
   // 披风尾（施法者）
   if (actorId === "caster") {
-    localRect(ctx, originX, mirror, -1, baseY - 9, 4, 4, palette.clothDark);
+    localRect(ctx, originX, mirror, -1, feetY - 9, 4, 4, palette.clothDark);
   }
 
-  // 躯干
+  // 躯干：顶端由胸口挂点决定，因此上身随呼吸微动，腿/靴不动
   rect(ctx, torsoLeft, torsoTop, torsoW, 10, palette.cloth);
   rect(ctx, torsoLeft, torsoTop, torsoW, 1, palette.clothLight);
   rect(ctx, torsoLeft, torsoTop + 8, torsoW, 2, palette.clothDark);
@@ -361,17 +386,33 @@ function drawCharacterBody(ctx, plan) {
   rect(ctx, torsoLeft - 1, torsoTop, 2, 2, palette.hoodLight);
   rect(ctx, torsoLeft + torsoW - 1, torsoTop, 2, 2, palette.hoodLight);
   rect(ctx, torsoLeft, torsoTop + 1, torsoW, 1, palette.clothLight);
-
-  // 手臂：朝向侧手臂抬到胸前（施法/持械），另一侧自然下垂
-  const frontArmX = mirror ? originX - 6 : originX + 4;
-  const backArmX = mirror ? originX + 4 : originX - 6;
-  rect(ctx, frontArmX, torsoTop + 2, 2, 5, palette.cloth);
-  rect(ctx, frontArmX, torsoTop + 6, 2, 1, palette.skin);
-  rect(ctx, backArmX, torsoTop + 2, 2, 6, palette.clothDark);
-  rect(ctx, backArmX, torsoTop + 7, 2, 1, palette.skin);
 }
 
-/** 绘制一个像素角色（脚点由 actor 的世界坐标决定）。 */
+/** 持械手臂：从肩部画到挂点（手）的位置，保证画出来的手就在挂点上。 */
+function drawArms(ctx, plan) {
+  const { originX, torsoTop, handPx, palette, facing, mirror } = plan;
+  const side = Math.abs(facing.x) > 0.2 ? Math.sign(facing.x) : mirror ? -1 : 1;
+  const shoulder = { x: originX + side * 3, y: torsoTop + 2 };
+  thickLine(ctx, shoulder.x, shoulder.y, handPx.x, handPx.y, 2, palette.cloth);
+  const backArmX = originX - side * 4;
+  rect(ctx, backArmX, torsoTop + 2, 2, 5, palette.clothDark);
+  rect(ctx, backArmX, torsoTop + 6, 2, 1, palette.skin);
+}
+
+/** 手部像素：中心就是 resolveAnchor(actor,"hand",t) 的投影（误差仅取整）。 */
+function drawHand(ctx, plan) {
+  const { handPx, palette } = plan;
+  rect(ctx, handPx.x - 1, handPx.y - 1, 2, 2, palette.hand);
+  rect(ctx, handPx.x, handPx.y, 1, 1, palette.handLight);
+}
+
+/** 胸口标记：中心就是 resolveAnchor(actor,"hit",t) 的投影。 */
+function drawChest(ctx, plan) {
+  const { hitPx, palette } = plan;
+  rect(ctx, hitPx.x - 1, hitPx.y - 1, 2, 2, palette.chest);
+}
+
+/** 绘制一个像素角色（脚点、手部握点、胸口都由同一套世界挂点 + 场景投影决定）。 */
 export function drawCharacter(ctx, options = {}) {
   const actorId = options.actorId;
   const actor = ACTORS[actorId];
@@ -379,33 +420,38 @@ export function drawCharacter(ctx, options = {}) {
   const facing = normalizeFacing(options.facing ?? { x: 1, y: 0 });
   const time = Number.isFinite(options.time) ? options.time : 0;
   const palette = CHARACTER_PALETTES[actor.palette];
-  const foot = projectGround(actor.world);
-  const baseY = Math.round(foot.y);
-  const sf = spriteFacing(facing);
-  const mirror = sf.mirror;
-  const bob = Math.sin(time * 2.2 + actor.bobPhase) > 0.45 ? -1 : 0;
+  const pose = characterPose(actorId, facing, time);
   const plan = {
-    originX: Math.round(foot.x),
-    baseY,
-    mirror,
-    view: sf.view,
+    originX: pose.feetPx.x,
+    feetY: pose.feetPx.y,
+    torsoTop: pose.hitPx.y - 3,
+    handPx: pose.handPx,
+    hitPx: pose.hitPx,
+    view: pose.view,
+    mirror: pose.mirror,
     palette,
     actorId,
     facing,
   };
 
-  // 地面投影（脚点处椭圆），在身体下层
-  fillEllipsePx(ctx, plan.originX, baseY, 8, 4, SCENE_COLORS.shadow);
-  fillEllipsePx(ctx, plan.originX, baseY, 5, 2, SCENE_COLORS.shadowSoft);
+  // 地面投影（脚点处椭圆），在身体下层；脚/影/排序锚点在呼吸时都不动
+  fillEllipsePx(ctx, plan.originX, plan.feetY, 8, 4, SCENE_COLORS.shadow);
+  fillEllipsePx(ctx, plan.originX, plan.feetY, 5, 2, SCENE_COLORS.shadowSoft);
 
-  if (sf.view === "up" || sf.view === "up-side") drawWeapon(ctx, plan);
+  const weaponBehind = pose.view === "up" || pose.view === "up-side";
+  if (weaponBehind) drawWeapon(ctx, plan);
 
-  // 上身整体呼吸平移（脚与影子不动，排序锚点因此稳定）
-  plan.baseY = baseY + bob;
-  drawCharacterBody(ctx, plan);
+  drawCharacterBody(ctx, plan); // 腿/靴固定，躯干顶端跟随胸口挂点（只动上身）
+  drawArms(ctx, plan);
   drawCharacterHead(ctx, plan);
+  if (!weaponBehind) drawWeapon(ctx, plan);
+  drawChest(ctx, plan);
+  drawHand(ctx, plan); // 手最后画，确保握点永不被躯干/武器盖住
+}
 
-  if (sf.view !== "up" && sf.view !== "up-side") drawWeapon(ctx, plan);
+/** 角色像素绘制产生的靴底底边 Y（设计像素）：始终 = round(脚点投影Y) - 1。 */
+export function bootBottomY(actorId, facing, time) {
+  return characterPose(actorId, facing, time).feetPx.y - 1;
 }
 
 // ---------------------------------------------------------------------------
@@ -490,10 +536,11 @@ function diamond(ctx, x, y, color) {
 
 export function drawDebugOverlay(ctx, plan, context = {}) {
   const projectFn = context.project ?? project;
-  const resolve = context.resolveAnchor ?? resolveAnchor;
-  const facing = plan.facing;
-  const t = plan.t;
   const colors = SCENE_COLORS;
+  // 只用该帧快照里的挂点（plan.anchors），不再按“当前场景朝向”重新求解：
+  // 这样先把 plan 建好、再切换场景现行朝向时，重绘旧帧仍是同一画面。
+  const anchorMap = new Map();
+  for (const anchor of plan.anchors ?? []) anchorMap.set(`${anchor.actor}:${anchor.hook}`, anchor.world);
 
   // 1) 飞行世界项的地面投影（groundPoint）
   for (const entry of plan.entries) {
@@ -506,15 +553,18 @@ export function drawDebugOverlay(ctx, plan, context = {}) {
     rect(ctx, gx - 1, gy - 1, 3, 3, "rgba(255,157,74,0.22)");
   }
 
-  // 2) 角色脚点 + 挂点（按当前时间查询）
+  // 2) 角色脚点 + 挂点（来自该帧保存的朝向/挂点快照）
   for (const actorId of ["caster", "target"]) {
-    const feet = project(resolve(actorId, "feet", t, { facing }));
+    const feetWorld = anchorMap.get(`${actorId}:feet`);
+    if (!feetWorld) continue;
+    const feet = projectFn(feetWorld);
     const fx = Math.round(feet.x);
     const fy = Math.round(feet.y);
     fillEllipsePx(ctx, fx, fy, 3, 2, colors.debugFoot);
     cross(ctx, fx, fy, 1, "#0b1017");
     for (const hook of ["hand", "hit"]) {
-      const world = resolve(actorId, hook, t, { facing });
+      const world = anchorMap.get(`${actorId}:${hook}`);
+      if (!world) continue;
       const screen = projectFn(world);
       const x = Math.round(screen.x);
       const y = Math.round(screen.y);
