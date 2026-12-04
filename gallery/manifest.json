@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-04T18:15:37.229Z",
+ "generated": "2026-12-04T18:18:53.984Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 1776,
-  "ours": 36,
+  "total": 1813,
+  "ours": 73,
   "simulated": 136,
-  "pure": 140,
-  "loop": 444,
+  "pure": 177,
+  "loop": 474,
   "act": 73,
   "categories": 28,
-  "live": 311,
+  "live": 348,
   "offline": 392,
   "reuse": 244,
   "link": 651,
@@ -20,14 +20,14 @@
   "projects": 47,
   "variantGroups": 2,
   "styles": {
-   "pixel": 897,
+   "pixel": 934,
    "cartoon": 121,
    "realistic": 206,
    "other": 552,
    "unknown": 0
   },
   "perspectives": {
-   "oblique": 25
+   "oblique": 62
   },
   "bySource": {
    "pixelfx": {
@@ -42,14 +42,14 @@
     }
    },
    "code-fx": {
-    "total": 36,
-    "live": 36,
+    "total": 73,
+    "live": 73,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "styles": {
-     "pixel": 32,
+     "pixel": 69,
      "cartoon": 2,
      "realistic": 2
     }
@@ -559,7 +559,7 @@
    "ledger": "gallery/coverage/animation-coverage.json"
   },
   "additions": {
-   "total": 25,
+   "total": 62,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -585,10 +585,47 @@
     "code-fx:oblique/waterfall",
     "code-fx:oblique/rain",
     "code-fx:oblique/fish-school",
-    "code-fx:oblique/jellyfish"
+    "code-fx:oblique/jellyfish",
+    "code-fx:oblique/arcane-orb",
+    "code-fx:oblique/ball-lightning",
+    "code-fx:oblique/brazier",
+    "code-fx:oblique/bubbles",
+    "code-fx:oblique/candle",
+    "code-fx:oblique/drip",
+    "code-fx:oblique/egg-hatch",
+    "code-fx:oblique/energy-core",
+    "code-fx:oblique/fire-tornado",
+    "code-fx:oblique/flame-pillar",
+    "code-fx:oblique/fountain",
+    "code-fx:oblique/frost-breath",
+    "code-fx:oblique/geyser",
+    "code-fx:oblique/healing-bloom",
+    "code-fx:oblique/hologram",
+    "code-fx:oblique/holy-pillar",
+    "code-fx:oblique/ice-crystal",
+    "code-fx:oblique/icicle-fall",
+    "code-fx:oblique/jetpack",
+    "code-fx:oblique/necro-skulls",
+    "code-fx:oblique/plasma-ball",
+    "code-fx:oblique/portal",
+    "code-fx:oblique/rune-circle",
+    "code-fx:oblique/scanner",
+    "code-fx:oblique/spark-arc",
+    "code-fx:oblique/spell-charge",
+    "code-fx:oblique/spirit-flame",
+    "code-fx:oblique/sunburst",
+    "code-fx:oblique/teleporter-pad",
+    "code-fx:oblique/tesla-coil",
+    "code-fx:oblique/time-stop",
+    "code-fx:oblique/torch",
+    "code-fx:oblique/tornado",
+    "code-fx:oblique/tractor-beam",
+    "code-fx:oblique/void-orb",
+    "code-fx:oblique/water-jet",
+    "code-fx:oblique/water-orb"
    ],
    "perspectives": {
-    "oblique": 25
+    "oblique": 62
    }
   }
  },
@@ -596,7 +633,7 @@
   {
    "id": "pixel",
    "label": "像素",
-   "count": 897
+   "count": 934
   },
   {
    "id": "cartoon",
@@ -623,14 +660,14 @@
   {
    "id": "oblique",
    "label": "斜俯视",
-   "count": 25
+   "count": 62
   }
  ],
  "previewModes": [
   {
    "id": "live",
    "label": "实时播放",
-   "count": 311
+   "count": 348
   },
   {
    "id": "offline",
@@ -689,7 +726,7 @@
    "registry": "gallery/sources/oblique.mjs",
    "samples": "work/oblique/samples/index.mjs",
    "scene": "work/oblique/scene/index.mjs",
-   "entries": 25,
+   "entries": 62,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -715,7 +752,44 @@
     "code-fx:oblique/waterfall",
     "code-fx:oblique/rain",
     "code-fx:oblique/fish-school",
-    "code-fx:oblique/jellyfish"
+    "code-fx:oblique/jellyfish",
+    "code-fx:oblique/arcane-orb",
+    "code-fx:oblique/ball-lightning",
+    "code-fx:oblique/brazier",
+    "code-fx:oblique/bubbles",
+    "code-fx:oblique/candle",
+    "code-fx:oblique/drip",
+    "code-fx:oblique/egg-hatch",
+    "code-fx:oblique/energy-core",
+    "code-fx:oblique/fire-tornado",
+    "code-fx:oblique/flame-pillar",
+    "code-fx:oblique/fountain",
+    "code-fx:oblique/frost-breath",
+    "code-fx:oblique/geyser",
+    "code-fx:oblique/healing-bloom",
+    "code-fx:oblique/hologram",
+    "code-fx:oblique/holy-pillar",
+    "code-fx:oblique/ice-crystal",
+    "code-fx:oblique/icicle-fall",
+    "code-fx:oblique/jetpack",
+    "code-fx:oblique/necro-skulls",
+    "code-fx:oblique/plasma-ball",
+    "code-fx:oblique/portal",
+    "code-fx:oblique/rune-circle",
+    "code-fx:oblique/scanner",
+    "code-fx:oblique/spark-arc",
+    "code-fx:oblique/spell-charge",
+    "code-fx:oblique/spirit-flame",
+    "code-fx:oblique/sunburst",
+    "code-fx:oblique/teleporter-pad",
+    "code-fx:oblique/tesla-coil",
+    "code-fx:oblique/time-stop",
+    "code-fx:oblique/torch",
+    "code-fx:oblique/tornado",
+    "code-fx:oblique/tractor-beam",
+    "code-fx:oblique/void-orb",
+    "code-fx:oblique/water-jet",
+    "code-fx:oblique/water-orb"
    ],
    "design": [
     320,
@@ -970,14 +1044,14 @@
  "baseline": {
   "previous": {
    "previousTotal": 1776,
-   "currentTotal": 1776
+   "currentTotal": 1813
   },
   "legacy": {
    "effects": 247,
    "ours": 3,
    "upstream": 244
   },
-  "changed": false
+  "changed": true
  },
  "coverage": {
   "total": 1743,
@@ -1015,15 +1089,15 @@
     "withSourceUrl": 3
    },
    "counts": {
-    "total": 36,
-    "live": 36,
+    "total": 73,
+    "live": 73,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
-    "effects": 36
+    "effects": 73
    },
-   "effects": 36
+   "effects": 73
   },
   {
    "id": "pixelfx",
@@ -2725,7 +2799,7 @@
   }
  ],
  "animationCoverage": {
-  "total": 1776,
+  "total": 1813,
   "baseline": {
    "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
@@ -3237,7 +3311,7 @@
    }
   },
   "additions": {
-   "total": 25,
+   "total": 62,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -3263,14 +3337,51 @@
     "code-fx:oblique/waterfall",
     "code-fx:oblique/rain",
     "code-fx:oblique/fish-school",
-    "code-fx:oblique/jellyfish"
+    "code-fx:oblique/jellyfish",
+    "code-fx:oblique/arcane-orb",
+    "code-fx:oblique/ball-lightning",
+    "code-fx:oblique/brazier",
+    "code-fx:oblique/bubbles",
+    "code-fx:oblique/candle",
+    "code-fx:oblique/drip",
+    "code-fx:oblique/egg-hatch",
+    "code-fx:oblique/energy-core",
+    "code-fx:oblique/fire-tornado",
+    "code-fx:oblique/flame-pillar",
+    "code-fx:oblique/fountain",
+    "code-fx:oblique/frost-breath",
+    "code-fx:oblique/geyser",
+    "code-fx:oblique/healing-bloom",
+    "code-fx:oblique/hologram",
+    "code-fx:oblique/holy-pillar",
+    "code-fx:oblique/ice-crystal",
+    "code-fx:oblique/icicle-fall",
+    "code-fx:oblique/jetpack",
+    "code-fx:oblique/necro-skulls",
+    "code-fx:oblique/plasma-ball",
+    "code-fx:oblique/portal",
+    "code-fx:oblique/rune-circle",
+    "code-fx:oblique/scanner",
+    "code-fx:oblique/spark-arc",
+    "code-fx:oblique/spell-charge",
+    "code-fx:oblique/spirit-flame",
+    "code-fx:oblique/sunburst",
+    "code-fx:oblique/teleporter-pad",
+    "code-fx:oblique/tesla-coil",
+    "code-fx:oblique/time-stop",
+    "code-fx:oblique/torch",
+    "code-fx:oblique/tornado",
+    "code-fx:oblique/tractor-beam",
+    "code-fx:oblique/void-orb",
+    "code-fx:oblique/water-jet",
+    "code-fx:oblique/water-orb"
    ],
    "perspectives": {
-    "oblique": 25
+    "oblique": 62
    }
   },
   "finalCounts": {
-   "live": 311,
+   "live": 348,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -3278,7 +3389,7 @@
   },
   "dispositions": {
    "retained-live": 286,
-   "new-live": 25,
+   "new-live": 62,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -3298,15 +3409,15 @@
     }
    },
    "code-fx": {
-    "total": 36,
-    "live": 36,
+    "total": 73,
+    "live": 73,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
      "retained-live": 11,
-     "new-live": 25
+     "new-live": 62
     }
    },
    "jeff-fx-forge": {
@@ -4365,7 +4476,7 @@
   },
   {
    "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
-   "chars": 24450
+   "chars": 35609
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
@@ -19259,6 +19370,1903 @@
     "kind": "oblique",
     "sampleId": "jellyfish",
     "index": 24
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/arcane-orb",
+   "uid": "code-fx:oblique/arcane-orb",
+   "name": "奥术球",
+   "desc": "悬浮的奥术球：烟紫色玻璃球里绕着白热核心旋转的涡流，两圈倾斜光环前后环绕，地面有一圈冷光，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/arcane-orb",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "orb",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/arcane-orb.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/arcane-orb",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "arcane-orb",
+    "index": 25
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ball-lightning",
+   "uid": "code-fx:oblique/ball-lightning",
+   "name": "球状闪电",
+   "desc": "悬浮球状闪电：等离子球沿闭合世界路径游荡，皮肤上不断甩出电弧、身后拖着渐隐的余辉，低垂时向地面放电并留下焦痕，4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ball-lightning",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "ball",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ball-lightning.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/ball-lightning",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ball-lightning",
+    "index": 26
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/brazier",
+   "uid": "code-fx:oblique/brazier",
+   "name": "火盆",
+   "desc": "地面固定三脚铁火盆：铁碗与呼吸的炭堆、向上翻卷并迸出余烬的烈火、被热流带上天的火星与烟柱、地面的暖光池，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/brazier",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "brazier",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/brazier.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/brazier",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "brazier",
+    "index": 27
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/bubbles",
+   "uid": "code-fx:oblique/bubbles",
+   "name": "气泡泉",
+   "desc": "地面气泡泉：石砾喷口里三股气泡沿世界 z 上升、边升边胀并左右摆动，在高处的水面环上鼓泡破裂，光柱与地面光斑同步闪动，4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/bubbles",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "bubbles",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/bubbles.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/bubbles",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "bubbles",
+    "index": 28
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/candle",
+   "uid": "code-fx:oblique/candle",
+   "name": "蜡烛",
+   "desc": "地面固定黄铜烛台：白蜡烛与长烛泪、蓝色焰根上的安静火苗、光晕中飘动的尘埃、蜡珠沿烛泪滑落、连接缝都平滑的 4s 循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/candle",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "candle",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/candle.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/candle",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "candle",
+    "index": 29
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/drip",
+   "uid": "code-fx:oblique/drip",
+   "name": "滴水",
+   "desc": "岩顶滴水：湿石尖上的水珠越聚越大、拉长脱落，在世界 z 中加速坠入地面水洼，砸起水冠、两圈涟漪和一个小回弹，1.6s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/drip",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "drip",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/drip.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/drip",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "drip",
+    "index": 30
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/egg-hatch",
+   "uid": "code-fx:oblique/egg-hatch",
+   "name": "破壳",
+   "desc": "地面上的斑点蛋：左右摇晃三次，每次摇动都裂得更深并漏出暖光，随后破壳——光从裂口涌出、两瓣亮壳翻滚着落地，一次性 3.1s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/egg-hatch",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "egg",
+    "hatch"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/egg-hatch.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/egg-hatch",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "egg-hatch",
+    "index": 31
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/energy-core",
+   "uid": "code-fx:oblique/energy-core",
+   "name": "能量核心",
+   "desc": "地面钢笼里的等离子核心：每拍胀大并甩出一圈冲击环，两圈倾斜光环前后环绕，电弧跳向笼柱迸出火花，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/energy-core",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "energy",
+    "core",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/energy-core.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/energy-core",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "energy-core",
+    "index": 32
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fire-tornado",
+   "uid": "code-fx:oblique/fire-tornado",
+   "name": "火焰龙卷",
+   "desc": "世界坐标里的火旋涡：贴地窄、向上张开的漏斗，旋转的火带沿柱身上爬、侧面甩出火团，脚下一圈旋转的火舌，余烬绕柱进出前后景，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fire-tornado",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "tornado",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fire-tornado.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/fire-tornado",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fire-tornado",
+    "index": 33
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/flame-pillar",
+   "uid": "code-fx:oblique/flame-pillar",
+   "name": "火焰喷柱",
+   "desc": "地面裂开后喷出的火柱：裂缝先在地面蔓延发光，火柱白热爆发、喷出火屑与余烬，随后塌落成滚动的烟与焦痕，一次性 5s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/flame-pillar",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "flame",
+    "pillar"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/flame-pillar.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/flame-pillar",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "flame-pillar",
+    "index": 34
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fountain",
+   "uid": "code-fx:oblique/fountain",
+   "name": "喷泉",
+   "desc": "地面石盆喷泉：盆沿与近侧石壁、盆里带焦散光的水面、从喷口升起并绽开成抛物水弧的水柱，水珠落回盆中荡开涟漪，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fountain",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "fountain",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fountain.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/fountain",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fountain",
+    "index": 35
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/frost-breath",
+   "uid": "code-fx:oblique/frost-breath",
+   "name": "霜息",
+   "desc": "沿朝向喷出的冰霜吐息：从手部挂点形成一个向前张开的冷雾锥，霜团膨胀下沉、风线穿行、冰晶翻滚闪亮，地面留下一道霜痕，1.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/frost-breath",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "frost",
+    "breath",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/frost-breath.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/frost-breath",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "frost-breath",
+    "index": 36
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/geyser",
+   "uid": "code-fx:oblique/geyser",
+   "name": "间歇泉",
+   "desc": "地面间歇泉：水潭先翻涌冒泡、喷出几股小水柱，随后炸起一道白色水柱与翻滚的泡沫水头，水珠成雨落回潭中、蒸汽弥散后渐熄，一次性 5s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/geyser",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "geyser"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/geyser.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/geyser",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "geyser",
+    "index": 37
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/healing-bloom",
+   "uid": "code-fx:oblique/healing-bloom",
+   "name": "治愈之花",
+   "desc": "从地面长出的治愈之花：嫩茎顶开土壤升起，花苞鼓起后绽开、露出金色花心并爆出治愈光晕，花瓣随后逐片化成光尘飘走，一次性 3.3s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/healing-bloom",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "healing",
+    "bloom"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/healing-bloom.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/healing-bloom",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "healing-bloom",
+    "index": 38
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/hologram",
+   "uid": "code-fx:oblique/hologram",
+   "name": "全息投影",
+   "desc": "地面投影器投出的全息影像：光锥从投影盘升起托住一个旋转的线框模型，扫描线扫过模型、数据环前后环绕，并有闪烁与撕裂抖动，4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/hologram",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "hologram",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/hologram.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/hologram",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "hologram",
+    "index": 39
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/holy-pillar",
+   "uid": "code-fx:oblique/holy-pillar",
+   "name": "圣光柱",
+   "desc": "圣光破云而下：高处张开一轮圣光，一束扇形光芒汇聚到地面印记上脉动，地面符文环随之燃烧，随后光扇合拢消散，一次性 3.5s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/holy-pillar",
+   "cat": "holy",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "holy",
+    "pillar"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/holy-pillar.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:holy/holy-pillar",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "holy-pillar",
+    "index": 40
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ice-crystal",
+   "uid": "code-fx:oblique/ice-crystal",
+   "name": "冰晶",
+   "desc": "悬浮冰晶：六棱冰晶在世界 z 上缓慢自转（每循环整数一整圈、接缝精确无缝），受光面明暗变化、棱面闪出星芒，霜粒在它前后绕行，地面有冷光与投影，3s 循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ice-crystal",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "crystal",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ice-crystal.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/ice-crystal",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ice-crystal",
+    "index": 41
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/icicle-fall",
+   "uid": "code-fx:oblique/icicle-fall",
+   "name": "冰锥坠落",
+   "desc": "挂霜的巨大冰锥：滴水、颤动、从霜根处断裂，沿世界 z 坠下砸中目标胸口，炸成四散滑行的冰片、碎屑与地面寒霜，随后融化消散，一次性 2.6s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/icicle-fall",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "icicle",
+    "fall"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/icicle-fall.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/icicle-fall",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "icicle-fall",
+    "index": 42
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/jetpack",
+   "uid": "code-fx:oblique/jetpack",
+   "name": "喷气背包",
+   "desc": "施法者背后的双喷口向下喷射：白热核心与激波菱形嵌在蓬乱火舌中，喷出的火团在下方向下冷却成烟，火光映在地面上，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/jetpack",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "jetpack",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/jetpack.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/jetpack",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "jetpack",
+    "index": 43
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/necro-skulls",
+   "uid": "code-fx:oblique/necro-skulls",
+   "name": "死灵骷髅",
+   "desc": "冷绿鬼火为中心、三颗幽灵骷髅沿倾斜轨道环绕：骷髅从鬼火后方转到前方，眼窝亮着冷光，身后拖出鬼烟卷曲，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/necro-skulls",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "necro",
+    "skulls",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/necro-skulls.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/necro-skulls",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "necro-skulls",
+    "index": 44
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/plasma-ball",
+   "uid": "code-fx:oblique/plasma-ball",
+   "name": "等离子球",
+   "desc": "暗色基座上的玻璃等离子球：核心向玻璃内壁伸出游走的电弧，触壁处炸开亮脚，照亮基座与地面，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/plasma-ball",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "plasma",
+    "ball",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/plasma-ball.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/plasma-ball",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "plasma-ball",
+    "index": 45
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/portal",
+   "uid": "code-fx:oblique/portal",
+   "name": "传送门",
+   "desc": "悬浮立起的奥术裂隙：暗色门心外一圈摇晃的亮边，纤维状螺旋臂向中心卷下，光尘与流线被吸入、地面映出紫光，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/portal",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "portal",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/portal.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/portal",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "portal",
+    "index": 46
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/rune-circle",
+   "uid": "code-fx:oblique/rune-circle",
+   "name": "符文法阵",
+   "desc": "地面旋转的符文法阵：同心圆与一圈方块符文，追击的亮光绕圈扫过，方块反向旋转，边缘升起光尘，4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/rune-circle",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "rune",
+    "circle",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/rune-circle.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/rune-circle",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "rune-circle",
+    "index": 47
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/scanner",
+   "uid": "code-fx:oblique/scanner",
+   "name": "扫描仪",
+   "desc": "目标胸口的扫描 HUD：四角括号合拢锁定、扫描线从上到下扫过并留下冷却轮廓，右侧读数从计数升到 OK 后整个 HUD 松开，3.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/scanner",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "scanner",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/scanner.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/scanner",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "scanner",
+    "index": 48
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/spark-arc",
+   "uid": "code-fx:oblique/spark-arc",
+   "name": "火花弧",
+   "desc": "两根尖铁杆之间爬升的电弧：先在最窄的脚跟处白热起弧，随着热量上升拉长、弯拱、在顶端噼啪断裂，然后重新从低处起弧，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/spark-arc",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "spark",
+    "arc",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/spark-arc.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/spark-arc",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "spark-arc",
+    "index": 49
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/spell-charge",
+   "uid": "code-fx:oblique/spell-charge",
+   "name": "法术蓄能",
+   "desc": "手部法术蓄能：光尘与流线从四周旋入施法者手心，多圈光环向内塌缩，掌心光球越胀越大并噼啪放电，1.6s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/spell-charge",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "spell",
+    "charge",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/spell-charge.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/spell-charge",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "spell-charge",
+    "index": 50
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/spirit-flame",
+   "uid": "code-fx:oblique/spirit-flame",
+   "name": "幽魂火",
+   "desc": "悬浮的冷色鬼火：亮边包着空心的暗核，一道波沿身体向上爬，尾端不断散出卷曲与冷火星，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/spirit-flame",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "spirit",
+    "flame",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/spirit-flame.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/spirit-flame",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "spirit-flame",
+    "index": 51
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/sunburst",
+   "uid": "code-fx:oblique/sunburst",
+   "name": "光耀日轮",
+   "desc": "悬浮的光耀日轮：白热核心外是金色日冕，长短光刺缓缓转动、随呼吸伸缩，光点沿光刺向外跑并在尖端眨眼，4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/sunburst",
+   "cat": "holy",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "holy",
+    "sunburst",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/sunburst.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:holy/sunburst",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "sunburst",
+    "index": 52
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/teleporter-pad",
+   "uid": "code-fx:oblique/teleporter-pad",
+   "name": "传送台",
+   "desc": "地面钢制传送台：台面发光、两圈光圈向外扩散，台上升起柔和的光柱，三圈光环沿柱身上升、火花在柱中上浮，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/teleporter-pad",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "teleporter",
+    "pad",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/teleporter-pad.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/teleporter-pad",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "teleporter-pad",
+    "index": 53
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/tesla-coil",
+   "uid": "code-fx:oblique/tesla-coil",
+   "name": "特斯拉线圈",
+   "desc": "地面铜线圈与顶部钢环：钢环向四周甩出分叉电弧、成组齐射，偶尔劈到地面炸出一片火花，照亮铜环与地面，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/tesla-coil",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "tesla",
+    "coil",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/tesla-coil.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/tesla-coil",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "tesla-coil",
+    "index": 54
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/time-stop",
+   "uid": "code-fx:oblique/time-stop",
+   "name": "时间静止",
+   "desc": "竖起的巨大钟面：表盘弹开、指针越走越慢直至时间冻结并褪成灰白，钟面裂开、随后碎成下坠的碎片，一次性 3.6s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/time-stop",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "time",
+    "stop"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/time-stop.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/time-stop",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "time-stop",
+    "index": 55
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/torch",
+   "uid": "code-fx:oblique/torch",
+   "name": "火把",
+   "desc": "地面固定铁火把：铁柱与托环上缠着浸油布头，火舌从布头窜起、撕下火团与烟缕、余烬上飘，火光在铁件与地面上闪动，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/torch",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "torch",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/torch.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/torch",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "torch",
+    "index": 56
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/tornado",
+   "uid": "code-fx:oblique/tornado",
+   "name": "龙卷风",
+   "desc": "蛇形龙卷风：贴地窄、顶部外翻翻腾的风柱，风带沿柱身螺旋上升，树叶与碎屑在前后两层绕着柱身飞旋，脚下尘土翻滚，顶部偶有闪电闪烁，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/tornado",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "tornado",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/tornado.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/tornado",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "tornado",
+    "index": 57
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/tractor-beam",
+   "uid": "code-fx:oblique/tractor-beam",
+   "name": "牵引光束",
+   "desc": "悬浮吊舱向下投射的牵引光锥：地面碎石被吸气般掀起、旋转着沿螺旋升入吊舱镜头，掀起处冒起尘团，光圈沿光束向上爬升，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/tractor-beam",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "tractor",
+    "beam",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/tractor-beam.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/tractor-beam",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "tractor-beam",
+    "index": 58
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/void-orb",
+   "uid": "code-fx:oblique/void-orb",
+   "name": "虚空之球",
+   "desc": "悬浮的虚空黑球：苍白的边缘光每圈缓慢爬行，暗紫色漩涡沿世界坐标卷向球心，光尘与流线被吸入，边缘有微弱的光线弯折，3.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/void-orb",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "void",
+    "orb",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/void-orb.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/void-orb",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "void-orb",
+    "index": 59
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/water-jet",
+   "uid": "code-fx:oblique/water-jet",
+   "name": "水枪喷射",
+   "desc": "沿朝向前方的定向水柱：从施法者手部挂点喷出、先上扬再受重力下垂，柱身翻涌加粗、末端断裂成水珠与水雾，落地处留下湿痕与水圈，1s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/water-jet",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "jet",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/water-jet.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/water-jet",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "water-jet",
+    "index": 60
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/water-orb",
+   "uid": "code-fx:oblique/water-orb",
+   "name": "水球",
+   "desc": "悬浮的水球：中心在世界 z 上下浮动、球面有亮边与暗色水体、内部有倾斜的环流与气泡，周围水珠前后分层环绕，地面有焦散光斑，水球腹部每隔 1.5s 滴落一滴，3s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/water-orb",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "orb",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/water-orb.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/water-orb",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "water-orb",
+    "index": 61
    },
    "source": "ours"
   },
@@ -89508,10 +91516,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 6469743
+   "bytes": 6899801
   },
   "gallery/manifest.json": {
-   "bytes": 2301412
+   "bytes": 2346280
   }
  }
 }

@@ -48,6 +48,43 @@ import * as rain from "./fx/rain.mjs";
 import * as fishSchool from "./fx/fish-school.mjs";
 import * as jellyfish from "./fx/jellyfish.mjs";
 
+import * as arcaneOrb from "./fx/arcane-orb.mjs";
+import * as ballLightning from "./fx/ball-lightning.mjs";
+import * as brazier from "./fx/brazier.mjs";
+import * as bubbles from "./fx/bubbles.mjs";
+import * as candle from "./fx/candle.mjs";
+import * as drip from "./fx/drip.mjs";
+import * as eggHatch from "./fx/egg-hatch.mjs";
+import * as energyCore from "./fx/energy-core.mjs";
+import * as fireTornado from "./fx/fire-tornado.mjs";
+import * as flamePillar from "./fx/flame-pillar.mjs";
+import * as fountain from "./fx/fountain.mjs";
+import * as frostBreath from "./fx/frost-breath.mjs";
+import * as geyser from "./fx/geyser.mjs";
+import * as healingBloom from "./fx/healing-bloom.mjs";
+import * as hologram from "./fx/hologram.mjs";
+import * as holyPillar from "./fx/holy-pillar.mjs";
+import * as iceCrystal from "./fx/ice-crystal.mjs";
+import * as icicleFall from "./fx/icicle-fall.mjs";
+import * as jetpack from "./fx/jetpack.mjs";
+import * as necroSkulls from "./fx/necro-skulls.mjs";
+import * as plasmaBall from "./fx/plasma-ball.mjs";
+import * as portal from "./fx/portal.mjs";
+import * as runeCircle from "./fx/rune-circle.mjs";
+import * as scanner from "./fx/scanner.mjs";
+import * as sparkArc from "./fx/spark-arc.mjs";
+import * as spellCharge from "./fx/spell-charge.mjs";
+import * as spiritFlame from "./fx/spirit-flame.mjs";
+import * as sunburst from "./fx/sunburst.mjs";
+import * as teleporterPad from "./fx/teleporter-pad.mjs";
+import * as teslaCoil from "./fx/tesla-coil.mjs";
+import * as timeStop from "./fx/time-stop.mjs";
+import * as torch from "./fx/torch.mjs";
+import * as tornado from "./fx/tornado.mjs";
+import * as tractorBeam from "./fx/tractor-beam.mjs";
+import * as voidOrb from "./fx/void-orb.mjs";
+import * as waterJet from "./fx/water-jet.mjs";
+import * as waterOrb from "./fx/water-orb.mjs";
 export const samples = Object.freeze([
   // first-round samples (regression baseline)
   healAoe,
@@ -77,6 +114,43 @@ export const samples = Object.freeze([
   // growth GP2 (NEW-1 water volume)
   fishSchool,
   jellyfish,
+  arcaneOrb,
+  ballLightning,
+  brazier,
+  bubbles,
+  candle,
+  drip,
+  eggHatch,
+  energyCore,
+  fireTornado,
+  flamePillar,
+  fountain,
+  frostBreath,
+  geyser,
+  healingBloom,
+  hologram,
+  holyPillar,
+  iceCrystal,
+  icicleFall,
+  jetpack,
+  necroSkulls,
+  plasmaBall,
+  portal,
+  runeCircle,
+  scanner,
+  sparkArc,
+  spellCharge,
+  spiritFlame,
+  sunburst,
+  teleporterPad,
+  teslaCoil,
+  timeStop,
+  torch,
+  tornado,
+  tractorBeam,
+  voidOrb,
+  waterJet,
+  waterOrb,
 ]);
 
 /** Lookup by sample id (`heal-aoe`, `fireball-throw`, `afterimage-recall`, `campfire`, …). */

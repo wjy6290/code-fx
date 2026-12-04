@@ -349,7 +349,7 @@ function discoverSamples() {
   const fxDir = path.join(ROOT, 'work', 'oblique', 'samples', 'fx');
   const sampleFiles = new Map();
   if (fs.existsSync(fxDir)) {
-    for (const abs of walkFiles(fxDir, (file) => /\.(mjs|js)$/.test(file))) {
+    for (const abs of walkFiles(fxDir, (file) => /\.(mjs|js)$/.test(file) && !path.basename(file).startsWith('_'))) {
       sampleFiles.set(relToRoot(abs), abs);
     }
   }
