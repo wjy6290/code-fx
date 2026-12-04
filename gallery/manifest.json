@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-04T18:49:54.654Z",
+ "generated": "2026-12-04T18:57:00.789Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 1900,
-  "ours": 160,
+  "total": 1972,
+  "ours": 232,
   "simulated": 136,
-  "pure": 264,
-  "loop": 502,
+  "pure": 336,
+  "loop": 535,
   "act": 73,
   "categories": 28,
-  "live": 435,
+  "live": 507,
   "offline": 392,
   "reuse": 244,
   "link": 651,
@@ -20,14 +20,14 @@
   "projects": 47,
   "variantGroups": 2,
   "styles": {
-   "pixel": 1021,
+   "pixel": 1093,
    "cartoon": 121,
    "realistic": 206,
    "other": 552,
    "unknown": 0
   },
   "perspectives": {
-   "oblique": 149
+   "oblique": 221
   },
   "bySource": {
    "pixelfx": {
@@ -42,14 +42,14 @@
     }
    },
    "code-fx": {
-    "total": 160,
-    "live": 160,
+    "total": 232,
+    "live": 232,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "styles": {
-     "pixel": 156,
+     "pixel": 228,
      "cartoon": 2,
      "realistic": 2
     }
@@ -559,7 +559,7 @@
    "ledger": "gallery/coverage/animation-coverage.json"
   },
   "additions": {
-   "total": 149,
+   "total": 221,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -709,10 +709,82 @@
     "code-fx:oblique/slowed",
     "code-fx:oblique/soul-rise",
     "code-fx:oblique/warp-in",
-    "code-fx:oblique/warp-out"
+    "code-fx:oblique/warp-out",
+    "code-fx:oblique/acid-splash",
+    "code-fx:oblique/barrel-explosion",
+    "code-fx:oblique/bird",
+    "code-fx:oblique/blizzard-vortex",
+    "code-fx:oblique/blizzard",
+    "code-fx:oblique/butterfly",
+    "code-fx:oblique/cartoon-pow",
+    "code-fx:oblique/cherry-blossoms",
+    "code-fx:oblique/chest-open",
+    "code-fx:oblique/coin-spin",
+    "code-fx:oblique/collect-burst",
+    "code-fx:oblique/crystal-shard",
+    "code-fx:oblique/dark-explosion",
+    "code-fx:oblique/dirt-explosion",
+    "code-fx:oblique/earth-spike",
+    "code-fx:oblique/emp-blast",
+    "code-fx:oblique/eyeball",
+    "code-fx:oblique/falling-leaves",
+    "code-fx:oblique/fire-ring",
+    "code-fx:oblique/fireflies",
+    "code-fx:oblique/firework-burst",
+    "code-fx:oblique/firework-rocket",
+    "code-fx:oblique/flying-skull",
+    "code-fx:oblique/fog",
+    "code-fx:oblique/force-field",
+    "code-fx:oblique/frog",
+    "code-fx:oblique/frost-nova",
+    "code-fx:oblique/gem-spin",
+    "code-fx:oblique/ghost",
+    "code-fx:oblique/grasping-hands",
+    "code-fx:oblique/grenade",
+    "code-fx:oblique/ground-slam",
+    "code-fx:oblique/heart-pickup",
+    "code-fx:oblique/hex-sigil",
+    "code-fx:oblique/ice-shatter",
+    "code-fx:oblique/implosion",
+    "code-fx:oblique/key-glint",
+    "code-fx:oblique/lightning-strike",
+    "code-fx:oblique/magic-circle-cast",
+    "code-fx:oblique/mana-burst",
+    "code-fx:oblique/nuke",
+    "code-fx:oblique/plasma-explosion",
+    "code-fx:oblique/poison-cloud",
+    "code-fx:oblique/potion",
+    "code-fx:oblique/power-star",
+    "code-fx:oblique/quake",
+    "code-fx:oblique/rain-splash",
+    "code-fx:oblique/ripples",
+    "code-fx:oblique/shadow-flames",
+    "code-fx:oblique/shadow-tendrils",
+    "code-fx:oblique/slime",
+    "code-fx:oblique/small-explosion",
+    "code-fx:oblique/smite",
+    "code-fx:oblique/smoke-bomb",
+    "code-fx:oblique/snake",
+    "code-fx:oblique/snow",
+    "code-fx:oblique/snowflake-burst",
+    "code-fx:oblique/spawn-portal",
+    "code-fx:oblique/splash",
+    "code-fx:oblique/spore-burst",
+    "code-fx:oblique/star-fall",
+    "code-fx:oblique/storm-cloud",
+    "code-fx:oblique/storm",
+    "code-fx:oblique/summon-rise",
+    "code-fx:oblique/thorns",
+    "code-fx:oblique/thunderclap",
+    "code-fx:oblique/toxic-puddle",
+    "code-fx:oblique/wave-crash",
+    "code-fx:oblique/whirlpool",
+    "code-fx:oblique/wisp",
+    "code-fx:oblique/xp-orb",
+    "code-fx:oblique/zap-hit"
    ],
    "perspectives": {
-    "oblique": 149
+    "oblique": 221
    }
   }
  },
@@ -720,7 +792,7 @@
   {
    "id": "pixel",
    "label": "像素",
-   "count": 1021
+   "count": 1093
   },
   {
    "id": "cartoon",
@@ -747,14 +819,14 @@
   {
    "id": "oblique",
    "label": "斜俯视",
-   "count": 149
+   "count": 221
   }
  ],
  "previewModes": [
   {
    "id": "live",
    "label": "实时播放",
-   "count": 435
+   "count": 507
   },
   {
    "id": "offline",
@@ -813,7 +885,7 @@
    "registry": "gallery/sources/oblique.mjs",
    "samples": "work/oblique/samples/index.mjs",
    "scene": "work/oblique/scene/index.mjs",
-   "entries": 149,
+   "entries": 221,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -963,7 +1035,79 @@
     "code-fx:oblique/slowed",
     "code-fx:oblique/soul-rise",
     "code-fx:oblique/warp-in",
-    "code-fx:oblique/warp-out"
+    "code-fx:oblique/warp-out",
+    "code-fx:oblique/acid-splash",
+    "code-fx:oblique/barrel-explosion",
+    "code-fx:oblique/bird",
+    "code-fx:oblique/blizzard-vortex",
+    "code-fx:oblique/blizzard",
+    "code-fx:oblique/butterfly",
+    "code-fx:oblique/cartoon-pow",
+    "code-fx:oblique/cherry-blossoms",
+    "code-fx:oblique/chest-open",
+    "code-fx:oblique/coin-spin",
+    "code-fx:oblique/collect-burst",
+    "code-fx:oblique/crystal-shard",
+    "code-fx:oblique/dark-explosion",
+    "code-fx:oblique/dirt-explosion",
+    "code-fx:oblique/earth-spike",
+    "code-fx:oblique/emp-blast",
+    "code-fx:oblique/eyeball",
+    "code-fx:oblique/falling-leaves",
+    "code-fx:oblique/fire-ring",
+    "code-fx:oblique/fireflies",
+    "code-fx:oblique/firework-burst",
+    "code-fx:oblique/firework-rocket",
+    "code-fx:oblique/flying-skull",
+    "code-fx:oblique/fog",
+    "code-fx:oblique/force-field",
+    "code-fx:oblique/frog",
+    "code-fx:oblique/frost-nova",
+    "code-fx:oblique/gem-spin",
+    "code-fx:oblique/ghost",
+    "code-fx:oblique/grasping-hands",
+    "code-fx:oblique/grenade",
+    "code-fx:oblique/ground-slam",
+    "code-fx:oblique/heart-pickup",
+    "code-fx:oblique/hex-sigil",
+    "code-fx:oblique/ice-shatter",
+    "code-fx:oblique/implosion",
+    "code-fx:oblique/key-glint",
+    "code-fx:oblique/lightning-strike",
+    "code-fx:oblique/magic-circle-cast",
+    "code-fx:oblique/mana-burst",
+    "code-fx:oblique/nuke",
+    "code-fx:oblique/plasma-explosion",
+    "code-fx:oblique/poison-cloud",
+    "code-fx:oblique/potion",
+    "code-fx:oblique/power-star",
+    "code-fx:oblique/quake",
+    "code-fx:oblique/rain-splash",
+    "code-fx:oblique/ripples",
+    "code-fx:oblique/shadow-flames",
+    "code-fx:oblique/shadow-tendrils",
+    "code-fx:oblique/slime",
+    "code-fx:oblique/small-explosion",
+    "code-fx:oblique/smite",
+    "code-fx:oblique/smoke-bomb",
+    "code-fx:oblique/snake",
+    "code-fx:oblique/snow",
+    "code-fx:oblique/snowflake-burst",
+    "code-fx:oblique/spawn-portal",
+    "code-fx:oblique/splash",
+    "code-fx:oblique/spore-burst",
+    "code-fx:oblique/star-fall",
+    "code-fx:oblique/storm-cloud",
+    "code-fx:oblique/storm",
+    "code-fx:oblique/summon-rise",
+    "code-fx:oblique/thorns",
+    "code-fx:oblique/thunderclap",
+    "code-fx:oblique/toxic-puddle",
+    "code-fx:oblique/wave-crash",
+    "code-fx:oblique/whirlpool",
+    "code-fx:oblique/wisp",
+    "code-fx:oblique/xp-orb",
+    "code-fx:oblique/zap-hit"
    ],
    "design": [
     320,
@@ -1218,14 +1362,14 @@
  "baseline": {
   "previous": {
    "previousTotal": 1900,
-   "currentTotal": 1900
+   "currentTotal": 1972
   },
   "legacy": {
    "effects": 247,
    "ours": 3,
    "upstream": 244
   },
-  "changed": false
+  "changed": true
  },
  "coverage": {
   "total": 1743,
@@ -1263,15 +1407,15 @@
     "withSourceUrl": 3
    },
    "counts": {
-    "total": 160,
-    "live": 160,
+    "total": 232,
+    "live": 232,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
-    "effects": 160
+    "effects": 232
    },
-   "effects": 160
+   "effects": 232
   },
   {
    "id": "pixelfx",
@@ -2973,7 +3117,7 @@
   }
  ],
  "animationCoverage": {
-  "total": 1900,
+  "total": 1972,
   "baseline": {
    "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
@@ -3485,7 +3629,7 @@
    }
   },
   "additions": {
-   "total": 149,
+   "total": 221,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -3635,14 +3779,86 @@
     "code-fx:oblique/slowed",
     "code-fx:oblique/soul-rise",
     "code-fx:oblique/warp-in",
-    "code-fx:oblique/warp-out"
+    "code-fx:oblique/warp-out",
+    "code-fx:oblique/acid-splash",
+    "code-fx:oblique/barrel-explosion",
+    "code-fx:oblique/bird",
+    "code-fx:oblique/blizzard-vortex",
+    "code-fx:oblique/blizzard",
+    "code-fx:oblique/butterfly",
+    "code-fx:oblique/cartoon-pow",
+    "code-fx:oblique/cherry-blossoms",
+    "code-fx:oblique/chest-open",
+    "code-fx:oblique/coin-spin",
+    "code-fx:oblique/collect-burst",
+    "code-fx:oblique/crystal-shard",
+    "code-fx:oblique/dark-explosion",
+    "code-fx:oblique/dirt-explosion",
+    "code-fx:oblique/earth-spike",
+    "code-fx:oblique/emp-blast",
+    "code-fx:oblique/eyeball",
+    "code-fx:oblique/falling-leaves",
+    "code-fx:oblique/fire-ring",
+    "code-fx:oblique/fireflies",
+    "code-fx:oblique/firework-burst",
+    "code-fx:oblique/firework-rocket",
+    "code-fx:oblique/flying-skull",
+    "code-fx:oblique/fog",
+    "code-fx:oblique/force-field",
+    "code-fx:oblique/frog",
+    "code-fx:oblique/frost-nova",
+    "code-fx:oblique/gem-spin",
+    "code-fx:oblique/ghost",
+    "code-fx:oblique/grasping-hands",
+    "code-fx:oblique/grenade",
+    "code-fx:oblique/ground-slam",
+    "code-fx:oblique/heart-pickup",
+    "code-fx:oblique/hex-sigil",
+    "code-fx:oblique/ice-shatter",
+    "code-fx:oblique/implosion",
+    "code-fx:oblique/key-glint",
+    "code-fx:oblique/lightning-strike",
+    "code-fx:oblique/magic-circle-cast",
+    "code-fx:oblique/mana-burst",
+    "code-fx:oblique/nuke",
+    "code-fx:oblique/plasma-explosion",
+    "code-fx:oblique/poison-cloud",
+    "code-fx:oblique/potion",
+    "code-fx:oblique/power-star",
+    "code-fx:oblique/quake",
+    "code-fx:oblique/rain-splash",
+    "code-fx:oblique/ripples",
+    "code-fx:oblique/shadow-flames",
+    "code-fx:oblique/shadow-tendrils",
+    "code-fx:oblique/slime",
+    "code-fx:oblique/small-explosion",
+    "code-fx:oblique/smite",
+    "code-fx:oblique/smoke-bomb",
+    "code-fx:oblique/snake",
+    "code-fx:oblique/snow",
+    "code-fx:oblique/snowflake-burst",
+    "code-fx:oblique/spawn-portal",
+    "code-fx:oblique/splash",
+    "code-fx:oblique/spore-burst",
+    "code-fx:oblique/star-fall",
+    "code-fx:oblique/storm-cloud",
+    "code-fx:oblique/storm",
+    "code-fx:oblique/summon-rise",
+    "code-fx:oblique/thorns",
+    "code-fx:oblique/thunderclap",
+    "code-fx:oblique/toxic-puddle",
+    "code-fx:oblique/wave-crash",
+    "code-fx:oblique/whirlpool",
+    "code-fx:oblique/wisp",
+    "code-fx:oblique/xp-orb",
+    "code-fx:oblique/zap-hit"
    ],
    "perspectives": {
-    "oblique": 149
+    "oblique": 221
    }
   },
   "finalCounts": {
-   "live": 435,
+   "live": 507,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -3650,7 +3866,7 @@
   },
   "dispositions": {
    "retained-live": 286,
-   "new-live": 149,
+   "new-live": 221,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -3670,15 +3886,15 @@
     }
    },
    "code-fx": {
-    "total": 160,
-    "live": 160,
+    "total": 232,
+    "live": 232,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
      "retained-live": 11,
-     "new-live": 149
+     "new-live": 221
     }
    },
    "jeff-fx-forge": {
@@ -4737,7 +4953,7 @@
   },
   {
    "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
-   "chars": 71583
+   "chars": 92605
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
@@ -25958,6 +26174,3682 @@
     "kind": "oblique",
     "sampleId": "warp-out",
     "index": 148
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/acid-splash",
+   "uid": "code-fx:oblique/acid-splash",
+   "name": "酸液泼溅",
+   "desc": "酸团沿朝向抛落到地面 → 0.3s 溅起酸冠与液滴、蚀出酸洼 → 酸液前缘继续沿朝向推进、酸滴带真实 z 落下 → 0.7s 起酸液沸腾下沉，气泡鼓起破裂、酸蚀气泡与白汽升腾，洼缘冷却成焦痕。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/acid-splash",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "acid",
+    "splash"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/acid-splash.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/acid-splash",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "acid-splash",
+    "index": 149
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/barrel-explosion",
+   "uid": "code-fx:oblique/barrel-explosion",
+   "name": "木桶爆炸",
+   "desc": "木桶在命中点颤栗、桶盖鼓起并从缝隙喷火冒烟 → 0.8s 炸开：火球柱、油黑烟、火星余烬、燃烧燃料抛洒、桶板与桶盖飞出 → 抛洒燃料落地继续燃烧、碎片弹跳落定、焦痕与火焰熄灭。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/barrel-explosion",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "barrel",
+    "explosion"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/barrel-explosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/barrel-explosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 5.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "barrel-explosion",
+    "index": 150
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/bird",
+   "uid": "code-fx:oblique/bird",
+   "name": "蓝歌雀",
+   "desc": "斜俯视歌雀：沿世界 8 字航线真实高度飞行，爆发式扇翅（每次下拍抬升身体）后展开双翼滑翔，尾羽扇开、一根松散羽毛飘走；地面影子钉在航线正下方并随高度缩小变淡；2.4s 精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/bird",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "bird",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/bird.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/bird",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "bird",
+    "index": 151
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/blizzard-vortex",
+   "uid": "code-fx:oblique/blizzard-vortex",
+   "name": "暴雪旋风",
+   "desc": "施法者脚下的地面被雪白化，z 轴雪旋风柱拔地而起：漏斗随高度变宽、轴线摇摆，雪带/雪片前后分层盘旋上升，脚下雪沫翻腾、喉部冷光呼吸；2s 严格周期。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/blizzard-vortex",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "blizzard",
+    "vortex",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/blizzard-vortex.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/blizzard-vortex",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "blizzard-vortex",
+    "index": 152
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/blizzard",
+   "uid": "code-fx:oblique/blizzard",
+   "name": "暴风雪",
+   "desc": "斜俯视暴风雪：三层深度雪痕被狂风吹得几乎水平，远层世界雪幕排在角色/石柱之后、近层屏幕雪片叠在角色之前；阵风每循环两次横扫并拉长雪片，雪堆沿真实世界地面线堆起、吹雪雾贴地流动，8 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/blizzard",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "blizzard",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/blizzard.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/blizzard",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "blizzard",
+    "index": 153
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/butterfly",
+   "uid": "code-fx:oblique/butterfly",
+   "name": "虹彩蝶",
+   "desc": "斜俯视虹彩蝶：沿世界闭合航线游荡，快速扇翅爆发与张翅滑翔交替（爆发时真实抬升），虹彩蓝翅带脉络/白斑/金眼斑，身后洒下闪烁光尘；地面影子与蓝光池钉在正下方；3.2s 精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/butterfly",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "butterfly",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/butterfly.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/butterfly",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "butterfly",
+    "index": 154
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/cartoon-pow",
+   "uid": "code-fx:oblique/cartoon-pow",
+   "name": "卡通爆字",
+   "desc": "命中点的漫画式爆击：白闪 → 锯齿双色爆星与 16 条速度线炸开 + 冲击环 → 「POW!」字母逐字砸落（墨边+暗红挤出，屏幕层正立像素字、世界锚定）→ 整块挤压弹散成小星。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/cartoon-pow",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "cartoon",
+    "pow"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/cartoon-pow.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/cartoon-pow",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.05,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "cartoon-pow",
+    "index": 155
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/cherry-blossoms",
+   "uid": "code-fx:oblique/cherry-blossoms",
+   "name": "樱花飘落",
+   "desc": "斜俯视樱花：粉色花瓣螺旋翻滚下落、翻到迎光面时闪白受光，少数整朵五瓣樱花边转边沉；远景花瓣在角色之后飘落，近景大花瓣叠在角色之前，落瓣与地面散瓣都铺在真实世界落点上淡出，10 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/cherry-blossoms",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "cherry",
+    "blossoms",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/cherry-blossoms.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/cherry-blossoms",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 10,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "cherry-blossoms",
+    "index": 156
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/chest-open",
+   "uid": "code-fx:oblique/chest-open",
+   "name": "开宝箱",
+   "desc": "固定世界点的宝箱：先是箱体带着缝里漏出的金光颤动蓄力，盖子弹簧式弹开、光扇从箱口向上散开；金币与宝石从箱口沿世界抛物线飞出、落地弹跳、静止闪亮，然后被由外向内逐枚收走（白光+地面光环）；空箱最后从上到下化成上升的金尘消散。4.6s 一次性。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/chest-open",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "chest",
+    "open"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/chest-open.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/chest-open",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "chest-open",
+    "index": 157
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/coin-spin",
+   "uid": "code-fx:oblique/coin-spin",
+   "name": "旋转金币",
+   "desc": "固定世界点上方悬浮旋转的厚金币：浮雕星面、转到侧棱时的齿纹金币边、面部扫光和暖色回光，硬币绕自身轴匀速转一圈；地面影子随受光面变宽变窄、随高度缩小变淡；周围按相位眨眼的小星火；1.6s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/coin-spin",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "coin",
+    "spin",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/coin-spin.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/coin-spin",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "coin-spin",
+    "index": 158
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/collect-burst",
+   "uid": "code-fx:oblique/collect-burst",
+   "name": "采集爆发",
+   "desc": "固定世界点的采集爆发：地面白闪与光池、贴地弹出的快细环+柔环，正立的光十字与沿弯曲路径甩出、刹车悬停后熄灭的星火，以及飘升光尘，一次性 1.35s。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/collect-burst",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "collect",
+    "burst"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/collect-burst.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/collect-burst",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.35,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "collect-burst",
+    "index": 159
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/crystal-shard",
+   "uid": "code-fx:oblique/crystal-shard",
+   "name": "破碎晶片",
+   "desc": "固定世界点的破碎琥珀晶片：缺口不齐的切面、削断的顶部、裂缝里的光每循环两次上爬并从断口喷出、三枚碎片绕体环绕，地面影随悬浮高度收缩变淡，贴地琥珀光池与脉动地环，3.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/crystal-shard",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "crystal",
+    "shard",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/crystal-shard.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/crystal-shard",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "crystal-shard",
+    "index": 160
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/dark-explosion",
+   "uid": "code-fx:oblique/dark-explosion",
+   "name": "暗影爆裂",
+   "desc": "暗尘与流光旋入目标命中点的虚空核 → 0.52s 紫白闪爆、黑色四芒星切开闪光、地面虚空环疾驰 → 黑球燃烧（暗焰、碎片、紫烟）→ 1.84s 内爆收束、小小爆点 → 地面虚空污渍与余烬熄灭。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/dark-explosion",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "dark",
+    "explosion"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/dark-explosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/dark-explosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "dark-explosion",
+    "index": 161
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/dirt-explosion",
+   "uid": "code-fx:oblique/dirt-explosion",
+   "name": "泥土爆炸",
+   "desc": "目标地面下的闷雷式土爆：地面白热闪光 → 土块与砂砾成 V 形抛上天（真实 z 抛物、落地弹跳后归零）→ 土黄尘柱/尘裙沿地面滚出 + 冲击土环 → 落块二次扬尘 → 地面留下焦坑（暗坑+受光远壁+堆土唇）缓慢淡去。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/dirt-explosion",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "dirt",
+    "explosion"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/dirt-explosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/dirt-explosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "dirt-explosion",
+    "index": 162
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/earth-spike",
+   "uid": "code-fx:oblique/earth-spike",
+   "name": "地刺",
+   "desc": "地面沿施法朝向裂开发光 → 土石尖刺簇由近及远依次破地而起（outBack 过冲 + 白闪帧，碎石与尘土飞溅）→ 1.5s 全体闪白碎裂成翻滚落石 → 石桩下沉、落石砸地扬尘，裂痕冷却成焦黑地缝。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/earth-spike",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "earth",
+    "spike"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/earth-spike.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/earth-spike",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "earth-spike",
+    "index": 163
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/emp-blast",
+   "uid": "code-fx:oblique/emp-blast",
+   "name": "电磁脉冲",
+   "desc": "施法者脚点上方蓄能盘闪烁、裂纹电弧外放 → 0.42s 白爆：地面冲击环先行、球形扫描线护罩膨胀并在角色前后分层 → 护罩表面爬行电弧、横向撕裂/故障带 → 1.25s 起频闪、1.58s 崩解成下坠死像素与短弧、余电滋滋作响 → 3.2s 清尾（全程不形变地形）。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/emp-blast",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "emp",
+    "blast"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/emp-blast.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/emp-blast",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "emp-blast",
+    "index": 164
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/eyeball",
+   "uid": "code-fx:oblique/eyeball",
+   "name": "浮游眼球",
+   "desc": "斜俯视浮游眼球：在真实高度 z≈26-34 缓缓上下浮动，血丝巩膜嵌在肉褶眼睑里，发光绿虹膜按固定相位段猛地转向新凝视方向（带回弹）并眨眼，视神经在身后摆动，绿光尘绕它旋转、地面影子与绿光池钉在正下方；3.2s 精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/eyeball",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "eyeball",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/eyeball.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/eyeball",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "eyeball",
+    "index": 165
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/falling-leaves",
+   "uid": "code-fx:oblique/falling-leaves",
+   "name": "落叶纷飞",
+   "desc": "斜俯视秋叶：落叶像钟摆一样摆动下落、在弧底加速，翻转时露出更浅的叶背、迎光时闪亮；远中景落叶在角色之后飘落，近景大叶叠在角色之前，落地平躺进真实世界落点的落叶堆并淡出，10 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/falling-leaves",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "falling",
+    "leaves",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/falling-leaves.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/falling-leaves",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 10,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "falling-leaves",
+    "index": 166
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fire-ring",
+   "uid": "code-fx:oblique/fire-ring",
+   "name": "烈焰火环",
+   "desc": "火星从四周旋入脚点蓄力 → 0.32s 脚点白闪、地面火环向外疾驰 → 环前缘扫过的地面点依次窜起火焰并燃烧下沉 → 焦痕与余烬缓慢熄灭。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fire-ring",
+   "cat": "fire",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "fire",
+    "ring"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fire-ring.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:fire/fire-ring",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fire-ring",
+    "index": 167
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fireflies",
+   "uid": "code-fx:oblique/fireflies",
+   "name": "斜俯视萤火虫",
+   "desc": "斜俯视夜草地萤火虫：每只是带高度 z 的世界点，在各自深度带里沿闭合航线游走、按自己的节奏亮灭、拖出空中光尾；下方草尖与地面被真实照亮；远景/中景在角色后、近景在角色前，极淡夜色微光在 screen 层；12 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fireflies",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "fireflies",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fireflies.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/fireflies",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 12,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fireflies",
+    "index": 168
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/firework-burst",
+   "uid": "code-fx:oblique/firework-burst",
+   "name": "烟花爆裂",
+   "desc": "目标点正上方 62 世界单位处的空中烟花：地面一点光 → 弹体拖着金色火星与烟丝升空 → 炸开成球状彩色拖尾星火 + 金色核心/八芒闪光 → 星火转色、下垂、拖尾生辉、白点噼啪 → 下坠余烬飘散。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/firework-burst",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "firework",
+    "burst"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/firework-burst.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/firework-burst",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "firework-burst",
+    "index": 169
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/firework-rocket",
+   "uid": "code-fx:oblique/firework-rocket",
+   "name": "烟花火箭",
+   "desc": "施法者前方的地面发射点：点火火星与烟 → 火箭拖着金色火星/烟丝垂直升空（微摆）→ 1.05s 高空爆裂成金色棕榈伞（九条拖尾彗尾下垂）+ 白青噼啪 → 金粉/余烬飘落；地面留发射光与余烟。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/firework-rocket",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "firework",
+    "rocket"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/firework-rocket.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/firework-rocket",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "firework-rocket",
+    "index": 170
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/flying-skull",
+   "uid": "code-fx:oblique/flying-skull",
+   "name": "飞行骷髅",
+   "desc": "裂骨骷髅悬浮于世界地面之上（z≈24-30）：下颌两次哒哒开合 + 收尾大张口、眼窝燃烧、颅顶火冠甩出火团/余烬/烟/落地弹跳火星，并在同一 (x,y) 的地面投下暖光池与影子（floor:true）；2.4s 无缝循环、火焰粒子相位封闭。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/flying-skull",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "flying",
+    "skull",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/flying-skull.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/flying-skull",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "flying-skull",
+    "index": 171
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fog",
+   "uid": "code-fx:oblique/fog",
+   "name": "斜俯视雾堤",
+   "desc": "斜俯视月光雾：三团不同深度的雾堤各自占据真实世界带（后/中/前带）并缓慢相互错位漂移，噪声每循环整数个 tile、顶部棱线受光；前景细薄雾丝在 screen 层、画在角色之后；12 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fog",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "fog",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fog.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/fog",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 12,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fog",
+    "index": 172
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/force-field",
+   "uid": "code-fx:oblique/force-field",
+   "name": "力场护盾",
+   "desc": "角色脚下的发光密封环 + 六边形板甲穹顶：后半（relativeOrder:-1）被角色遮挡、前半（+1）覆盖角色；板甲间歇反光、每循环一次扫描光带爬过穹顶 → 0.42s 重击在穹顶撕出白色裂纹与涟漪 → 1.5s 轻击被弹开；两击都有曳光、白闪与掠射火花，2.4s 严格周期循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/force-field",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "force",
+    "field",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/force-field.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/force-field",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "force-field",
+    "index": 173
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/frog",
+   "uid": "code-fx:oblique/frog",
+   "name": "鼓喉青蛙",
+   "desc": "青蛙固定在世界地面一点：两次鼓喉囊 → 眨眼 → 下蹲蓄力 → 0.95-1.2s 蹬地跃起（真实 z 高度弧，身体投影升高而地面影子钉在同一点）→ 1.4s 伸舌咬住盘旋的苍蝇 → 1.62s 落地压扁、扬尘与弹跳砂砾（影子最大最实）→ 吞咽恢复，2.6s 严格闭环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/frog",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "frog",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/frog.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/frog",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "frog",
+    "index": 174
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/frost-nova",
+   "uid": "code-fx:oblique/frost-nova",
+   "name": "霜冻新星",
+   "desc": "寒霜在施法者上方凝成旋转雪花 → 0.42s 霜环从脚点等距扩散、环扫过的地面点冰晶（近高远矮三圈）破土升起 → 地面结霜泛冷光、晶体颤光与飘雪 → 1.95s 起冰晶融化下沉、滴落与蒸气收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/frost-nova",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "frost",
+    "nova"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/frost-nova.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/frost-nova",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "frost-nova",
+    "index": 175
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/gem-spin",
+   "uid": "code-fx:oblique/gem-spin",
+   "name": "旋转宝石",
+   "desc": "固定世界点的明工切红宝石：8 个冠部刻面随整圈自转轮流受光、冠部闪光滚动、星芒每循环闪两次，地面影随悬浮高度收缩、3 处折射光斑绕落点滑动、周围星火眨眼，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/gem-spin",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "gem",
+    "spin",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/gem-spin.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/gem-spin",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "gem-spin",
+    "index": 176
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ghost",
+   "uid": "code-fx:oblique/ghost",
+   "name": "床单鬼",
+   "desc": "床单鬼贴地低空飘：沿世界地面 8 字漂移，扇贝下摆逐瓣波动并整片拖在漂移后方、小手臂扑动、左右张望并眨眼、下摆漏下光尘（真实 z 下沉到地面），同一 (x,y) 的地面影子/冷光池随高度缩小变淡；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ghost",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "ghost",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ghost.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/ghost",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ghost",
+    "index": 177
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/grasping-hands",
+   "uid": "code-fx:oblique/grasping-hands",
+   "name": "暗影抓攫之手",
+   "desc": "施法者脚下撕开暗影之池并溅起墨滴 → 四只暗影手臂从 z=0 破地而出（前后两层分别绕到角色身后/身前）→ 0.66s 前后手爪依次收紧成爪、紧绷颤抖 → 1.45s 起被拖回池中，池面合拢、涟漪与墨斑收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/grasping-hands",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "grasping",
+    "hands"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/grasping-hands.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/grasping-hands",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "grasping-hands",
+    "index": 178
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/grenade",
+   "uid": "code-fx:oblique/grenade",
+   "name": "手榴弹",
+   "desc": "从施法者出手点抛出的手榴弹：抛物线越场 → 落地弹跳两次后滚停（真实 z 归零）→ 引信火花/烟丝渐急、最后半秒抖动 → 目标地面爆点白闪 + 破片拖尾/火星/火球转烟/金属碎片落地/砂砾 + 冲击环与发光焦痕缓慢冷却。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/grenade",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "grenade"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/grenade.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/grenade",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "grenade",
+    "index": 179
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ground-slam",
+   "uid": "code-fx:oblique/ground-slam",
+   "name": "砸地冲击",
+   "desc": "施法者脚点蓄力 0.12s → 砸地瞬间：地面白闪 + 放射星芒、凹陷裂纹外扩、两道新月冲击环先后碾过地面、尘浪与高尘柱升起、碎石带着真实高度喷出并弹跳落定、裂缝余烬冷却；3.2s 清空。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ground-slam",
+   "cat": "impacts",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "impacts",
+    "ground",
+    "slam"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ground-slam.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:impacts/ground-slam",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ground-slam",
+    "index": 180
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/heart-pickup",
+   "uid": "code-fx:oblique/heart-pickup",
+   "name": "爱心拾取",
+   "desc": "固定世界点的饱满心形：lub-dub 大挤压回弹+小回声、光与地面细环随节拍脉动外扩、肩部闪光、小心形飘散上升；地面影随悬浮高度收缩变淡，1.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/heart-pickup",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "heart",
+    "pickup",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/heart-pickup.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/heart-pickup",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "heart-pickup",
+    "index": 181
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/hex-sigil",
+   "uid": "code-fx:oblique/hex-sigil",
+   "name": "六芒咒印",
+   "desc": "施法者脚点地面：燃笔依次描出外环/七芒星/内环/中心符 → 1.62s 起七枚符文逐个亮起 → 2.6s 整体闪白、短光柱升起 → 2.74s 咒印崩解成燃烧碎片与余烬落回地面，紫光与尘雾收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/hex-sigil",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "hex",
+    "sigil"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/hex-sigil.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/hex-sigil",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "hex-sigil",
+    "index": 182
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ice-shatter",
+   "uid": "code-fx:oblique/ice-shatter",
+   "name": "冰晶碎裂",
+   "desc": "目标身上凝出的冰块先被击中震颤 → 裂纹在表面爬开、寒光渐亮 → 0.62s 齐闪白、0.68s 整体炸碎成带真实 z 的冰片，翻飞、落地、滑铲、碎裂 → 地面霜痕与冰尘收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ice-shatter",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "shatter"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ice-shatter.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/ice-shatter",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ice-shatter",
+    "index": 183
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/implosion",
+   "uid": "code-fx:oblique/implosion",
+   "name": "能量内爆",
+   "desc": "命中点的能量内爆：地面暗色排空环与光条向内加速汇聚、紫黑虚空球坍缩成煞白点 → 静止一拍 → 十字爆闪 + 快慢双环 + 白色火花四散；目标 hit 为唯一爆心。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/implosion",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "implosion"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/implosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/implosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.65,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "implosion",
+    "index": 184
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/key-glint",
+   "uid": "code-fx:oblique/key-glint",
+   "name": "银钥匙微光",
+   "desc": "固定世界点的华丽银钥匙悬浮摇摆：白光沿柄滑到齿尖、迸出下坠火星，四个光点轮流眨眼；同点地面影随高度缩小 + 冷光池，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/key-glint",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "key",
+    "glint",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/key-glint.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/key-glint",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "key-glint",
+    "index": 185
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/lightning-strike",
+   "uid": "code-fx:oblique/lightning-strike",
+   "name": "落雷",
+   "desc": "地面符印绘制、天色压暗 → 先导自天顶逐级探下、符印升起迎击 → 0.76s 首道雷霆砸中目标地面点（白闪/雷环/裂纹放电/火花落地）→ 1.04s、1.26s 两次余雷 → 通道自上而下崩解成光尘、裂纹冷却成焦痕，3.0s 清空。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/lightning-strike",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "strike"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/lightning-strike.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/lightning-strike",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "lightning-strike",
+    "index": 186
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/magic-circle-cast",
+   "uid": "code-fx:oblique/magic-circle-cast",
+   "name": "法阵施放",
+   "desc": "地面法阵自绘：外环两笔从正面绕向背面、内环与六芒星依次描出 → 8 枚符文逐个立起 → 光从四周地面汇入 → 1.52s 白闪与两道地面冲击环 → 法阵升起带光丝/脉冲/浮环的真实 z 光柱 → 2.42s 光柱炸散成微光、符文逐个熄灭、地面余烬清尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/magic-circle-cast",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "magic",
+    "circle",
+    "cast"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/magic-circle-cast.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/magic-circle-cast",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "magic-circle-cast",
+    "index": 187
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/mana-burst",
+   "uid": "code-fx:oblique/mana-burst",
+   "name": "法力爆发",
+   "desc": "脚下法阵亮起、能量从四周地面与空中汇入胸口上方的聚能点 → 0.22s 白闪爆发：地面冲击环 + 竖直能量环 + 微粒迸散 → 9 枚符文带着阻尼径向飞出、逐枚炸成火花并在地面留光斑 → 余烬清尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/mana-burst",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "mana",
+    "burst"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/mana-burst.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/mana-burst",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "mana-burst",
+    "index": 188
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/nuke",
+   "uid": "code-fx:oblique/nuke",
+   "name": "核爆蘑菇云",
+   "desc": "目标地面的九秒分层大爆：白闪全屏 → 火球升起 + 地面冲击环与宽尘浪 → 蘑菇柱（细颈茎 + 翻滚帽，帽内仍在发光）→ 冷凝白裙闪、帽体由火转烟、边缘碎裂飘散 → 底部残余火与焦痕慢慢熄灭；半径按 320×180 画幅重映射。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/nuke",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "nuke"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/nuke.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/nuke",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "nuke",
+    "index": 189
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/plasma-explosion",
+   "uid": "code-fx:oblique/plasma-explosion",
+   "name": "等离子爆炸",
+   "desc": "命中点的蓝紫等离子爆：白闪 + 八芒星耀 → 等离子球膨胀-中空成薄壳（涌动光带/丝状亮纹）→ 快慢双冲击环 + 一道真实高度上的纵深环 → 球心向外炸出 3D 电弧；碎片/光斑四散，地面只留一小片青色光池。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/plasma-explosion",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "plasma",
+    "explosion"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/plasma-explosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/plasma-explosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.7,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "plasma-explosion",
+    "index": 190
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/poison-cloud",
+   "uid": "code-fx:oblique/poison-cloud",
+   "name": "毒云",
+   "desc": "施法者周围贴地毒云：地面毒洼/毒斑随相位蔓延成舌状前缘、内部透出黄绿毒光，低空毒气团翻滚膨胀消散、毒气柱扭成飘带上升，外界光点随流动飘出闪烁，地面气泡鼓起破裂；严格 4s 循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/poison-cloud",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "poison",
+    "cloud",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/poison-cloud.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/poison-cloud",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "poison-cloud",
+    "index": 191
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/potion",
+   "uid": "code-fx:oblique/potion",
+   "name": "发光药水瓶",
+   "desc": "固定世界点的圆玻璃药水瓶悬浮摇晃：药水晃荡、气泡上升并在液面破裂、光透过玻璃、软木塞冒出卷曲薄雾；同点地面影随高度缩小 + 品红光池，2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/potion",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "potion",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/potion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/potion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "potion",
+    "index": 192
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/power-star",
+   "uid": "code-fx:oblique/power-star",
+   "name": "力量星",
+   "desc": "固定世界点的胖倒角力量星左右摇摆、每拍膨胀：背后十条光射线缓慢转动，尖角每拍甩出旋转火花，周围光点眨眼；同点地面影随高度缩小 + 暖色光池，1.6s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/power-star",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "power",
+    "star",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/power-star.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/power-star",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "power-star",
+    "index": 193
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/quake",
+   "uid": "code-fx:oblique/quake",
+   "name": "地震裂地",
+   "desc": "地面沿施法朝向三次震动：地裂向前撕开、裂缝深处透出熔光、两侧地砖被顶起又歪斜砸落、碎石与尘土从裂口喷出 → 2.2s 起地缝合拢，熔光冷却成焦黑地缝与余烬。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/quake",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "quake"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/quake.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/quake",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.1,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "quake",
+    "index": 194
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/rain-splash",
+   "uid": "code-fx:oblique/rain-splash",
+   "name": "雨滴溅落",
+   "desc": "固定水面（施法者脚下 r≈70）：大颗雨滴带真实高度落下 → 落点炸出冠状水花与回弹水柱，水珠抛物线抛洒、二次落点起涟漪 → 同心涟漪交叠、细雨点、灯影在水面晃动；2.4s 严格周期。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/rain-splash",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "rain",
+    "splash",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/rain-splash.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/rain-splash",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "rain-splash",
+    "index": 195
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/ripples",
+   "uid": "code-fx:oblique/ripples",
+   "name": "水面涟漪",
+   "desc": "固定水面点（施法者脚下）：每 0.5s 一颗水滴落点起涟漪，2s 生命内向外扩散；波峰朝光的一面提亮、背光面压深，圈与圈交叠拍打，近半圈更亮并带闪光；2s 严格周期、纯相位函数无逐帧状态。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/ripples",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "ripples",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/ripples.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/ripples",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "ripples",
+    "index": 196
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/shadow-flames",
+   "uid": "code-fx:oblique/shadow-flames",
+   "name": "暗影地焰",
+   "desc": "施法者脚下一圈焦土上燃烧的“内翻暗焰”：淡紫外皮、紫色中层、纯黑焰心，五条高低不同的火舌 + 断落的火瓣、上飘冷却的余烬与升腾暗烟，整体严格 2.4s 循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/shadow-flames",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "flames",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/shadow-flames.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/shadow-flames",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "shadow-flames",
+    "index": 197
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/shadow-tendrils",
+   "uid": "code-fx:oblique/shadow-tendrils",
+   "name": "暗影触须",
+   "desc": "施法者脚下裂开暗影之池 → 七根带亮边与钩状尖端的触须依次破地抽出、扭动、鞭甩 → 1.5s 起依次被拖回池中 → 池面合拢，墨滴溅斑与余辉收尾；触须按真实地面点参与深度排序。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/shadow-tendrils",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "tendrils"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/shadow-tendrils.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/shadow-tendrils",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "shadow-tendrils",
+    "index": 198
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/slime",
+   "uid": "code-fx:oblique/slime",
+   "name": "弹跳史莱姆",
+   "desc": "史莱姆原地跳（hop 24）：压扁蓄力 → 拉伸离地（真实 z 弧）→ 空中变圆 → 1.44s 拍地压扁、地面湿洼扩散并溅出 12 颗液滴（空中 world 液滴随后落地、沿地面爬回本体、相位回收）→ 回弹晃动 → 眨眼，1.8s 严格闭环；影子始终钉在同一地面点、拍地帧最大最实。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/slime",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "slime",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/slime.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/slime",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "slime",
+    "index": 199
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/small-explosion",
+   "uid": "code-fx:oblique/small-explosion",
+   "name": "小型爆炸",
+   "desc": "目标地面的标准爆点：白闪 + 快慢双冲击环 → 火球翻卷、冷却成上升烟柱（火星/余烬/碎石四散，石块弹跳落地扬尘）→ 燃烧碎片落地继续燃烧 → 地面焦痕由白热冷却成焦黑、余火与余烟慢慢熄灭。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/small-explosion",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "small",
+    "explosion"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/small-explosion.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/small-explosion",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 5.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "small-explosion",
+    "index": 200
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/smite",
+   "uid": "code-fx:oblique/smite",
+   "name": "圣光制裁",
+   "desc": "目标脚下光斑标记、光环收束 → 0.42s 光锤自天顶加速砸下（顶端出画、锤头落在目标胸口锚点）→ 0.54s 命中：白闪、地面圣光晕与冲击环、地面裂纹与碎石、空气冲击穹顶 → 余辉光柱变细、裂纹冷却、落尘收尾，2.8s 清空。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/smite",
+   "cat": "holy",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "holy",
+    "smite"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/smite.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:holy/smite",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "smite",
+    "index": 201
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/smoke-bomb",
+   "uid": "code-fx:oblique/smoke-bomb",
+   "name": "烟雾弹",
+   "desc": "目标地面的烟雾弹：罐体抛落两次弹跳滚停、引信火花渐急 → 0.95s 爆开（白闪 + 光池 + 火星砂砾）→ 灰紫烟团先从罐体两侧贴地涌出、再向上翻成一大团（宽地面足迹 + 真实 z 烟柱、遮挡一切）→ 2.5s 后随风变薄、散成游丝，罐体淡出。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/smoke-bomb",
+   "cat": "explosions",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "explosions",
+    "smoke",
+    "bomb"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/smoke-bomb.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:explosions/smoke-bomb",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "smoke-bomb",
+    "index": 202
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/snake",
+   "uid": "code-fx:oblique/snake",
+   "name": "抬头游蛇",
+   "desc": "蛇沿世界地面闭合椭圆路径贴地滑行：头抬起（z≈6-8）、体节是路径历史相位的世界点串（封闭连续、体节 z≤4），两处隆起每循环整数次向尾部滚落；触地扬尘从隆起压回地面的真实世界点扬起，分叉舌按上游相位函数每循环两次爆发，2.4s 严格闭环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/snake",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "snake",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/snake.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/snake",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "snake",
+    "index": 203
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/snow",
+   "uid": "code-fx:oblique/snow",
+   "name": "斜俯视落雪",
+   "desc": "斜俯视三层深雪：远景/中景雪幕是带真实落点的世界雪，近景大晶体在 screen 层旋转发光；雪花落到真实世界雪堆上堆积、闪光并融化；雪堆随循环相位累积/消融；阵风与所有下落每循环整数次，12 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/snow",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "snow",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/snow.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/snow",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 12,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "snow",
+    "index": 204
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/snowflake-burst",
+   "uid": "code-fx:oblique/snowflake-burst",
+   "name": "雪花爆散",
+   "desc": "目标命中点先聚霜、0.16s 白闪+霜环爆开 → 九片六角雪花带真实 z 向四周旋出、闪亮、飘落 → 雪花落地摊成闪光薄痕并融化 → 霜尘/冰屑/延时星点与地面薄霜收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/snowflake-burst",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "snowflake",
+    "burst"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/snowflake-burst.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/snowflake-burst",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "snowflake-burst",
+    "index": 205
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/spawn-portal",
+   "uid": "code-fx:oblique/spawn-portal",
+   "name": "召唤裂隙",
+   "desc": "施法者脚下撕开裂隙：地面符文圈 + 裂隙撕开（螺旋光臂/白热锯齿唇边/吸入尘光）→ 两次喷吐紫烟与火星 → 1.0s 爆发：光柱升起、z 方向的暗色石柱轮廓从裂口顶出 + 瓦砾抛射 → 1.9s 起裂隙拧紧、石柱沉回 → 2.22s 收口白爆，地面余下裂隙焦痕与闪烁微光清尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/spawn-portal",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "portal"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/spawn-portal.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/spawn-portal",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "spawn-portal",
+    "index": 206
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/splash",
+   "uid": "code-fx:oblique/splash",
+   "name": "水花溅落",
+   "desc": "石头砸进目标脚下的小水洼 → 0.16s 水面白闪、水冠张开并撕成水珠/回弹水柱 → 水珠真实 z 抛物线抛出，落点起涟漪与二次水花 → 泡沫网、水雾、气泡上浮，最后只剩湿痕淡出。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/splash",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "splash"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/splash.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/splash",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "splash",
+    "index": 207
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/spore-burst",
+   "uid": "code-fx:oblique/spore-burst",
+   "name": "孢子爆发",
+   "desc": "施法者地面：毒菇从土里挤出、鼓起并颤抖（菌褶发光）→ 0.8s 被压扁并噗出一团发光孢子云（孢子真实 z 上升、飘散、飘落并落地成菌斑）→ 2.15s 蘑菇下沉，孢子与菌斑余韵收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/spore-burst",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "spore",
+    "burst"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/spore-burst.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/spore-burst",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "spore-burst",
+    "index": 208
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/star-fall",
+   "uid": "code-fx:oblique/star-fall",
+   "name": "星落",
+   "desc": "目标地面区域被星落覆盖：区域地面先被点亮，11 颗星按打乱顺序各自从画面上方高处沿固定斜线带长尾迹落下，每颗独立落地时刻在真实地面点炸出白闪 + 地面环 + 火星与浮星，落地后坠落体消失、地面光斑缓慢冷却清尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/star-fall",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "star",
+    "fall"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/star-fall.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/star-fall",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "star-fall",
+    "index": 209
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/storm-cloud",
+   "uid": "code-fx:oblique/storm-cloud",
+   "name": "斜俯视雷暴云",
+   "desc": "斜俯视雷暴云：世界锚定的高 z 云团在头顶翻滚，固定帧的内部放电把云从里面照亮；雨自云底斜落到真实世界落点；每 3 秒循环恰好一次分叉闪电劈地、三层描边闪烁并在地面留下灼痕与火花。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/storm-cloud",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "storm",
+    "cloud",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/storm-cloud.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/storm-cloud",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "storm-cloud",
+    "index": 210
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/storm",
+   "uid": "code-fx:oblique/storm",
+   "name": "斜俯视风暴",
+   "desc": "斜俯视风暴：世界锚定的翻滚云层下两层深度的雨（远层在角色之后、近层在镜头之前）落到真实世界落点溅起水花；分叉闪电双击劈在同一条通道上，照亮云、雨与湿地，之后云中片状闪电与云底爬行电光，10 秒精确循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/storm",
+   "cat": "weather",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "weather",
+    "storm",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/storm.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:weather/storm",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 10,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "storm",
+    "index": 211
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/summon-rise",
+   "uid": "code-fx:oblique/summon-rise",
+   "name": "召唤升起",
+   "desc": "施法者脚下更大的符文阵：双环从正面烧向背面、12 枚符文依次点亮、地面震动 → 1.05s 地面炸开裂隙与发光裂口、碎石抛射 → 带角的召唤物轮廓分两次从 z 方向顶出地面（中间有下沉、顶部轻微过冲）、底部火光映亮 → 2.3s 眼睛爆闪 → 3.4s 起轮廓逐像素消散、余下焦痕与余烬清尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/summon-rise",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "summon",
+    "rise"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/summon-rise.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/summon-rise",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "summon-rise",
+    "index": 212
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/thorns",
+   "uid": "code-fx:oblique/thorns",
+   "name": "荆棘破土",
+   "desc": "施法者周围地面：一圈地缝从脚点向外疾走，六根勾刺荆棘按顺时针依次破土（每根更大、白闪帧 + 绿光、土屑飞溅）→ 叶鞘张开、亮边泛光 → 1.45s 起依次缩回地下，扬尘与余辉收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/thorns",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "thorns"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/thorns.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/thorns",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "thorns",
+    "index": 213
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/thunderclap",
+   "uid": "code-fx:oblique/thunderclap",
+   "name": "雷鸣震爆",
+   "desc": "火花旋入施法者胸口 → 0.12s 雷爆白闪：八道分叉雷击自胸口炸开（下四道钉入地面、上四道撕向空中）→ 地面冲击环向外撕开、尘土碎石被抬起 → 环前缘地面电弧爬行、雷击落点焦痕冷却 → 余电小弧与落尘收尾，1.9s 清空。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/thunderclap",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "thunderclap"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/thunderclap.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/thunderclap",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "thunderclap",
+    "index": 214
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/toxic-puddle",
+   "uid": "code-fx:oblique/toxic-puddle",
+   "name": "毒液洼地",
+   "desc": "施法者脚下一汪不规则毒液洼地：黑色焦油表面浮着油膜虹光、内部透出黄绿毒光脉络、边缘发光 → 气泡鼓起拉长、破裂成涟漪与溅珠，蒸气以细丝卷起飘散；严格 4s 循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/toxic-puddle",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "toxic",
+    "puddle",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/toxic-puddle.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/toxic-puddle",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "toxic-puddle",
+    "index": 215
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/wave-crash",
+   "uid": "code-fx:oblique/wave-crash",
+   "name": "碎浪冲击",
+   "desc": "沿朝向前进的地面水墙：施法者脚下起浪、浪唇前抛翻卷 → 1.2s 浪唇砸落、白沫与水花爆开 → 白水继续前涌、泡沫billow与水雾扩散 → 退成湿痕蕾丝边；水滴真实 z 抛物线、浪墙有真实地面宽度与高度。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/wave-crash",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "wave",
+    "crash"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/wave-crash.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/wave-crash",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "wave-crash",
+    "index": 216
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/whirlpool",
+   "uid": "code-fx:oblique/whirlpool",
+   "name": "漩涡",
+   "desc": "固定水面点（施法者脚下）的平面漩涡：深色水流沿对数螺线卷入、泡沫臂一圈圈收进带亮远壁的深眼，泡沫碎屑顺流盘旋、反光闪动；3s 严格周期，全部为相位纯函数。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/whirlpool",
+   "cat": "water",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "water",
+    "whirlpool",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/whirlpool.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:water/whirlpool",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "whirlpool",
+    "index": 217
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/wisp",
+   "uid": "code-fx:oblique/wisp",
+   "name": "鬼火",
+   "desc": "鬼火沿世界地面 8 字航线飞行（z≈20-26 真实高度）：带脸的冷色魂焰、三簇向上舔并随飞行向后拖的火尾、冷却飘散的焰团、游走火星与烟团；同一 (x,y) 的地面影子/冷光池随高度缩小变淡；3.2s 无缝循环、8 字闭合。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/wisp",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "wisp",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/wisp.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/wisp",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "wisp",
+    "index": 218
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/xp-orb",
+   "uid": "code-fx:oblique/xp-orb",
+   "name": "经验光球",
+   "desc": "小发光球沿世界坐标 8 字航线快速移动：彗尾由相位历史路径点封闭生成、渐细渐冷，尾端碎屑下坠眨眼熄灭；地面影/光斑始终跟随同一 (x,y) 且随深度排序，1.8s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/xp-orb",
+   "cat": "pickups",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "pickups",
+    "xp",
+    "orb",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/xp-orb.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:pickups/xp-orb",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "xp-orb",
+    "index": 219
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/zap-hit",
+   "uid": "code-fx:oblique/zap-hit",
+   "name": "电击命中",
+   "desc": "电弧自左侧两帧内弹入目标胸口（世界锚定的屏幕朝向电弧）→ 命中点过载成一小团抖动电弧与白心 → 焦痕蕨状纹向外爆开、由白热冷却成灰紫 → 带电火花带真实高度甩出并落地、臭氧烟升起、光晕频闪熄灭，0.9s 清空。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/zap-hit",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "zap",
+    "hit"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/zap-hit.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/zap-hit",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 0.9,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "zap-hit",
+    "index": 220
    },
    "source": "ours"
   },
@@ -96207,10 +100099,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 8435092
+   "bytes": 9567442
   },
   "gallery/manifest.json": {
-   "bytes": 2459564
+   "bytes": 2554026
   }
  }
 }

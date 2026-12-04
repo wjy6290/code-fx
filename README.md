@@ -1,8 +1,8 @@
 # code-fx —— 纯代码特效研究 + 单文件画廊
 
-研究开源与自研的纯代码特效，涵盖像素、Canvas2D 卡通和 WebGL2 写实风格，并用独立的「视角」轴收录固定镜头斜俯视样板。单 HTML 画廊收录 **47 个项目的 1,774 条特效**，包括 **309 条实时播放、392 条离线动画、244 条复用规范动画、651 条官方链接和 178 条仅索引**；每条另有固定版本的机器可读处置记录与证据，原 8 条 Codex 代表预览内嵌在单文件 HTML 中。
+研究开源与自研的纯代码特效，涵盖像素、Canvas2D 卡通和 WebGL2 写实风格，并用独立的「视角」轴收录固定镜头斜俯视样板。单 HTML 画廊收录 **47 个项目的 1,972 条特效**，包括 **507 条实时播放、392 条离线动画、244 条复用规范动画、651 条官方链接和 178 条仅索引**；每条另有固定版本的机器可读处置记录与证据，原 8 条 Codex 代表预览内嵌在单文件 HTML 中。
 
-画廊内有 **7 个自研像素特效、2 个卡通特效、2 个写实特效和 23 条斜俯视像素条目**（斜俯视只改变视角、风格仍是像素；含首批 3 条样板与 20 条空间改编，共 34 个自研条目）。像素运行时基于 [`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（MIT），`patches/` 包含内核修复和质检补丁。
+画廊内有 **7 个自研像素特效、2 个卡通特效、2 个写实特效和 221 条斜俯视像素条目**（斜俯视只改变视角、风格仍是像素；含首轮 3 条样板、Batch-1 20 条与全量扩充 198 条，共 232 个自研条目）。像素运行时基于 [`patch-gg/pixelfx`](https://github.com/patch-gg/pixelfx)（MIT），`patches/` 包含内核修复和质检补丁。
 
 - **在线画廊**：<https://wjy6290.github.io/code-fx/>（GitHub Pages，push 到 `main` 自动更新）
 - **仓库**：<https://github.com/wjy6290/code-fx>（Public）
@@ -92,7 +92,7 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 - 按风格、视角、项目、预览方式、分类和内容标签筛选。按 `/` 聚焦搜索，支持名称、ID、来源项目与源码路径。
 - 实时卡片进入视口才创建播放器，离开时释放。详情显示出处和许可，按条目能力提供改 seed、换色和重播。
 - 雷击与火球投掷都可以并排对照像素、卡通、写实版本，共用同一时间轴。
-- 23 条斜俯视像素条目（首批 3 条样板：治疗阵 / 火球投掷 / 残影回锋；首批 20 条空间改编：营火、瀑布、拾取光柱、连锁闪电、奥术光束、三段连击、上勾拳、重落、冰刺、大爆炸、追踪导弹、激光栅栏、黑洞、角色瓦解、眩晕、伤害数字、斜雨、圣盾、根须缠绕、蝙蝠）构成独立于风格的视角轴：卡片实时播放（10 条循环条目带循环标记并按周期回绕），详情支持八方向、暂停/重播和拖动时间轴，并可从「打开横版原版 →」跳到对应横版条目；场景为 320×180 设计分辨率，整数倍最近邻放大。21 个代表案例（含保留原 UID 的虹膜屏幕兼容）的验收表见 [`work/oblique/samples/BATCH1-ACCEPTANCE.md`](work/oblique/samples/BATCH1-ACCEPTANCE.md)，244 条上游适配清单见 [`work/oblique/samples/BATCH1-ADAPTATION-MATRIX.md`](work/oblique/samples/BATCH1-ADAPTATION-MATRIX.md)。
+- 221 条斜俯视像素条目（首轮 3 条样板：治疗阵 / 火球投掷 / 残影回锋；Batch-1 20 条空间改编：营火、瀑布、拾取光柱、连锁闪电、奥术光束、三段连击、上勾拳、重落、冰刺、大爆炸、追踪导弹、激光栅栏、黑洞、角色瓦解、眩晕、伤害数字、斜雨、圣盾、根须缠绕、蝙蝠；全量扩充 198 条由 A–F 六线交付，覆盖 pixelfx 244 条上游适配清单的全部 221 条待处理 UID：G2–G10 空间改编 198 条 + G10 screen-compat 18 条与 GP1 天空 5 条保留原 UID，适配矩阵 221/221 收口）构成独立于风格的视角轴：卡片实时播放（103 条循环条目带循环标记并按周期回绕），详情支持八方向、暂停/重播和拖动时间轴，并可从「打开横版原版 →」跳到对应横版条目；场景为 320×180 设计分辨率，整数倍最近邻放大。21 个代表案例（含保留原 UID 的虹膜屏幕兼容）的验收表见 [`work/oblique/samples/BATCH1-ACCEPTANCE.md`](work/oblique/samples/BATCH1-ACCEPTANCE.md)，244 条上游适配清单见 [`work/oblique/samples/BATCH1-ADAPTATION-MATRIX.md`](work/oblique/samples/BATCH1-ADAPTATION-MATRIX.md)。
 - 新增特效必须走同一交付契约：源文件、画廊登记（稳定 UID + 来源/风格/视角）、可播放预览、manifest/覆盖记录与重建产物在同一交付中提交，`node gallery/build.mjs` 与 `node gallery/test/effect-coverage.test.mjs` 强制校验（详见 [gallery/README.md](gallery/README.md) 与 [AGENTS.md](AGENTS.md) §6）。离线预览会在构建期真正解码外置/内嵌 PNG 并按 UID 核对构建条目、运行时与最终清单是同一资产（帧尺寸/帧数/帧率一致）。新增自研像素特效时，在 `fx/<分类>/<名字>.js` 导出 pixelfx `meta`，然后重新运行 `node tools/setup.mjs` 并构建；卡通与写实资产通过对应的 `catalog.js` 注册；斜俯视样板另需注册 `work/oblique/samples/index.mjs` 与 `gallery/sources/oblique.mjs`。
 
 ---
@@ -136,9 +136,9 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `gallery/test/effect-coverage.test.mjs` | 交付覆盖门禁单元测试：34 个自研源文件 → 画廊条目 → 播放器 → 清单全链路，10 项检查（含故意漏登记/重复 UID/无可播资产/无效引用/离线资产 UID 不一致等必须失败的反例） |
 | `gallery/test/offline-media.test.mjs` | 正式构建回归：真实两帧 PNG 离线条目可构建并在 headless Chrome 换帧；只有文件头的坏图集、未知 PNG 关键块、损坏内嵌 PNG 必须构建失败（且失败在写画廊产物前） |
 | `gallery/tools/audit-coverage.mjs --check` | 历史覆盖审计：锁定 1,751 条基线 UID 与完整清单新增 UID 逐条核对（理由/来源/校验和），漏基线/伪造新增/不可播新增失败 |
-| `work/oblique/samples/test.mjs` | 23 条斜俯视像素条目的接口/渲染/横版原版播放器验收：7 个既有套件 + 首批通用契约套件 + 8 个分组套件（每项均含接口/确定性/跳帧/八方向/整数像素/循环接缝或一次性尾段/特例断言） |
+| `work/oblique/samples/test.mjs` | 221 条斜俯视像素条目的接口/渲染/横版原版播放器验收：8 个既有套件 + batch1 通用契约 + 36 个分组/线级套件（每项均含接口/确定性/跳帧/八方向/整数像素/循环接缝或一次性尾段/特例断言） |
 | `work/oblique/samples/tools/verify-matrix.mjs` | 244 条斜俯视适配矩阵校验（12 组断言，**需先 `node tools/setup.mjs`** 读取 `references/pixelfx` 上游清单）：§3 覆盖/唯一性/列对齐、交付对账 `2 + 21 + D + P = 244`、增量交付证据、样板/画廊注册表对账、keep-UID 横版卡片保留、§4.4 进度与 §5 异常项覆盖、§2.1 能力表、摘要常量；支持 `--json`，缺上游退出码 2 |
-| `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具/多目标/角色位移/道具锚点/screen 层/replaceActor/characterPixels（42 checks） |
+| `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具/多目标/角色位移/道具锚点/screen 层/replaceActor/characterPixels/水下体积 NEW-1（47 checks） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
 | `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |
 | `tools/sprite-sheets.mjs` | **三图导出（P0）**：每个特效输出 color / light / index 三张对齐图 + `palette.json` + 扩展 Aseprite JSON，并对索引重放、`composite` 等价做逐像素自检；跑完全量出 `report.md` |

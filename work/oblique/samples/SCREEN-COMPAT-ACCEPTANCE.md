@@ -159,7 +159,7 @@ node work/oblique/scene/test/iris-compat.test.mjs  # 57 checks
 ## 7. keep-UID 与画廊不变证据
 
 - `work/oblique/samples/index.mjs` 的 `samples`（id / referenceEffectId）不含 19 个 keep-UID 中任何一个；`gallery/sources/oblique.mjs` 的 `entries` 与去 `//` 注释后的源码同样不含。
-- `gallery/manifest.json`：每个 keep-UID 的横版条目仍存在，`preview:"live"`、`source:"upstream"`、`playback:"pixelfx"`、无 `perspective`；size/origin/duration/fps/loop 与 upstream meta 一致。清单 total 1774（pixelfx 244 / oblique 23）**不因本线变化**。
+- `gallery/manifest.json`：每个 keep-UID 的横版条目仍存在，`preview:"live"`、`source:"upstream"`、`playback:"pixelfx"`、无 `perspective`；size/origin/duration/fps/loop 与 upstream meta 一致。F 线本身不改变清单；集成全部 A–F 后最终清单 total 1972（pixelfx 244 / oblique 221），G10/GP1 仍不新增卡片。
 - GP1 5 条横版卡片额外做了真实渲染冒烟（§6 最后一列）：两帧 100% 不透明、数百至数千色、同 t 可复现、loop 跨周期同相。
 
 ## 8. 实跑结果（本工作树，2026-12-05）

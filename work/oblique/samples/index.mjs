@@ -172,6 +172,78 @@ import * as slowed from "./fx/slowed.mjs";
 import * as soulRise from "./fx/soul-rise.mjs";
 import * as warpIn from "./fx/warp-in.mjs";
 import * as warpOut from "./fx/warp-out.mjs";
+import * as acidSplash from "./fx/acid-splash.mjs";
+import * as barrelExplosion from "./fx/barrel-explosion.mjs";
+import * as bird from "./fx/bird.mjs";
+import * as blizzardVortex from "./fx/blizzard-vortex.mjs";
+import * as blizzard from "./fx/blizzard.mjs";
+import * as butterfly from "./fx/butterfly.mjs";
+import * as cartoonPow from "./fx/cartoon-pow.mjs";
+import * as cherryBlossoms from "./fx/cherry-blossoms.mjs";
+import * as chestOpen from "./fx/chest-open.mjs";
+import * as coinSpin from "./fx/coin-spin.mjs";
+import * as collectBurst from "./fx/collect-burst.mjs";
+import * as crystalShard from "./fx/crystal-shard.mjs";
+import * as darkExplosion from "./fx/dark-explosion.mjs";
+import * as dirtExplosion from "./fx/dirt-explosion.mjs";
+import * as earthSpike from "./fx/earth-spike.mjs";
+import * as empBlast from "./fx/emp-blast.mjs";
+import * as eyeball from "./fx/eyeball.mjs";
+import * as fallingLeaves from "./fx/falling-leaves.mjs";
+import * as fireRing from "./fx/fire-ring.mjs";
+import * as fireflies from "./fx/fireflies.mjs";
+import * as fireworkBurst from "./fx/firework-burst.mjs";
+import * as fireworkRocket from "./fx/firework-rocket.mjs";
+import * as flyingSkull from "./fx/flying-skull.mjs";
+import * as fog from "./fx/fog.mjs";
+import * as forceField from "./fx/force-field.mjs";
+import * as frog from "./fx/frog.mjs";
+import * as frostNova from "./fx/frost-nova.mjs";
+import * as gemSpin from "./fx/gem-spin.mjs";
+import * as ghost from "./fx/ghost.mjs";
+import * as graspingHands from "./fx/grasping-hands.mjs";
+import * as grenade from "./fx/grenade.mjs";
+import * as groundSlam from "./fx/ground-slam.mjs";
+import * as heartPickup from "./fx/heart-pickup.mjs";
+import * as hexSigil from "./fx/hex-sigil.mjs";
+import * as iceShatter from "./fx/ice-shatter.mjs";
+import * as implosion from "./fx/implosion.mjs";
+import * as keyGlint from "./fx/key-glint.mjs";
+import * as lightningStrike from "./fx/lightning-strike.mjs";
+import * as magicCircleCast from "./fx/magic-circle-cast.mjs";
+import * as manaBurst from "./fx/mana-burst.mjs";
+import * as nuke from "./fx/nuke.mjs";
+import * as plasmaExplosion from "./fx/plasma-explosion.mjs";
+import * as poisonCloud from "./fx/poison-cloud.mjs";
+import * as potion from "./fx/potion.mjs";
+import * as powerStar from "./fx/power-star.mjs";
+import * as quake from "./fx/quake.mjs";
+import * as rainSplash from "./fx/rain-splash.mjs";
+import * as ripples from "./fx/ripples.mjs";
+import * as shadowFlames from "./fx/shadow-flames.mjs";
+import * as shadowTendrils from "./fx/shadow-tendrils.mjs";
+import * as slime from "./fx/slime.mjs";
+import * as smallExplosion from "./fx/small-explosion.mjs";
+import * as smite from "./fx/smite.mjs";
+import * as smokeBomb from "./fx/smoke-bomb.mjs";
+import * as snake from "./fx/snake.mjs";
+import * as snow from "./fx/snow.mjs";
+import * as snowflakeBurst from "./fx/snowflake-burst.mjs";
+import * as spawnPortal from "./fx/spawn-portal.mjs";
+import * as splash from "./fx/splash.mjs";
+import * as sporeBurst from "./fx/spore-burst.mjs";
+import * as starFall from "./fx/star-fall.mjs";
+import * as stormCloud from "./fx/storm-cloud.mjs";
+import * as storm from "./fx/storm.mjs";
+import * as summonRise from "./fx/summon-rise.mjs";
+import * as thorns from "./fx/thorns.mjs";
+import * as thunderclap from "./fx/thunderclap.mjs";
+import * as toxicPuddle from "./fx/toxic-puddle.mjs";
+import * as waveCrash from "./fx/wave-crash.mjs";
+import * as whirlpool from "./fx/whirlpool.mjs";
+import * as wisp from "./fx/wisp.mjs";
+import * as xpOrb from "./fx/xp-orb.mjs";
+import * as zapHit from "./fx/zap-hit.mjs";
 export const samples = Object.freeze([
   // first-round samples (regression baseline)
   healAoe,
@@ -325,6 +397,78 @@ export const samples = Object.freeze([
   soulRise,
   warpIn,
   warpOut,
+  acidSplash,
+  barrelExplosion,
+  bird,
+  blizzardVortex,
+  blizzard,
+  butterfly,
+  cartoonPow,
+  cherryBlossoms,
+  chestOpen,
+  coinSpin,
+  collectBurst,
+  crystalShard,
+  darkExplosion,
+  dirtExplosion,
+  earthSpike,
+  empBlast,
+  eyeball,
+  fallingLeaves,
+  fireRing,
+  fireflies,
+  fireworkBurst,
+  fireworkRocket,
+  flyingSkull,
+  fog,
+  forceField,
+  frog,
+  frostNova,
+  gemSpin,
+  ghost,
+  graspingHands,
+  grenade,
+  groundSlam,
+  heartPickup,
+  hexSigil,
+  iceShatter,
+  implosion,
+  keyGlint,
+  lightningStrike,
+  magicCircleCast,
+  manaBurst,
+  nuke,
+  plasmaExplosion,
+  poisonCloud,
+  potion,
+  powerStar,
+  quake,
+  rainSplash,
+  ripples,
+  shadowFlames,
+  shadowTendrils,
+  slime,
+  smallExplosion,
+  smite,
+  smokeBomb,
+  snake,
+  snow,
+  snowflakeBurst,
+  spawnPortal,
+  splash,
+  sporeBurst,
+  starFall,
+  stormCloud,
+  storm,
+  summonRise,
+  thorns,
+  thunderclap,
+  toxicPuddle,
+  waveCrash,
+  whirlpool,
+  wisp,
+  xpOrb,
+  zapHit,
 ]);
 
 /** Lookup by sample id (`heal-aoe`, `fireball-throw`, `afterimage-recall`, `campfire`, …). */

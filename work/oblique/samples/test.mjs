@@ -89,6 +89,21 @@ const GROUP_SUITES = [
   "grow-d-v",
   "grow-d-w",
   "grow-d-x",
+  "grow-critters-fly-a",
+  "grow-critters-fly-b",
+  "grow-critters-ground",
+  "grow-pickups-a",
+  "grow-pickups-b",
+  "grow-pickups-rep",
+  "grow-storm",
+  "grow-weather-a",
+  "grow-weather-b",
+  "batch2-g2-arcane",
+  "batch2-g2-core",
+  "batch2-g2-explosions",
+  "batch2-g2-lightning",
+  "batch2-g2-shadow-nature",
+  "batch2-g2-water-ice",
 ];
 const groupResults = [];
 for (const name of GROUP_SUITES) {

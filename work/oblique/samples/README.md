@@ -23,7 +23,7 @@
 
 | 项 | 结论 |
 |---|---|
-| 样板入口 | `work/oblique/samples/index.mjs` → `samples`（首轮 3 + 首批 20 = 23 条；`transitions/iris` 是屏幕兼容项，不在此数组） |
+| 样板入口 | `work/oblique/samples/index.mjs` → `samples`（首轮 3 + 首批 20 + 全量扩充 198 = 221 条；`transitions/iris` 等 18 条 screen-compat 与 5 条天空 index-only 保留原 UID，不在此数组） |
 | 样板接口 | `id`、`name`、`referenceEffectId`、`duration`、`loop?`、`scene?`、`frameAt(t, {seed, facing, resolveAnchor, characterPixels})`、`createReferencePlayer({canvas, seed})`（详见 BATCH1-CONTRACT.md） |
 | 世界点 | `{ x, y, z }`：x/y 地面坐标，z 离地高度（向上为正）。纵深压缩、高度缩放只在场景 `project({x,y,z})` 里 |
 | 绘制项 | `layer: "ground" \| "world" \| "screen"`、`groundPoint: {x,y}`、`draw(ctx, project)`；贴身项带 `actor` + `relativeOrder`；角色顶替项带 `replaceActor`；screen 层不参与地面排序 |
@@ -31,7 +31,7 @@
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
 | 运行测试 | `node work/oblique/samples/test.mjs` → 8 个既有/通用套件 + 8 个分组套件（子进程），1,272 in-process checks，全部 0 failures；单套件也可独立运行 |
 | 适配矩阵校验 | `node work/oblique/samples/tools/verify-matrix.mjs` → 12 组断言（244 行覆盖/交付对账/样板注册表/§4.4 进度/§5 异常项等，输出 ok/FAIL 与 `--json` 摘要）；**需先 `node tools/setup.mjs`**（读取 gitignored 的 `references/pixelfx` 上游清单） |
-| 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html>（官方场景宿主渲染全部 23 条样板 + 可播横版原版） |
+| 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html>（官方场景宿主渲染全部 221 条样板 + 可播横版原版） |
 | 预览页浏览器验证 | `node work/oblique/samples/tools/verify-batch1-preview.mjs`（Chrome/CDP）→ 29 条断言（含火球原版 6.81s 尾部三条路径），截图与 `verify-report.json` 在 `work/tmp/oblique-batch1-preview/` |
 | 场景锚点面板验证 | `node work/oblique/scene/verify-batch1-anchors.mjs`（headless Chrome）→ 12 条断言，验证状态 JSON 读取当帧 plan.anchors（重落腾空脚点高度 / 链电三目标挂点） |
 | 像素边缘 | 设计分辨率 320×180（官方场景宿主/预览页/画廊；横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
@@ -42,11 +42,12 @@
 
 ```
 work/oblique/samples/
-  index.mjs                    # samples 入口（首轮 3 + 首批 20 = 23 个样板模块）
+  index.mjs                    # samples 入口（首轮 3 + 首批 20 + 全量扩充 198 = 221 个样板模块）
   fx/heal-aoe.mjs              # 样板 1：Pixelfx 治疗阵（斜俯视）
   fx/fireball-throw.mjs        # 样板 2：Pixelfx 火球投掷（斜俯视）
   fx/afterimage-recall.mjs     # 样板 3：残影回锋（斜俯视）
   fx/<batch1>.mjs              # 首批 20 条空间改编（见 §10 表格）
+  fx/<growth>.mjs              # 全量扩充 198 条（A–F 六线 G2–G10，见 §12 汇总）
   BATCH1-CONTRACT.md           # 首批样板/场景能力/分层/循环/验收的开发契约
   BATCH1-ACCEPTANCE.md         # 21 个代表案例的验收表（原版 UID / 新 UID / 关键时点 / 断言 / 证据）
   BATCH1-ADAPTATION-MATRIX.md  # 244 条上游特效的斜俯视适配清单与后续分批依据
@@ -61,7 +62,7 @@ work/oblique/samples/
   test/scene-support.mjs       # 分组套件共用的真实场景宿主驱动（录帧/哈希/像素探针）
   test/fixtures/loop-fixture.mjs # 循环扩容夹具（不注册；验证循环验收对新增样板自动生效）
   preview.html                 # 独立预览页（官方场景宿主：多目标/道具/位移/screen/replaceActor + 横版原版 + 状态 JSON）
-  tools/verify-batch1-preview.mjs # headless Chrome：预览页 23 条断言（4 个代表案例 + 全部样板可渲染）
+  tools/verify-batch1-preview.mjs # headless Chrome：预览页断言（4 个代表案例 + 注册表驱动的全部样板可渲染；早期 23 条口径）
   vendor/pixelfx/              # 横版原版源码（pixelfx @ 5294518c，MIT，逐字节拷贝 + core shim），见 PROVENANCE.md
 ```
 
@@ -83,7 +84,7 @@ node work/oblique/samples/test.mjs
 
 覆盖：接口字段、绘制项契约（ground/world/screen、relativeOrder、replaceActor）、同 seed 复现、从任意时间跳帧
 （乱序求值一致）、一次性结束清空、循环连续驱动/接缝/数据驱动扩容、整数像素与性能；三个首轮样板各自的验收场景
-（见 §4）与首批 20 条的专项验收（见 §10）；参考宿主的排序/层/状态隔离；23 个横版原版的加载、seek 确定性与 dispose
+（见 §4）与首批 20 条的专项验收（见 §10）；参考宿主的排序/层/状态隔离；221 个横版原版的加载、seek 确定性与 dispose
 （用 `test/dom-stub.mjs` 的 canvas/ImageData stub 驱动 `runtime/player.js`，覆盖原版尾部帧）。
 
 ### 2.2 独立预览页（官方场景宿主）
@@ -94,7 +95,7 @@ node runtime/serve.mjs 8123
 ```
 
 页面用**正式场景宿主** `work/oblique/scene/index.mjs`（320×180 设计分辨率、固定斜俯视投影、多目标/道具锚点、
-面向感知位移、screen 层、replaceActor）渲染 `samples/index.mjs` 里全部 23 条样板；右侧同时播放该样板的横版原版
+面向感知位移、screen 层、replaceActor、水下体积）渲染 `samples/index.mjs` 里全部 221 条样板；右侧同时播放该样板的横版原版
 （`createReferencePlayer` + `runtime/player.js`，共享 seed/时间轴）。下方控制：样板切换、播放/暂停、单帧/关键帧、
 8 方向、seed、时间轴 seek、调试叠层、缩放；页面把当帧渲染计划（actors/props/anchors/order/replaceActor）写入
 `<pre id="state-json">` 与 `window.__OBLIQUE_PREVIEW__`，供无头浏览器断言。
@@ -102,7 +103,7 @@ node runtime/serve.mjs 8123
 URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）：
 
 ```
-?sample=chain-lightning          # 任意已注册 sampleId（23 条）
+?sample=chain-lightning          # 任意已注册 sampleId（221 条）
 &t=0.41                          # 直接停在该秒（自动暂停）
 &paused=1                        # 暂停
 &seed=3
@@ -135,7 +136,7 @@ node work/oblique/scene/tools/screen-compat-preview.mjs [--uid <upstream UID>] [
 ```
 
 - `verify-batch1-preview.mjs`：起 `runtime/serve.mjs` + CDP 真实浏览器，覆盖：页面在官方场景宿主启动、
-  23 个样板全部可渲染且 0 JS 错误；chain-lightning @0.41s 有施法者 + 三个可见目标（plan actorIds 与真实像素）；
+  全部注册样板可渲染且 0 JS 错误（含 23 条 batch-1 固定名单与全量注册表驱动）；chain-lightning @0.41s 有施法者 + 三个可见目标（plan actorIds 与真实像素）；
   sword-combo 脚点随时间真实位移（33 世界单位）；disintegrate 使用 `characterPixels` + `replaceActor`；
   waterfall 有真实地形道具（cliff base/top）；damage-number screen 层；播放/暂停/拖轴/八方向/同帧确定性；
   横版原版 ready 且共享时间轴。截图/报告：`work/tmp/oblique-batch1-preview/`。
@@ -626,3 +627,33 @@ node work/oblique/samples/test.mjs                  # 全部样板门禁（分�
 ---
 
 *首轮基线 `4f497a7477c94f4fc7ede890dcda1f58461c1a0a` · 首批基线 `origin/main@4bb2ab7` · 上游参考 `pixelfx@5294518c`（MIT）*
+
+---
+
+## 12. 全量扩充 A–F 交付汇总（2026-12-05，221/221 收口）
+
+244 条上游 pixelfx 清单 = 2 条首轮已交付 + 20 条 batch-1 空间改编 + 1 条 batch-1 iris 屏幕兼容 + **221 条待处理**。
+221 条按 `BATCH1-ADAPTATION-MATRIX.md` §3 的 `dispatch` 标记分给六条制作线（A–F）+ 集成会话的共享能力项，全部交付：
+
+| 线 | 批次 | UID 数 | 交付形态 | 专项套件（可独立运行） | 交接/证据 |
+|---|---|---:|---|---|---|
+| A | G2 地面形状/一次性 | 45 | 新斜俯视卡片 | `batch2-g2-core/-explosions/-arcane/-lightning/-shadow-nature/-water-ice`（6） | `GROW-A-HANDOFF.md` |
+| B | G3 竖立道具/光束 | 37 | 新斜俯视卡片 | `grow-g3`（1503 checks） | `GROW-G3-HANDOFF.md` |
+| C | G4 投射物/招式 | 32 | 新斜俯视卡片 | `batch1-grow-g4`（1741 checks，含 10 个 part 套件） | `GROW-C-HANDOFF.md` |
+| C | G5 近战/受击 | 22 | 新斜俯视卡片 | `batch1-grow-g5`（1409 checks，含 7 个 part 套件） | `GROW-C-HANDOFF.md` |
+| D | G6 状态/身体挂层 | 24 | 新斜俯视卡片 | `grow-d-conformance` + `grow-d-r/reps/s/t/u/v/w/x`（9） | `GROW-D-HANDOFF.md` |
+| D | G8 生成/消散/传送 | 9 | 新斜俯视卡片 | 同上（d 线共 2633 checks） | `GROW-D-HANDOFF.md` |
+| E | G7 拾取/世界物/critters | 19 | 新斜俯视卡片 | `grow-pickups-rep/a/b` + `grow-critters-fly-a/fly-b/ground`（6） | `GROW-E-HANDOFF.md`、`GROW-E-INVENTORY.md` |
+| E | G9 屏幕天气循环 | 8 | 新斜俯视卡片 | `grow-weather-a/weather-b/storm`（3） | 同上（e 线共 1493 checks） |
+| F | G10 屏幕兼容 | 18 | **keep-UID**（不新增卡片，原版 source-over 合成到真实场景） | `work/oblique/scene/test/screen-compat.test.mjs`（19 cases/1554 checks，含 iris 回归） | `SCREEN-COMPAT-ACCEPTANCE.md` |
+| F | GP1 天空 index-only | 5 | **keep-UID**（仅保留横版卡片与源码索引，不编造空间映射） | `work/oblique/scene/test/sky-index.test.mjs`（129 checks） | `SCREEN-COMPAT-ACCEPTANCE.md` |
+| 集成 | GP2 水下体积 NEW-1 | 2 | 新斜俯视卡片 + 场景水体能力 | `grow-gp2`（179 checks）+ `scene/test.mjs` NEW-1 5 checks | `GROW-E-HANDOFF.md`（GP2 归集成会话）、`work/oblique/scene/README.md` §9.7 |
+| **合计** | **G2–G10 + GP1/GP2** | **221** | 198 张新卡 + 18 条 G10 keep-UID + 5 条 GP1 index-only | 聚合入口 `node work/oblique/samples/test.mjs`：8 in-process + 36 组套件 / 11368 checks / 0 failures | 244 条矩阵 `node work/oblique/samples/tools/verify-matrix.mjs` 12/12 |
+
+收口口径与最终数字（2026-12-05）：
+
+- 矩阵：244 = 2 + 21 + 221 + 0；§3 每行 status 为最终验收值，逐批证据见 §4.4；全量校验命令见 §6.1（新检出可运行，12 组断言）。
+- 画廊：`gallery/manifest.json` **1,972 条 = 锁定基线 1,751 + 新增 221**；斜俯视视角轴 **221 条**（103 loop / 118 once，实时播放）；`code-fx:` 自研条目 232 条（221 斜俯视 + 7 像素 + 2 卡通 + 2 写实）。
+- 依赖与出处：`work/oblique/samples/vendor/pixelfx/PROVENANCE.md` 266 个上游文件 / 13 个批次（round-1、batch-1、G2–G10、GP1、GP2 共 244 个 effect id 全覆盖、0 unassigned），逐字节对 `pixelfx@5294518c`，由 `tools/sync-vendor-provenance.mjs` 生成/校验。
+- 浏览器验收：每批用 `work/oblique/samples/tools/verify-delivery-browser.mjs` 按 UID 验证画廊搜索/可播/横版原版关联（G10/GP1 用 `--keep-uid` 验证既有横版卡片），阶段收口跑完整场景、样板、独立预览与画廊总测。
+- 集成修正记录：G6 的 `crit-number`/`resurrection` 两处在集成期修掉非整数像素（见 `GROW-D-HANDOFF.md` 集成收口补充）。
