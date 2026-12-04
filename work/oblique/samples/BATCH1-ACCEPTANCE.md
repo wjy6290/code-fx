@@ -83,10 +83,11 @@ Windows / Node v25.8.1 / Chrome 160 headless（`--headless=new --no-sandbox --di
 |---|---|
 | code-fx 任务分支首轮交付 | `d93b03a100299b494cbed2be2af5d51f897130be` |
 | 返修一轮（构建与验收运行代码状态） | `2c3eaa826627d6105f26c8290e8c7238647d06c0` |
-| 返修二轮（本文件所在提交） | 见远端分支 HEAD（提交后回填） |
+| 返修二轮（本文件所在提交） | `3de6a50fb01ef8d74624084d927610ec3c1a29c7` |
 | 上游 pixelfx（vendor / 原版对照） | `5294518ce7c72e48b6100a744596e0acf57f2826` |
 
 远端：`origin/codex/fx-oblique-first-batch`；推送后核对 `git rev-parse origin/codex/fx-oblique-first-batch` 与本地 HEAD 一致。
+返修二轮：代码/构建/全部验收基于 `3de6a50`（本表 SHA 记录修订提交紧随其后，仅改文档）。
 
 ## 2. 21 行验收表（返修后）
 
