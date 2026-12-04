@@ -25,7 +25,7 @@
 // left to the host, no replaceActor item is emitted. See `debug.snapshotOf(...).source === "fallback"`.
 
 import { TAU, clamp, ease, mixHex, normalizeFacing, rand, randRange, sanitizeSeed, smooth } from "../lib/math.mjs";
-import { ellipseFill, glowPx, groundDisc, linePx, pixel, rect, sparkle, style } from "../lib/pixel.mjs";
+import { ellipseFill, glowPx, groundDisc, linePx, pixel, px, rect, sparkle, style } from "../lib/pixel.mjs";
 import { anchorOf } from "../lib/scene.mjs";
 import { createSideViewPlayer } from "../lib/refplayer.mjs";
 import * as original from "../vendor/pixelfx/src/fx/spawn/disintegrate.js";
@@ -306,7 +306,8 @@ function drawCharge(ctx, project, t, seed, coreWorld, core) {
     const head = project(pos);
     const back = project(tail);
     linePx(ctx, back.x, back.y, head.x, head.y, i % 2 ? RAMP[5] : RAMP[6], 0.75);
-    pixel(ctx, head.x, head.y);
+    // the flying streak head is its own hot particle: set its own style instead of inheriting the line's
+    px(ctx, head.x, head.y, i % 2 ? RAMP[6] : WHITE, 0.9);
   }
 }
 
@@ -326,6 +327,64 @@ function survivorColor(pixelModel, t, front, aboveGone) {
   if (d < 0.03) return mixHex(pixelModel.color, RAMP[6], 0.7);
   if (d < 0.1) return mixHex(pixelModel.color, RAMP[5], 0.4);
   return pixelModel.edge ? mixHex(pixelModel.color, RAMP[5], 0.5) : mixHex(pixelModel.color, RAMP[4], 0.16);
+}
+
+/**
+ * Record the actual ``fillRect`` style the canvas holds for one core (a core must paint with its own cooled colour
+ * and fade alpha; recording the *canvas state at paint time* is what lets the acceptance suite prove there is no
+ * inheritance from the previous mote's trail/glow).
+ */
+function traceCore(ctx, trace, mote, state) {
+  if (!trace) return;
+  const calls = ctx.calls;
+  const last = Array.isArray(calls) && calls.length ? calls[calls.length - 1] : null;
+  trace.push({
+    index: mote.index,
+    kind: mote.kind,
+    x: last ? Math.round(last.x) : Math.round(state.x),
+    y: last ? Math.round(last.y) : Math.round(state.y),
+    color: last ? last.color : ctx.fillStyle,
+    alpha: last ? last.alpha : ctx.globalAlpha,
+    intendedColor: state.color,
+    intendedAlpha: state.alpha,
+  });
+}
+
+/**
+ * The flying motes: every removed character pixel, now a cooling light point. Each core sets its own style first
+ * (`px` => colour + fade alpha): calling `pixel(ctx, x, y)` bare would silently inherit the previously painted
+ * trail/glow/canvas fillStyle+globalAlpha, so a whole dissolve would share one washed-out style. `trace`, when
+ * given, receives the actual recorded core fill style in draw order (test/telemetry hook).
+ */
+function drawMotes(ctx, project, t, model, trace = null) {
+  for (const mote of model.pixels) {
+    const state = moteAt(mote, t);
+    if (!state || state.alpha <= 0) continue;
+    if (mote.kind === 2) {
+      // heavier ash: its own cooled colour/alpha, then a cold glow around it
+      px(ctx, state.x, state.y, state.color, state.alpha);
+      traceCore(ctx, trace, mote, state);
+      if (state.remaining > 0.15) glowPx(ctx, state.x, state.y, 3, RAMP[5], 0.3 * state.remaining);
+      continue;
+    }
+    const dx = state.x - mote.x;
+    const dy = state.y - mote.y;
+    const speed = Math.hypot(dx, dy);
+    if (speed > 30 && mote.kind === 0) {
+      // motion trail behind the core, dimmed towards the void
+      const ux = dx / speed;
+      const uy = dy / speed;
+      style(ctx, mixHex(state.color, VOID, 0.6), state.alpha * 0.6);
+      pixel(ctx, state.x - ux * 1.2, state.y - uy * 1.2);
+      if (speed > 85) {
+        style(ctx, mixHex(state.color, VOID, 0.75), state.alpha * 0.5);
+        pixel(ctx, state.x - ux * 2.4, state.y - uy * 2.4);
+      }
+    }
+    px(ctx, state.x, state.y, state.color, state.alpha);
+    traceCore(ctx, trace, mote, state);
+    if (state.remaining > 0.15) glowPx(ctx, state.x, state.y, 2.5, state.color, (mote.kind === 1 ? 0.16 : 0.11) * state.remaining);
+  }
 }
 
 /**
@@ -402,31 +461,8 @@ function paintReplacement(ctx, project, t, options) {
     }
   }
 
-  // the motes: the removed character pixels, now flying
-  for (const mote of model.pixels) {
-    const state = moteAt(mote, t);
-    if (!state) continue;
-    if (mote.kind === 2) {
-      pixel(ctx, state.x, state.y);
-      if (state.remaining > 0.15) glowPx(ctx, state.x, state.y, 3, RAMP[5], 0.3 * state.remaining);
-      continue;
-    }
-    const dx = state.x - mote.x;
-    const dy = state.y - mote.y;
-    const speed = Math.hypot(dx, dy);
-    if (speed > 30 && mote.kind === 0) {
-      const ux = dx / speed;
-      const uy = dy / speed;
-      style(ctx, mixHex(state.color, VOID, 0.6), state.alpha * 0.6);
-      pixel(ctx, state.x - ux * 1.2, state.y - uy * 1.2);
-      if (speed > 85) {
-        style(ctx, mixHex(state.color, VOID, 0.75), state.alpha * 0.5);
-        pixel(ctx, state.x - ux * 2.4, state.y - uy * 2.4);
-      }
-    }
-    pixel(ctx, state.x, state.y);
-    if (state.remaining > 0.15) glowPx(ctx, state.x, state.y, 2.5, state.color, (mote.kind === 1 ? 0.16 : 0.11) * state.remaining);
-  }
+  // the motes: the removed character pixels, now flying (every core sets its own colour + alpha)
+  drawMotes(ctx, project, t, model);
 }
 
 // ---- fallback: no character-pixel capability, pure particle dissolve -----------------------------
@@ -452,8 +488,8 @@ function drawFallbackBurst(ctx, project, t, seed, coreWorld, feetWorld) {
     const x = core.x + Math.cos(angle) * speed * (1 - decay) / drag;
     const y = core.y + Math.sin(angle) * speed * (1 - decay) / drag - 20 * age;
     const remaining = 1 - age / life;
-    style(ctx, remaining > 0.5 ? RAMP[6] : remaining > 0.25 ? RAMP[5] : RAMP[3], remaining < 0.35 ? remaining / 0.35 : 1);
-    pixel(ctx, x, y);
+    // the fallback shower is made of the same kind of flying cores: each sets its own cooling colour + fade alpha
+    px(ctx, x, y, remaining > 0.5 ? RAMP[6] : remaining > 0.25 ? RAMP[5] : RAMP[3], remaining < 0.35 ? remaining / 0.35 : 1);
   }
   const pool = smooth(0.1, FLASH, t) * (1 - smooth(P0 + PEEL * 0.8, P0 + PEEL + 0.6, t));
   if (pool > 0) {
@@ -634,6 +670,21 @@ function paintAt(t, options = {}, project) {
   return recorder.calls;
 }
 
+/**
+ * Every airborne mote core at time t, with the style its core fill actually recorded (the canvas state at paint
+ * time) next to the intended `moteAt` style. The two must agree: a core that calls `pixel()` bare inherits the
+ * previous trail/glow style and shows up here as a recorded style != intended.
+ */
+function moteCoresAt(t, options = {}, project) {
+  const model = reproduceModel(options);
+  if (!model || typeof project !== "function") return [];
+  const time = clamp(Number.isFinite(t) ? t : 0, 0, CLEAR);
+  const recorder = recorderCtx();
+  const cores = [];
+  drawMotes(recorder, project, time, model, cores);
+  return cores;
+}
+
 export const debug = Object.freeze({
   timeline: Object.freeze({
     flash: FLASH,
@@ -651,6 +702,7 @@ export const debug = Object.freeze({
   moteAt,
   survivalAt,
   paintAt,
+  moteCoresAt,
   resolveWorlds,
   /** Every spawned mote with its exact spawn pixel (the removed character pixel) + spawn time. */
   spawns(options = {}) {

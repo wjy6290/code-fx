@@ -45,8 +45,11 @@ const OBLIQUE_ORIGINALS = {
 };
 // 首批（batch-1）斜俯视交付：3 条既有样板 + 20 条空间改编 = 23 张斜俯视卡。
 const EXPECTED_OBLIQUE_TOTAL = 23;
-// 首批 20 条的 loop 语义（循环=周期循环；其余一次性），由样板导出并经 manifest loop 字段贯通到画廊。
-const OBLIQUE_LOOP_SAMPLES = new Set([
+// 首批（batch-1）10 个循环样板的固定回归名单。
+// 注意：这只是「首批回归」的精确集合断言基线，不再是循环覆盖的推导来源——真实来源是样板导出并经构建
+// 写入清单的 loop 标记（见 deriveObliqueLoopCoverage）。未来新增循环样板时清单/推导会自动包含它，
+// 本固定名单只用于锁定首批 10 个的语义没有漂移。
+const FIRST_BATCH_LOOP_SAMPLES = Object.freeze([
   "arcane-beam",
   "bat",
   "campfire",
@@ -142,6 +145,37 @@ for (const entry of OBLIQUE_ENTRIES) {
   OBLIQUE_CATEGORY_COUNTS[entry.cat] = (OBLIQUE_CATEGORY_COUNTS[entry.cat] || 0) + 1;
   OBLIQUE_STYLES.add(entry.style);
 }
+
+// 循环覆盖推导：唯一来源是「已构建清单（perspective=oblique && loop===true）」与「斜俯视注册表 entries」，
+// 不读固定首批名单。deriveObliqueLoopCoverage 同时校验注册表/清单的样本 id 一一对应，并可用于扩容模拟。
+function deriveObliqueLoopCoverage({ entries, effectList }) {
+  const registrySampleIds = entries.map((entry) => entry.sampleId);
+  const obliqueEffects = effectList.filter((entry) => entry.perspective === "oblique");
+  const effectSampleIds = obliqueEffects.map((entry) => entry.uid.split("/")[1]);
+  const unique = (list) => [...new Set(list)];
+  const expectedUids = registrySampleIds.map((sampleId) => `code-fx:oblique/${sampleId}`);
+  return {
+    registrySampleIds: [...registrySampleIds].sort(),
+    effectSampleIds: [...effectSampleIds].sort(),
+    // 权威推导结果：清单里 loop===true 的斜俯视样本 id（排序后）。
+    loopSampleIds: obliqueEffects
+      .filter((entry) => entry.loop === true)
+      .map((entry) => entry.uid.split("/")[1])
+      .sort(),
+    missingFromManifest: unique(expectedUids).filter((uid) => !obliqueEffects.some((entry) => entry.uid === uid)),
+    missingFromRegistry: unique(obliqueEffects.map((entry) => entry.uid)).filter((uid) => !expectedUids.includes(uid)),
+    duplicateUids: effectSampleIds.filter((sampleId, index) => effectSampleIds.indexOf(sampleId) !== index),
+  };
+}
+const OBLIQUE_LOOP_COVERAGE = deriveObliqueLoopCoverage({ entries: obliqueRegistry.entries, effectList: effects });
+// 循环覆盖的权威名单（清单 loop 字段）——测试的挑选/计数一律用它，不用固定首批名单。
+const OBLIQUE_LOOP_SAMPLE_IDS = OBLIQUE_LOOP_COVERAGE.loopSampleIds;
+const OBLIQUE_LOOP_UIDS = OBLIQUE_UIDS.filter((uid) => byUid.get(uid).loop === true);
+
+// 帧取证遥测的采样相位（占 cycles 的比例）：覆盖「起势/中段/后段」，且避开少数样板在 0.13 前
+// 尚未出特效、或一次性特效在 0.8 后已经结束的相位。measure(t) 的循环样板会自动按周期取模。
+const OBLIQUE_TELEMETRY_PHASES = Object.freeze([0.2, 0.45, 0.7]);
+
 // 给“视角 + 类别/风格组合”测试选一个斜俯视没有的类别/风格（从完整清单推导）。
 const CATEGORY_COUNTS = {};
 for (const entry of effects) CATEGORY_COUNTS[entry.cat] = (CATEGORY_COUNTS[entry.cat] || 0) + 1;
@@ -420,13 +454,16 @@ await check("131 audited animation candidates each have a media-or-blocked concl
 await check("全部斜俯视卡片：稳定 UID / 自研 / perspective / 横版原版关联（数量由清单推导）", () => {
   assert(OBLIQUE_UIDS.length === EXPECTED_OBLIQUE_TOTAL, `斜俯视条目 ${OBLIQUE_UIDS.length} != 首批预期 ${EXPECTED_OBLIQUE_TOTAL}（3 既有 + 20 空间改编）`);
   assert(OBLIQUE_UIDS.length >= Object.keys(OBLIQUE_ORIGINALS).length, `斜俯视条目 ${OBLIQUE_UIDS.length} 少于已知三个 UID`);
-  // loop 标记必须从样板贯通到清单：循环样板 true、一次性 false，且与画廊登记一致。
-  const loopUids = OBLIQUE_UIDS.filter((uid) => byUid.get(uid).loop === true);
-  const loopSamples = loopUids.map((uid) => uid.split("/")[1]).sort();
-  assert(
-    JSON.stringify(loopSamples) === JSON.stringify([...OBLIQUE_LOOP_SAMPLES].sort()),
-    `斜俯视 loop 标记 ${JSON.stringify(loopSamples)} != 首批循环样板 ${JSON.stringify([...OBLIQUE_LOOP_SAMPLES].sort())}`,
-  );
+  // loop 覆盖从「清单 loop 字段 + 注册表 entries」推导：注册表/清单样本一一对应，loop 名单只由数据决定。
+  assert(OBLIQUE_LOOP_COVERAGE.missingFromManifest.length === 0, `清单缺少注册表样本：${OBLIQUE_LOOP_COVERAGE.missingFromManifest.join(", ")}`);
+  assert(OBLIQUE_LOOP_COVERAGE.missingFromRegistry.length === 0, `注册表缺少清单样本：${OBLIQUE_LOOP_COVERAGE.missingFromRegistry.join(", ")}`);
+  assert(OBLIQUE_LOOP_COVERAGE.duplicateUids.length === 0, `清单出现重复斜俯视 UID：${OBLIQUE_LOOP_COVERAGE.duplicateUids.join(", ")}`);
+  assert(OBLIQUE_LOOP_SAMPLE_IDS.length > 0, "清单未推导出任何循环斜俯视样本（loop 标记可能没有从样板贯通到画廊）");
+  assert(OBLIQUE_LOOP_UIDS.length === OBLIQUE_LOOP_SAMPLE_IDS.length, `推导循环 UID ${OBLIQUE_LOOP_UIDS.length} != 推导循环样本 ${OBLIQUE_LOOP_SAMPLE_IDS.length}`);
+  for (const sampleId of OBLIQUE_LOOP_SAMPLE_IDS) {
+    const uid = `code-fx:oblique/${sampleId}`;
+    assert(byUid.get(uid) && byUid.get(uid).loop === true, `${uid}: 推导循环样本在清单中不是 loop===true`);
+  }
   for (const uid of OBLIQUE_UIDS) {
     const e = byUid.get(uid);
     assert(e, `missing oblique entry ${uid}`);
@@ -462,6 +499,96 @@ await check("全部斜俯视卡片：稳定 UID / 自研 / perspective / 横版�
   assert(manifest.inputs.oblique.entries === obliqueRegistry.entries.length, `inputs.oblique.entries ${manifest.inputs.oblique.entries} != 注册表 ${obliqueRegistry.entries.length}`);
   assert(OBLIQUE_UIDS.every((uid) => manifest.counts.additions.uids.includes(uid)), `counts.additions 缺少斜俯视 UID: ${JSON.stringify(manifest.counts.additions)}`);
   return `${OBLIQUE_UIDS.length} oblique entries（registry ${obliqueRegistry.entries.length}）· originals kept · perspective=oblique`;
+});
+
+await check("首批斜俯视循环回归：固定 10 个循环样板名精确集合（与数据推导分开锁定）", () => {
+  const derived = [...OBLIQUE_LOOP_SAMPLE_IDS].sort();
+  const fixed = [...FIRST_BATCH_LOOP_SAMPLES].sort();
+  assert(FIRST_BATCH_LOOP_SAMPLES.length === 10, `首批固定回归名单 ${FIRST_BATCH_LOOP_SAMPLES.length} != 10`);
+  assert(
+    JSON.stringify(derived) === JSON.stringify(fixed),
+    `清单/注册表推导的循环样板 ${JSON.stringify(derived)} != 首批固定回归名单 ${JSON.stringify(fixed)}`,
+  );
+  return `10 个首批循环样板名精确匹配 · 推导来源 perspective=oblique && loop===true（不读固定名单）`;
+});
+
+await check("斜俯视循环扩容证明：新循环夹具无需改固定名单即被推导并通过真实场景宿主接缝/连续性检查", async () => {
+  const support = await import(pathToFileURL(join(ROOT, "work", "oblique", "samples", "test", "scene-support.mjs")).href);
+  const fixture = await import(pathToFileURL(join(ROOT, "work", "oblique", "samples", "test", "fixtures", "loop-fixture.mjs")).href);
+  assert(fixture.id === "loop-fixture" && fixture.loop === true, `扩容夹具 ${fixture.id} loop=${fixture.loop}，应为 loop-fixture/true`);
+  assert(Number.isFinite(fixture.duration) && fixture.duration > 0, `扩容夹具 duration ${fixture.duration} 非法`);
+  const fixtureUid = obliqueRegistry.obliqueUid(fixture.id);
+  assert(fixtureUid === "code-fx:oblique/loop-fixture", `扩容夹具 UID ${fixtureUid} 不符合注册表 UID_PREFIX`);
+  // 模拟未来批次：样板 + 注册表 entry + 构建出的清单记录一起扩容，推导必须自动把它算成额外循环样本；
+  // 整个过程不触碰任何固定首批名单。
+  const fixtureEntry = { sampleId: fixture.id, category: "test", tags: ["oblique", "loop"], aliases: ["斜俯视"] };
+  const fixtureEffect = { uid: fixtureUid, perspective: "oblique", loop: fixture.loop === true, duration: fixture.duration };
+  const expanded = deriveObliqueLoopCoverage({
+    entries: [...obliqueRegistry.entries, fixtureEntry],
+    effectList: [...effects, fixtureEffect],
+  });
+  assert(expanded.registrySampleIds.includes(fixture.id), `扩容后注册表样本缺少夹具：${expanded.registrySampleIds.join(", ")}`);
+  assert(expanded.loopSampleIds.includes(fixture.id), `扩容推导未把夹具当循环样本：${JSON.stringify(expanded.loopSampleIds)}`);
+  assert(
+    expanded.loopSampleIds.length === OBLIQUE_LOOP_SAMPLE_IDS.length + 1,
+    `扩容后循环样本 ${expanded.loopSampleIds.length} != 原 ${OBLIQUE_LOOP_SAMPLE_IDS.length} + 夹具`,
+  );
+  assert(
+    expanded.loopSampleIds.every((sampleId) => OBLIQUE_LOOP_SAMPLE_IDS.includes(sampleId) || sampleId === fixture.id),
+    `扩容推导出现意料之外的循环样本：${expanded.loopSampleIds.filter((id) => !OBLIQUE_LOOP_SAMPLE_IDS.includes(id) && id !== fixture.id).join(", ")}`,
+  );
+  assert(
+    expanded.missingFromManifest.length === 0 && expanded.missingFromRegistry.length === 0 && expanded.duplicateUids.length === 0,
+    `扩容推导出现注册表/清单漂移：${JSON.stringify({ missingFromManifest: expanded.missingFromManifest, missingFromRegistry: expanded.missingFromRegistry, duplicateUids: expanded.duplicateUids })}`,
+  );
+
+  // 同一套「循环接缝 / 连续驱动」检查跑在夹具上：真实场景宿主（work/oblique/scene）+ fake-ctx 记录绘制，
+  // 只画样板自己的项（effect-only），与批次循环验收的判定口径一致。
+  const host = support.createSceneHost();
+  const project = (point) => host.api.project(point);
+  const effectTrace = (sample, t) => {
+    const plan = host.plan(sample, t, { seed: sample.defaultSeed });
+    const ctx = support.createFakeCtx({ width: support.DESIGN.width, height: support.DESIGN.height });
+    for (const entry of plan.ground) entry.draw(ctx, project);
+    for (const entry of plan.entries) if (entry.kind === "world") entry.draw(ctx, project);
+    for (const entry of plan.screen) entry.draw(ctx, project);
+    const calls = ctx.calls;
+    return { plan, hash: support.hashCalls(calls), fills: calls.filter((call) => call.op === "fillRect"), pixels: support.paintedPixels(calls) };
+  };
+  const duration = fixture.duration;
+  const seamTimes = [0, 0.13, 0.37, duration * 0.5, duration * 0.83, duration - 0.001];
+  const seamFailures = [];
+  for (const t of seamTimes) {
+    const h0 = effectTrace(fixture, t).hash;
+    const h1 = effectTrace(fixture, t + duration).hash;
+    const h2 = effectTrace(fixture, t + 2 * duration).hash;
+    if (!(h0 === h1 && h1 === h2)) seamFailures.push(`${t.toFixed(3)} (${h0}/${h1}/${h2})`);
+  }
+  assert(seamFailures.length === 0, `夹具同相位 effect-only 哈希跨两个周期不一致：${seamFailures.join(" | ")}`);
+  // 边界相邻帧非空且在动：接缝前/后各取两帧，全部有特效像素，且相邻哈希都不同；跨 seam 的同相位帧一致。
+  const probes = [
+    ["duration-0.08", duration - 0.08],
+    ["duration-0.04", duration - 0.04],
+    ["duration+0.04", duration + 0.04],
+    ["duration+0.08", duration + 0.08],
+    ["phase+0.04", 0.04],
+  ];
+  const boundary = probes.map(([label, t]) => ({ label, t, ...effectTrace(fixture, t) }));
+  for (const frame of boundary) {
+    assert(frame.fills.length > 0 && frame.pixels > 0, `夹具 ${frame.label} 帧为空（${frame.fills.length} fills / ${frame.pixels} px）`);
+    assert(frame.plan.items.all.length > 0, `夹具 ${frame.label} 帧没有样板绘制项`);
+  }
+  assert(boundary[0].hash !== boundary[1].hash, "夹具接缝前相邻帧没有移动（effect-only 哈希相同）");
+  assert(boundary[1].hash !== boundary[2].hash, "夹具跨过周期边界后画面冻结（接缝两侧相邻帧哈希相同）");
+  assert(boundary[2].hash !== boundary[3].hash, "夹具接缝后相邻帧没有移动（effect-only 哈希相同）");
+  assert(boundary[2].hash === boundary[4].hash, "夹具 t=duration+0.04 与 t=0.04 同相位 effect-only 哈希不一致");
+  // 真实宿主确实注册了场景角色：证明夹具是在完整场景（背景+角色+石柱）里被驱动的，而不是孤立画样板项。
+  const scenePlan = boundary[1].plan;
+  assert(
+    scenePlan.actorIds.length >= 2 && scenePlan.entries.some((entry) => entry.kind === "actor") && scenePlan.counts.scene >= 2,
+    `夹具帧场景角色缺失：actors=${JSON.stringify(scenePlan.actorIds)} entries=${scenePlan.entries.length}`,
+  );
+  return `夹具 ${fixture.id} 自动进入循环推导（${expanded.loopSampleIds.length} 条 = 首批 ${OBLIQUE_LOOP_SAMPLE_IDS.length} + 夹具）· 6 相位跨两周期接缝一致 · 边界相邻 5 帧非空且移动`;
 });
 
 await check("现有三风格对照与原版卡片保持不变，斜俯视不并入风格变体组", () => {
@@ -754,6 +881,20 @@ await check("published animation media exists, matches offline entries and stays
     sources: sourceStats,
   };
 });
+
+// Node-only mode: every Node-side manifest/loop/fixture check above has run; stop before launching Chrome.
+// Useful on machines without a browser or when the committed gallery/index.html predates a player change
+// (the browser section needs the rebuilt artifact).
+if (process.argv.includes("--node-only")) {
+  const passed = results.filter((r) => r.ok).length;
+  writeFileSync(join(OUT, "results-node-only.json"), JSON.stringify({ ok: failures.length === 0, passed, failed: failures.length, failures, results }, null, 1) + "\n");
+  console.log(`\n[gallery-test] Node-only ${failures.length === 0 ? "PASS" : "FAIL"} (${passed}/${results.length}) · browser section skipped · evidence: ${OUT}`);
+  if (failures.length) {
+    console.error("[gallery-test] failures:\n  - " + failures.join("\n  - "));
+    process.exit(1);
+  }
+  process.exit(0);
+}
 
 // ---------------------------------------------------------------------------
 // headless Chrome via CDP
@@ -1050,7 +1191,28 @@ try {
       assert(meta.badges.includes("斜俯视"), `${uid}: card badges ${JSON.stringify(meta.badges)} missing 斜俯视`);
       assert(meta.project === "code-fx" && meta.style === "pixel", `${uid}: card source/style ${meta.project}/${meta.style}`);
       await page.shot(`gallery-oblique-card-${name}.png`);
-      evidence.push({ uid, hashA: a.hash, hashB: changed.hash });
+      // 帧变化取证拆成「特效本体」与「背景角色」：measure(t) 分别给出 effectHash / actorHash / fullHash。
+      // 这证明换帧不是背景角色呼吸造成的错觉：特效本体哈希变化，同时背景角色层也在独立变化。
+      const telemetry = await ev(`(() => {
+        const player = window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}).player;
+        if (!player || typeof player.measure !== 'function') return { missing: true };
+        const phases = ${JSON.stringify(OBLIQUE_TELEMETRY_PHASES)};
+        const duration = player.duration;
+        return { frames: phases.map((phase) => player.measure(duration * phase)) };
+      })()`);
+      assert(!telemetry.missing, `${uid}: oblique card player is missing measure() telemetry (rebuild gallery/index.html)`);
+      const effectHashes = telemetry.frames.map((frame) => frame.effectHash);
+      const actorHashes = telemetry.frames.map((frame) => frame.actorHash);
+      const fullHashes = telemetry.frames.map((frame) => frame.fullHash);
+      assert(telemetry.frames.some((frame) => frame.counts.effectItems > 0), `${uid}: telemetry effect body is empty at phases ${JSON.stringify(OBLIQUE_TELEMETRY_PHASES)}`);
+      assert(new Set(effectHashes).size > 1, `${uid}: effect body did not change across phases (effectHash ${JSON.stringify(effectHashes)})`);
+      assert(new Set(actorHashes).size > 1, `${uid}: background actors did not change across phases (actorHash ${JSON.stringify(actorHashes)})`);
+      assert(new Set(fullHashes).size > 1, `${uid}: full frame did not change across phases (fullHash ${JSON.stringify(fullHashes)})`);
+      assert(
+        telemetry.frames.every((frame) => frame.counts.actors >= 2 && frame.counts.scene >= 2),
+        `${uid}: telemetry scene counts look wrong (${JSON.stringify(telemetry.frames.map((frame) => frame.counts))})`,
+      );
+      evidence.push({ uid, hashA: a.hash, hashB: changed.hash, effectHashes, actorHashes, fullHashes });
     }
     // 离屏停播与资源释放：滚出视口后卡片必须停播并释放播放器，滚回后重新创建并继续换帧。
     const releaseUid = OBLIQUE_UIDS[0];
@@ -1072,7 +1234,10 @@ try {
     }, 8000);
     assert(reacquired, `${releaseUid}: oblique card did not restart after scrolling back`);
     await ev("window.scrollTo({ top: 0, behavior: 'instant' })");
-    return evidence.map((item) => `${item.uid.split("/")[1]} frames ${item.hashA}→${item.hashB}`).join(" · ") + " · offscreen release ok";
+    return (
+      evidence.map((item) => `${item.uid.split("/")[1]} full ${item.hashA}→${item.hashB} fx:${item.effectHashes.join("/")} actors:${item.actorHashes.join("/")}`).join(" · ") +
+      " · offscreen release ok"
+    );
   });
 
   await check("首批新增斜俯视卡：逐条可搜索、详情可播、能打开对应横版原版", async () => {
@@ -1127,8 +1292,15 @@ try {
   });
 
   await check("斜俯视循环卡：画廊 loop 标记贯通 + 连续跨两次周期边界接缝一致", async () => {
-    const loopUids = OBLIQUE_UIDS.filter((uid) => byUid.get(uid).loop === true);
-    assert(loopUids.length === OBLIQUE_LOOP_SAMPLES.size, `循环斜俯视卡 ${loopUids.length} != ${OBLIQUE_LOOP_SAMPLES.size}`);
+    // loop 名单由清单 loop 字段推导（OBLIQUE_LOOP_UIDS），固定首批名单只做上面的精确集合回归。
+    const loopUids = OBLIQUE_LOOP_UIDS;
+    assert(loopUids.length === OBLIQUE_LOOP_SAMPLE_IDS.length, `循环斜俯视卡 ${loopUids.length} != 清单推导 ${OBLIQUE_LOOP_SAMPLE_IDS.length}`);
+    assert(loopUids.length > 0, "清单没有推导出任何循环斜俯视卡");
+    const runtimeLoopUids = await ev(`window.__GALLERY__.data.effects.filter((e) => e.perspective === 'oblique' && e.loop === true).map((e) => e.uid).sort()`);
+    assert(
+      JSON.stringify(runtimeLoopUids) === JSON.stringify([...loopUids].sort()),
+      `浏览器运行时 loop 名单 ${JSON.stringify(runtimeLoopUids)} != 清单推导 ${JSON.stringify([...loopUids].sort())}`,
+    );
     const hashCard = `((uid) => {
       const api = window.__GALLERY__.api;
       const card = api.cardFor(uid);
@@ -1151,9 +1323,19 @@ try {
       assert(badges.includes("循环"), `${uid}: loop card badges ${JSON.stringify(badges)} missing 循环`);
       const h0 = await ev(`(() => { const hash = ${hashCard}; const api = window.__GALLERY__.api; const p = api.cardFor(${JSON.stringify(uid)}).player; p.render(0.25); const a = hash(${JSON.stringify(uid)}); p.render(${e.duration} + 0.25); const b = hash(${JSON.stringify(uid)}); p.render(2 * ${e.duration} + 0.25); const c = hash(${JSON.stringify(uid)}); return { a, b, c }; })()`);
       assert(h0.a === h0.b && h0.b === h0.c, `${uid}: loop seam mismatch across two periods (${h0.a} / ${h0.b} / ${h0.c})`);
-      evidence.push(`${uid.split("/")[1]}@${e.duration}s×2=${h0.a}`);
+      // 遥测层接缝：循环样板 measure() 自动按周期取模，effect-only / 背景角色 / 整帧三层指纹都必须跨周期一致。
+      const seamTelemetry = await ev(`(() => {
+        const player = window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}).player;
+        if (!player || typeof player.measure !== 'function') return { missing: true };
+        return { first: player.measure(0.25), second: player.measure(2 * ${e.duration} + 0.25) };
+      })()`);
+      assert(!seamTelemetry.missing, `${uid}: loop card player is missing measure() telemetry (rebuild gallery/index.html)`);
+      assert(seamTelemetry.first.effectHash === seamTelemetry.second.effectHash, `${uid}: effect-only telemetry seam mismatch across two periods (${seamTelemetry.first.effectHash} / ${seamTelemetry.second.effectHash})`);
+      assert(seamTelemetry.first.actorHash === seamTelemetry.second.actorHash, `${uid}: background actor telemetry seam mismatch across two periods (${seamTelemetry.first.actorHash} / ${seamTelemetry.second.actorHash})`);
+      assert(seamTelemetry.first.fullHash === seamTelemetry.second.fullHash, `${uid}: full-frame telemetry seam mismatch across two periods (${seamTelemetry.first.fullHash} / ${seamTelemetry.second.fullHash})`);
+      evidence.push(`${uid.split("/")[1]}@${e.duration}s×2=${h0.a} (fx ${seamTelemetry.first.effectHash})`);
     }
-    return `${evidence.length} 条循环卡跨两次周期边界接缝一致 · ${evidence.slice(0, 3).join(" · ")}…`;
+    return `${evidence.length} 条循环卡（清单 loop 推导）跨两次周期边界接缝一致（像素 + effect/actor telemetry）· ${evidence.slice(0, 3).join(" · ")}…`;
   });
 
   await check("斜俯视视角筛选与来源/风格/类别/搜索组合（期望值由清单推导）", async () => {
@@ -1856,9 +2038,32 @@ await check("offline animation media plays deterministic source frames in cards 
       const stats = () => ev(`(() => { const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let o=0,h=0; for (let i=0;i<d.length;i+=4){ if(d[i+3])o++; h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; } return {o,h,w:el.width,hgt:el.height}; })()`);
       const a = await stats();
       assert(a.o > 0, `${uid}: detail rendered no opaque pixels`);
+      // 详情在自己的时钟上真实换帧。短一次性样板（如 uppercut 0.85s）在慢速 headless 下可能在 450ms 内
+      // 已经播完并停在收尾帧，固定 sleep 会偶发取到两个相同收尾帧；改为 3s 内轮询真实像素变化
+      // （播完后的自动重播回绕同样是播放推进），保留「画布确实换帧」的判定强度。
       await sleep(450);
-      const b = await stats();
-      assert(a.h !== b.h, `${uid}: detail did not render real frame changes (hash ${a.h})`);
+      const b = await poll(async () => {
+        const next = await stats();
+        return next && next.h !== a.h ? next : null;
+      }, 3000);
+      assert(b, `${uid}: detail did not render real frame changes (hash ${a.h})`);
+      // 帧变化取证：把「整帧变了」拆成「特效本体变了」与「背景角色也变了」两层（measure() 三层指纹）。
+      const telemetry = await ev(`(() => {
+        const detail = window.__GALLERY__.state.detail;
+        const player = detail && detail.player;
+        if (!player || typeof player.measure !== 'function') return { missing: true };
+        const phases = ${JSON.stringify(OBLIQUE_TELEMETRY_PHASES)};
+        const duration = player.duration;
+        return { frames: phases.map((phase) => player.measure(duration * phase)) };
+      })()`);
+      assert(!telemetry.missing, `${uid}: detail player is missing measure() telemetry (rebuild gallery/index.html)`);
+      const effectHashes = telemetry.frames.map((frame) => frame.effectHash);
+      const actorHashes = telemetry.frames.map((frame) => frame.actorHash);
+      const fullHashes = telemetry.frames.map((frame) => frame.fullHash);
+      assert(telemetry.frames.some((frame) => frame.counts.effectItems > 0), `${uid}: detail telemetry effect body is empty at phases ${JSON.stringify(OBLIQUE_TELEMETRY_PHASES)}`);
+      assert(new Set(effectHashes).size > 1, `${uid}: detail effect body did not change across phases (effectHash ${JSON.stringify(effectHashes)})`);
+      assert(new Set(actorHashes).size > 1, `${uid}: detail background actors did not change across phases (actorHash ${JSON.stringify(actorHashes)})`);
+      assert(new Set(fullHashes).size > 1, `${uid}: detail full frame did not change across phases (fullHash ${JSON.stringify(fullHashes)})`);
       // pause（详情自己的暂停按钮）
       await ev(`document.querySelector('#detailObliquePause').click()`);
       await sleep(160);
@@ -1877,7 +2082,13 @@ await check("offline animation media plays deterministic source frames in cards 
         // Loop entries: seek 37% of a period away from the current phase. A fixed midpoint can coincide with the
         // paused phase after period wrapping (host actor breathing aside, the sample itself is periodic).
         const current = api.detailState().time;
-        const target = entry.loop ? (((current + duration * 0.37) % duration) + duration) % duration : duration * 0.5;
+        // One-shots: pick midpoint/quarter whichever is >=15% of duration away from the paused time, so a held or
+        // slowly-changing phase cannot hash-collide with the paused frame (e.g. root-snare hold).
+        const target = entry.loop
+          ? ((((current + duration * 0.37) % duration) + duration) % duration)
+          : Math.abs(current - duration * 0.5) > duration * 0.15
+            ? duration * 0.5
+            : duration * 0.25;
         range.value = String(Math.round(target * 1000));
         range.dispatchEvent(new Event('input', { bubbles: true }));
         return { target: Number(range.value) / 1000, state: api.detailState() };
@@ -1886,17 +2097,40 @@ await check("offline animation media plays deterministic source frames in cards 
       assert(seek.state.obliquePlaying === false, `${uid}: dragging must pause its own clock`);
       const e = await stats();
       assert(e.h !== c.h, `${uid}: dragging the timeline did not change the rendered frame`);
-      // 重播（详情自己的重播按钮）
-      await ev(`document.querySelector('#detailObliqueReplay').click()`);
+      // 重播（详情自己的重播按钮）：拆成两个独立断言——
+      //   (a) 点击的同一拍 time 必须立刻归零（不能只靠 220ms 后的弱断言蒙混过关）；
+      //   (b) ~220ms 后必须已经重新前进（时钟在走），再等 ~160ms 仍继续增加。
+      const replayAtClick = await ev(`(() => { document.querySelector('#detailObliqueReplay').click(); return window.__GALLERY__.api.detailState(); })()`);
+      assert(replayAtClick && replayAtClick.time === 0, `${uid}: click replay must reset the detail clock to 0 immediately, got ${replayAtClick && replayAtClick.time}`);
+      assert(replayAtClick.obliquePlaying === true, `${uid}: replay did not resume playback at the click`);
       await sleep(220);
-      const replayed = await ev(`window.__GALLERY__.api.detailState()`);
-      assert(replayed.time < seek.state.time + 0.01, `${uid}: replay did not reset the detail clock (${replayed.time})`);
-      assert(replayed.obliquePlaying === true, `${uid}: replay did not resume playback`);
+      const replayAdvancing = await ev(`window.__GALLERY__.api.detailState()`);
+      assert(replayAdvancing.time > 0.1, `${uid}: replay clock did not advance ~220ms after the click (${replayAdvancing.time}s)`);
+      assert(replayAdvancing.obliquePlaying === true, `${uid}: replay playback stopped ~220ms after the click`);
+      await sleep(160);
+      const replayAdvancingMore = await ev(`window.__GALLERY__.api.detailState()`);
+      assert(replayAdvancingMore.time > replayAdvancing.time + 0.02, `${uid}: replay clock stopped advancing (${replayAdvancing.time}s → ${replayAdvancingMore.time}s)`);
       await page.shot(`gallery-oblique-detail-${name}.png`);
-      records.push({ uid, canvas: initial.canvas, hash: [a.h, b.h], pauseHash: c.h, seekTime: seek.state.time, replayTime: replayed.time });
+      records.push({
+        uid,
+        canvas: initial.canvas,
+        hash: [a.h, b.h],
+        pauseHash: c.h,
+        seekTime: seek.state.time,
+        replayClickTime: replayAtClick.time,
+        replayTime: replayAdvancing.time,
+        replayTimeLater: replayAdvancingMore.time,
+        effectHashes,
+        actorHashes,
+      });
       await ev("window.__GALLERY__.api.closeDetail()");
     }
-    return records.map((r) => `${r.uid.split("/")[1]} ${r.canvas.w}×${r.canvas.h}`).join(" · ");
+    const replayProof = records[0] ? `${records[0].uid.split("/")[1]} replay ${records[0].seekTime.toFixed(2)}s → click 0 → ${records[0].replayTime.toFixed(2)}s → ${records[0].replayTimeLater.toFixed(2)}s` : "no entries";
+    const telemetryProof = records[0] ? `${records[0].uid.split("/")[1]} fx:${records[0].effectHashes.join("/")} actors:${records[0].actorHashes.join("/")}` : "no telemetry";
+    return (
+      records.map((record) => `${record.uid.split("/")[1]} ${record.canvas.w}×${record.canvas.h}`).join(" · ") +
+      ` · ${replayProof} · ${telemetryProof}`
+    );
   });
 
   await check("残影回锋 NE/SW 0.215s 刀尖切层（真实方向按钮 + 拖轴 + 场景排序证据）", async () => {
@@ -2278,6 +2512,8 @@ await check("offline animation media plays deterministic source frames in cards 
       assert(boot.total === effects.length && boot.cards === effects.length, `HTTP sub-path cards ${boot.cards}/${boot.total}`);
       assert(boot.errors.length === 0, "HTTP sub-path page errors: " + boot.errors.join(" | "));
       // 全部斜俯视卡片 + 详情在 HTTP 项目子路径下同样真实换帧（与 file:// 一轮对应）。
+      // measure() 遥测在 HTTP 子路径下也取一条代表（优先瀑布：循环 + 背景角色）验证已随构建产物发布。
+      const httpTelemetryUid = OBLIQUE_UIDS.includes("code-fx:oblique/waterfall") ? "code-fx:oblique/waterfall" : OBLIQUE_UIDS[0];
       const obliqueHttp = [];
       for (const uid of OBLIQUE_UIDS) {
         await sev(`(() => { const api = window.__GALLERY__.api; api.resetFilters(); api.setSearch(''); api.closeDetail(); api.cardFor(${JSON.stringify(uid)}).el.scrollIntoView({ block: 'center' }); })()`);
@@ -2294,6 +2530,24 @@ await check("offline animation media plays deterministic source frames in cards 
           return b && b.hash !== cardA.hash ? b : null;
         }, 8000);
         assert(cardChanged, `HTTP sub-path ${uid}: card pixels did not change`);
+        let telemetryProof = null;
+        if (uid === httpTelemetryUid) {
+          telemetryProof = await sev(`(() => {
+            const player = window.__GALLERY__.api.cardFor(${JSON.stringify(uid)}).player;
+            if (!player || typeof player.measure !== 'function') return { missing: true };
+            const duration = player.duration;
+            const frames = ${JSON.stringify(OBLIQUE_TELEMETRY_PHASES)}.map((phase) => player.measure(duration * phase));
+            return {
+              effectHashes: frames.map((frame) => frame.effectHash),
+              actorHashes: frames.map((frame) => frame.actorHash),
+              fullHashes: frames.map((frame) => frame.fullHash),
+              counts: frames.map((frame) => frame.counts),
+            };
+          })()`);
+          assert(!telemetryProof.missing, `HTTP sub-path ${uid}: card player is missing measure() telemetry (rebuild gallery/index.html)`);
+          assert(new Set(telemetryProof.effectHashes).size > 1, `HTTP sub-path ${uid}: effect body did not change (effectHash ${JSON.stringify(telemetryProof.effectHashes)})`);
+          assert(new Set(telemetryProof.actorHashes).size > 1, `HTTP sub-path ${uid}: background actors did not change (actorHash ${JSON.stringify(telemetryProof.actorHashes)})`);
+        }
         await sev(`window.__GALLERY__.api.openDetail(${JSON.stringify(uid)})`);
         await sleep(450);
         const detailA = await sev(`(() => { const api = window.__GALLERY__.api; const el = document.querySelector('#detailCanvas'); const d = el.getContext('2d').getImageData(0,0,el.width,el.height).data; let h=0; for (let i=0;i<d.length;i+=4) h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)>>>0; return { h, w: el.width, hgt: el.height, state: api.detailState() }; })()`);
@@ -2305,7 +2559,7 @@ await check("offline animation media plays deterministic source frames in cards 
         assert(detailA.w === 640 && detailA.hgt === 360, `HTTP sub-path ${uid}: detail integer canvas ${detailA.w}×${detailA.hgt} != 640×360`);
         assert(detailChanged !== null, `HTTP sub-path ${uid}: detail pixels did not change`);
         await sev("window.__GALLERY__.api.closeDetail()");
-        obliqueHttp.push({ uid, card: [cardA.hash, cardChanged.hash], detail: [detailA.h, detailChanged] });
+        obliqueHttp.push({ uid, card: [cardA.hash, cardChanged.hash], detail: [detailA.h, detailChanged], telemetry: telemetryProof });
       }
       await sev("window.scrollTo({ top: 0, behavior: 'instant' })");
       const sample = mediaSamples[0];

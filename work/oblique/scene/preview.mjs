@@ -374,9 +374,11 @@ function updateDebugPanel() {
   }
 
   const anchors = document.getElementById("anchor-list");
-  anchors.textContent = scene
-    .anchorSnapshot(state.t)
-    .map((entry) => `${entry.actor.padEnd(6)} ${entry.hook.padEnd(4)} ${formatPoint(entry.world)}`)
+  // 当前帧的 plan.anchors：包含该帧场景注册的所有角色（sample.scene 的额外目标 target2/target3 等）
+  // 与道具（pillar / waterfall-cliff / laser-post-* 的 base/top）。不要用 scene.anchorSnapshot()——
+  // 它只知道内置 caster/target，看不到样板声明的额外角色/道具。
+  anchors.textContent = (lastPlan?.anchors ?? [])
+    .map((entry) => `${entry.actor.padEnd(14)} ${entry.hook.padEnd(4)} ${formatPoint(entry.world)}`)
     .join("\n");
 
   const projection = document.getElementById("projection-list");
@@ -423,9 +425,14 @@ function updateStatePayload() {
     worldOrder: lastPlan?.order ?? [],
     groundCount: lastPlan?.counts.effectGround ?? 0,
     worldEffectCount: lastPlan?.counts.effectWorld ?? 0,
+    screenEffectCount: lastPlan?.counts.effectScreen ?? 0,
     sceneEntries: lastPlan?.counts.scene ?? 0,
+    actorIds: lastPlan?.actorIds ?? [],
+    propIds: lastPlan?.propIds ?? [],
     debugMarkers: lastPlan?.debugMarkers ?? null,
-    anchors: scene.anchorSnapshot(state.t).map((entry) => ({
+    // 当前帧渲染计划的挂点快照（不是 scene.anchorSnapshot）：额外目标 target2/target3、道具 waterfall-cliff 的
+    // base/top 都从这里读，headless 断言据此证明多目标/道具确实进入了当前 plan。
+    anchors: (lastPlan?.anchors ?? []).map((entry) => ({
       actor: entry.actor,
       hook: entry.hook,
       world: {

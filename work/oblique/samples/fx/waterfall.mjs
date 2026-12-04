@@ -16,10 +16,15 @@
 //     `(outlet.x + lane, outlet.y, z)` from the outlet down to the pool, so the sheet projects straight down the
 //     cliff face and, at every intermediate z, there are falling pixels between the two anchors;
 //   * the pool, its caustics, the splash rings and the falls' reflection are projected ground-plane content
-//     (`layer:"ground"`), so they hug the floor instead of being a screen-space ellipse;
+//     (`layer:"ground"`), so they hug the floor instead of being a screen-space ellipse. The pool centre is
+//     derived from the resolved base anchor on every frame (`poolCenterFrom(poolOf(...))`), never from the
+//     sample's declared fallback constants, so moving the host's outcrop prop moves the water sheet, the pool,
+//     the churn, the mist, the splash beads/rings, the caustics and the reflection together;
 //   * the whole effect loops over `duration = 2.0 s` (the upstream cycle, unchanged). Frame time is quantised to
-//     integer milliseconds and reduced modulo the cycle, and every texture that travels (dashes sliding down the
-//     sheet, lip glints, caustics, rings) is a function of the loop phase with integer frequency.
+//     integer milliseconds and reduced modulo the cycle. Every travelling texture (sliding dashes, lip glints,
+//     caustics, rings) is a function of the loop phase with an integer cycle count; the falling-sheet texture is
+//     indexed by a *continuous* cell phase that advances by whole cells and wraps modulo one whole loop, so no
+//     internal flow wrap (and not the loop seam) tears the texture.
 
 import { TAU, clamp, ease, fitPalette, rand, randRange, sanitizeSeed, smooth } from "../lib/math.mjs";
 import { disc, glowPx, groundRing, px, projectWorld, rect, sparkle, worldLine, worldPx } from "../lib/pixel.mjs";
@@ -87,6 +92,9 @@ const BILLOW_COUNT = 26;
 const MIST_COUNT = 8;
 const STRAND_COUNT = 16;
 const RING_COUNT = 3;
+const POOL_FORWARD = 10; // the pool's surface centre sits this far in front of the outcrop's base anchor (world +y)
+const FLOW_CYCLES = 6; // falling-sheet texture cycles per loop (integer => the seam is exact)
+const FLOW_CELLS = 30; // texture cells a dash advances in one flow cycle
 
 // ---- anchors -------------------------------------------------------------------------------------
 
@@ -107,10 +115,14 @@ export function terrainHeightOf(resolveAnchor) {
   return outlet.z - pool.z;
 }
 
-/** Centre of the pool surface, a little in front of the cliff foot (world ground point). */
+/** Centre of the pool surface, a little in front of the cliff foot: derived from the resolved base anchor ONLY. */
+export function poolCenterFrom(pool) {
+  return { x: pool.x, y: pool.y + POOL_FORWARD, z: 0 };
+}
+
+/** Centre of the pool surface (world ground point), resolved from the host's base anchor. */
 export function poolCenterOf(resolveAnchor) {
-  const pool = poolOf(resolveAnchor);
-  return { x: pool.x, y: pool.y + 10, z: 0 };
+  return poolCenterFrom(poolOf(resolveAnchor));
 }
 
 // ---- particles -----------------------------------------------------------------------------------
@@ -215,9 +227,8 @@ const sinceOf = (phase, p0) => ((phase - p0) % 1 + 1) % 1;
 
 // ---- drawing: the pool (ground layer) ------------------------------------------------------------
 
-function drawPool(ctx, project, outlet, pool, phase, seed) {
+function drawPool(ctx, project, pool, center, phase, seed) {
   const S = sanitizeSeed(seed, defaultSeed);
-  const center = poolCenterOf({ x: pool.x, y: pool.y, z: 0 });
   const T = phase * TAU;
   const RX = 30;
   const RY = 17;
@@ -231,8 +242,8 @@ function drawPool(ctx, project, outlet, pool, phase, seed) {
       let color;
       let alpha;
       if (reflection) {
-        const flow = ((dy * 0.35 + phase * 6) % 1 + 1) % 1;
-        const n = rand(S, dx, dy, 31);
+        const flow = ((dy * 0.35 + phase * FLOW_CYCLES) % 1 + 1) % 1;
+        const n = rand(S, dx, dy * 8 + 31);
         color = n > 0.35 ? (flow < 0.45 ? WATER[5] : WATER[4]) : WATER[3];
         alpha = 0.62;
       } else if (d > 0.9) {
@@ -289,13 +300,12 @@ function drawPool(ctx, project, outlet, pool, phase, seed) {
 function drawCurtain(ctx, project, outlet, pool, terrainHeight, phase, seed) {
   const S = sanitizeSeed(seed, defaultSeed);
   const H = terrainHeight;
-  const flowShift = (phase * 6) % 1; // dashes slide down 6 times per cycle (integer => periodic)
 
   // the river sliding out of the notch: a dark sheet on the outcrop top, seen from above and foreshortened
   for (let dx = -FALL_W - 2; dx <= FALL_W + 2; dx += 1) {
     for (let dy = -3; dy <= 0; dy += 1) {
       const q = projectWorld(project, { x: outlet.x + dx, y: outlet.y + dy, z: H });
-      const n = rand(S, dx + 70, dy + 7, 41);
+      const n = rand(S, dx + 70, (dy + 7) * 8 + 41);
       const nearLip = dy >= -1;
       const color = nearLip ? (n > 0.4 ? WATER[5] : WATER[6]) : n > 0.66 ? WATER[4] : WATER[2];
       px(ctx, q.x, q.y, color, 0.95);
@@ -324,10 +334,13 @@ function drawCurtain(ctx, project, outlet, pool, terrainHeight, phase, seed) {
         }
         edge = f < 0.2;
       }
-      const cell = Math.floor(v * 30 + flowShift * 30);
+      // Continuous, loop-safe texture indices: the sliding dash advances FLOW_CELLS per flow cycle and the
+      // index wraps modulo one whole loop (FLOW_CYCLES * FLOW_CELLS cells), so neighbouring phases never jump —
+      // not at the loop seam (1.999 s -> 2.001 s) and not at the internal flow wraps (phase k / FLOW_CYCLES).
+      const cell = flowCell(v, FLOW_CELLS, phase);
       // signed hash noise in [-1, 1): only some lanes carry a bright dash, as upstream
       const dash = rand(S, lx + 64, cell + 7) * 2 - 1;
-      const broad = rand(S, Math.floor((lx + 40) / 3), Math.floor(v * 20 + flowShift * 20) + 11) * 2 - 1;
+      const broad = rand(S, Math.floor((lx + 40) / 3), flowCell(v, 20, phase) + 11) * 2 - 1;
       let b = -0.34 + 0.46 * v + 0.3 * broad - glass * 0.5 + 0.35 * smooth(0.7, 1, e) * (lx < 0 ? 1 : 0.3) - (lx > 0 ? 0.12 * e : 0) + (edge ? 0.3 : 0);
       if (dash > 0.2 - 0.22 * v) b += 0.36 + 0.7 * (dash - 0.2);
       const q = project({ x: outlet.x + lx, y: outlet.y, z });
@@ -382,11 +395,22 @@ function tile(phase, freq) {
   return (Math.sin(phase * TAU * freq) + 1) / 2;
 }
 
+/**
+ * Continuous texture-cell phase for a travelling fall pattern. `v` is the fractional sheet position (0 at the
+ * lip, 1 at the pool) and `scale` the number of cells the pattern has at any instant. The returned integer cell
+ * advances continuously with the loop phase (FLOW_CELLS per FLOW_CYCLES-th of the loop) and is taken modulo one
+ * whole loop, so frame n and frame n+1 are always adjacent in texture space: no jump at the loop seam and none
+ * at the internal flow wraps (phase = k / FLOW_CYCLES).
+ */
+export function flowCell(v, scale, phase) {
+  const period = scale * FLOW_CYCLES;
+  return ((Math.floor(v * scale + phase * period) % period) + period) % period;
+}
+
 // ---- drawing: foam churn, billows, splash beads, wet boulders -------------------------------------
 
-function drawFoam(ctx, project, outlet, pool, phase, seed) {
+function drawFoam(ctx, project, pool, center, phase, seed) {
   const S = sanitizeSeed(seed, defaultSeed);
-  const center = poolCenterOf({ x: pool.x, y: pool.y, z: 0 });
   // the churning white band around the foot of the fall (world z just above the pool surface)
   for (let dx = -FALL_W - 8; dx <= FALL_W + 8; dx += 1) {
     for (let dy = -6; dy <= 8; dy += 1) {
@@ -395,8 +419,8 @@ function drawFoam(ctx, project, outlet, pool, phase, seed) {
       const top = -7 + lump + Math.pow(ax / (FALL_W + 8), 2) * 7;
       const z = 1.5 + (-dy * 0.5);
       if (z < 0.5 || dy > top + 7) continue;
-      const n = rand(S, dx + 90, dy + 90, 51);
-      const boil = rand(S, Math.floor((dx + 60) / 2), Math.floor(dy / 2), 52);
+      const n = rand(S, dx + 90, (dy + 90) * 8 + 51);
+      const boil = rand(S, Math.floor((dx + 60) / 2), Math.floor(dy / 2) * 8 + 52);
       if (n > 0.45) continue;
       const q = projectWorld(project, { x: center.x + dx, y: center.y + dy, z });
       const color = boil > 0.5 ? "#ffffff" : boil > 0.2 ? FOAM[0] : FOAM[2];
@@ -460,9 +484,8 @@ function drawFoam(ctx, project, outlet, pool, phase, seed) {
 
 // ---- drawing: mist -------------------------------------------------------------------------------
 
-function drawMist(ctx, project, pool, phase, seed) {
+function drawMist(ctx, project, center, phase, seed) {
   const S = sanitizeSeed(seed, defaultSeed);
-  const center = poolCenterOf({ x: pool.x, y: pool.y, z: 0 });
   for (const mist of mistOf(S)) {
     const local = (phase + mist.off) % 1;
     const age = local * DUR;
@@ -510,17 +533,21 @@ export function frameAt(t, options = {}) {
   const { phase } = loopTime(t);
   const seed = sanitizeSeed(options.seed, defaultSeed);
   const resolveAnchor = options.resolveAnchor;
+  // Every frame re-resolves the outcrop's two anchors from the host and derives ALL geometry from them: the
+  // outlet/pool heights, the sheet lanes, the pool centre, caustics, foam, mist, splash beads/rings and the
+  // reflection. The declared CLIFF.world is only a fallback for hosts without a resolver (see lib/scene anchorOf).
   const outlet = outletOf(resolveAnchor);
   const pool = poolOf(resolveAnchor);
   const terrainHeight = outlet.z - pool.z;
+  const center = poolCenterFrom(pool);
   const groundPoint = { x: outlet.x, y: outlet.y };
   return [
     {
       id: "waterfall-pool",
       layer: "ground",
-      groundPoint: { x: poolCenterOf({ x: pool.x, y: pool.y }).x, y: poolCenterOf({ x: pool.x, y: pool.y }).y },
+      groundPoint: { x: center.x, y: center.y },
       draw(ctx, project) {
-        drawPool(ctx, project, outlet, pool, phase, seed);
+        drawPool(ctx, project, pool, center, phase, seed);
       },
     },
     {
@@ -536,7 +563,7 @@ export function frameAt(t, options = {}) {
       layer: "world",
       groundPoint,
       draw(ctx, project) {
-        drawFoam(ctx, project, outlet, pool, phase, seed);
+        drawFoam(ctx, project, pool, center, phase, seed);
       },
     },
     {
@@ -544,7 +571,7 @@ export function frameAt(t, options = {}) {
       layer: "world",
       groundPoint,
       draw(ctx, project) {
-        drawMist(ctx, project, pool, phase, seed);
+        drawMist(ctx, project, center, phase, seed);
       },
     },
     {
@@ -572,13 +599,38 @@ export function createReferencePlayer({ canvas, seed = defaultSeed, scale = 1 } 
 
 /** Test/telemetry hooks (not part of the sample interface). */
 export const debug = Object.freeze({
-  timeline: Object.freeze({ duration: DUR, durationMs: DUR_MS, fallWidth: FALL_W, drops: DROPS }),
+  timeline: Object.freeze({
+    duration: DUR,
+    durationMs: DUR_MS,
+    fallWidth: FALL_W,
+    drops: DROPS,
+    poolForward: POOL_FORWARD,
+    flowCycles: FLOW_CYCLES,
+    flowCells: FLOW_CELLS,
+  }),
   cliff: CLIFF,
   loopTime,
   outletOf,
   poolOf,
-  terrainHeightOf,
+  poolCenterFrom,
   poolCenterOf,
+  terrainHeightOf,
+  flowCell,
+  /** All world geometry of one frame, derived from the host anchors only (no drawing). */
+  geometryAt(t, options = {}) {
+    const { phase, time } = loopTime(t);
+    const resolveAnchor = options.resolveAnchor;
+    const outlet = outletOf(resolveAnchor);
+    const pool = poolOf(resolveAnchor);
+    return {
+      time,
+      phase,
+      outlet,
+      pool,
+      center: poolCenterFrom(pool),
+      terrainHeight: outlet.z - pool.z,
+    };
+  },
   splashesOf,
   splashAt,
   billowsOf,

@@ -319,6 +319,70 @@ export async function run(h) {
   }
   h.check(flyingContained && flyingChecked > 200, `disintegrate: all ${flyingChecked} mote-frames across 4 mid times spawn from recorded character pixels`);
 
+  // flying-core paint style: a released mote is a light point with its own cooled colour and fade alpha. The old
+  // code called pixel(ctx, x, y) bare, so every core inherited the fillStyle/globalAlpha left by the previous
+  // mote's trail or glow (the dissolve collapsed onto one shared, washed-out style). moteCoresAt records the actual
+  // fillRect style per core — it must equal the intended moteAt colour/alpha.
+  const coreTimes = [0.7, 1.0, 1.3, 1.6];
+  const coreTraces = coreTimes.map((t) => disintegrate.debug.moteCoresAt(t, disOpts, PROJECT));
+  let coresChecked = 0;
+  let coresInherited = 0;
+  let coreExample = "";
+  for (const cores of coreTraces) {
+    for (const core of cores) {
+      coresChecked += 1;
+      const ownsStyle = core.color === core.intendedColor && Math.abs(core.alpha - core.intendedAlpha) <= 1e-9;
+      if (!ownsStyle) {
+        coresInherited += 1;
+        if (!coreExample) coreExample = `#${core.index} recorded ${core.color}@${core.alpha.toFixed(2)} vs intended ${core.intendedColor}@${core.intendedAlpha.toFixed(2)}`;
+      }
+    }
+  }
+  h.check(
+    coresChecked > 200 && coresInherited === 0,
+    `disintegrate: every airborne core paints its own cooled colour + fade alpha (${coresChecked} core fills across ${coreTimes.length} times, ${coresInherited} inherited${coreExample ? `, first ${coreExample}` : ""})`,
+  );
+  // adjacent cores with different intended colours/alphas must not collapse onto one inherited recorded style
+  const coreTrace10 = coreTraces[1];
+  let adjacentPairs = 0;
+  let adjacentInherited = 0;
+  for (let i = 1; i < coreTrace10.length; i += 1) {
+    const previous = coreTrace10[i - 1];
+    const current = coreTrace10[i];
+    const intendedDiffers =
+      previous.intendedColor !== current.intendedColor || Math.abs(previous.intendedAlpha - current.intendedAlpha) > 1e-9;
+    if (!intendedDiffers) continue;
+    adjacentPairs += 1;
+    const currentOwns = current.color === current.intendedColor && Math.abs(current.alpha - current.intendedAlpha) <= 1e-9;
+    const collapsed = previous.color === current.color && Math.abs(previous.alpha - current.alpha) <= 1e-9;
+    if (!currentOwns || collapsed) adjacentInherited += 1;
+  }
+  h.check(
+    adjacentPairs > 30 && adjacentInherited === 0,
+    `disintegrate: ${adjacentPairs} adjacent cores with different colours/alphas each record their own fill style (${adjacentInherited} inherited/collapsed at t=1.0s)`,
+  );
+  // end-to-end: every intended core colour/alpha really reaches the host frame (the recorded fill is the intended
+  // one, so this is the same evidence at the rendered-frame level — the old build only happened to match the
+  // handful of cores whose inherited style coincided with their own)
+  let hostCoreFills = 0;
+  let hostCoresOk = 0;
+  for (const t of [0.8, 1.1, 1.5]) {
+    const frame = host.render(disintegrate, t, { seed: disintegrate.defaultSeed, facing });
+    const recordedFills = new Set(frame.fills.map((call) => `${Math.round(call.x)},${Math.round(call.y)},${call.color},${Math.round(call.alpha * 1e9)}`));
+    for (const core of disintegrate.debug.moteCoresAt(t, disOpts, PROJECT)) {
+      hostCoreFills += 1;
+      if (recordedFills.has(`${core.x},${core.y},${core.intendedColor},${Math.round(core.intendedAlpha * 1e9)}`)) hostCoresOk += 1;
+    }
+  }
+  h.check(
+    hostCoreFills > 200 && hostCoresOk === hostCoreFills,
+    `disintegrate: the real host frame paints every core with its intended colour/alpha (${hostCoresOk}/${hostCoreFills} core fills across 3 frames)`,
+  );
+  // the converging charge streaks' flying heads are their own hot particles too (no inherited streak colour)
+  const chargeCorePlan = disintegrate.debug.paintAt(0.2, disOpts, PROJECT);
+  const chargeWhiteHeads = chargeCorePlan.filter((call) => call.color === "#ffffff" && call.alpha >= 0.85).length;
+  h.check(chargeWhiteHeads >= 4, `disintegrate: the charge streak heads set their own white-hot style (${chargeWhiteHeads} white head fills at 0.2s, not the streak body colour)`);
+
   // top-down peel: count never grows, the top edge moves down, the bottom edge never grows, all gone by 1.7s
   const survivalTimes = Array.from({ length: 61 }, (_, i) => 0.45 + i * (1.3 / 60));
   let previous = null;

@@ -10,15 +10,19 @@
 // the side-view original reference player (DOM stub + runtime/player.js) and the per-frame cost budget.
 //
 // Case-specific checks (one or more per sample, each able to catch a bug specific to that sample):
-//   campfire   — "campfire: loop seam is bit-identical across two period boundaries"
+//   campfire   �?"campfire: loop seam is bit-identical across two period boundaries"
 //                "campfire: fire/smoke/spark/ember pixels stay above the fixed ground point"
 //                "campfire: smoke and embers only ever gain world height (upward motion)"
 //                "campfire: the fire is pinned to a fixed world point, not the live caster"
-//   waterfall  — "waterfall: outlet z minus pool z is the outcrop's real terrain height difference"
+//   waterfall  �?"waterfall: outlet z minus pool z is the outcrop's real terrain height difference"
 //                "waterfall: falling water paints every intermediate z from outlet to pool, every frame"
 //                "waterfall: the curtain runs from the outlet down onto the pool"
 //                "waterfall: foam/splash/rings live at the low pool"
-//   loot-beam  — "loot-beam: the light column is exactly vertical (one projected X for every height)"
+//                "waterfall: the sliding curtain texture is continuous across the 1.999s -> 2.001s loop boundary"
+//                "waterfall: the dash texture is continuous at every internal flow wrap"
+//                "waterfall: every item's groundPoint / ink / pool centre follows the resolved prop anchor each frame"
+//                "waterfall: moving the host prop +80 world x moves pool/curtain/foam/mist by +80 screen px"
+//   loot-beam  �?"loot-beam: the light column is exactly vertical (one projected X for every height)"
 //                "loot-beam: floor ripple centres equal the fixed drop point at all t"
 //                "loot-beam: ripple pixels hug the floor (projected ellipse, not a screen circle)"
 //                "loot-beam: drop point is fixed even when the resolver moves with time"
@@ -102,6 +106,25 @@ function planResolver(plan) {
 
 const centerX = (fill) => fill.x + (Math.max(1, fill.w) - 1) / 2;
 
+/** Colour-aware ink signature of one frame's fills: one entry per painted (rounded x, y, colour). */
+function inkSignature(fills) {
+  const signature = new Set();
+  for (const fill of fills) signature.add(`${Math.round(fill.x)},${Math.round(fill.y)},${fill.color}`);
+  return signature;
+}
+
+/** 0 = identical appearance, 1 = nothing in common (Jaccard distance of the ink signatures). */
+function inkDistance(a, b) {
+  let shared = 0;
+  const [small, big] = a.size <= b.size ? [a, b] : [b, a];
+  for (const item of small) if (big.has(item)) shared += 1;
+  const union = a.size + b.size - shared;
+  return union ? 1 - shared / union : 0;
+}
+
+/** Mean screen x of a fill list (the ink centroid column). */
+const meanInkX = (fills) => (fills.length ? fills.reduce((sum, fill) => sum + centerX(fill), 0) / fills.length : Number.NaN);
+
 // ---- generic contract checks --------------------------------------------------------------------
 
 function interfaceChecks(sample) {
@@ -175,7 +198,7 @@ function loopChecks(sample) {
   }
   h.check(seams === boundaryTimes.length, `[${sample.id}] loop seam: hash(t) === hash(t + duration) === hash(t + 2*duration) at ${boundaryTimes.length} times${seamDetail.length ? ` (mismatch at ${seamDetail.join(", ")})` : ""}`);
 
-  // the sample must never return an empty frame — including right before/at the wrap and for negative time
+  // the sample must never return an empty frame �?including right before/at the wrap and for negative time
   const probes = [0, d - 1e-6, d, d + 1e-6, -1e-6, -0.37, -d - 0.5, 3.7 * d];
   let nonEmpty = true;
   for (const t of probes) if (!Array.isArray(sample.frameAt(t, { seed: 3, resolveAnchor: host.api.resolveAnchor })) || sample.frameAt(t, { seed: 3, resolveAnchor: host.api.resolveAnchor }).length === 0) nonEmpty = false;
@@ -429,6 +452,127 @@ function waterfallChecks(sample) {
     if (a === b && b === c) seams += 1;
   }
   h.check(seams === 5, "waterfall: loop seam is bit-identical across two period boundaries (5/5 sampled phases)");
+
+  // ---- [case] continuous loop: no texture jump at the loop seam or at internal flow wraps ----------
+  // The sliding-dash pattern used to be indexed by `frac(6 * phase)`, which advances smoothly inside a cycle but
+  // jumps when it wraps: ~30 cells at the loop seam and ~30 cells at every phase k/6. Two frames 2 ms apart then
+  // looked like a full texture step apart. These assertions compare the 2 ms texture distance AT the seam / the
+  // internal wraps against the same distance at ordinary times: a jump shows up as a large ratio.
+  const d = sample.duration;
+  const curtainSignature = (time) => inkSignature(itemFills(sample, time, "waterfall-curtain", { seed: sample.defaultSeed }));
+  const ordinaryFine = [0.13, 0.37, 0.63, 0.87].map((fraction) =>
+    inkDistance(curtainSignature(d * fraction - 0.001), curtainSignature(d * fraction + 0.001)),
+  );
+  const ordinaryFineMedian = [...ordinaryFine].sort((a, b) => a - b)[Math.floor(ordinaryFine.length / 2)];
+  const seamLimit = Math.max(0.3, ordinaryFineMedian * 1.5);
+  const seamFine = inkDistance(curtainSignature(d - 0.001), curtainSignature(d + 0.001));
+  h.check(
+    seamFine <= seamLimit,
+    `[case] waterfall: the sliding curtain texture is continuous across the 1.999s -> 2.001s loop boundary (2 ms distance ${(seamFine * 100).toFixed(1)}% <= limit ${(seamLimit * 100).toFixed(1)}%)`,
+  );
+  const flowCycles = sample.debug.timeline.flowCycles;
+  const wrapPhases = Array.from({ length: flowCycles - 1 }, (_, index) => (index + 1) / flowCycles);
+  const wrapDistances = wrapPhases.map((phase) => inkDistance(curtainSignature(phase * d - 0.001), curtainSignature(phase * d + 0.001)));
+  const worstWrap = Math.max(...wrapDistances);
+  const worstWrapPhase = wrapPhases[wrapDistances.indexOf(worstWrap)];
+  h.check(
+    worstWrap <= seamLimit,
+    `[case] waterfall: the dash texture is continuous at every internal flow wrap (${wrapPhases.length} wraps, worst ${(worstWrap * 100).toFixed(1)}% at phase ${worstWrapPhase.toFixed(3)})`,
+  );
+  const seamBefore = effectTrace(sample, d - 0.001, { seed: sample.defaultSeed });
+  const seamAfter = effectTrace(sample, d + 0.001, { seed: sample.defaultSeed });
+  h.check(seamBefore.hash !== seamAfter.hash, "waterfall: frames either side of the loop boundary differ (the loop keeps moving, it is not frozen)");
+  const wholeSeamFine = inkDistance(inkSignature(seamBefore.fills), inkSignature(seamAfter.fills));
+  h.check(wholeSeamFine <= 0.35, `[case] waterfall: no other item jumps across the loop seam either (whole-effect 2 ms distance ${(wholeSeamFine * 100).toFixed(1)}% <= 35%)`);
+
+  // ---- [case] the whole waterfall follows the host's outcrop anchor every frame --------------------
+  // Moving the scene prop that provides the two anchors must move the sheet, pool, caustics, reflection, churn,
+  // mist, splash beads and landing rings together (they used to be drawn around the sample's hardcoded 45 fallback).
+  const cliff = sample.debug.cliff;
+  const withCliffX = (x) => ({ ...sample, scene: { props: [{ ...cliff, world: { x, y: cliff.world.y } }] } });
+  const propA = withCliffX(55);
+  const propB = withCliffX(135);
+  const shiftPx = projectOf({ x: 135, y: cliff.world.y, z: 0 }).x - projectOf({ x: 55, y: cliff.world.y, z: 0 }).x;
+  h.check(shiftPx === 80, `waterfall: the moved prop is 80 design px away in screen space (got ${shiftPx})`);
+
+  const probe = 0.5;
+  const itemIds = ["waterfall-pool", "waterfall-curtain", "waterfall-foam", "waterfall-mist", "waterfall-light"];
+  const expectedGroundPoint = (geom, id) => (id === "waterfall-pool" ? { x: geom.center.x, y: geom.center.y } : { x: geom.outlet.x, y: geom.outlet.y });
+  let anchorPointsOk = true;
+  let fallbackLeak = false;
+  for (const time of [0.1, 0.5, 0.9, 1.3, 1.9]) {
+    const planMoved = host.plan(propB, time, { seed: sample.defaultSeed });
+    const geom = sample.debug.geometryAt(time, { resolveAnchor: planResolver(planMoved) });
+    for (const id of itemIds) {
+      const entry = effectEntries(planMoved).find((candidate) => candidate.id === id);
+      const expected = expectedGroundPoint(geom, id);
+      if (!entry || entry.groundPoint.x !== expected.x || entry.groundPoint.y !== expected.y) anchorPointsOk = false;
+      if (entry && entry.groundPoint.x !== 135) fallbackLeak = true; // 135 comes from the host resolver, not CLIFF.world.x
+    }
+  }
+  h.check(
+    anchorPointsOk,
+    "[case] waterfall: every effect item's groundPoint is re-derived from the resolved anchors at 5 frame times (pool centre = base + forward, the rest = outlet)",
+  );
+  h.check(!fallbackLeak, "waterfall: no hardcoded 45 fallback leaks while a resolver is present (all groundPoints sit at the resolved x = 135)");
+  const geomB = sample.debug.geometryAt(probe, { resolveAnchor: planResolver(host.plan(propB, probe, { seed: sample.defaultSeed })) });
+  h.check(
+    geomB.outlet.x === 135 && geomB.pool.x === 135 && geomB.center.x === 135 && h.approx(geomB.terrainHeight, cliff.height, 1e-12),
+    "[case] waterfall: debug.geometryAt() derives outlet/base/pool centre/terrain height from resolveAnchor() alone",
+  );
+
+  const movedInkItems = ["waterfall-pool", "waterfall-curtain", "waterfall-foam", "waterfall-mist"];
+  const inkShifts = movedInkItems.map((id) => {
+    const fillsA = itemFills(propA, probe, id, { seed: sample.defaultSeed });
+    const fillsB = itemFills(propB, probe, id, { seed: sample.defaultSeed });
+    return { id, shift: meanInkX(fillsB) - meanInkX(fillsA) };
+  });
+  const inkShiftOk = inkShifts.every(({ id, shift }) => Math.abs(shift - shiftPx) <= (id === "waterfall-mist" ? 12 : 6));
+  h.check(
+    inkShiftOk,
+    `[case] waterfall: moving the prop +80 world x moves the pool / curtain / churn / mist ink by ~+80 screen px (${inkShifts
+      .map(({ id, shift }) => `${id.replace("waterfall-", "")} ${shift.toFixed(1)}`)
+      .join(", ")})`,
+  );
+
+  const centreTolerance = { "waterfall-pool": 4, "waterfall-curtain": 3, "waterfall-foam": 8, "waterfall-mist": 30 };
+  let centredOk = true;
+  for (const variant of [propA, propB]) {
+    const planVariant = host.plan(variant, probe, { seed: sample.defaultSeed });
+    const geomVariant = sample.debug.geometryAt(probe, { resolveAnchor: planResolver(planVariant) });
+    const poolPx = projectOf({ x: geomVariant.center.x, y: geomVariant.center.y, z: 0 });
+    for (const [id, tolerance] of Object.entries(centreTolerance)) {
+      const fills = itemFills(variant, probe, id, { seed: sample.defaultSeed });
+      if (!(Math.abs(meanInkX(fills) - poolPx.x) <= tolerance)) centredOk = false;
+    }
+    // the pool item also carries the caustics, the reflection stripe, the splash-bead landing rings and the foot
+    // glow: all of that ink must stay bounded around the RESOLVED pool centre (not the fallback x)
+    const poolFills = itemFills(variant, probe, "waterfall-pool", { seed: sample.defaultSeed });
+    const left = Math.min(...poolFills.map((fill) => fill.x));
+    const right = Math.max(...poolFills.map((fill) => fill.x + Math.max(1, fill.w) - 1));
+    if (left < poolPx.x - 34 || right > poolPx.x + 34) centredOk = false;
+  }
+  h.check(
+    centredOk,
+    "[case] waterfall: pool water / caustics / reflection / splash rings and the churn / mist are centred on the resolved pool centre in both prop positions",
+  );
+  h.check(
+    samePhaseEffectHashesEqual(sample),
+    "waterfall: same-phase effect hashes stay bit-identical after the continuous-flow fix (10 phases x t / t+duration / t+2*duration)",
+  );
+}
+
+/** Exact loop periodicity of the effect-only draw trace for the current waterfall implementation. */
+function samePhaseEffectHashesEqual(sample) {
+  let ok = true;
+  for (const phase of [0.03, 0.13, 0.23, 0.33, 0.43, 0.53, 0.63, 0.73, 0.83, 0.93]) {
+    const t = phase * sample.duration;
+    const a = effectTrace(sample, t, { seed: 3 }).hash;
+    const b = effectTrace(sample, t + sample.duration, { seed: 3 }).hash;
+    const c = effectTrace(sample, t + 2 * sample.duration, { seed: 3 }).hash;
+    if (a !== b || b !== c) ok = false;
+  }
+  return ok;
 }
 
 // ---- case-specific: loot-beam -------------------------------------------------------------------
@@ -547,9 +691,9 @@ function lootBeamChecks(sample) {
 // ---- run ----------------------------------------------------------------------------------------
 
 const suites = [
-  { sample: campfire, specific: campfireChecks, section: "campfire — 营火" },
-  { sample: waterfall, specific: waterfallChecks, section: "waterfall — 瀑布" },
-  { sample: lootBeam, specific: lootBeamChecks, section: "loot-beam — 掉落光柱" },
+  { sample: campfire, specific: campfireChecks, section: "campfire �?营火" },
+  { sample: waterfall, specific: waterfallChecks, section: "waterfall �?瀑布" },
+  { sample: lootBeam, specific: lootBeamChecks, section: "loot-beam �?掉落光柱" },
 ];
 
 for (const { sample, specific, section } of suites) {

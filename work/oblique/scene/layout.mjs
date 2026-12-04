@@ -170,9 +170,11 @@ function normalizeActorDefinition(id, spec = {}, defaults = {}) {
     facingMode,
     fixedFacing,
     moveAt,
-    positionAt(time) {
+    positionAt(time, facing) {
       if (!moveAt) return { x: world.x, y: world.y, z: 0 };
-      return readSourcePosition(moveAt(time), world, `actor ${id}.moveAt`);
+      // 第二参数把当前场景地面朝向交给样板（facing-relative 位移/击退/跳跃）。旧样板只声明 (t)，多传参数无影响。
+      const f = normalizeFacing(facing ?? DEFAULT_FACING);
+      return readSourcePosition(moveAt(time, { facing: f }), world, `actor ${id}.moveAt`);
     },
   };
 }
@@ -293,8 +295,8 @@ function actorFacingFromRegistry(actorId, time, registry, sceneFacing) {
   if (actor.facingMode === "fixed") return { ...actor.fixedFacing };
   if (actor.facingMode === "scene") return { ...sceneFacing };
   const caster = registry.actors.caster;
-  const self = actor.positionAt(time);
-  const casterNow = caster.positionAt(time);
+  const self = actor.positionAt(time, sceneFacing);
+  const casterNow = caster.positionAt(time, sceneFacing);
   const dx = casterNow.x - self.x;
   const dy = casterNow.y - self.y;
   if (!(Math.hypot(dx, dy) > 1e-6)) return { ...sceneFacing };
@@ -339,7 +341,7 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
     if (!HOOKS.includes(hook)) {
       throw new TypeError(`resolveAnchor: hook 必须是 ${HOOKS.join("/")}（角色挂点），收到 ${String(hook)}`);
     }
-    const base = actor.positionAt(time);
+    const base = actor.positionAt(time, sceneFacing);
     const baseZ = Number.isFinite(base.z) ? base.z : 0;
     if (hook === "feet") return { x: base.x, y: base.y, z: baseZ };
     const direction = actorFacingFromRegistry(actorId, time, registry, sceneFacing);

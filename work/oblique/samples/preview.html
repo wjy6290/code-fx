@@ -3,1342 +3,1113 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>code-fx · 固定镜头 2D 斜俯视像素样板（独立预览）</title>
-<meta name="description" content="code-fx work/oblique/samples — fixed-camera 2D oblique pixel FX samples: heal-aoe, fireball-throw, afterimage-recall, with side-view original reference players." />
+<title>code-fx · 斜俯视 batch-1 样板预览（官方场景宿主）</title>
+<meta name="description" content="code-fx work/oblique/samples — 23 个 fixed-camera 2D oblique pixel FX samples rendered by the official scene host (work/oblique/scene/index.mjs), with the side-view original reference players on a shared timeline." />
 <style>
   :root {
+    --bg: #0a0f14;
+    --panel: #111b22;
+    --panel-2: #0e161c;
+    --line: #223640;
+    --line-bright: #35505c;
+    --text: #c8d6dd;
+    --muted: #7f929c;
+    --gold: #ffd95a;
+    --cyan: #63f2d0;
+    --orange: #ff9d4a;
+    --pink: #ff6fa8;
+    --bad: #ff5c5c;
+    --ok: #7fe08a;
     color-scheme: dark;
-    --bg: #0d0b12;
-    --panel: #15121d;
-    --panel2: #1c1727;
-    --line: #2e2740;
-    --text: #e8e2f4;
-    --dim: #9b90b5;
-    --accent: #9fd0ff;
-    --accent2: #ffcf6b;
-    --bad: #ff6b6b;
-    --good: #7fe0a8;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+    font-size: 13px; line-height: 1.5;
+  }
   body {
-    background: radial-gradient(1200px 700px at 30% -10%, #1b1630 0%, var(--bg) 60%) fixed, var(--bg);
-    color: var(--text);
-    font: 12px/1.5 "Cascadia Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
-    min-height: 100vh;
+    min-height: 100vh; padding: 14px 18px 28px;
+    background-image:
+      linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
+    background-size: 16px 16px;
   }
-  header {
-    display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px;
-    padding: 12px 18px 10px; border-bottom: 1px solid var(--line);
-    background: linear-gradient(180deg, rgba(21,17,30,.92), rgba(13,11,18,.7));
+  .topbar {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
   }
-  header h1 { margin: 0; font-size: 15px; letter-spacing: .04em; }
-  header .sub { color: var(--dim); }
-  header .sha { color: var(--accent); }
-  header .spacer { flex: 1; }
+  .topbar h1 { margin: 0; font-size: 17px; letter-spacing: .5px; color: #eaf3f7; }
+  .topbar .sub { margin: 2px 0 0; color: var(--muted); font-size: 11px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .badge {
-    border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--dim);
+    display: inline-block; padding: 2px 8px; border: 1px solid var(--line-bright); border-radius: 3px;
+    background: var(--panel-2); color: var(--muted); font-size: 11px; white-space: nowrap;
   }
-  .badge.good { color: var(--good); border-color: #2c5a42; }
-  .badge.bad { color: var(--bad); border-color: #6a2c2c; }
+  .badge.ok { color: var(--ok); border-color: #2d5a37; }
+  .badge.bad { color: var(--bad); border-color: #6d2a2a; background: #1d1113; }
 
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 14px; padding: 14px 18px 8px; }
-  @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px;
+    margin: 12px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
+  }
+  .control { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 11px; }
+  .control > span { letter-spacing: .3px; }
+  select, input[type="number"], button {
+    font-family: inherit; font-size: 12px; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--line-bright); border-radius: 3px; padding: 4px 7px;
+  }
+  select:hover, input[type="number"]:hover, button:hover { border-color: #4b6c7a; }
+  button { cursor: pointer; min-width: 46px; }
+  button:active { transform: translateY(1px); }
+  button.active { color: #10161a; background: var(--gold); border-color: #fff1a8; }
+  #sample-select { max-width: 340px; }
+  .buttons { flex-direction: row; align-items: flex-end; }
+  .buttons button { height: 28px; }
+  .checkbox { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 5px; cursor: pointer; }
+  .checkbox input { accent-color: var(--gold); }
+  .facing-control { min-width: 118px; }
+  .facing-grid { display: grid; grid-template-columns: repeat(3, 26px); grid-template-rows: repeat(3, 24px); gap: 2px; }
+  .facing-grid button { min-width: 0; width: 26px; height: 24px; padding: 0; font-size: 12px; line-height: 1; color: var(--muted); }
+  .facing-grid button[data-facing="nw"] { grid-area: 1 / 1; }
+  .facing-grid button[data-facing="n"]  { grid-area: 1 / 2; }
+  .facing-grid button[data-facing="ne"] { grid-area: 1 / 3; }
+  .facing-grid button[data-facing="w"]  { grid-area: 2 / 1; }
+  .facing-grid button[data-facing="e"]  { grid-area: 2 / 3; }
+  .facing-grid button[data-facing="sw"] { grid-area: 3 / 1; }
+  .facing-grid button[data-facing="s"]  { grid-area: 3 / 2; }
+  .facing-grid button[data-facing="se"] { grid-area: 3 / 3; }
 
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .card h2 {
-    margin: 0; padding: 7px 12px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
-    color: var(--dim); border-bottom: 1px solid var(--line); background: var(--panel2);
-    display: flex; align-items: center; gap: 8px;
+  .timeline {
+    display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 6px 14px;
+    border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
   }
-  .card h2 .tag { color: var(--accent); font-weight: 400; }
+  .time-label { color: var(--gold); min-width: 150px; font-variant-numeric: tabular-nums; }
+  #time { flex: 1; accent-color: var(--gold); min-width: 180px; }
+  .sample-meta { color: var(--muted); font-size: 11px; text-align: right; max-width: 56%; }
 
-  .stage-wrap { position: relative; background: #09070e; display: flex; justify-content: center; }
-  #stage {
-    display: block; width: 100%; max-width: 960px; height: auto; image-rendering: pixelated;
-    background: #09070e;
-  }
-  .stage-hud {
-    position: absolute; top: 8px; right: max(8px, calc((100% - 960px) / 2 + 8px)); text-align: right; color: var(--dim);
-    background: rgba(9,7,14,.72); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 9px; pointer-events: none; white-space: pre;
-  }
-  .ended-note {
-    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
-    background: rgba(9,7,14,.85); border: 1px solid #6a4a2c; color: var(--accent2);
-    border-radius: 8px; padding: 6px 12px; display: none; pointer-events: none; white-space: nowrap;
-  }
-  .ended-note.on { display: block; }
-  .btn-tail { display: none; }
-  .btn-tail.on { display: inline-block; }
-  .stage-hud b { color: var(--text); font-weight: 600; }
-
-  .controls { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; border-top: 1px solid var(--line); background: var(--panel); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .row > label { color: var(--dim); min-width: 62px; }
-  button {
-    font: inherit; color: var(--text); background: #221c31; border: 1px solid #342b48;
-    border-radius: 6px; padding: 3px 9px; cursor: pointer; line-height: 1.5;
-  }
-  button:hover { border-color: #4b3e66; background: #2a223c; }
-  button.active { background: #2f4b6e; border-color: #4f7fa8; color: #eaf5ff; }
-  button.face { min-width: 30px; text-align: center; }
-  button:disabled { opacity: .4; cursor: default; }
-  input[type="number"] {
-    width: 74px; font: inherit; color: var(--text); background: #100d18; border: 1px solid #342b48;
-    border-radius: 6px; padding: 2px 7px;
-  }
-  input[type="range"] { flex: 1; min-width: 140px; accent-color: #6f9fd8; }
-  .checkbox { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); cursor: pointer; }
-  .checkbox input { accent-color: #6f9fd8; }
-  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chips button { padding: 2px 7px; color: var(--dim); }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .chips button { padding: 2px 7px; color: var(--muted); min-width: 0; }
   .chips button:hover { color: var(--text); }
-  .chips .chip-t { color: var(--accent2); }
-  .timebar { display: flex; align-items: center; gap: 8px; }
-  .timebar .tval { color: var(--text); min-width: 128px; text-align: right; font-variant-numeric: tabular-nums; }
+  .chips .chip-t { color: var(--gold); }
 
-  .side { display: flex; flex-direction: column; gap: 14px; }
-  .ref-wrap { padding: 10px 12px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: #0b0910; }
-  #reference { max-width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); background: #000; }
-  .ref-note { color: var(--dim); text-align: center; }
-  .ref-note code { color: var(--accent); }
-  .kf { padding: 8px 12px 12px; }
-  .kf table { width: 100%; border-collapse: collapse; }
-  .kf td { padding: 2px 0; vertical-align: top; }
-  .kf td.t { color: var(--accent2); white-space: nowrap; padding-right: 10px; font-variant-numeric: tabular-nums; }
-  .kf td.d { color: var(--dim); }
-  .notes { padding: 8px 12px 12px; color: var(--dim); }
-  .notes b { color: var(--text); font-weight: 600; }
-  .errors {
-    margin: 0 18px 12px; border: 1px solid #6a2c2c; border-radius: 8px; background: #241114;
-    color: #ffb3b3; padding: 8px 12px; white-space: pre-wrap; display: none;
+  .stage { display: flex; gap: 16px; justify-content: center; align-items: flex-start; margin-top: 12px; flex-wrap: wrap; }
+  .panel { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); max-width: 100%; min-width: 0; flex: 0 1 auto; }
+  .panel figcaption {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 20px; min-width: 0; max-width: 100%;
+    padding: 0 2px 6px; font-size: 11px; color: var(--muted);
   }
-  footer { padding: 0 18px 16px; color: var(--dim); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
-  footer code { color: var(--accent); }
+  .panel-tag { padding: 1px 6px; border-radius: 2px; background: #1b2b34; color: #dbe9ef; border: 1px solid var(--line-bright); flex: 0 0 auto; }
+  .panel-caption { color: var(--text); min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .panel-note { color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+  .canvas-box {
+    position: relative; display: flex; align-items: center; justify-content: center; background:
+      linear-gradient(45deg, #0c141a 25%, transparent 25%),
+      linear-gradient(-45deg, #0c141a 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #0c141a 75%),
+      linear-gradient(-45deg, transparent 75%, #0c141a 75%);
+    background-size: 12px 12px; background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    border: 1px solid #1a2932; padding: 4px;
+  }
+  canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; background: #070b10; }
+  .canvas-status {
+    position: absolute; inset: 4px; display: flex; align-items: center; justify-content: center;
+    color: var(--muted); background: rgba(7,11,16,.82); border: 1px dashed var(--line-bright);
+    font-size: 11px; letter-spacing: .4px; pointer-events: none; white-space: pre-line; text-align: center;
+  }
+  .canvas-status.error { color: #ffb3b3; border-color: #6d2a2a; background: rgba(29,17,19,.9); }
+  .canvas-note {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
+    background: rgba(9,7,14,.85); border: 1px solid #6a4a2c; color: var(--gold);
+    border-radius: 4px; padding: 3px 10px; pointer-events: none; white-space: nowrap; font-size: 11px;
+  }
+
+  .debug-panel {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px;
+    margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel);
+  }
+  .debug-col h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--gold); letter-spacing: .4px; }
+  .order-list { margin: 0; padding-left: 18px; max-height: 220px; overflow: auto; font-size: 11px; }
+  .order-list li { color: var(--muted); white-space: nowrap; }
+  .order-list li .kind { display: inline-block; min-width: 52px; color: var(--text); }
+  .order-list li .sorty { color: var(--orange); font-variant-numeric: tabular-nums; }
+  .mono { margin: 0; max-height: 220px; overflow: auto; font-size: 11px; color: var(--muted); white-space: pre-wrap; }
+
+  .error-panel {
+    margin-top: 12px; padding: 10px 12px; border: 1px solid #6d2a2a; border-radius: 4px;
+    background: #1d1113; color: #ffb3b3; font-size: 11px; white-space: pre-wrap;
+  }
+  .foot { margin-top: 14px; color: var(--muted); font-size: 11px; }
+  .foot p { margin: 4px 0; }
+  .foot code { color: #a8c6d3; }
   #state-json { display: none; }
-  .hint { color: #6f6787; }
-  kbd { border: 1px solid #342b48; border-radius: 4px; padding: 0 4px; color: var(--dim); }
+
+  @media (max-width: 980px) {
+    .stage { flex-direction: column; align-items: center; }
+    .sample-meta { max-width: none; text-align: left; }
+  }
 </style>
+<!-- 23 的样板与「仓库 fx/ 原版」都直接 import：/core/index.js 映射到 runtime/core（与 runtime/demo.html 同一约定） -->
 <script type="importmap">
 {
   "imports": {
-    "/core/index.js": "/runtime/core/index.js"
+    "/core/index.js": "/runtime/core/index.js",
+    "/fx/weather/_lib.js": "/runtime/compat/weather-lib.js"
   }
 }
 </script>
 </head>
 <body>
-<header>
-  <h1>固定镜头 2D 斜俯视像素特效原型</h1>
-  <span class="sub">独立预览 · 三样板 · 横版原版对照</span>
-  <span class="badge">baseline <span class="sha" id="baseline-sha">4f497a7477c94f4fc7ede890dcda1f58461c1a0a</span></span>
-  <span class="badge">branch codex/fx-oblique-pixel-samples</span>
-  <span class="spacer"></span>
-  <span class="badge" id="err-badge">JS errors: 0</span>
-  <span class="badge" id="ready-badge">booting…</span>
+<header class="topbar">
+  <div class="title">
+    <h1>斜俯视 batch-1 样板预览</h1>
+    <p class="sub">官方场景宿主 work/oblique/scene/index.mjs · 设计分辨率 320×180 · 23 个样板 · 横版原版对照（同一条时间轴）</p>
+  </div>
+  <div class="badges">
+    <span id="source-badge" class="badge">samples: 23</span>
+    <span id="ready-badge" class="badge">booting…</span>
+    <span id="err-badge" class="badge ok" data-preview-errors="0">JS errors: 0</span>
+  </div>
 </header>
 
-<main>
-  <section class="card">
-    <h2>斜俯视样板 <span class="tag" id="sample-title"></span></h2>
-    <div class="stage-wrap">
-      <canvas id="stage" width="960" height="540"></canvas>
-      <div class="stage-hud" id="stage-hud"></div>
-      <div class="ended-note" id="ended-note">斜俯视样板已结束</div>
-    </div>
-    <div class="controls">
-      <div class="row" id="sample-buttons"></div>
-      <div class="row" id="facing-buttons">
-        <label>朝向</label>
-      </div>
-      <div class="row">
-        <label>seed</label>
-        <input id="seed" type="number" min="0" max="9999" step="1" value="6" />
-        <label class="checkbox"><input id="drift" type="checkbox" /> 施法后移动</label>
-        <label class="checkbox"><input id="overlay" type="checkbox" /> 挂点/朝向</label>
-        <label class="checkbox"><input id="show-ref" type="checkbox" checked /> 横版原版</label>
-        <label class="checkbox"><input id="loop" type="checkbox" /> 循环</label>
-      </div>
-      <div class="row">
-        <label>时间</label>
-        <div class="timebar" style="flex:1">
-          <button id="btn-reset" title="回到 0s">⏮</button>
-          <button id="btn-prev" title="后退一帧">◀</button>
-          <button id="btn-play" title="播放/暂停" style="min-width:66px">播放</button>
-          <button id="btn-next" title="前进一帧">▶</button>
-          <input id="time" type="range" min="0" max="2.9" step="0.005" value="0" />
-          <span class="tval" id="time-label">0.000 / 2.900 s</span>
-        </div>
-      </div>
-      <div class="chips" id="keyframes"></div>
-      <div class="row">
-        <label>原版尾部</label>
-        <button id="btn-tail" class="btn-tail" title="跳到斜俯视样板结束后的横版原版帧">原版尾部 ▶</button>
-        <span class="hint" id="tail-hint">（火球横版原版 6.81s，斜俯视样板 2.90s 后为空；时间轴覆盖原版全长）</span>
-      </div>
-    </div>
-  </section>
+<section class="controls" aria-label="预览控制">
+  <label class="control">
+    <span>样板</span>
+    <select id="sample-select"></select>
+  </label>
+  <div class="control facing-control">
+    <span>八方向</span>
+    <div id="facing-buttons" class="facing-grid" role="group" aria-label="八方向切换"></div>
+  </div>
+  <div class="control buttons">
+    <button id="btn-reset" type="button" title="回到 0s">⏮</button>
+    <button id="btn-prev" type="button" title="后退一帧">◀</button>
+    <button id="btn-play" type="button">播放</button>
+    <button id="btn-next" type="button" title="前进一帧">▶</button>
+  </div>
+  <label class="control">
+    <span>seed</span>
+    <input id="seed" type="number" min="1" max="999999" step="1" value="1" />
+  </label>
+  <label class="control checkbox">
+    <input id="overlay" type="checkbox" />
+    <span>调试叠层</span>
+  </label>
+  <label class="control checkbox">
+    <input id="show-ref" type="checkbox" checked />
+    <span>横版原版</span>
+  </label>
+  <label class="control">
+    <span>缩放</span>
+    <select id="scale-select">
+      <option value="auto">自动</option>
+      <option value="1">1×</option>
+      <option value="2">2×</option>
+      <option value="3">3×</option>
+    </select>
+  </label>
+</section>
 
-  <aside class="side">
-    <section class="card">
-      <h2>横版原版对照 <span class="tag" id="ref-title">—</span></h2>
-      <div class="ref-wrap">
-        <canvas id="reference" width="512" height="272"></canvas>
-        <div class="ref-note" id="ref-note">加载中…</div>
-      </div>
-    </section>
-    <section class="card">
-      <h2>关键时点</h2>
-      <div class="kf"><table id="keyframe-table"></table></div>
-    </section>
-    <section class="card">
-      <h2>说明</h2>
-      <div class="notes">
-        <p><b>世界点</b> <code>{x,y,z}</code>：x/y 为地面坐标，z 为离地高度（向上为正）。贴地形状全部按世界点投影，
-        火球核心、火星、月牙条带等屏幕朝向图元在投影位置直接绘制。设计分辨率 480×270，整数倍最近邻放大。</p>
-        <p><b>接口</b> <code>frameAt(t,{seed,facing,resolveAnchor})</code> → 绘制项数组（<code>layer</code> +
-        <code>groundPoint</code> + <code>draw(ctx,project)</code>；贴身项带 <code>actor</code> +
-        <code>relativeOrder</code>）。宿主负责清屏、按投影后的 groundPoint.y 排序、角色前后层插入与 Canvas 状态隔离。</p>
-        <p><b>层语义</b> <code>relativeOrder: -1</code> = 在角色绘制之前（角色后层，被角色遮挡）；
-        <code>+1</code> = 在角色绘制之后（角色前层，覆盖角色）。</p>
-        <p class="hint">URL 参数：<code>?sample=heal-aoe&amp;facing=3&amp;seed=6&amp;t=0.66&amp;paused=1&amp;drift=1&amp;ref=0&amp;overlay=1</code>；
-        直接带 <code>t</code> 会暂停在该帧，便于截图/复现。</p>
-      </div>
-    </section>
-  </aside>
+<section class="timeline" aria-label="时间轴">
+  <span id="time-label" class="time-label">0.000s / 0.000s</span>
+  <input id="time" type="range" min="0" max="1" step="0.005" value="0" aria-label="时间轴" />
+  <span id="sample-meta" class="sample-meta"></span>
+</section>
+
+<div class="chips" id="keyframes" aria-label="关键时点"></div>
+
+<main class="stage">
+  <figure class="panel">
+    <figcaption>
+      <span class="panel-tag">斜俯视 · 官方场景宿主</span>
+      <span id="oblique-caption" class="panel-caption"></span>
+      <span id="oblique-scale" class="panel-note"></span>
+    </figcaption>
+    <div class="canvas-box">
+      <canvas id="stage"></canvas>
+      <div id="ended-note" class="canvas-note" hidden>斜俯视样板已结束（原版可能继续播放）</div>
+    </div>
+  </figure>
+  <figure class="panel">
+    <figcaption>
+      <span class="panel-tag">横版原版</span>
+      <span id="ref-caption" class="panel-caption"></span>
+    </figcaption>
+    <div class="canvas-box">
+      <canvas id="reference" width="480" height="270"></canvas>
+      <div id="reference-status" class="canvas-status" hidden></div>
+    </div>
+  </figure>
 </main>
 
-<div class="errors" id="errors"></div>
+<section id="debug-panel" class="debug-panel" hidden aria-label="调试信息">
+  <div class="debug-col">
+    <h2>排序（远 → 近）</h2>
+    <ol id="order-list" class="order-list"></ol>
+  </div>
+  <div class="debug-col">
+    <h2>当前帧挂点（plan.anchors，含额外角色/道具）</h2>
+    <pre id="anchor-list" class="mono"></pre>
+  </div>
+  <div class="debug-col">
+    <h2>计数 / 锚点</h2>
+    <pre id="counts-list" class="mono"></pre>
+  </div>
+</section>
 
-<footer>
-  <span>runner: <code>node runtime/serve.mjs 8123</code> → <code>/work/oblique/samples/preview.html</code></span>
-  <span>tests: <code>node work/oblique/samples/test.mjs</code></span>
-  <span>参考版本 <code>pixelfx@5294518c</code>（MIT，见 vendor/pixelfx/PROVENANCE.md）</span>
-  <span class="spacer"></span>
-  <span class="hint">空格 播放/暂停 · ←/→ 单帧 · 1-3 切换样板 · F 切换朝向</span>
+<pre id="error-panel" class="error-panel" hidden></pre>
+
+<footer class="foot">
+  <p>
+    宿主：<code>work/oblique/scene/index.mjs</code>（<code>createObliqueScene → buildPlan → renderPlan</code>）·
+    样板：<code>work/oblique/samples/index.mjs</code> · 原版播放器：<code>sample.createReferencePlayer</code> + <code>runtime/player.js</code>
+  </p>
+  <p>
+    URL 参数：<code>?sample=chain-lightning&amp;t=0.41&amp;paused=1&amp;seed=3&amp;facing=e&amp;debug=1&amp;hash=1&amp;pixels=1&amp;ref=0&amp;scale=2</code>；
+    <code>paused=1</code> 停在该帧，<code>hash=1</code> 强制计算画布 hash，<code>pixels=1</code> 附带入口像素探针（逐角色/道具离屏重绘差异）。
+  </p>
+  <p class="hint">空格 播放/暂停 · ←/→ 单帧 · F 切换朝向 · 时间轴/关键时点可复现任意帧</p>
 </footer>
-<pre id="state-json"></pre>
+
+<pre id="state-json" hidden aria-hidden="true"></pre>
 
 <script type="module">
-import { samples, sampleById } from "./index.mjs";
-import { createCanvasHost, drawFrame } from "./lib/host.mjs";
-import { createMockScene, createProjection, DESIGN } from "./lib/scene.mjs";
-import { FACING_8, PALETTES, fitPalette, rand, sanitizeSeed, smooth, TAU } from "./lib/math.mjs";
-import { beamPx, glowPx, linePx, pixel, projectWorld, sparkle, style } from "./lib/pixel.mjs";
-import { ACTOR_PALETTES, actorEntries, drawAnchorOverlay, drawFloor } from "./lib/actors.mjs";
+// ===========================================================================
+// 斜俯视 batch-1 样板预览（官方场景宿主）
+//
+//  · 斜俯视舞台：work/oblique/scene/index.mjs 的 createObliqueScene → player.render(t)（buildPlan + renderPlan），
+//    因此 sample.scene 里的额外目标（target2/target3）、道具锚点（waterfall-cliff/laser-post-*）、
+//    moveAt 位移/跳跃、screen 层、replaceActor 逐像素接管都由官方宿主负责；
+//  · 横版原版：sample.createReferencePlayer（动态 import runtime/player.js + import map 解析 /core/index.js），
+//    生命周期由 work/oblique/scene/reference-view.mjs 管理（异步 ready、快速切换、清旧帧、错误恢复）；
+//  · 两栏共用同一条时间轴（t/seed/facing），播放/暂停/单帧/拖动/关键时点/八方向/缩放；
+//  · 当前帧的 plan.anchors（所有角色 + 道具挂点）写入 <pre id="state-json"> 与 window.__OBLIQUE_PREVIEW__，
+//    供无头浏览器断言。
+// ===========================================================================
 
-const BASELINE = "4f497a7477c94f4fc7ede890dcda1f58461c1a0a";
-const FACE_LABELS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
-const FACE_NAMES = ["东", "东南", "南", "西南", "西", "西北", "北", "东北"];
-const REF_SCALE = { "heal-aoe": 2, "fireball-throw": 1, "afterimage-recall": 2 };
-const REF_SOURCE = {
-  "heal-aoe": "pixelfx src/fx/holy/heal-aoe.js",
-  "fireball-throw": "pixelfx src/fx/moves/fireball-throw.js",
-  "afterimage-recall": "code-fx fx/melee/afterimage-recall.js",
-};
-const DRIFT_DELAY = { "heal-aoe": 0.62, "fireball-throw": 0.95, "afterimage-recall": 0.35 };
+import { samples } from "./index.mjs";
+import {
+  CHARACTER_PALETTES,
+  DESIGN,
+  DIRECTIONS,
+  PROJECTION,
+  createObliqueScene,
+} from "../scene/index.mjs";
+import { createReferenceView } from "../scene/reference-view.mjs";
+
 const FRAME = 1 / 30;
+const PAGE = "oblique-samples-preview";
+const HOST = "work/oblique/scene/index.mjs";
+const r3 = (v) => Math.round(v * 1000) / 1000;
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-const errors = [];
 const params = new URLSearchParams(location.search);
-const parseProjection = (raw) => {
-  if (!raw) return null;
-  const [depth, height] = String(raw).split(",").map(Number);
-  if (!Number.isFinite(depth) || !Number.isFinite(height) || depth <= 0 || height <= 0) return null;
-  return { depth, height };
-};
+const directionById = new Map(DIRECTIONS.map((direction) => [direction.id, direction]));
+const sampleById = new Map(samples.map((sample) => [sample.id, sample]));
+
+function parseFacingId(raw) {
+  if (!raw) return "e";
+  if (directionById.has(raw)) return raw;
+  const index = Number.parseInt(raw, 10); // 兼容旧 URL：?facing=0..7
+  if (Number.isInteger(index) && index >= 0 && index < DIRECTIONS.length) return DIRECTIONS[index].id;
+  return "e";
+}
+function parseSeed(raw) {
+  const value = Number.parseInt(raw ?? "1", 10);
+  return Number.isFinite(value) ? clamp(value, 1, 999999) : 1;
+}
+function parseScale(raw) {
+  return ["auto", "1", "2", "3"].includes(raw) ? raw : "auto";
+}
+
+const initialSample = sampleById.get(params.get("sample")) ?? samples[0];
 const state = {
-  sampleId: samples.some((s) => s.id === params.get("sample")) ? params.get("sample") : samples[0].id,
-  facingIndex: clampInt(Number(params.get("facing") ?? 0), 0, 7),
-  seed: Number.isFinite(Number(params.get("seed"))) ? Number(params.get("seed")) : 6,
-  t: Number.isFinite(Number(params.get("t"))) ? Number(params.get("t")) : 0,
-  paused: params.has("t") || params.get("paused") === "1" || params.get("play") === "0",
-  drift: params.has("drift") ? params.get("drift") === "1" : null,
-  overlay: params.get("overlay") === "1",
+  sampleId: initialSample.id,
+  facingId: parseFacingId(params.get("facing")),
+  seed: parseSeed(params.get("seed")),
+  t: clamp(Number.parseFloat(params.get("t") ?? "0") || 0, 0, initialSample.duration),
+  playing: params.get("paused") !== "1",
+  debug: params.get("debug") === "1",
   showRef: params.get("ref") !== "0",
-  loop: params.get("loop") === "1",
-  projection: parseProjection(params.get("proj")),
-  playing: false,
+  scale: parseScale(params.get("scale")),
+  forceHash: params.get("hash") === "1",
+  pixelProbe: params.get("pixels") === "1",
+  renderedScale: 1,
 };
 
-const stage = document.querySelector("#stage");
-const stageHost = createCanvasHost({ canvas: stage, scale: 2, width: DESIGN.width, height: DESIGN.height, project: createProjection(), background: drawFloor });
-const refCanvas = document.querySelector("#reference");
-const errBadge = document.querySelector("#err-badge");
-const readyBadge = document.querySelector("#ready-badge");
-const errorsBox = document.querySelector("#errors");
-const hud = document.querySelector("#stage-hud");
-const stateJson = document.querySelector("#state-json");
-const timeInput = document.querySelector("#time");
-const timeLabel = document.querySelector("#time-label");
-const seedInput = document.querySelector("#seed");
-const driftBox = document.querySelector("#drift");
-const overlayBox = document.querySelector("#overlay");
-const refBox = document.querySelector("#show-ref");
-const loopBox = document.querySelector("#loop");
-const playBtn = document.querySelector("#btn-play");
-const sampleButtons = document.querySelector("#sample-buttons");
-const facingButtons = document.querySelector("#facing-buttons");
-const keyframesBox = document.querySelector("#keyframes");
-const keyframeTable = document.querySelector("#keyframe-table");
-const endedNote = document.querySelector("#ended-note");
-const tailButton = document.querySelector("#btn-tail");
-const tailHint = document.querySelector("#tail-hint");
+// ---- DOM -----------------------------------------------------------------
+const stageCanvas = document.getElementById("stage");
+const referenceCanvas = document.getElementById("reference");
+const sampleSelect = document.getElementById("sample-select");
+const facingGrid = document.getElementById("facing-buttons");
+const sampleMeta = document.getElementById("sample-meta");
+const timeLabel = document.getElementById("time-label");
+const timeSlider = document.getElementById("time");
+const keyframeBox = document.getElementById("keyframes");
+const playButton = document.getElementById("btn-play");
+const seedInput = document.getElementById("seed");
+const debugToggle = document.getElementById("overlay");
+const showRefToggle = document.getElementById("show-ref");
+const scaleSelect = document.getElementById("scale-select");
+const readyBadge = document.getElementById("ready-badge");
+const sourceBadge = document.getElementById("source-badge");
+const errorsBadge = document.getElementById("err-badge");
+const endedNote = document.getElementById("ended-note");
+const refCaption = document.getElementById("ref-caption");
+const referenceStatus = document.getElementById("reference-status");
+const obliqueCaption = document.getElementById("oblique-caption");
+const obliqueScaleLabel = document.getElementById("oblique-scale");
+const stateJson = document.getElementById("state-json");
+const errorPanel = document.getElementById("error-panel");
+const debugPanel = document.getElementById("debug-panel");
+const orderList = document.getElementById("order-list");
+const anchorList = document.getElementById("anchor-list");
+const countsList = document.getElementById("counts-list");
 
-let sample = sampleById(state.sampleId);
-let reference = null;
-let refEpoch = 0;
-let refLoading = false;
-let lastPlan = null;
-let lastSummary = null;
-let raf = 0;
-let lastFrameAt = 0;
-let drift = false;
+// ---- error panel ---------------------------------------------------------
+const errors = [];
+let referenceErrorMessage = null;
 
-// Publish the test/automation surface immediately: `state` is a *getter* over the last rendered summary (the old
-// code assigned to it every frame, which throws a TypeError in a module and killed the animation loop after frame 1).
-const obliqueApi = {
-  ready: false,
-  errors,
-  get state() {
-    return lastSummary;
-  },
-  render: () => render(),
-  selectSample: (id) => selectSample(id),
-  setTime: (t) => {
-    pause();
-    state.t = Number(t);
-    syncUrl();
-    render();
-  },
-  refProbe: () => refProbe(),
-  anchorEvidence: () => anchorEvidence(),
-  afterimageEvidence: () => afterimageEvidence(),
-  sweepEvidence: () => sweepEvidence(),
-  sweepOcclusion: () => sweepOcclusionProbe(),
-  pathIsolation: () => pathIsolationProbe(),
-  layerOcclusion: () => layerOcclusionProbe(),
-  sampleInfo: () => ({ sample: sample.id, duration: sample.duration, seed: state.seed, facingIndex: state.facingIndex }),
-};
-window.__OBLIQUE__ = obliqueApi;
+function renderErrorPanel() {
+  const messages = [...errors];
+  if (referenceErrorMessage) messages.push(`[横版原版] ${referenceErrorMessage}`);
+  errorPanel.hidden = messages.length === 0;
+  errorPanel.textContent = messages.slice(-8).join("\n");
+}
+function recordError(error, where) {
+  const message = `${where}: ${error?.message ?? error}`;
+  errors.push(message);
+  // eslint-disable-next-line no-console
+  console.error(message, error);
+  renderErrorPanel();
+  errorsBadge.textContent = `JS errors: ${errors.length}`;
+  errorsBadge.dataset.previewErrors = String(errors.length);
+  errorsBadge.classList.toggle("bad", errors.length > 0);
+  errorsBadge.classList.toggle("ok", errors.length === 0);
+}
+function setReferenceError(error) {
+  referenceErrorMessage = error ? `${error.message ?? error}` : null;
+  renderErrorPanel();
+}
+window.addEventListener("error", (event) => recordError(event.error ?? event.message, "window.error"));
+window.addEventListener("unhandledrejection", (event) => recordError(event.reason, "unhandledrejection"));
 
-function clampInt(v, lo, hi) {
-  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : lo;
+// ---- official scene host + player ---------------------------------------
+const scene = createObliqueScene({ samples });
+const player = scene.createPlayer({
+  canvas: stageCanvas,
+  sampleId: state.sampleId,
+  seed: state.seed,
+  facing: directionById.get(state.facingId).facing,
+  debug: state.debug,
+});
+
+// ---- reference (side-view original) lifecycle ---------------------------
+let referenceView = null;
+let referenceInitialCreates = 0;
+let booted = false;
+
+function makeReferenceView() {
+  if (referenceView) referenceView.dispose();
+  referenceView = createReferenceView({ canvas: referenceCanvas, onStatus: handleReferenceStatus });
+}
+function handleReferenceStatus(status, detail = {}) {
+  if (status === "loading") {
+    referenceStatus.hidden = false;
+    referenceStatus.classList.remove("error");
+    referenceStatus.textContent = "横版原版加载中…";
+    setReferenceError(null);
+  } else if (status === "error") {
+    const message = detail?.error?.message ?? String(detail?.error ?? "未知错误");
+    referenceStatus.hidden = false;
+    referenceStatus.classList.add("error");
+    referenceStatus.textContent = `横版原版加载失败\n${message}`;
+    setReferenceError(detail?.error ?? new Error(message));
+  } else {
+    referenceStatus.hidden = true;
+    referenceStatus.classList.remove("error");
+    setReferenceError(null);
+  }
+  if (status === "ready") {
+    syncReferenceLayout();
+    if (booted) renderAll();
+  }
 }
 
-// ---- scene -------------------------------------------------------------------------------------
-function buildScene(sampleId, facing, driftOn) {
-  const delay = DRIFT_DELAY[sampleId] ?? 0.5;
-  const casterBase = { x: -40, y: -20 };
-  const perp = { x: -facing.y, y: facing.x };
-  const caster = {
-    x: casterBase.x,
-    y: casterBase.y,
-    facing,
-    moveAt(t) {
-      if (!driftOn) return casterBase;
-      const k = t > delay ? Math.min(1, (t - delay) * 0.85) : 0;
-      return { x: casterBase.x + perp.x * 58 * k, y: casterBase.y + perp.y * 58 * k };
-    },
-  };
-  const targetBase = { x: casterBase.x + facing.x * 118, y: casterBase.y + facing.y * 118 };
-  const target = { x: targetBase.x, y: targetBase.y, facing: { x: -facing.x, y: -facing.y } };
-  return createMockScene({ caster, target, projection: createProjection(state.projection ?? {}) });
+function refMeta() {
+  const meta = referenceView?.player?.meta;
+  return meta && Number.isFinite(meta.duration) ? meta : null;
 }
-
-// ---- timeline helpers --------------------------------------------------------------------------
-/** Duration of the horizontal original currently loaded (0 when the reference is off/unloaded). */
 function refDuration() {
-  return reference && reference.meta && Number.isFinite(reference.meta.duration) ? reference.meta.duration : 0;
+  const meta = refMeta();
+  return meta ? meta.duration : 0;
 }
-/** The shared timeline covers the longer of the oblique sample and the side-view original. */
 function timelineEnd() {
+  const sample = player.sample;
+  if (sample.loop === true) return sample.duration;
   return Math.max(sample.duration, state.showRef ? refDuration() : 0);
 }
-function applyTimelineRange() {
-  const end = timelineEnd();
-  timeInput.max = String(end);
-  const originalLonger = state.showRef && refDuration() > sample.duration + 0.01;
-  tailButton.classList.toggle("on", originalLonger);
-  tailHint.style.display = originalLonger ? "" : "none";
-  if (originalLonger) {
-    const tailT = Math.min(sample.duration + 0.6, refDuration() - 0.01);
-    tailButton.textContent = `原版尾部 ▶ ${tailT.toFixed(2)}s`;
-    tailHint.textContent = `原版 ${refDuration().toFixed(2)}s；斜俯样板 ${sample.duration.toFixed(2)}s 后为空，时间轴覆盖原版全长`;
-  }
-  if (state.t > end) {
-    if (!refLoading) state.t = end;
-  }
-}
-function publishEndedNote(ended) {
-  endedNote.classList.toggle("on", ended);
-  if (ended) {
-    endedNote.textContent = `斜俯视样板已结束（${sample.duration.toFixed(2)}s 后无绘制）；右侧横版原版继续播放 t=${state.t.toFixed(2)}s`;
-  }
-}
 
-// ---- rendering ---------------------------------------------------------------------------------
-function render() {
-  const facing = FACING_8[state.facingIndex];
-  const end = timelineEnd();
-  // while a longer original is still loading, keep a pending tail seek (e.g. ?t=3.5) instead of clamping it away
-  state.t = refLoading ? Math.max(0, state.t) : Math.min(end, Math.max(0, state.t));
-  const ended = state.t > sample.duration + 1e-9;
-  let scene = null;
-  let items = [];
-  let actors = [];
-  try {
-    scene = buildScene(sample.id, facing, drift);
-    if (!ended) items = sample.frameAt(state.t, { seed: state.seed, facing, resolveAnchor: scene.resolveAnchor });
-    actors = actorEntries(scene, state.t, { facing });
-    const overlay = state.overlay ? (ctx, project) => drawAnchorOverlay(ctx, project, scene, state.t) : null;
-    lastPlan = stageHost.render({ items, actors, overlay, project: scene.project });
-  } catch (error) {
-    recordError(`render failed: ${error && error.stack ? error.stack : error}`);
-    pause();
-  }
-  if (reference) {
-    try {
-      reference.render(Math.min(state.t, refDuration() || state.t));
-    } catch (error) {
-      recordError(`reference render failed: ${error && error.message ? error.message : error}`);
+function loadReference() {
+  if (!state.showRef) {
+    if (referenceView) {
+      referenceView.dispose();
+      referenceView = null;
     }
+    referenceInitialCreates = 0;
+    referenceCanvas.style.display = "none";
+    referenceStatus.hidden = true;
+    referenceStatus.classList.remove("error");
+    refCaption.textContent = "已关闭（?ref=0）";
+    setReferenceError(null);
+    return Promise.resolve();
   }
-  const plan = lastPlan ?? { ground: 0, world: 0, attached: 0, actors: actors.length };
-  timeInput.max = String(end);
-  timeInput.value = String(state.t);
-  timeLabel.textContent = `${state.t.toFixed(3)} / ${end.toFixed(3)} s${end > sample.duration + 0.01 ? `（斜俯 ${sample.duration.toFixed(2)}s）` : ""}`;
-  playBtn.textContent = state.playing ? "暂停" : "播放";
-  publishEndedNote(ended);
-  hud.textContent =
-    `t ${state.t.toFixed(3)}s / ${end.toFixed(3)}s${ended ? "  ⏹ sample ended" : ""}\n` +
-    `items ${items.length}  ground ${plan.ground}  world ${plan.world}\n` +
-    `attached ${plan.attached}  actors ${plan.actors}\n` +
-    `seed ${state.seed}  facing ${FACE_LABELS[state.facingIndex]} (${FACE_NAMES[state.facingIndex]})${drift ? "\ndrift on" : ""}` +
-    `${state.projection ? `\nproj depth ${state.projection.depth} height ${state.projection.height}` : ""}`;
+  referenceCanvas.style.display = "";
+  if (!referenceView) makeReferenceView();
+  const load = referenceView.load(player.sample, { seed: state.seed, time: state.t });
+  referenceInitialCreates = Math.max(referenceInitialCreates, referenceView.creates);
+  return load;
+}
 
-  const summary = {
-    ready: true,
-    baseline: BASELINE,
-    branch: "codex/fx-oblique-pixel-samples",
-    sample: sample.id,
+// ---- scaling -------------------------------------------------------------
+function autoScaleFor(width, height) {
+  const availableWidth = Math.max(240, (window.innerWidth - 120) / 2);
+  const availableHeight = Math.max(160, window.innerHeight - 380);
+  return clamp(Math.floor(Math.min(availableWidth / width, availableHeight / height)), 1, 3);
+}
+function syncReferenceLayout() {
+  if (!referenceView || !referenceView.ready) return;
+  const explicit = state.scale === "auto" ? null : Number(state.scale);
+  const scale = explicit ?? autoScaleFor(referenceCanvas.width, referenceCanvas.height);
+  referenceCanvas.style.width = `${referenceCanvas.width * scale}px`;
+  referenceCanvas.style.height = `${referenceCanvas.height * scale}px`;
+  referenceCanvas.style.imageRendering = "pixelated";
+}
+function syncScale() {
+  const explicit = state.scale === "auto" ? null : Number(state.scale);
+  const scale = explicit ?? autoScaleFor(DESIGN.width, DESIGN.height);
+  player.setScale(scale);
+  state.renderedScale = scale;
+  obliqueScaleLabel.textContent = `${scale}× (${DESIGN.width * scale}×${DESIGN.height * scale} 屏幕像素)`;
+  syncReferenceLayout();
+}
+
+// ---- canvas hash ---------------------------------------------------------
+function hashCanvas(canvas) {
+  try {
+    const ctx = canvas.getContext("2d");
+    const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let hash = 2166136261;
+    for (let i = 0; i < data.length; i += 1) {
+      hash ^= data[i];
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, "0");
+  } catch (error) {
+    recordError(error, "hashCanvas");
+    return null;
+  }
+}
+
+// ---- render / controls / debug / state ----------------------------------
+let lastPlan = null;
+let lastPayload = null;
+let obliqueHash = null;
+let referenceHash = null;
+let lastFrame = 0;
+let raf = 0;
+
+function formatPoint(point) {
+  return `(${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z?.toFixed?.(2) ?? point.z ?? 0})`;
+}
+
+function updateControls() {
+  const sample = player.sample;
+  const end = timelineEnd();
+  playButton.textContent = state.playing ? "暂停" : "播放";
+  timeLabel.textContent = `${state.t.toFixed(3)} / ${end.toFixed(3)} s`;
+  if (document.activeElement !== timeSlider) timeSlider.value = String(state.t);
+  timeSlider.max = String(end);
+  sampleMeta.textContent = `${sample.name} · ${sample.referenceEffectId} · ${sample.loop ? "loop" : "one-shot"} · 时长 ${sample.duration.toFixed(2)}s · ${directionById.get(state.facingId).label}向`;
+  if (sampleSelect.value !== sample.id) sampleSelect.value = sample.id;
+  for (const button of facingGrid.querySelectorAll("button")) {
+    button.classList.toggle("active", button.dataset.facing === state.facingId);
+  }
+  obliqueCaption.textContent = `${sample.id} · t=${state.t.toFixed(3)}s`;
+  refCaption.textContent = state.showRef ? (sample.name + " · " + sample.referenceEffectId) : "已关闭";
+}
+
+function updateDebugPanel() {
+  debugPanel.hidden = !state.debug;
+  if (!state.debug || !lastPlan) return;
+  orderList.replaceChildren();
+  lastPlan.entries.forEach((entry, index) => {
+    const li = document.createElement("li");
+    const kind = document.createElement("span");
+    kind.className = "kind";
+    kind.textContent = entry.kind;
+    const label = document.createElement("span");
+    label.textContent = `${index + 1}. ${entry.label}`;
+    const sorty = document.createElement("span");
+    sorty.className = "sorty";
+    sorty.textContent = ` y=${entry.sortY.toFixed(1)}`;
+    li.append(kind, label, sorty);
+    if (entry.tier !== 0) {
+      const attach = document.createElement("span");
+      attach.className = "attach";
+      attach.textContent = entry.tier < 0 ? " 前一层(-1)" : " 后一层(+1)";
+      li.append(attach);
+    }
+    orderList.append(li);
+  });
+  anchorList.textContent = (lastPlan.anchors ?? [])
+    .map((entry) => `${entry.actor.padEnd(14)} ${entry.hook.padEnd(4)} ${formatPoint(entry.world)}`)
+    .join("\n");
+  countsList.textContent = [
+    `actors: ${lastPlan.actorIds.join(", ")}`,
+    `props:  ${lastPlan.propIds.join(", ")}`,
+    `ground ${lastPlan.counts.effectGround}  world ${lastPlan.counts.effectWorld}  screen ${lastPlan.counts.effectScreen}`,
+    `scene ${lastPlan.counts.scene}  ordered ${lastPlan.counts.ordered}`,
+    `projection origin=(${PROJECTION.originX}, ${PROJECTION.originY}) depthY=${PROJECTION.depthY} heightZ=${PROJECTION.heightZ}`,
+  ].join("\n");
+}
+
+function sceneEntriesPayload(plan) {
+  if (!plan) return [];
+  return plan.entries.map((entry) => ({
+    label: entry.label,
+    kind: entry.kind,
+    actorId: entry.actorId ?? null,
+    propId: entry.propId ?? null,
+    tier: entry.tier ?? 0,
+    replaced: entry.replaced === true,
+  }));
+}
+
+function updateStatePayload() {
+  const sample = player.sample;
+  const plan = lastPlan;
+  const meta = refMeta();
+  const rawItems = plan?.items?.all ?? [];
+  const payload = {
+    ok: errors.length === 0,
+    page: PAGE,
+    host: HOST,
+    errorsCount: errors.length,
+    errorMessages: errors.slice(-8),
+    sampleId: sample.id,
+    sampleName: sample.name,
     referenceEffectId: sample.referenceEffectId,
-    t: round3(state.t),
+    loop: sample.loop === true,
     duration: sample.duration,
-    timelineEnd: round3(end),
-    sampleEnded: ended,
-    playing: state.playing,
-    facingIndex: state.facingIndex,
-    facing: { x: round3(facing.x), y: round3(facing.y) },
+    t: r3(state.t),
     seed: state.seed,
-    drift,
-    overlay: state.overlay,
+    facingId: state.facingId,
+    facing: player.facing,
+    playing: state.playing,
+    debug: state.debug,
     showRef: state.showRef,
-    items: items.length,
-    layers: { ground: plan.ground, world: plan.world, attached: plan.attached, actors: plan.actors },
-    sweep: items.filter((item) => item.id.startsWith("recall-sweep")).map((item) => ({ id: item.id, order: item.relativeOrder, tip: item.tip === true })),
-    refReady: !!(reference && reference.player),
-    refT: reference && reference.player ? round3(reference.player.time) : null,
-    refDuration: round3(refDuration()),
-    refScale: REF_SCALE[sample.id] ?? 1,
-    projection: state.projection ? { depth: state.projection.depth, height: state.projection.height } : null,
-    errors: errors.length,
+    scale: state.renderedScale,
+    sampleEnded: sample.loop !== true && state.t >= sample.duration - 1e-9,
+    timelineEnd: r3(timelineEnd()),
+    counts: plan
+      ? {
+          effectGround: plan.counts.effectGround,
+          effectWorld: plan.counts.effectWorld,
+          effectScreen: plan.counts.effectScreen,
+          scene: plan.counts.scene,
+          ordered: plan.counts.ordered,
+          rawItems: rawItems.length,
+          sceneEntries: plan.entries.length,
+        }
+      : null,
+    actorIds: plan?.actorIds ?? [],
+    propIds: plan?.propIds ?? [],
+    order: plan?.order ?? [],
+    screenOrder: plan?.screenOrder ?? [],
+    sceneEntries: sceneEntriesPayload(plan),
+    itemIds: rawItems.map((item) => item.id ?? null),
+    replaceActorItems: rawItems
+      .filter((item) => item.replaceActor !== undefined)
+      .map((item) => ({ id: item.id ?? null, replaceActor: item.replaceActor, layer: item.layer })),
+    replacedActors: (plan?.entries ?? []).filter((entry) => entry.replaced).map((entry) => entry.actorId),
+    anchors: (plan?.anchors ?? []).map((entry) => ({
+      actor: entry.actor,
+      hook: entry.hook,
+      world: { x: r3(entry.world.x), y: r3(entry.world.y), z: r3(entry.world.z) },
+    })),
+    reference: {
+      enabled: state.showRef,
+      status: referenceView?.status ?? "idle",
+      ready: !!(referenceView && referenceView.ready),
+      creates: referenceView?.creates ?? 0,
+      initialCreates: referenceInitialCreates || (referenceView?.creates ?? 0),
+      disposes: referenceView?.disposes ?? 0,
+      generation: referenceView?.generation ?? 0,
+      lastTime: referenceView ? r3(referenceView.lastTime) : null,
+      error: referenceView?.errorMessage ?? null,
+      metaDuration: meta ? meta.duration : null,
+      metaSize: meta?.size ?? null,
+    },
+    projection: { ...PROJECTION },
+    design: { ...DESIGN },
+    hash: obliqueHash,
+    referenceHash,
+    availableSamples: samples.map((item) => item.id),
+    pixelProbe: null,
     url: location.href,
   };
-  lastSummary = summary;
-  stateJson.textContent = JSON.stringify(summary, null, 2);
+  if (state.pixelProbe) {
+    payload.pixelProbe = {
+      sceneEntries: probeSceneEntries(),
+      actorPixels: probeActorPixels(),
+      screen: probeScreenEntries(),
+    };
+  }
+  lastPayload = payload;
+  stateJson.textContent = JSON.stringify(payload);
+  document.documentElement.dataset.previewOk = String(payload.ok);
+  document.documentElement.dataset.previewErrors = String(errors.length);
+  api.payload = payload;
 }
 
-const round3 = (v) => Math.round(v * 1000) / 1000;
-const round2 = (v) => Math.round(v * 100) / 100;
-const round4 = (v) => Math.round(v * 10000) / 10000;
-
-// ---- reference player --------------------------------------------------------------------------
-/**
- * Rebuild the side-view original player. Every call takes a generation token; a load that finishes after the user
- * closed the reference, switched sample/seed or triggered another rebuild is ignored (it used to touch a cleared
- * `reference` and report a bogus load failure).
- */
-async function rebuildReference() {
-  const epoch = ++refEpoch;
-  const wantedSample = sample;
-  refLoading = true;
-  if (reference) {
-    reference.dispose();
-    reference = null;
-  }
-  applyTimelineRange();
-  if (!state.showRef) {
-    refLoading = false;
-    document.querySelector("#ref-note").textContent = "已关闭（?ref=0）";
-    refCanvas.style.display = "none";
-    document.querySelector("#ref-title").textContent = "—";
-    applyTimelineRange();
-    buildKeyframes();
-    return;
-  }
-  refCanvas.style.display = "";
-  document.querySelector("#ref-note").textContent = "加载原版…";
-  let ref = null;
+function renderAll() {
   try {
-    ref = wantedSample.createReferencePlayer({
-      canvas: refCanvas,
-      seed: state.seed,
-      scale: REF_SCALE[wantedSample.id] ?? 1,
-    });
-    reference = ref;
-    // the reference player exposes meta synchronously, so the longer original timeline is known before it is ready
-    applyTimelineRange();
-    await ref.ready;
-    if (epoch !== refEpoch || reference !== ref) return; // stale load: ignore (a newer rebuild owns the flags)
-    const meta = ref.meta;
-    refLoading = false;
-    document.querySelector("#ref-title").textContent = meta.name;
-    const tail = meta.duration > wantedSample.duration + 0.01
-      ? `<br><span class="hint">原版完整时长 ${meta.duration.toFixed(2)}s；共享时间轴覆盖全长，t > ${wantedSample.duration.toFixed(2)}s 时左侧为空（斜俯样板结束），右侧继续播放原版尾部。</span>`
-      : "";
-    document.querySelector("#ref-note").innerHTML =
-      `<code>${wantedSample.referenceEffectId}</code><br>${REF_SOURCE[wantedSample.id]} · ${meta.size[0]}×${meta.size[1]} · ` +
-      `${meta.duration.toFixed(2)}s · ${meta.loop ? "loop" : "one-shot"} · 原版横向构图${tail}`;
-    ref.render(Math.min(state.t, meta.duration));
-    applyTimelineRange();
-    buildKeyframes();
-    render();
+    const sample = player.sample;
+    state.t = clamp(state.t, 0, sample.duration);
+    const plan = player.render(state.t);
+    lastPlan = plan;
+    if (referenceView) referenceView.render(state.t);
+    const wantHash = state.forceHash || !state.playing || state.pixelProbe;
+    obliqueHash = wantHash ? hashCanvas(stageCanvas) : null;
+    referenceHash = wantHash && referenceView && referenceView.ready ? hashCanvas(referenceCanvas) : null;
+    updateControls();
+    updateDebugPanel();
+    updateStatePayload();
+    endedNote.hidden = !(sample.loop !== true && state.t >= sample.duration - 1e-9);
   } catch (error) {
-    if (epoch !== refEpoch || reference !== ref) return; // cancelled/superseded load: ignore its failure
-    refLoading = false;
-    recordError(`reference player failed: ${error && error.message ? error.message : error}`);
-    reference = null;
-    document.querySelector("#ref-note").textContent = "原版加载失败（见错误面板）";
-    applyTimelineRange();
-    buildKeyframes();
-    render();
+    recordError(error, "render");
   }
 }
 
-// ---- self-check probes (browser only; used by tools/verify-interactive.mjs) ---------------------
-function colorInt(hex) {
-  const n = Number.parseInt(String(hex).replace("#", ""), 16);
-  return ((n >> 16) & 255) << 16 | ((n >> 8) & 255) << 8 | n & 255;
+// ---- offscreen entry probe: prove the host really draws extra actors/props --
+function renderPlanEntries(entries) {
+  const offscreen = document.createElement("canvas");
+  offscreen.width = DESIGN.width;
+  offscreen.height = DESIGN.height;
+  const ctx = offscreen.getContext("2d");
+  const plan = { ...(lastPlan ?? {}), ground: [], entries, screen: [], debug: false };
+  scene.renderPlan(ctx, plan, { debug: false });
+  return ctx.getImageData(0, 0, offscreen.width, offscreen.height).data;
 }
-const FIRE_RAMP = fitPalette(PALETTES.fire, 8);
-const VOID_RAMP = fitPalette(PALETTES.void, 8);
-const FIRE_COLORS = new Set([4, 5, 6, 7].map((i) => colorInt(FIRE_RAMP[i])));
-const VOID_COLORS = new Set([4, 5, 6, 7].map((i) => colorInt(VOID_RAMP[i])));
 
-/** FNV-1a hash + "non-background" pixel count (pixels differing from the most common colour). */
-function canvasStats(canvas) {
-  const ctx = canvas.getContext && canvas.getContext("2d");
-  if (!ctx) return null;
-  const { width, height } = canvas;
-  const img = ctx.getImageData(0, 0, width, height);
-  const data = img.data;
-  let hash = 2166136261 >>> 0;
-  const counts = new Map();
+/** Pixel evidence that the screen layer items are actually painted (after the world pass) on the official host. */
+function probeScreenEntries() {
+  if (!lastPlan) return { screenItems: 0, screenOrder: [], diffPixels: 0 };
+  const offscreen = document.createElement("canvas");
+  offscreen.width = DESIGN.width;
+  offscreen.height = DESIGN.height;
+  const ctx = offscreen.getContext("2d");
+  scene.renderPlan(ctx, { ...lastPlan, ground: [], entries: [], screen: lastPlan.screen, debug: false }, { debug: false });
+  const data = ctx.getImageData(0, 0, offscreen.width, offscreen.height).data;
+  const base = renderPlanEntries([]);
+  let diffPixels = 0;
   for (let i = 0; i < data.length; i += 4) {
-    const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-    hash ^= key ^ data[i + 3];
-    hash = Math.imul(hash, 16777619) >>> 0;
+    if (data[i] !== base[i] || data[i + 1] !== base[i + 1] || data[i + 2] !== base[i + 2] || data[i + 3] !== base[i + 3]) diffPixels += 1;
   }
-  let mode = 0;
-  for (const n of counts.values()) if (n > mode) mode = n;
-  return { width, height, hash, nonBackground: width * height - mode };
+  return { screenItems: lastPlan.screen.length, screenOrder: lastPlan.screenOrder, diffPixels };
 }
 
-/** The side-view original frame currently on the reference canvas (for sync / tail evidence). */
-function refProbe() {
-  if (!reference) return { enabled: state.showRef, ready: false, t: null, duration: refDuration(), hash: null, nonBackground: 0 };
-  const stats = reference.player ? canvasStats(refCanvas) : null;
-  return {
-    enabled: state.showRef,
-    ready: !!reference.player,
-    t: reference.player ? round3(reference.player.time) : null,
-    duration: refDuration(),
-    ...(stats ?? {}),
-  };
+/**
+ * For every actor/prop/pillar entry in the current render plan, redraw that single entry on an offscreen canvas and
+ * count how many pixels differ from the empty render. This proves the official host actually paints extra
+ * targets/props (target2/target3/waterfall-cliff/...) instead of only listing them in the plan.
+ */
+function probeSceneEntries() {
+  if (!lastPlan) return [];
+  const base = renderPlanEntries([]);
+  const result = [];
+  const atoms = lastPlan.entries.filter((entry) => entry.kind === "actor" || entry.kind === "prop" || entry.kind === "pillar");
+  for (const entry of atoms) {
+    const data = renderPlanEntries([entry]);
+    let diffPixels = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] !== base[i] || data[i + 1] !== base[i + 1] || data[i + 2] !== base[i + 2] || data[i + 3] !== base[i + 3]) diffPixels += 1;
+    }
+    const screen = { x: r3(entry.anchorX), y: r3(entry.sortY) };
+    result.push({
+      id: entry.actorId ?? entry.propId ?? entry.label,
+      kind: entry.kind,
+      replaced: entry.replaced === true,
+      diffPixels,
+      screen,
+      inFrame: screen.x >= 0 && screen.x < DESIGN.width && screen.y >= 0 && screen.y < DESIGN.height,
+    });
+  }
+  return result;
 }
 
-/** Render one sample frame on a detached design canvas and return its pixels + anchors. */
-function sampleProbeFrame(sampleObj, facingIndex, t, { seed, driftOn = false } = {}) {
-  const facing = FACING_8[facingIndex];
-  const canvas = document.createElement("canvas");
-  const host = createCanvasHost({ canvas, scale: 1, width: DESIGN.width, height: DESIGN.height, project: createProjection(), background: drawFloor });
-  const scene = buildScene(sampleObj.id, facing, driftOn);
-  const items = sampleObj.frameAt(t, { seed: seed ?? sampleObj.defaultSeed, facing, resolveAnchor: scene.resolveAnchor });
-  const actors = actorEntries(scene, t, { facing });
-  host.render({ items, actors });
-  return { scene, items, image: host.snapshot() };
-}
-
-function countColorNear(image, color, px, py, radius) {
-  const { width, height, data } = image;
+/** Linear-interpolated palette colour count around a design-space point (pixel evidence for actor visibility). */
+function countPalettePixels(actorId, x, y, radius) {
+  const ctx = stageCanvas.getContext("2d");
+  const { data } = ctx.getImageData(0, 0, stageCanvas.width, stageCanvas.height);
+  const palette = CHARACTER_PALETTES[actorId];
+  if (!palette) return 0;
+  const colors = new Set();
+  for (const value of Object.values(palette)) {
+    const n = Number.parseInt(String(value).replace("#", ""), 16);
+    colors.add(((n >> 16) & 255) << 16 | ((n >> 8) & 255) << 8 | (n & 255));
+  }
+  const x0 = Math.max(0, Math.floor(x - radius));
+  const x1 = Math.min(stageCanvas.width - 1, Math.ceil(x + radius));
+  const y0 = Math.max(0, Math.floor(y - radius));
+  const y1 = Math.min(stageCanvas.height - 1, Math.ceil(y + radius));
   let count = 0;
-  const x0 = Math.max(0, Math.floor(px - radius));
-  const x1 = Math.min(width - 1, Math.ceil(px + radius));
-  const y0 = Math.max(0, Math.floor(py - radius));
-  const y1 = Math.min(height - 1, Math.ceil(py + radius));
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const dx = x + 0.5 - px;
-      const dy = y + 0.5 - py;
+  for (let py = y0; py <= y1; py += 1) {
+    for (let px = x0; px <= x1; px += 1) {
+      const dx = px + 0.5 - x;
+      const dy = py + 0.5 - y;
       if (dx * dx + dy * dy > radius * radius) continue;
-      const i = (y * width + x) * 4;
+      const i = (py * stageCanvas.width + px) * 4;
+      if (data[i + 3] === 0) continue;
       const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
-      if (key === color && data[i + 3] > 0) count++;
+      if (colors.has(key)) count += 1;
     }
   }
   return count;
 }
 
-function clusterNear(image, colors, px, py, radius) {
-  const { width, height, data } = image;
-  let count = 0;
-  let sx = 0;
-  let sy = 0;
-  const x0 = Math.max(0, Math.floor(px - radius));
-  const x1 = Math.min(width - 1, Math.ceil(px + radius));
-  const y0 = Math.max(0, Math.floor(py - radius));
-  const y1 = Math.min(height - 1, Math.ceil(py + radius));
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const dx = x + 0.5 - px;
-      const dy = y + 0.5 - py;
-      if (dx * dx + dy * dy > radius * radius) continue;
-      const i = (y * width + x) * 4;
-      if (data[i + 3] === 0) continue;
-      const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
-      if (!colors.has(key)) continue;
-      count++;
-      sx += dx;
-      sy += dy;
-    }
-  }
-  return { count, dx: count ? round2(sx / count) : null, dy: count ? round2(sy / count) : null, offset: count ? round2(Math.hypot(sx / count, sy / count)) : null };
-}
-
-/**
- * Eight-direction anchor evidence: the visible weapon grip and target chest must sit on the projected hand/hit
- * hooks, the fireball charge must appear at the current hand, and the afterimage burst/recall must return to it.
- */
-function anchorEvidence() {
-  const fireball = sampleById("fireball-throw");
-  const afterimage = sampleById("afterimage-recall");
-  const grip = colorInt(ACTOR_PALETTES.caster.grip);
-  const chest = colorInt(ACTOR_PALETTES.target.chest);
-  const facings = [];
-  let allOk = true;
-  for (let i = 0; i < 8; i++) {
-    const f = FACING_8[i];
-    // cleared frame (afterimage draws nothing at 1.55s): only the actors are visible
-    const cleared = sampleProbeFrame(afterimage, i, 1.55, { seed: afterimage.defaultSeed });
-    const handPx = cleared.scene.project(cleared.scene.resolveAnchor("caster", "hand", 1.55));
-    const hitPx = cleared.scene.project(cleared.scene.resolveAnchor("target", "hit", 1.55));
-    const gripPixels = countColorNear(cleared.image, grip, handPx.x, handPx.y, 2.5);
-    const chestPixels = countColorNear(cleared.image, chest, hitPx.x, hitPx.y, 2.5);
-
-    const charge = sampleProbeFrame(fireball, i, 0.75, { seed: fireball.defaultSeed });
-    const chargeHandPx = charge.scene.project(charge.scene.resolveAnchor("caster", "hand", 0.75));
-    const chargeCluster = clusterNear(charge.image, FIRE_COLORS, chargeHandPx.x, chargeHandPx.y, 14);
-
-    const burst = sampleProbeFrame(afterimage, i, 1.25, { seed: afterimage.defaultSeed });
-    const burstHandPx = burst.scene.project(burst.scene.resolveAnchor("caster", "hand", 1.25));
-    const burstCluster = clusterNear(burst.image, VOID_COLORS, burstHandPx.x, burstHandPx.y, 14);
-
-    const recall = sampleProbeFrame(afterimage, i, 1.19, { seed: afterimage.defaultSeed });
-    const recallHandPx = recall.scene.project(recall.scene.resolveAnchor("caster", "hand", 1.19));
-    const recallCluster = clusterNear(recall.image, VOID_COLORS, recallHandPx.x, recallHandPx.y, 12);
-    const recallHeadPixels = countColorNear(recall.image, colorInt("#ffffff"), recallHandPx.x, recallHandPx.y, 3);
-
-    const entry = {
-      facingIndex: i,
-      facing: { x: round4(f.x), y: round4(f.y) },
-      weapon: { handPx: { x: round2(handPx.x), y: round2(handPx.y) }, gripPixels, ok: gripPixels > 0 },
-      hit: { hitPx: { x: round2(hitPx.x), y: round2(hitPx.y) }, chestPixels, ok: chestPixels > 0 },
-      fireballCharge: { handPx: { x: round2(chargeHandPx.x), y: round2(chargeHandPx.y) }, ...chargeCluster, ok: chargeCluster.count >= 6 && chargeCluster.offset <= 4 },
-      afterimageBurst: { handPx: { x: round2(burstHandPx.x), y: round2(burstHandPx.y) }, ...burstCluster, ok: burstCluster.count >= 6 && burstCluster.offset <= 4.5 },
-      afterimageRecall: { handPx: { x: round2(recallHandPx.x), y: round2(recallHandPx.y) }, ...recallCluster, headPixels: recallHeadPixels, ok: recallCluster.count >= 2 && recallHeadPixels > 0 },
+/** Pixel evidence that each current actor's palette is visible near its feet anchor. */
+function probeActorPixels() {
+  if (!lastPlan) return [];
+  const paletteByActor = { caster: "caster", target: "target" };
+  for (const entry of player.sample.scene?.actors ?? []) paletteByActor[entry.id] = entry.palette ?? "target";
+  const result = [];
+  for (const actorId of lastPlan.actorIds) {
+    const feet = lastPlan.anchors.find((entry) => entry.actor === actorId && entry.hook === "feet");
+    if (!feet) continue;
+    const screen = {
+      x: PROJECTION.originX + feet.world.x,
+      y: PROJECTION.originY + feet.world.y * PROJECTION.depthY - (feet.world.z ?? 0) * PROJECTION.heightZ,
     };
-    entry.ok = entry.weapon.ok && entry.hit.ok && entry.fireballCharge.ok && entry.afterimageBurst.ok && entry.afterimageRecall.ok;
-    allOk = allOk && entry.ok;
-    facings.push(entry);
-  }
-  return { allOk, facings };
-}
-
-/** Real-canvas proof that the host resets the Canvas path between items (fill() must not reuse a stale path). */
-function pathIsolationProbe() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 32;
-  canvas.height = 32;
-  const ctx = canvas.getContext("2d");
-  const project = ({ x = 0, y = 0 }) => ({ x: 8 + x, y: 8 + y });
-  const items = [
-    {
-      id: "path-a",
-      layer: "world",
-      groundPoint: { x: 0, y: 0 },
-      draw(c) {
-        c.beginPath();
-        c.rect(2, 2, 8, 8);
-        c.fillStyle = "#ffffff";
-        c.fill();
-      },
-    },
-    {
-      id: "path-b",
-      layer: "world",
-      groundPoint: { x: 0, y: 1 },
-      draw(c) {
-        c.fillStyle = "#ff0000";
-        c.fill(); // no beginPath on purpose: isolation must make this a no-op
-      },
-    },
-  ];
-  drawFrame(ctx, { items, project, width: 32, height: 32 });
-  const data = ctx.getImageData(0, 0, 32, 32).data;
-  let white = 0;
-  let red = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i];
-    const g = data[i + 1];
-    const b = data[i + 2];
-    if (r > 240 && g > 240 && b > 240) white++;
-    else if (r > 240 && g < 20 && b < 20) red++;
-  }
-  return { white, red, isolated: white === 64 && red === 0 };
-}
-
-/** Movement / freeze / layer evidence for the afterimage sweep (deliverable evidence, not just an assertion). */
-function afterimageEvidence() {
-  const afterimage = sampleById("afterimage-recall");
-  const dbg = afterimage.debug;
-  const facing = { x: 1, y: 0 };
-  const baseSpec = {
-    caster: { x: -40, y: -20, facing },
-    target: { x: 78, y: -20, facing: { x: -1, y: 0 } },
-  };
-  const staticScene = createMockScene(baseSpec);
-  const movingScene = createMockScene({
-    ...baseSpec,
-    caster: {
-      x: -40,
-      y: -20,
-      facing,
-      moveAt: (t) => ({ x: -40 + (t > 0.1 ? 60 * Math.min(1, (t - 0.1) / 0.23) : 0), y: -20 }),
-    },
-  });
-  const staticGhosts = dbg.ghostAnchors(staticScene.resolveAnchor, facing);
-  const movingGhosts = dbg.ghostAnchors(movingScene.resolveAnchor, facing);
-  const perGhost = [];
-  let movedCount = 0;
-  let spawnOk = true;
-  for (let j = 0; j < movingGhosts.length; j++) {
-    const g = movingGhosts[j];
-    const hand = dbg.handAt(movingScene.resolveAnchor, g.ap);
-    const expected = dbg.buildArc(facing, hand).atS(g.s0 + (g.s1 - g.s0) / 2).p;
-    const expectedOk = Math.hypot(g.mid.x - expected.x, g.mid.y - expected.y, g.mid.z - expected.z) <= 1e-9;
-    if (!expectedOk) spawnOk = false;
-    const delta = Math.hypot(g.mid.x - staticGhosts[j].mid.x, g.mid.y - staticGhosts[j].mid.y);
-    if (delta > 0.5) movedCount++;
-    perGhost.push({
-      j,
-      ap: round3(g.ap),
-      staticAnchor: { x: round2(staticGhosts[j].mid.x), y: round2(staticGhosts[j].mid.y) },
-      movingAnchor: { x: round2(g.mid.x), y: round2(g.mid.y) },
-      delta: round2(delta),
-      spawnHand: { x: round2(hand.x), y: round2(hand.y), z: round2(hand.z) },
-      spawnOk: expectedOk,
+    const paletteKey = paletteByActor[actorId] ?? "target";
+    result.push({
+      actorId,
+      palette: paletteKey,
+      screen,
+      inFrame: screen.x >= 0 && screen.x < DESIGN.width && screen.y >= 0 && screen.y < DESIGN.height,
+      palettePixels: countPalettePixels(paletteKey, screen.x, screen.y - 8, 12),
     });
   }
-  const groundMap = (items) => new Map(items.filter((item) => /^recall-ghost-\d+$/.test(item.id)).map((item) => [item.id, `${item.groundPoint.x.toFixed(6)},${item.groundPoint.y.toFixed(6)}`]));
-  const frozen1 = groundMap(afterimage.frameAt(0.33, { seed: afterimage.defaultSeed, facing, resolveAnchor: movingScene.resolveAnchor }));
-  const frozen2 = groundMap(afterimage.frameAt(0.42, { seed: afterimage.defaultSeed, facing, resolveAnchor: movingScene.resolveAnchor }));
-  let frozen = frozen1.size === 6;
-  for (const [id, key] of frozen1) if (frozen2.get(id) !== key) frozen = false;
-
-  const northFacing = { x: 0, y: -1 };
-  const northScene = createMockScene({ caster: { x: 0, y: 0, facing: northFacing }, target: { x: 50, y: 0, facing: { x: 0, y: 1 } } });
-  const northOrders = afterimage
-    .frameAt(0.33, { seed: afterimage.defaultSeed, facing: northFacing, resolveAnchor: northScene.resolveAnchor })
-    .filter((item) => /^recall-ghost-\d+$/.test(item.id))
-    .map((item) => item.relativeOrder);
-
-  const eastScene = createMockScene({ caster: { x: 0, y: 0, facing }, target: { x: 60, y: 0, facing: { x: -1, y: 0 } } });
-  const eastOrders = afterimage
-    .frameAt(0.33, { seed: afterimage.defaultSeed, facing, resolveAnchor: eastScene.resolveAnchor })
-    .filter((item) => /^recall-ghost-\d+$/.test(item.id))
-    .map((item) => item.relativeOrder);
-
-  return {
-    movedCount,
-    spawnOk,
-    frozen,
-    northAllBehind: northOrders.length === 6 && northOrders.every((o) => o === -1),
-    eastBothLayers: eastOrders.includes(1) && eastOrders.includes(-1),
-    northOrders,
-    eastOrders,
-    perGhost,
-  };
+  return result;
 }
 
-function renderProbe(scene, items, actors) {
-  const canvas = document.createElement("canvas");
-  const host = createCanvasHost({ canvas, scale: 1, width: DESIGN.width, height: DESIGN.height, project: scene.project, background: drawFloor });
-  const plan = host.render({ items, actors });
-  return { image: host.snapshot(), plan };
-}
-
-const rgbaAt = (image, index) => {
-  const i = index * 4;
-  return [image.data[i], image.data[i + 1], image.data[i + 2], image.data[i + 3]];
-};
-const samePixel = (a, b, index) => {
-  const i = index * 4;
-  return a.data[i] === b.data[i] && a.data[i + 1] === b.data[i + 1] && a.data[i + 2] === b.data[i + 2] && a.data[i + 3] === b.data[i + 3];
-};
-
-/** Live-blade layering + real pixel-overlap regression (also the evidence hook for the task-22 joint acceptance). */
-function sweepEvidence() {
-  const afterimage = sampleById("afterimage-recall");
-  const sweepIn = (items) => items.filter((item) => item.id.startsWith("recall-sweep"));
-  const northFacing = { x: 0, y: -1 };
-  const northScene = createMockScene({ caster: { x: 0, y: 0, facing: northFacing }, target: { x: 50, y: 0, facing: { x: 0, y: 1 } } });
-  const northItems = afterimage.frameAt(0.205, { seed: afterimage.defaultSeed, facing: northFacing, resolveAnchor: northScene.resolveAnchor });
-  const northActors = actorEntries(northScene, 0.205, { facing: northFacing });
-  const northSweep = sweepIn(northItems);
-  const northRender = renderProbe(northScene, northItems, northActors);
-  const northSweepIdx = Math.min(...northSweep.map((item) => northRender.plan.order.indexOf(item.id)));
-  const northActorIdx = northRender.plan.order.indexOf("actor:caster");
-
-  const eastFacing = { x: 1, y: 0 };
-  const eastScene = createMockScene({ caster: { x: 0, y: 0, facing: eastFacing }, target: { x: 60, y: 0, facing: { x: -1, y: 0 } } });
-  const eastItems = afterimage.frameAt(0.2, { seed: afterimage.defaultSeed, facing: eastFacing, resolveAnchor: eastScene.resolveAnchor });
-  const eastSweep = sweepIn(eastItems);
-  const eastSplit = afterimage.debug.sweepSplit(eastScene.resolveAnchor, eastFacing, 0.2);
-  const eastActors = actorEntries(eastScene, 0.2, { facing: eastFacing });
-  const eastRender = renderProbe(eastScene, eastItems, eastActors);
-  const eastActorIdx = eastRender.plan.order.indexOf("actor:caster");
-  const backId = eastSweep.find((item) => item.relativeOrder === -1)?.id;
-  const frontId = eastSweep.find((item) => item.relativeOrder === 1)?.id;
-
-  return {
-    north: {
-      t: 0.205,
-      sweepItems: northSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder, tip: item.tip === true })),
-      sweepBeforeActor: northSweepIdx >= 0 && northActorIdx >= 0 && northSweepIdx < northActorIdx,
-      planOrder: northRender.plan.order,
-    },
-    east: {
-      t: 0.2,
-      sweepItems: eastSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder, tip: item.tip === true })),
-      bothLayers: eastSweep.some((i) => i.relativeOrder === -1) && eastSweep.some((i) => i.relativeOrder === 1),
-      splitBoundary: eastSplit && eastSplit.layers.length === 2 ? round3(eastSplit.layers[0].spans.at(-1).s1 - eastSplit.layers[1].spans[0].s0) : null,
-      backBeforeActor: backId ? eastRender.plan.order.indexOf(backId) < eastActorIdx : false,
-      frontAfterActor: frontId ? eastRender.plan.order.indexOf(frontId) > eastActorIdx : false,
-      planOrder: eastRender.plan.order,
-    },
-  };
-}
-
-/**
- * The pre-fix sweep renderer (`relativeOrder: +1`, whole arc in one item). Kept only for the pixel regression so the
- * test can reproduce the reported "17 actor pixels wrongly covered" number against the real Canvas.
- */
-function drawSweepLegacy(ctx, project, t, arc, seed, dbg) {
-  const RAMP = VOID_RAMP;
-  const { sw0, sw1 } = dbg.timeline;
-  if (t < sw0 || t > sw1 + 0.05) return;
-  const fade = 1 - smooth(sw1, sw1 + 0.045, t);
-  const sHead = dbg.headT(t) * arc.length;
-  if (sHead < 1 || fade <= 0.02) return;
-  const S = sanitizeSeed(seed, 3);
-  const a = projectWorld(project, arc.atS(Math.max(0, sHead - 8)).p);
-  const b = projectWorld(project, arc.atS(sHead).p);
-  beamPx(ctx, a.x, a.y, b.x, b.y, 2, RAMP[7], fade);
-  beamPx(ctx, a.x, a.y, b.x, b.y, 4, RAMP[6], fade * 0.35);
-  sparkle(ctx, b.x, b.y, 2, RAMP[7], RAMP[6], fade);
-  glowPx(ctx, b.x, b.y, 9, RAMP[5], 0.5 * fade);
-  for (let k = 1; k <= 4; k++) {
-    const sk = sHead - 14 - k * 9;
-    if (sk < 1) break;
-    const q0 = projectWorld(project, arc.atS(sk).p);
-    const q1 = projectWorld(project, arc.atS(sk + 3.5 - k * 0.4).p);
-    const lf = 1 - (k - 1) / 4;
-    linePx(ctx, q0.x, q0.y, q1.x, q1.y, k < 2 ? RAMP[6] : k < 3 ? RAMP[5] : RAMP[4], fade * 0.65 * lf);
-    if (k < 3) glowPx(ctx, q1.x, q1.y, 3, RAMP[5], 0.14 * fade * lf);
+// ---- UI construction -----------------------------------------------------
+function buildSampleSelect() {
+  sampleSelect.replaceChildren();
+  for (const sample of samples) {
+    const option = document.createElement("option");
+    option.value = sample.id;
+    option.textContent = `${sample.name}（${sample.id}）${sample.loop ? " " + "[loop]" : ""}`;
+    sampleSelect.append(option);
   }
-  const head = arc.atS(sHead).p;
-  for (let i = 0; i < 4; i++) {
-    const life = 0.1 + rand(S, 60 + i, 91) * 0.1;
-    const t0 = sw0 + 0.02 + i * 0.018;
-    const age = t - t0;
-    if (age < 0 || age > life) continue;
-    const dir = rand(S, 60 + i, 92) * TAU;
-    const sp = 20 + rand(S, 60 + i, 93) * 30;
-    const wp = {
-      x: head.x + Math.cos(dir) * sp * age,
-      y: head.y + Math.sin(dir) * sp * age,
-      z: (head.z ?? 0) + 12 * age - 70 * age * age,
-    };
-    const q = projectWorld(project, wp);
-    style(ctx, age < life * 0.5 ? RAMP[6] : RAMP[4], 1 - age / life);
-    pixel(ctx, q.x, q.y);
+  sampleSelect.value = state.sampleId;
+}
+function buildFacingGrid() {
+  facingGrid.replaceChildren();
+  for (const direction of DIRECTIONS) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.facing = direction.id;
+    button.textContent = direction.symbol;
+    button.title = `${direction.label}（${direction.id}）`;
+    button.setAttribute("aria-label", `${direction.label}方向`);
+    button.addEventListener("click", () => setFacing(direction.id));
+    facingGrid.append(button);
   }
 }
-
-/**
- * Pixel-overlap regression for the live blade with the reported setup: north-west facing, t=0.215s, a flattened
- * projection (depth 0.15, height 0.7) that makes the arc cross the pawn on screen.
- *   - the pre-fix renderer (whole sweep at +1) covered a fixed number of actor pixels; here that legacy item is
- *     rendered to reproduce the 17 wrongly-covered pixels;
- *   - the fixed frame must keep every back-side sweep/actor overlap pixel as actor colour (drawn before the sprite);
- *   - front-side sweep pixels must still cover the actor normally (measured at a crossing frame on the same
- *     flattened projection).
- */
-function sweepOcclusionProbe() {
-  const afterimage = sampleById("afterimage-recall");
-  const dbg = afterimage.debug;
-  const projection = createProjection({ depth: 0.15, height: 0.7 });
-  const facing = FACING_8[5]; // north-west
-  const t = 0.215;
-  const scene = createMockScene({
-    caster: { x: -40, y: -20, facing },
-    target: { x: 78, y: -20, facing: { x: -facing.x, y: -facing.y } },
-    projection,
-  });
-  const seed = afterimage.defaultSeed;
-  const items = afterimage.frameAt(t, { seed, facing, resolveAnchor: scene.resolveAnchor });
-  const sweep = items.filter((item) => item.id.startsWith("recall-sweep"));
-  const actors = actorEntries(scene, t, { facing });
-  const arc = dbg.buildArc(facing, scene.resolveAnchor("caster", "hand", t));
-  const legacyItem = {
-    id: "legacy-sweep",
-    layer: "world",
-    groundPoint: { x: scene.resolveAnchor("caster", "feet", t).x, y: scene.resolveAnchor("caster", "feet", t).y },
-    actor: "caster",
-    relativeOrder: 1,
-    draw(ctx, project) {
-      drawSweepLegacy(ctx, project, t, arc, seed, dbg);
-    },
-  };
-  const bg = renderProbe(scene, [], []).image;
-  const actorOnly = renderProbe(scene, [], actors).image;
-  const full = renderProbe(scene, sweep, actors).image;
-  const legacy = renderProbe(scene, [legacyItem], actors).image;
-  const backOnly = renderProbe(scene, sweep.filter((item) => item.relativeOrder === -1), []).image;
-  const total = DESIGN.width * DESIGN.height;
-  const actorMask = [];
-  const backMask = new Set();
-  for (let i = 0; i < total; i++) {
-    if (!samePixel(actorOnly, bg, i)) actorMask.push(i);
-    if (!samePixel(backOnly, bg, i)) backMask.add(i);
-  }
-  const backOverlap = actorMask.filter((i) => backMask.has(i));
-  const backVisibleFixed = backOverlap.filter((i) => samePixel(full, actorOnly, i)).length;
-  const legacyCovered = actorMask.filter((i) => !samePixel(legacy, actorOnly, i)).length;
-
-  // front-side coverage check at a crossing frame on the same flattened projection. Facing south the whole live
-// arc is on the near side (+1) and its top passes across the pawn body, so it must cover those actor pixels.
-  const frontFacing = FACING_8[2]; // south
-  const frontT = 0.2;
-  const frontScene = createMockScene({
-    caster: { x: -40, y: -20, facing: frontFacing },
-    target: { x: -40 + frontFacing.x * 118, y: -20 + frontFacing.y * 118, facing: { x: -frontFacing.x, y: -frontFacing.y } },
-    projection,
-  });
-  const frontItems = afterimage.frameAt(frontT, { seed, facing: frontFacing, resolveAnchor: frontScene.resolveAnchor });
-  const frontSweep = frontItems.filter((item) => item.id.startsWith("recall-sweep"));
-  // measure only the caster sprite: the south-facing target stands on the same screen column under this flattened
-  // projection and would re-cover a few pixels from its own (nearer) depth slot, which is not what this checks
-  const frontActors = actorEntries(frontScene, frontT, { facing: frontFacing }).filter((actor) => actor.id === "caster");
-  const frontBg = renderProbe(frontScene, [], []).image;
-  const frontActorOnly = renderProbe(frontScene, [], frontActors).image;
-  const frontFull = renderProbe(frontScene, frontSweep, frontActors).image;
-  const frontOnly = renderProbe(frontScene, frontSweep.filter((item) => item.relativeOrder === 1), []).image;
-  const frontActorMask = [];
-  const frontMask = new Set();
-  for (let i = 0; i < total; i++) {
-    if (!samePixel(frontActorOnly, frontBg, i)) frontActorMask.push(i);
-    if (!samePixel(frontOnly, frontBg, i)) frontMask.add(i);
-  }
-  const frontOverlap = frontActorMask.filter((i) => frontMask.has(i));
-  const frontCoveredFixed = frontOverlap.filter((i) => !samePixel(frontFull, frontActorOnly, i)).length;
-
-  return {
-    projection: { depth: 0.15, height: 0.7 },
-    facingIndex: 5,
-    facing: { x: round3(facing.x), y: round3(facing.y) },
-    t,
-    sweepItems: sweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
-    actorPixels: actorMask.length,
-    backOverlap: backOverlap.length,
-    backVisibleInFixedFrame: backVisibleFixed,
-    legacyCoveredPixels: legacyCovered,
-    front: {
-      facingIndex: 2,
-      t: frontT,
-      sweepItems: frontSweep.map((item) => ({ id: item.id, relativeOrder: item.relativeOrder })),
-      frontOverlap: frontOverlap.length,
-      frontStillCoversActor: frontCoveredFixed,
-    },
-    ok:
-      sweep.some((item) => item.relativeOrder === -1) &&
-      legacyCovered === 17 &&
-      backOverlap.length > 0 &&
-      backVisibleFixed === backOverlap.length &&
-      frontOverlap.length > 0 &&
-      frontCoveredFixed === frontOverlap.length,
-  };
-}
-
-/** Real-canvas proof of the actor-relative layers: -1 behind the actor, +1 in front of it. */
-function layerOcclusionProbe() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 16;
-  canvas.height = 16;
-  const ctx = canvas.getContext("2d");
-  const project = ({ x = 0, y = 0 }) => ({ x: 8 + x, y: 8 + y });
-  const items = [
-    {
-      id: "behind",
-      layer: "world",
-      groundPoint: { x: 0, y: 0 },
-      actor: "caster",
-      relativeOrder: -1,
-      draw(c) {
-        c.fillStyle = "#ff0000";
-        c.fillRect(4, 4, 8, 8);
-      },
-    },
-    {
-      id: "front",
-      layer: "world",
-      groundPoint: { x: 0, y: 0 },
-      actor: "caster",
-      relativeOrder: 1,
-      draw(c) {
-        c.fillStyle = "#0000ff";
-        c.fillRect(5, 5, 4, 4);
-      },
-    },
-  ];
-  const actors = [
-    {
-      id: "caster",
-      groundPoint: { x: 0, y: 0 },
-      draw(c) {
-        c.fillStyle = "#00ff00";
-        c.fillRect(5, 5, 6, 6);
-      },
-    },
-  ];
-  drawFrame(ctx, { items, actors, project, width: 16, height: 16 });
-  const px = (x, y) => {
-    const d = ctx.getImageData(x, y, 1, 1).data;
-    return `${d[0]},${d[1]},${d[2]}`;
-  };
-  const behindCovered = px(9, 6); // actor over the -1 rect, but outside the +1 rect
-  const frontOnTop = px(6, 6); // +1 rect over the actor
-  const behindVisible = px(4, 4); // -1 rect not covered by actor
-  return {
-    behindCovered,
-    frontOnTop,
-    behindVisible,
-    ok: behindCovered === "0,255,0" && frontOnTop === "0,0,255" && behindVisible === "255,0,0",
-  };
-}
-
-// ---- UI ----------------------------------------------------------------------------------------
-function buildSampleButtons() {
-  sampleButtons.innerHTML = "";
-  for (const s of samples) {
-    const b = document.createElement("button");
-    b.textContent = `${s.name}（${s.id}）`;
-    b.className = s.id === state.sampleId ? "active" : "";
-    b.addEventListener("click", () => selectSample(s.id));
-    sampleButtons.append(b);
-  }
-}
-
-function buildFacingButtons() {
-  facingButtons.querySelectorAll("button.face").forEach((b) => b.remove());
-  FACE_LABELS.forEach((label, i) => {
-    const b = document.createElement("button");
-    b.className = `face ${i === state.facingIndex ? "active" : ""}`;
-    b.title = `${FACE_NAMES[i]} 地面朝向 (${FACING_8[i].x.toFixed(2)}, ${FACING_8[i].y.toFixed(2)})`;
-    b.textContent = label;
-    b.addEventListener("click", () => {
-      state.facingIndex = i;
-      syncUrl();
-      buildFacingButtons();
-      render();
-    });
-    facingButtons.append(b);
-  });
-}
-
 function buildKeyframes() {
-  keyframesBox.innerHTML = "";
-  keyframeTable.innerHTML = "";
-  for (const k of sample.keyframes) {
-    if (k.t >= sample.duration) continue;
+  keyframeBox.replaceChildren();
+  const sample = player.sample;
+  for (const keyframe of sample.keyframes ?? []) {
+    if (!Number.isFinite(keyframe.t) || keyframe.t > sample.duration) continue;
     const chip = document.createElement("button");
-    chip.innerHTML = `<span class="chip-t">${k.t.toFixed(2)}s</span> ${k.label}`;
-    chip.title = `跳转到 ${k.t.toFixed(3)}s`;
-    chip.addEventListener("click", () => {
-      pause();
-      state.t = k.t;
-      syncUrl();
-      render();
-    });
-    keyframesBox.append(chip);
-    const tr = document.createElement("tr");
-    tr.innerHTML = `<td class="t">${k.t.toFixed(2)}s</td><td class="d">${k.label}</td>`;
-    keyframeTable.append(tr);
-  }
-  // when the horizontal original runs longer than the oblique sample, expose the original tail on the same timeline
-  if (state.showRef && refDuration() > sample.duration + 0.01) {
-    const tailTimes = [sample.duration + 0.6, sample.duration + 1.4, refDuration() - 0.2].filter((t) => t > sample.duration + 0.01 && t < refDuration() - 0.01);
-    for (const t of tailTimes) {
-      const chip = document.createElement("button");
-      chip.className = "tail";
-      chip.innerHTML = `<span class="chip-t">${t.toFixed(2)}s</span> 原版尾部`;
-      chip.title = `斜俯样板已结束，跳到横版原版 ${t.toFixed(2)}s`;
-      chip.addEventListener("click", () => {
-        pause();
-        state.t = t;
-        syncUrl();
-        render();
-      });
-      keyframesBox.append(chip);
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="t">${t.toFixed(2)}s</td><td class="d">原版尾部（斜俯视样板已结束）</td>`;
-      keyframeTable.append(tr);
-    }
+    chip.type = "button";
+    chip.innerHTML = `<span class="chip-t">${keyframe.t.toFixed(2)}s</span> ${keyframe.label}`;
+    chip.title = `跳转到 ${keyframe.t.toFixed(3)}s`;
+    chip.addEventListener("click", () => seekTo(keyframe.t));
+    keyframeBox.append(chip);
   }
 }
 
+// ---- interaction ---------------------------------------------------------
 function syncUrl() {
-  const p = new URLSearchParams();
-  if (sample.id !== samples[0].id) p.set("sample", sample.id);
-  if (state.facingIndex) p.set("facing", String(state.facingIndex));
-  if (state.seed !== 6) p.set("seed", String(state.seed));
-  p.set("t", state.t.toFixed(3));
-  p.set("paused", "1");
-  if (drift) p.set("drift", "1");
-  if (state.overlay) p.set("overlay", "1");
-  if (!state.showRef) p.set("ref", "0");
-  if (state.loop) p.set("loop", "1");
-  if (state.projection) p.set("proj", `${state.projection.depth},${state.projection.height}`);
-  history.replaceState(null, "", `${location.pathname}?${p.toString()}`);
+  const url = new URL(location.href);
+  url.searchParams.set("sample", state.sampleId);
+  url.searchParams.set("facing", state.facingId);
+  url.searchParams.set("t", state.t.toFixed(3));
+  url.searchParams.set("seed", String(state.seed));
+  if (state.playing) url.searchParams.delete("paused");
+  else url.searchParams.set("paused", "1");
+  if (state.debug) url.searchParams.set("debug", "1");
+  else url.searchParams.delete("debug");
+  if (!state.showRef) url.searchParams.set("ref", "0");
+  else url.searchParams.delete("ref");
+  if (state.scale !== "auto") url.searchParams.set("scale", state.scale);
+  else url.searchParams.delete("scale");
+  history.replaceState(null, "", url);
 }
 
-async function selectSample(id) {
-  pause();
-  sample = sampleById(id);
-  state.sampleId = id;
-  if (state.drift === null) drift = id === "fireball-throw";
-  else drift = state.drift;
-  driftBox.checked = drift;
-  document.querySelector("#sample-title").textContent = `${sample.name} · ${sample.referenceEffectId}`;
-  timeInput.step = String(FRAME);
-  buildSampleButtons();
-  buildFacingButtons();
-  buildKeyframes();
-  await rebuildReference();
-  state.t = Math.min(timelineEnd(), Math.max(0, state.t));
-  applyTimelineRange();
+function setPlaying(playing) {
+  state.playing = playing;
+  if (playing) {
+    if (state.t >= timelineEnd() - 1e-6) state.t = 0;
+    lastFrame = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+  } else {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    renderAll();
+  }
+  updateControls();
   syncUrl();
-  render();
 }
-
-// ---- playback ----------------------------------------------------------------------------------
-function pause() {
+function seekTo(t, options = {}) {
   state.playing = false;
   cancelAnimationFrame(raf);
   raf = 0;
-  playBtn.textContent = "播放";
-  // publish the pause immediately: the next render may be far away, and automation reads __OBLIQUE__.state
-  if (lastSummary) {
-    lastSummary = { ...lastSummary, playing: false, t: round3(state.t) };
-    stateJson.textContent = JSON.stringify(lastSummary, null, 2);
-  }
+  state.t = clamp(t, 0, timelineEnd());
+  updateControls();
+  if (options.silent !== true) renderAll();
+  if (options.sync !== false) syncUrl();
+}
+function selectSample(sampleId, options = {}) {
+  if (!sampleById.has(sampleId) || sampleId === player.sampleId) return Promise.resolve(lastPayload);
+  state.playing = false;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  state.sampleId = sampleId;
+  player.setSample(sampleId);
+  if (options.keepTime !== true) state.t = 0;
+  state.t = clamp(state.t, 0, player.sample.duration);
+  buildKeyframes();
+  const load = loadReference();
+  updateControls();
+  syncUrl();
+  renderAll();
+  return load.then(() => {
+    updateControls();
+    renderAll();
+    return lastPayload;
+  });
+}
+function setFacing(facingId) {
+  if (!directionById.has(facingId)) return;
+  state.facingId = facingId;
+  player.setFacing(directionById.get(facingId).facing);
+  updateControls();
+  if (!state.playing) renderAll();
+  syncUrl();
+}
+function setSeed(seedValue) {
+  state.seed = clamp(Number.parseInt(seedValue, 10) || 1, 1, 999999);
+  seedInput.value = String(state.seed);
+  player.setSeed(state.seed);
+  const load = loadReference();
+  if (!state.playing) renderAll();
+  syncUrl();
+  return load.then(() => {
+    if (!state.playing) renderAll();
+    return lastPayload;
+  });
+}
+function setDebug(next) {
+  state.debug = next === true;
+  debugToggle.checked = state.debug;
+  player.setDebug(state.debug);
+  updateDebugPanel();
+  if (!state.playing) renderAll();
+  syncUrl();
 }
 
-function play() {
-  if (state.playing) return;
-  if (state.t >= timelineEnd()) state.t = 0;
-  state.playing = true;
-  lastFrameAt = 0;
-  playBtn.textContent = "暂停";
-  if (lastSummary) {
-    lastSummary = { ...lastSummary, playing: true };
-    stateJson.textContent = JSON.stringify(lastSummary, null, 2);
-  }
-  raf = requestAnimationFrame(tick);
-}
-
+// ---- playback ------------------------------------------------------------
 function tick(now) {
   if (!state.playing) return;
-  if (!lastFrameAt) lastFrameAt = now;
-  const dt = Math.min(0.05, (now - lastFrameAt) / 1000);
-  lastFrameAt = now;
+  const dt = Math.min(0.1, Math.max(0, (now - (lastFrame || now)) / 1000));
+  lastFrame = now;
+  const sample = player.sample;
   state.t += dt;
-  const end = timelineEnd();
-  if (state.t >= end) {
-    if (state.loop) {
-      state.t = 0;
-    } else {
-      state.t = end;
-      pause();
-    }
+  if (sample.loop === true) {
+    if (state.t >= sample.duration) state.t = state.t % sample.duration;
+  } else if (state.t >= timelineEnd()) {
+    state.t = timelineEnd();
+    state.playing = false;
+    updateControls();
+    syncUrl();
   }
-  try {
-    render();
-  } catch (error) {
-    recordError(`animation frame failed: ${error && error.stack ? error.stack : error}`);
-    pause();
-  }
+  renderAll();
   if (state.playing) raf = requestAnimationFrame(tick);
 }
 
-// ---- errors ------------------------------------------------------------------------------------
-function recordError(message) {
-  errors.push(String(message));
-  errBadge.textContent = `JS errors: ${errors.length}`;
-  errBadge.className = "badge bad";
-  errorsBox.style.display = "block";
-  errorsBox.textContent = errors.join("\n");
-}
-window.addEventListener("error", (event) => recordError(event.message || event.error));
-window.addEventListener("unhandledrejection", (event) => recordError(event.reason && event.reason.message ? event.reason.message : event.reason));
-
-// ---- controls ----------------------------------------------------------------------------------
-function bindControls() {
-  seedInput.value = String(state.seed);
-  driftBox.checked = drift;
-  overlayBox.checked = state.overlay;
-  refBox.checked = state.showRef;
-  loopBox.checked = state.loop;
-
-  document.querySelector("#btn-reset").addEventListener("click", () => {
-    pause();
-    state.t = 0;
-    syncUrl();
-    render();
-  });
-  document.querySelector("#btn-prev").addEventListener("click", () => {
-    pause();
-    state.t = Math.max(0, Math.round(state.t / FRAME) * FRAME - FRAME);
-    syncUrl();
-    render();
-  });
-  document.querySelector("#btn-next").addEventListener("click", () => {
-    pause();
-    state.t = Math.min(timelineEnd(), Math.round(state.t / FRAME) * FRAME + FRAME);
-    syncUrl();
-    render();
-  });
-  playBtn.addEventListener("click", () => (state.playing ? pause() : play()));
-  timeInput.addEventListener("input", () => {
-    pause();
-    state.t = Number(timeInput.value);
-    syncUrl();
-    render();
-  });
-  seedInput.addEventListener("change", async () => {
-    state.seed = clampInt(Number(seedInput.value), 0, 9999);
-    seedInput.value = String(state.seed);
-    await rebuildReference();
-    syncUrl();
-    render();
-  });
-  driftBox.addEventListener("change", () => {
-    drift = driftBox.checked;
-    state.drift = drift;
-    syncUrl();
-    render();
-  });
-  overlayBox.addEventListener("change", () => {
-    state.overlay = overlayBox.checked;
-    syncUrl();
-    render();
-  });
-  loopBox.addEventListener("change", () => {
-    state.loop = loopBox.checked;
-    syncUrl();
-    render();
-  });
-  refBox.addEventListener("change", async () => {
-    state.showRef = refBox.checked;
-    await rebuildReference();
-    state.t = Math.min(timelineEnd(), Math.max(0, state.t));
-    applyTimelineRange();
-    syncUrl();
-    render();
-  });
-  tailButton.addEventListener("click", () => {
-    pause();
-    const end = timelineEnd();
-    state.t = Math.min(sample.duration + 0.6, end - 0.01);
-    syncUrl();
-    render();
-  });
-  window.addEventListener("keydown", (event) => {
-    if (event.target && /input|button|textarea/i.test(event.target.tagName)) return;
-    if (event.code === "Space") {
-      event.preventDefault();
-      state.playing ? pause() : play();
-    } else if (event.code === "ArrowLeft") {
-      pause();
-      state.t = Math.max(0, Math.round(state.t / FRAME) * FRAME - FRAME);
-      syncUrl();
-      render();
-    } else if (event.code === "ArrowRight") {
-      pause();
-      state.t = Math.min(timelineEnd(), Math.round(state.t / FRAME) * FRAME + FRAME);
-      syncUrl();
-      render();
-    } else if (event.code === "KeyF") {
-      state.facingIndex = (state.facingIndex + 1) % 8;
-      buildFacingButtons();
-      syncUrl();
-      render();
-    } else if (event.key >= "1" && event.key <= "3") {
-      selectSample(samples[Number(event.key) - 1].id);
+// ---- automation surface --------------------------------------------------
+const api = {
+  ready: false,
+  page: PAGE,
+  payload: null,
+  scene,
+  player,
+  samples,
+  renderAt(t) {
+    seekTo(Number(t), { sync: false });
+    return lastPayload;
+  },
+  select(options = {}) {
+    const ready = [];
+    if (options.sampleId && options.sampleId !== player.sampleId) ready.push(selectSample(options.sampleId, { keepTime: true }));
+    if (options.seed !== undefined) ready.push(setSeed(options.seed));
+    if (options.facingId) {
+      setFacing(options.facingId);
+      ready.push(Promise.resolve());
     }
-  });
-}
+    if (options.debug !== undefined) setDebug(options.debug);
+    state.playing = false;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (options.t !== undefined) state.t = clamp(Number(options.t), 0, player.sample.duration);
+    updateControls();
+    syncUrl();
+    renderAll();
+    return Promise.all(ready).then(() => {
+      renderAll();
+      return lastPayload;
+    });
+  },
+  setSample(sampleId) {
+    return selectSample(sampleId);
+  },
+  setTime(t) {
+    return api.renderAt(t);
+  },
+  setFacing,
+  setSeed,
+  setDebug,
+  refProbe() {
+    return {
+      enabled: state.showRef,
+      ready: !!(referenceView && referenceView.ready),
+      status: referenceView?.status ?? "idle",
+      t: referenceView ? r3(referenceView.lastTime) : null,
+      duration: r3(refDuration()),
+      hash: referenceView && referenceView.ready ? hashCanvas(referenceCanvas) : null,
+      error: referenceView?.errorMessage ?? null,
+    };
+  },
+  probeSceneEntries,
+  probeActorPixels,
+  probeScreenEntries,
+};
+window.__OBLIQUE_PREVIEW__ = api;
 
-// ---- boot --------------------------------------------------------------------------------------
+// ---- events --------------------------------------------------------------
+sampleSelect.addEventListener("change", () => {
+  selectSample(sampleSelect.value).catch((error) => recordError(error, "selectSample"));
+});
+document.getElementById("btn-reset").addEventListener("click", () => seekTo(0));
+document.getElementById("btn-prev").addEventListener("click", () => seekTo(Math.max(0, Math.round(state.t / FRAME) * FRAME - FRAME)));
+document.getElementById("btn-next").addEventListener("click", () => seekTo(Math.min(timelineEnd(), Math.round(state.t / FRAME) * FRAME + FRAME)));
+playButton.addEventListener("click", () => setPlaying(!state.playing));
+timeSlider.addEventListener("input", () => {
+  state.playing = false;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  state.t = clamp(Number.parseFloat(timeSlider.value) || 0, 0, timelineEnd());
+  updateControls();
+  renderAll();
+});
+timeSlider.addEventListener("change", () => syncUrl());
+seedInput.addEventListener("change", () => {
+  setSeed(seedInput.value).catch((error) => recordError(error, "setSeed"));
+});
+debugToggle.addEventListener("change", () => setDebug(debugToggle.checked));
+showRefToggle.addEventListener("change", () => {
+  state.showRef = showRefToggle.checked;
+  state.playing = false;
+  cancelAnimationFrame(raf);
+  raf = 0;
+  loadReference()
+    .then(() => {
+      syncScale();
+      updateControls();
+      renderAll();
+      syncUrl();
+    })
+    .catch((error) => recordError(error, "loadReference"));
+});
+scaleSelect.addEventListener("change", () => {
+  state.scale = parseScale(scaleSelect.value);
+  syncScale();
+  if (!state.playing) renderAll();
+  syncUrl();
+});
+window.addEventListener("resize", () => {
+  if (state.scale !== "auto") return;
+  syncScale();
+  if (!state.playing) renderAll();
+});
+window.addEventListener("keydown", (event) => {
+  if (event.target && /input|select|textarea|button/i.test(event.target.tagName)) return;
+  if (event.code === "Space") {
+    event.preventDefault();
+    setPlaying(!state.playing);
+  } else if (event.code === "ArrowLeft") {
+    event.preventDefault();
+    seekTo(Math.max(0, Math.round(state.t / FRAME) * FRAME - FRAME));
+  } else if (event.code === "ArrowRight") {
+    event.preventDefault();
+    seekTo(Math.min(timelineEnd(), Math.round(state.t / FRAME) * FRAME + FRAME));
+  } else if (event.code === "KeyF") {
+    const index = DIRECTIONS.findIndex((direction) => direction.id === state.facingId);
+    setFacing(DIRECTIONS[(index + 1) % DIRECTIONS.length].id);
+  }
+});
+
+// ---- boot ----------------------------------------------------------------
 async function boot() {
-  state.t = Math.max(0, state.t); // a URL may jump straight into the original tail (> sample.duration)
-  drift = state.drift === null ? state.sampleId === "fireball-throw" : state.drift;
-  await selectSample(state.sampleId);
-  bindControls();
-  applyTimelineRange();
-  if (!state.paused) play();
+  buildSampleSelect();
+  buildFacingGrid();
+  buildKeyframes();
+  seedInput.value = String(state.seed);
+  debugToggle.checked = state.debug;
+  showRefToggle.checked = state.showRef;
+  scaleSelect.value = state.scale;
+  if (!state.showRef) referenceCanvas.style.display = "none";
+  syncScale();
+  const autoplay = state.playing;
+  state.playing = false;
+  await Promise.race([loadReference(), sleep(8000)]);
+  booted = true;
+  syncScale();
+  updateControls();
+  renderAll();
   readyBadge.textContent = "ready";
-  readyBadge.className = "badge good";
+  readyBadge.classList.add("ok");
+  sourceBadge.textContent = `samples: ${samples.length}`;
   document.body.dataset.ready = "1";
-  Object.assign(obliqueApi, {
-    ready: true,
-    sampleId: sample.id,
-    timelineEnd: timelineEnd(),
-  });
+  api.ready = true;
+  if (autoplay) setPlaying(true);
 }
 
 boot().catch((error) => {
-  recordError(`boot failed: ${error && error.stack ? error.stack : error}`);
+  recordError(error, "boot");
   readyBadge.textContent = "failed";
-  readyBadge.className = "badge bad";
+  readyBadge.classList.add("bad");
   document.body.dataset.ready = "0";
-  Object.assign(obliqueApi, { ready: false, bootError: String(error) });
+  api.ready = false;
+  api.bootError = String(error);
 });
-
-window.__OBLIQUE_ERRORS__ = errors;
 </script>
 </body>
 </html>

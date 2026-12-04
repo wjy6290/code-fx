@@ -55,6 +55,27 @@ export const keyframes = Object.freeze([
 const mod = (v, m) => ((v % m) + m) % m;
 const wrapSpan = (v, a, b) => a + mod(v - a, b - a);
 
+// ---- landing points -----------------------------------------------------------------------------
+//
+// `rand(seed, i, salt)` takes exactly three arguments (see lib/math.mjs). The previous landing code passed a
+// fourth ("axis") argument, which was silently dropped: landX and landY both read the SAME hash value, so every
+// drop landed on the diagonal u_x === u_y of its layer band (a 1-D landing distribution pretending to be 2-D).
+// Each axis now gets its own salt, and every consumer — the falling drop AND its splash — goes through
+// `landingOf`, so a splash can only ever appear at the world point where its own drop landed.
+
+/** Independent 2-D landing point (own x AND y hashes) for fall index `fall` of slot `slot`. */
+export function landingOf(base, slot, fall, xRange, yRange) {
+  return {
+    x: lerp(xRange[0], xRange[1], rand(base, slot, fall * 8 + 1)),
+    y: lerp(yRange[0], yRange[1], rand(base, slot, fall * 8 + 2)),
+  };
+}
+
+/** Integer falls per loop for one slot (integer cycles per loop -> the fall pattern is seamless). */
+export function fallCountOf(base, slot, range) {
+  return range[0] + Math.floor(rand(base, slot, 72) * (range[1] - range[0] + 1));
+}
+
 // ---- palette (upstream default rain ramp) -------------------------------------------------------
 
 const RAMP = fitPalette(original.meta.options.palette, 8);
@@ -153,18 +174,17 @@ function farDropStates(p, seed) {
     const drops = [];
     for (let i = 0; i < sheet.n; i += 1) {
       const base = S + sheet.salt;
-      const m = sheet.m[0] + Math.floor(rand(base, i, 72) * (sheet.m[1] - sheet.m[0] + 1));
+      const m = fallCountOf(base, i, sheet.m);
       const s = p * m + rand(base, i, 71);
       const k = Math.floor(s);
       const u = s - k;
       const j = mod(k, m);
-      const landY = lerp(sheet.y[0], sheet.y[1], rand(base, i, j, 1));
-      const landX = lerp(sheet.x[0], sheet.x[1], rand(base, i, j, 2));
-      const depth = (landY - sheet.y[0]) / (sheet.y[1] - sheet.y[0]);
+      const landing = landingOf(base, i, j, sheet.x, sheet.y);
+      const depth = (landing.y - sheet.y[0]) / (sheet.y[1] - sheet.y[0]);
       // gusts: sheets of heavier and lighter rain sweep through the far band (integer cycles per loop, so the
       // thinning pattern is periodic). Upstream thins the far layers the same way.
-      const gust = 0.6 + 0.4 * Math.sin(TAU * (2 * p + rand(base, 5, i, 9)));
-      const visible = rand(base, i, j, 7) < gust;
+      const gust = 0.6 + 0.4 * Math.sin(TAU * (2 * p + rand(base, i + 5, 9)));
+      const visible = rand(base, i, j * 8 + 7) < gust;
       drops.push({
         layer: "far",
         sheet,
@@ -175,7 +195,7 @@ function farDropStates(p, seed) {
         u,
         j,
         depth,
-        landing: { x: landX, y: landY },
+        landing,
         lenWorld: lerp(sheet.len[0], sheet.len[1], depth),
         alpha: lerp(sheet.alpha[0], sheet.alpha[1], depth),
         col: sheet.col,
@@ -190,14 +210,13 @@ function nearDropStates(p, seed) {
   const S = sanitizeSeed(seed, defaultSeed) + NEAR.salt;
   const drops = [];
   for (let i = 0; i < NEAR.n; i += 1) {
-    const m = NEAR.m[0] + Math.floor(rand(S, i, 72) * (NEAR.m[1] - NEAR.m[0] + 1));
+    const m = fallCountOf(S, i, NEAR.m);
     const s = p * m + rand(S, i, 71);
     const k = Math.floor(s);
     const u = s - k;
     const j = mod(k, m);
-    const landY = lerp(NEAR.y[0], NEAR.y[1], rand(S, i, j, 1));
-    const landX = lerp(NEAR.x[0], NEAR.x[1], rand(S, i, j, 2));
-    const depth = (landY - NEAR.y[0]) / (NEAR.y[1] - NEAR.y[0]);
+    const landing = landingOf(S, i, j, NEAR.x, NEAR.y);
+    const depth = (landing.y - NEAR.y[0]) / (NEAR.y[1] - NEAR.y[0]);
     drops.push({
       layer: "near",
       i,
@@ -206,12 +225,12 @@ function nearDropStates(p, seed) {
       u,
       j,
       depth,
-      landing: { x: landX, y: landY },
-      lenPx: lerp(NEAR.len[0], NEAR.len[1], depth) + rand(S, i, j, 3) * 2,
+      landing,
+      lenPx: lerp(NEAR.len[0], NEAR.len[1], depth) + rand(S, i, j * 8 + 3) * 2,
       alpha: lerp(NEAR.alpha[0], NEAR.alpha[1], depth),
       col: NEAR.col,
-      glow: rand(S, i, j, 4) > 0.62,
-      spark: rand(S, i, j, 6) > 0.88,
+      glow: rand(S, i, j * 8 + 5) > 0.62,
+      spark: rand(S, i, j * 8 + 6) > 0.88,
     });
   }
   return drops;
@@ -233,11 +252,11 @@ function farSplashStates(dropsBySheet, seed) {
       for (let back = 1; back < 4; back += 1) {
         const age = st.u * fall + (back - 1) * fall;
         if (age >= SPLASH_AGE) break;
-        const jp = mod(st.k - back, st.m);
-        if (rand(base, st.i, jp, 5) > SPLASH_PROB_FAR) continue;
-        const y = lerp(sheet.y[0], sheet.y[1], rand(base, st.i, jp, 1));
-        const x = lerp(sheet.x[0], sheet.x[1], rand(base, st.i, jp, 2));
-        const depth = (y - sheet.y[0]) / (sheet.y[1] - sheet.y[0]);
+        const jp = mod(st.k - back, st.m); // the fall that landed `back` falls ago for this slot
+        if (rand(base, st.i, jp * 8 + 5) > SPLASH_PROB_FAR) continue;
+        // SAME helper as the falling drop: the splash sits on that drop's own 2-D landing point.
+        const landing = landingOf(base, st.i, jp, sheet.x, sheet.y);
+        const depth = (landing.y - sheet.y[0]) / (sheet.y[1] - sheet.y[0]);
         const size = lerp(0.08, 0.34, depth);
         const life = 0.22 + 0.14 * size;
         if (age >= life) continue;
@@ -249,8 +268,8 @@ function farSplashStates(dropsBySheet, seed) {
           age,
           size,
           life,
-          world: { x, y },
-          colors: splashColors(rand(base, st.i, jp, 4)),
+          world: { x: landing.x, y: landing.y },
+          colors: splashColors(rand(base, st.i, jp * 8 + 4)),
           current: st,
         });
       }
@@ -269,9 +288,9 @@ function nearSplashStates(drops, seed) {
       const age = st.u * fall + (back - 1) * fall;
       if (age >= SPLASH_AGE) break;
       const jp = mod(st.k - back, st.m);
-      const y = lerp(NEAR.y[0], NEAR.y[1], rand(S, st.i, jp, 1));
-      const x = lerp(NEAR.x[0], NEAR.x[1], rand(S, st.i, jp, 2));
-      const depth = (y - NEAR.y[0]) / (NEAR.y[1] - NEAR.y[0]);
+      // SAME helper as the falling drop: the splash sits on that drop's own 2-D landing point.
+      const landing = landingOf(S, st.i, jp, NEAR.x, NEAR.y);
+      const depth = (landing.y - NEAR.y[0]) / (NEAR.y[1] - NEAR.y[0]);
       const size = lerp(0.35, 1, depth);
       const life = 0.22 + 0.14 * size;
       if (age >= life) continue;
@@ -282,8 +301,8 @@ function nearSplashStates(drops, seed) {
         age,
         size,
         life,
-        world: { x, y },
-        colors: splashColors(rand(S, st.i, jp, 4)),
+        world: { x: landing.x, y: landing.y },
+        colors: splashColors(rand(S, st.i, jp * 8 + 4)),
         current: st,
       });
     }
@@ -447,7 +466,7 @@ function drawWetFloor(ctx, project, p, seed) {
       if (edge) {
         px(ctx, q.x, q.y, RAMP[3], 0.9);
       } else {
-        const n = rand(S, wx, pool.i, 3);
+        const n = rand(S, wx, pool.i * 8 + 3);
         px(ctx, q.x, q.y, n > 0.62 ? RAMP[2] : RAMP[1], 0.72);
         if (n > 0.9) px(ctx, q.x, q.y - 1, RAMP[4], 0.46);
       }
@@ -479,14 +498,15 @@ function drawMist(ctx, project, p, seed) {
   bands.forEach((band, bi) => {
     const drift = 300 * p * band.cycles;
     for (let k = 0; k < band.n; k += 1) {
-      const base = -150 + rand(S, bi, k, 1) * 300;
+      const noise = (salt) => rand(S, bi, k * 8 + salt); // distinct hash per property (rand takes 3 args)
+      const base = -150 + noise(1) * 300;
       const wx = wrapSpan(base + drift, -160, 160);
-      const wy = band.y + (rand(S, bi, k, 2) - 0.5) * 26 + Math.sin(TAU * (band.cycles * p + rand(S, bi, k, 3))) * 3;
-      const q = project({ x: wx, y: wy, z: 1 + rand(S, bi, k, 4) * 2 });
-      const a = band.dense * (0.2 + 0.32 * rand(S, bi, k, 5));
+      const wy = band.y + (noise(2) - 0.5) * 26 + Math.sin(TAU * (band.cycles * p + noise(3))) * 3;
+      const q = project({ x: wx, y: wy, z: 1 + noise(4) * 2 });
+      const a = band.dense * (0.2 + 0.32 * noise(5));
       if (bayer(q.x, q.y) < a) px(ctx, q.x, q.y, RAMP[3], a * 0.75);
-      if (rand(S, bi, k, 6) > 0.72) px(ctx, q.x + 1, q.y, RAMP[2], a * 0.6);
-      if (rand(S, bi, k, 7) > 0.9) px(ctx, q.x, q.y - 1, RAMP[4], a * 0.5);
+      if (noise(6) > 0.72) px(ctx, q.x + 1, q.y, RAMP[2], a * 0.6);
+      if (noise(7) > 0.9) px(ctx, q.x, q.y - 1, RAMP[4], a * 0.5);
     }
   });
 }
@@ -625,13 +645,19 @@ function annotate(drop, project, layer) {
 }
 
 function splashDescriptor(splash, project) {
+  const cur = splash.current;
   const info = {
     layer: splash.layer,
+    sheetIndex: splash.sheetIndex ?? null,
     slot: splash.slot,
     back: splash.back,
     age: splash.age,
     size: splash.size,
     life: splash.life,
+    // the fall index whose landing point this splash stands on, and the fall still in the air for that slot
+    fallIndex: mod(cur.k - splash.back, cur.m),
+    currentFallIndex: mod(cur.k, cur.m),
+    fallsPerLoop: cur.m,
     world: { ...splash.world },
     colours: { hot: splash.colors.hot, cool: splash.colors.cool, white: splash.colors.white },
   };
@@ -664,6 +690,27 @@ export const debug = Object.freeze({
   slant: SLANT,
   topMargin: TOP_MARGIN,
   splashAge: SPLASH_AGE,
+  landingOf,
+  fallCountOf,
+  /** Absolute 2-D landing point of one slot's fall `fallIndex` (the same helper the drops and splashes use). */
+  farLanding(sheetIndex, slot, fallIndex, seed = defaultSeed) {
+    const sheet = FAR_SHEETS[sheetIndex];
+    if (!sheet) throw new Error(`rain: no far sheet ${sheetIndex}`);
+    return landingOf(sanitizeSeed(seed, defaultSeed) + sheet.salt, slot, fallIndex, sheet.x, sheet.y);
+  },
+  nearLanding(slot, fallIndex, seed = defaultSeed) {
+    return landingOf(sanitizeSeed(seed, defaultSeed) + NEAR.salt, slot, fallIndex, NEAR.x, NEAR.y);
+  },
+  /** Integer falls per loop for one far slot (same value farDropStates uses). */
+  farFallCount(sheetIndex, slot, seed = defaultSeed) {
+    const sheet = FAR_SHEETS[sheetIndex];
+    if (!sheet) throw new Error(`rain: no far sheet ${sheetIndex}`);
+    return fallCountOf(sanitizeSeed(seed, defaultSeed) + sheet.salt, slot, sheet.m);
+  },
+  /** Integer falls per loop for one near slot (same value nearDropStates uses). */
+  nearFallCount(slot, seed = defaultSeed) {
+    return fallCountOf(sanitizeSeed(seed, defaultSeed) + NEAR.salt, slot, NEAR.m);
+  },
   pools,
   poolAt,
   projectionBasis,

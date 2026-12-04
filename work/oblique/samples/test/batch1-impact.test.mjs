@@ -285,6 +285,83 @@ function checkBigExplosion() {
   }
   h.check(anchored, `${tag} translating the epicentre anchor translates every item (camera independent world positions)`);
 
+  // framing: the three main detonation beats must paint their primary blast/flash geometry inside the 320x180
+  // stage. The gallery target foot anchor sits right of stage centre (design x = 242), so the upstream 116-unit
+  // rolling ground ring used to roll off the right edge: the pre-fix build painted the t=0.25 s ground flash at
+  // x=348 (and clipped t=0.13 s at x=325). The samples now clamp each primary effect to the room the stage leaves
+  // around the epicentre, so the assertions below fail on that old geometry.
+  h.section("big-explosion — main detonation framing inside the 320x180 stage");
+  h.check(bigExplosion.keyframes.slice(0, 3).map((key) => key.t).join(",") === "0.02,0.13,0.25", `${tag} the three main detonation beats keep their stage timing (0.02/0.13/0.25 s)`);
+  const PRIMARY_BLAST_IDS = Object.freeze([
+    "big-explosion-dome",
+    "big-explosion-flare",
+    "big-explosion-bursts",
+    "big-explosion-ground-flash",
+    "big-explosion-fireball",
+  ]);
+  const DETONATION_TIMES = Object.freeze([0.02, 0.13, 0.25]);
+  const FRAME_MARGIN = 4;
+  const LEFT_LIMIT = FRAME_MARGIN;
+  const RIGHT_LIMIT = 320 - 1 - FRAME_MARGIN; // 315: last design column the blast may paint
+  const TOP_LIMIT = FRAME_MARGIN;
+  const BOTTOM_LIMIT = 180 - 1 - FRAME_MARGIN; // 175
+  /** Every fill the primary blast/flash items paint at t: dome, hero flare, air bursts, ground flash, fireball. */
+  const primaryBlastFills = (t, seed, facing = EAST) => {
+    const items = bigExplosion.frameAt(t, { seed, facing, resolveAnchor: resolver }).filter((item) => PRIMARY_BLAST_IDS.includes(item.id));
+    return drawItems(items);
+  };
+  const SEEDS = [1, bigExplosion.defaultSeed, 2, 5, 7, 13];
+  let framingOk = true;
+  let framingFrames = 0;
+  let framingFills = 0;
+  let worstRight = -Infinity;
+  let worstWhere = "";
+  for (const seed of SEEDS) {
+    for (const t of DETONATION_TIMES) {
+      const fills = primaryBlastFills(t, seed);
+      framingFrames += 1;
+      framingFills += fills.length;
+      if (!fills.length) framingOk = false;
+      for (const fill of fills) {
+        const right = fill.x + fill.w - 1;
+        const bottom = fill.y + fill.h - 1;
+        if (right > worstRight) {
+          worstRight = right;
+          worstWhere = `seed ${seed} @ t=${t}s`;
+        }
+        // strict canvas bounds AND the small composition margin
+        if (fill.x < 0 || fill.y < 0 || right >= 320 || bottom >= 180) framingOk = false;
+        if (fill.x < LEFT_LIMIT || fill.y < TOP_LIMIT || right > RIGHT_LIMIT || bottom > BOTTOM_LIMIT) framingOk = false;
+      }
+    }
+  }
+  h.check(
+    framingOk,
+    `${tag} all ${framingFrames} main detonation frames (3 beats x ${SEEDS.length} seeds) keep every primary blast/flash pixel inside [${LEFT_LIMIT},${RIGHT_LIMIT}]x[${TOP_LIMIT},${BOTTOM_LIMIT}] (${framingFills} fills, worst right x=${worstRight} ${worstWhere})`,
+  );
+  h.check(worstRight >= 300 && worstRight <= RIGHT_LIMIT, `${tag} the ground shock ring still uses the stage width up to the margin instead of shrinking away (rightmost primary pixel ${worstRight} in [300,${RIGHT_LIMIT}])`);
+  const t025Fills = primaryBlastFills(0.25, 1);
+  const t025Right = Math.max(...t025Fills.map((fill) => fill.x + fill.w - 1));
+  h.check(t025Right <= RIGHT_LIMIT, `${tag} t=0.25 s seed 1 no longer paints the pre-fix off-stage ground flash at x=348 (rightmost primary pixel ${t025Right})`);
+  const room = bigExplosion.debug.blastRoomOf(epicenter, project);
+  h.check(
+    room.ringRadius > 0 && room.ringRadius <= 116 && room.center.x + room.ringRadius <= RIGHT_LIMIT && room.center.x - room.ringRadius >= LEFT_LIMIT,
+    `${tag} the composition clamps the shock ring to the stage room around the epicentre (ring radius ${room.ringRadius.toFixed(1)} of the upstream 116, projected x ${room.center.x - room.ringRadius}..${room.center.x + room.ringRadius})`,
+  );
+  let facingFramingOk = true;
+  let facingFrames = 0;
+  for (const direction of EIGHT_DIRECTIONS) {
+    for (const t of DETONATION_TIMES) {
+      facingFrames += 1;
+      for (const fill of primaryBlastFills(t, 1, direction.facing)) {
+        const right = fill.x + fill.w - 1;
+        const bottom = fill.y + fill.h - 1;
+        if (fill.x < LEFT_LIMIT || fill.y < TOP_LIMIT || right > RIGHT_LIMIT || bottom > BOTTOM_LIMIT) facingFramingOk = false;
+      }
+    }
+  }
+  h.check(facingFramingOk, `${tag} the three main detonation frames stay framed at all 8 facings (${facingFrames} frames)`);
+
   // three detonations climb along the facing basis
   const eastBlasts = bigExplosion.debug.blastCentersOf(epicenter, EAST);
   const northBlasts = bigExplosion.debug.blastCentersOf(epicenter, { x: 0, y: -1 });

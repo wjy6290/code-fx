@@ -257,7 +257,7 @@ export function createScene(options = {}) {
 
     for (const actorId of registry.actorIds) {
       const actorDef = registry.actors[actorId];
-      const position = actorDef.positionAt(t);
+      const position = actorDef.positionAt(t, facingSnapshot);
       const foot = projectFn({ x: position.x, y: position.y, z: 0 });
       const actorFace = facingAt(actorId, t);
       const replacement = replaceByActor.get(actorId) ?? null;
@@ -321,7 +321,7 @@ export function createScene(options = {}) {
       };
       if (attached) {
         // 贴身项：钉在某角色深度槽，-1 紧贴角色前一层（先画/被角色遮挡），+1 紧贴角色后一层（后画/遮挡角色）
-        entry.groundPoint = { ...registry.actors[item.actor].positionAt(t) };
+        entry.groundPoint = { ...registry.actors[item.actor].positionAt(t, facingSnapshot) };
         entry.anchorX = owner.anchorX;
         entry.sortY = owner.sortY;
         entry.tier = item.relativeOrder;

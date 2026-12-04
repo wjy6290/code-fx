@@ -8,7 +8,8 @@
 
 首轮三个样板都按「世界坐标定义 + 场景投影绘制」重写：`heal-aoe`（Pixelfx 治疗阵）、`fireball-throw`（Pixelfx 火球投掷）、
 `afterimage-recall`（自研残影回锋）。每个样板同时交付**可播放的横版原版对照**（上游/本仓库原特效经 `runtime/player.js`
-回放）和**关键时点说明**，并有 217 条 Node 断言 + 34 个静态 headless Chrome 场景 + 28 条真实控件交互断言（任务 23 返修补齐，含实时刀光分层与刀尖跨深度线修复）。
+回放）和**关键时点说明**（任务 23 时代的 217 条 Node 断言 + 34 个静态 headless Chrome 场景 + 28 条真实控件交互断言
+作为历史记录保留在 §6；预览页在首批收口时已改用官方场景宿主，当前验证入口见 §2.3/§10.1）。
 
 > **首批（batch-1）扩展**：在 `codex/fx-oblique-first-batch` 分支上，本目录新增 20 条 pixelfx 空间改编
 > （`code-fx:oblique/<sampleId>`）+ 1 条屏幕兼容项（`transitions/iris` 保留原 UID），并把共用能力沉淀到
@@ -28,11 +29,11 @@
 | 绘制项 | `layer: "ground" \| "world" \| "screen"`、`groundPoint: {x,y}`、`draw(ctx, project)`；贴身项带 `actor` + `relativeOrder`；角色顶替项带 `replaceActor`；screen 层不参与地面排序 |
 | 层语义 | `relativeOrder: -1` = 在角色**之前**绘制（角色后层，被角色遮挡）；`+1` = 在角色**之后**绘制（角色前层，覆盖角色） |
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
-| 运行测试 | `node work/oblique/samples/test.mjs` → 7 个既有套件 + 首批通用契约套件 + 8 个分组套件（子进程），全部 0 failures；单套件也可独立运行 |
-| 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html> |
-| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs`（Chrome）→ 34 场景，截图与 `verify-report.json` 在 `work/tmp/oblique-shots/` |
-| 真实控件交互验证 | `node work/oblique/samples/tools/verify-interactive.mjs`（Chrome/CDP）→ 28 条断言，`interactive-report.json` |
-| 像素边缘 | 设计分辨率 320×180（画廊/场景宿主；独立预览页 480×270；横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
+| 运行测试 | `node work/oblique/samples/test.mjs` → 8 个既有/通用套件 + 8 个分组套件（子进程），1,251 in-process checks，全部 0 failures；单套件也可独立运行 |
+| 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html>（官方场景宿主渲染全部 23 条样板 + 可播横版原版） |
+| 预览页浏览器验证 | `node work/oblique/samples/tools/verify-batch1-preview.mjs`（Chrome/CDP）→ 23 条断言，截图与 `verify-report.json` 在 `work/tmp/oblique-batch1-preview/` |
+| 场景锚点面板验证 | `node work/oblique/scene/verify-batch1-anchors.mjs`（headless Chrome）→ 12 条断言，验证状态 JSON 读取当帧 plan.anchors（重落腾空脚点高度 / 链电三目标挂点） |
+| 像素边缘 | 设计分辨率 320×180（官方场景宿主/预览页/画廊；横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
 
 ---
 
@@ -57,9 +58,9 @@ work/oblique/samples/
   test.mjs                     # Node 验收（零依赖，按 runtime/test.mjs 风格输出 ok/FAIL）
   test/*.test.mjs              # 既有 7 个套件 + batch1-generic + 8 个分组套件（loop/chain/melee/ui/rain/impact/space/attach）
   test/scene-support.mjs       # 分组套件共用的真实场景宿主驱动（录帧/哈希/像素探针）
-  preview.html                 # 独立预览页（斜俯视 + 横版原版对照 + 共享全长时间轴 + 8 方向 + 截图状态 JSON）
-  tools/verify-preview.mjs     # headless Chrome 静态场景验证 + 截图（需要 Chrome/Chromium）
-  tools/verify-interactive.mjs # 真实控件交互回归（CDP 鼠标输入：播放/暂停/拖轴/切样板/切方向/开关原版/尾部）
+  test/fixtures/loop-fixture.mjs # 循环扩容夹具（不注册；验证循环验收对新增样板自动生效）
+  preview.html                 # 独立预览页（官方场景宿主：多目标/道具/位移/screen/replaceActor + 横版原版 + 状态 JSON）
+  tools/verify-batch1-preview.mjs # headless Chrome：预览页 23 条断言（4 个代表案例 + 全部样板可渲染）
   vendor/pixelfx/              # 横版原版源码（pixelfx @ 5294518c，MIT，逐字节拷贝 + core shim），见 PROVENANCE.md
 ```
 
@@ -76,94 +77,64 @@ work/oblique/samples/
 
 ```bash
 node work/oblique/samples/test.mjs
-# ok 7 suites, 217 checks, 0 failures (0.4s)
+# 8 个既有/通用套件 + 8 个分组套件（子进程），全部 0 failures
 ```
 
-覆盖：接口字段、绘制项契约、同 seed 复现、从任意时间跳帧（乱序求值一致）、一次性结束清空、整数像素；
-三个样板各自的验收场景（见 §4）；参考宿主的排序/层/状态隔离；三个横版原版的加载、seek 确定性、整数放大与 dispose
-（用 `test/dom-stub.mjs` 的 canvas/ImageData stub 驱动 `runtime/player.js`，并覆盖火球原版 2.9s 之后的尾部帧）。
+覆盖：接口字段、绘制项契约（ground/world/screen、relativeOrder、replaceActor）、同 seed 复现、从任意时间跳帧
+（乱序求值一致）、一次性结束清空、循环连续驱动/接缝/数据驱动扩容、整数像素与性能；三个首轮样板各自的验收场景
+（见 §4）与首批 20 条的专项验收（见 §10）；参考宿主的排序/层/状态隔离；23 个横版原版的加载、seek 确定性与 dispose
+（用 `test/dom-stub.mjs` 的 canvas/ImageData stub 驱动 `runtime/player.js`，覆盖原版尾部帧）。
 
-### 2.2 独立预览页
+### 2.2 独立预览页（官方场景宿主）
 
 ```bash
 node runtime/serve.mjs 8123
 # 打开 http://127.0.0.1:8123/work/oblique/samples/preview.html
 ```
 
-页面内容：左侧斜俯视舞台（设计分辨率 480×270，2× 最近邻放大）；右上看横版原版对照（同 seed、同时间轴）；
-右侧关键时点表；下方时间轴/播放/单帧/关键帧按钮；可切换三个样板、8 个地面朝向、seed、施法后移动、挂点/朝向叠加。
-
-交互与时间轴（任务 23 返修）：
-
-- 状态发布用 getter 读取内部 `lastSummary`，`render()` 不再给只读 getter 赋值；播放循环不会因状态发布抛错而停住；
-- 横版原版延迟加载带 generation token：快速关闭/重开原版、切换样板/seed 时，过期的 `runtime/player.js` 回调被忽略，
-  不会访问已清空的 reference；
-- 共享时间轴覆盖 `max(斜俯样板 duration, 横版原版 duration)`。火球原版 6.81s > 样板 2.9s：时间轴自动变长，
-  `t > 2.9s` 时左侧舞台显示「斜俯视样板已结束」占位、右侧继续播放原版尾部；另有「原版尾部 ▶ 3.50s」按钮与
-  3.50/4.30/6.61s 尾部关键帧。全部控制都走真实 DOM 事件（见 §2.3）。
+页面用**正式场景宿主** `work/oblique/scene/index.mjs`（320×180 设计分辨率、固定斜俯视投影、多目标/道具锚点、
+面向感知位移、screen 层、replaceActor）渲染 `samples/index.mjs` 里全部 23 条样板；右侧同时播放该样板的横版原版
+（`createReferencePlayer` + `runtime/player.js`，共享 seed/时间轴）。下方控制：样板切换、播放/暂停、单帧/关键帧、
+8 方向、seed、时间轴 seek、调试叠层、缩放；页面把当帧渲染计划（actors/props/anchors/order/replaceActor）写入
+`<pre id="state-json">` 与 `window.__OBLIQUE_PREVIEW__`，供无头浏览器断言。
 
 URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）：
 
 ```
-?sample=heal-aoe|fireball-throw|afterimage-recall
-&t=1.18            # 直接停在该秒（自动暂停；允许 > 斜俯样板 duration 的原版尾部时间）
-&paused=1          # 暂停
-&seed=1
-&facing=0..7       # 8 个地面方向（FACING_8：0=屏幕右，顺时针每 45°）
-&drift=1           # 施法后角色移动（火球默认开）
-&overlay=1         # 显示脚点/手部/受击点挂点与朝向
-&ref=0             # 关闭横版原版（纯斜俯视截图用）
-&loop=1
+?sample=chain-lightning          # 任意已注册 sampleId（23 条）
+&t=0.41                          # 直接停在该秒（自动暂停）
+&paused=1                        # 暂停
+&seed=3
+&facing=e|se|s|sw|w|nw|n|ne      # 8 个地面方向（兼容旧 ?facing=0..7）
+&debug=1                         # 显示挂点/排序调试叠层
+&ref=0                           # 关闭横版原版（纯斜俯视截图用）
+&scale=2                         # 整数倍最近邻放大
+&hash=1                          # 强制计算画布哈希
+&pixels=1                        # 输出整帧像素统计
 ```
 
-例：火球命中帧截图 = `...preview.html?sample=fireball-throw&t=1.41&seed=1&paused=1&ref=0`；
-火球原版尾部 = `...preview.html?sample=fireball-throw&t=3.5&seed=1&paused=1`。
+例：`...preview.html?sample=chain-lightning&t=0.41&paused=1&seed=3&facing=e&debug=1&hash=1`；
+`...preview.html?sample=waterfall&t=0.05&paused=1&ref=0&scale=2`。
+
+> 历史说明：任务 23 时代的 mock-host 预览页脚本（34 个静态场景 / 28 条真实控件交互）已在首批收口时退役
+> （页面改用正式场景宿主，旧脚本依赖的 DOM/state 接口不再存在）；当前验证入口是下面的 2.3。
 
 ### 2.3 浏览器自动验证（可选，需要 Chrome）
 
-#### 2.3.1 静态场景（34 个）
-
 ```bash
-node work/oblique/samples/tools/verify-preview.mjs
-# 默认 chrome: C:/Program Files/Google/Chrome/Application/chrome.exe，可用 --chrome 或 CHROME 指定
-# 可用 --out <dir> 改输出目录、--port <n> 改端口、--only <name 子串> 只跑部分场景
+node work/oblique/samples/tools/verify-batch1-preview.mjs   # 预览页 23 checks
+node work/oblique/scene/verify-batch1-anchors.mjs           # 场景预览挂点/状态 JSON 12 checks
 ```
 
-脚本起 `runtime/serve.mjs`，对 34 个场景分别跑一次 `--dump-dom`（断言 `body[data-ready=1]`、`JS errors: 0`、
-`#state-json` 可解析且 sample/t/seed/facing/层计数一致、原版播放器 ready 或按 `ref=0` 关闭；t > 样板时长时断言
-`sampleEnded`、`timelineEnd`、`refT` 覆盖原版尾部；`afterimage-09/10/11-live-sweep-*` 场景额外断言实时刀光
-`recall-sweep` 的前后层集合，其中 11 号用 `proj=0.15,0.7` 复现西北向遮挡场景）和一次 `--screenshot`。产物（gitignored）：
-
-```
-work/tmp/oblique-shots/*.png              # 每个关键时点/方向/原版尾部一张证据截图
-work/tmp/oblique-shots/verify-report.json # 场景、URL、断言与页面内 state 快照
-```
-
-#### 2.3.2 真实控件交互回归（28 条断言）
-
-```bash
-node work/oblique/samples/tools/verify-interactive.mjs
-```
-
-用 Node 内置 WebSocket + Chrome DevTools Protocol 发送真实鼠标事件操作页面控件并读取页面 state：
-
-- 点 Play → 0.7s 后时间从 0 连续推进到 ≥0.35s；点 Pause → 时间冻结（旧版状态发布抛错后停在 0.75s 的问题）；
-- 拖动时间轴 seek；切样板（双栏重建/同步）；切 8 方向；快速开关横版原版、切样板后立即开关原版
-  （延迟加载 race：无 stale 报错、`refReady` 最终为 true、`refT ≈ t`）；
-- 点「原版尾部」→ t=3.5s > 样板 2.9s，`sampleEnded=true`、左侧「已结束」提示可见，右侧原版画布真实绘制
-  3.5s 帧（`nonBackground=22923`）；
-- 真实 Canvas 探针：连续两个绘制项的 path 隔离（后一项 `fill()` 复用上一项 path 会画红；实测 red=0）、
-  `relativeOrder -1/+1` 与角色精灵的实际像素遮挡、
-  八方向 hand/hit/蓄力/回收挂点像素对齐（8/8）、残影出生时刻/凝固/分层证据；
-- **实时刀光证据（返修二轮）**：朝北 0.205s 只有 `recall-sweep-back` 且在角色之前绘制；朝东 0.20s 拆成
-  `recall-sweep-back/-front` 且 split boundary=0，角色之前/之后各一段；西北向 0.215s + 纵深 0.15/高度 0.7 的
-  真实像素回归：旧渲染覆盖 17 个角色像素、修复后后层重叠像素全部恢复角色颜色（16/16），南向 0.20s 前方刀光
-  仍正常覆盖角色（42/42）。数据写入 `interactive-report.json.probes.sweep / sweepOcclusion`。
-
-产物（gitignored）：`work/tmp/oblique-shots/interactive-*.png` 与 `interactive-report.json`
-（含 `probes.afterimage.perGhost`、`anchorEvidence.facings[].handPx/hitPx/offset` 等证据）。
-
----
+- `verify-batch1-preview.mjs`：起 `runtime/serve.mjs` + CDP 真实浏览器，覆盖：页面在官方场景宿主启动、
+  23 个样板全部可渲染且 0 JS 错误；chain-lightning @0.41s 有施法者 + 三个可见目标（plan actorIds 与真实像素）；
+  sword-combo 脚点随时间真实位移（33 世界单位）；disintegrate 使用 `characterPixels` + `replaceActor`；
+  waterfall 有真实地形道具（cliff base/top）；damage-number screen 层；播放/暂停/拖轴/八方向/同帧确定性；
+  横版原版 ready 且共享时间轴。截图/报告：`work/tmp/oblique-batch1-preview/`。
+- `verify-batch1-anchors.mjs`：headless Chrome dump state JSON，断言 `scene/preview.mjs` 的挂点面板/状态 JSON
+  读取**当帧 plan.anchors**：heavy-landing 腾空帧 caster feet z=46（地面帧 z=0），chain-lightning 暴露
+  target/target2/target3 三个 hit 挂点；截图/报告：`work/tmp/oblique-batch1-scene/`。
+- 场景预览页自身的历史回归（77 checks）仍可跑：`node work/oblique/scene/verify-preview.mjs`。
 
 ## 3. 接口契约（场景/宿主对接用）
 
@@ -179,7 +150,8 @@ const screen = project(world);        // -> { x, y } 设计画布坐标
 // screenY = originY + y * depth - z * height     // depth=0.62 纵深压缩，height=1.15 高度缩放
 ```
 
-设计分辨率 480×270；宿主按整数倍最近邻放大（预览页 2×，`imageSmoothingEnabled=false`）。
+设计分辨率 320×180（官方场景宿主/预览页/画廊一致；首批收口前的 mock-host 预览页为 480×270，已退役）；
+宿主按整数倍最近邻放大（预览页 2×，`imageSmoothingEnabled=false`）。
 贴地形状（治疗环、地面 wash、焦痕、冲击环、影子）全部由世界点投影后绘制；火球核心、火星、月牙条带等
 屏幕朝向图元允许在投影位置直接绘制——但仍是**世界点决定位置**，不是固定屏幕坐标。
 
@@ -389,7 +361,10 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 
 ---
 
-## 6. 验证记录（本机实测）
+## 6. 验证记录（本机实测，历史）
+
+> 任务 23 时代的 mock-host 预览页（480×270、旧 DOM/state 接口）已在首批收口时被官方场景宿主页面取代，
+> 下表的「静态浏览器验证 / 真实控件交互」脚本已退役；当前预览页验证入口见 §2.3，首批 Node/浏览器结果见 §10.1。
 
 环境：Windows，Node v25.8.1，Chrome 160 headless（`--headless=new --no-sandbox --disable-gpu`），
 设计分辨率 480×270、预览 2× 放大；原版画布按各自 `meta.size` × 整数倍（火球原版 356×244 用 1×，其余 2×）。
@@ -397,9 +372,9 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 | 验证 | 命令 | 结果 |
 |---|---|---|
 | Node 验收 | `node work/oblique/samples/test.mjs` | **ok 7 suites, 217 checks, 0 failures**（0.4s） |
-| 静态浏览器验证 | `node work/oblique/samples/tools/verify-preview.mjs` | **34 scenarios, 0 failures**；含 `afterimage-09/10/11-live-sweep-*` |
-| 真实控件交互 | `node work/oblique/samples/tools/verify-interactive.mjs` | **ok 28 interactive checks, 0 failures**（Chrome/CDP 真实鼠标输入） |
-| 截图/遥测证据 | 同上 | `work/tmp/oblique-shots/*.png`、`verify-report.json`、`interactive-report.json` |
+| 静态浏览器验证（已退役） | `node work/oblique/samples/tools/verify-preview.mjs` | 历史：**34 scenarios, 0 failures**；含 `afterimage-09/10/11-live-sweep-*`（脚本已移除，见 §2.3） |
+| 真实控件交互（已退役） | `node work/oblique/samples/tools/verify-interactive.mjs` | 历史：**ok 28 interactive checks, 0 failures**（脚本已移除，见 §2.3） |
+| 截图/遥测证据 | 同上 | 历史：`work/tmp/oblique-shots/*.png`、`verify-report.json`、`interactive-report.json`；首批收口后证据见 §10.1 |
 
 已覆盖的验收场景：
 
@@ -467,7 +442,7 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
    `fill()` 会复用前一项路径。`lib/host.mjs` 已实现，Node/浏览器测试均有回归。
 6. **参考场景挂点**：`lib/actors.mjs` 的 pawn 使用与样板相同的 `resolveAnchor` 计算画握点/胸口；生产场景换角色
    时也应让可见手部与 `hand`、胸口与 `hit` 对齐（§3.5），否则残影收束/火球蓄力会看起来偏离角色。
-7. **设计分辨率与放大**：480×270 是预览设计分辨率，样板对分辨率无硬编码（投影可换）；宿主须用整数倍最近邻放大，
+7. **设计分辨率与放大**：320×180 是官方场景宿主/预览页/画廊的统一设计分辨率（样板对分辨率无硬编码，投影可换；首批收口前的 mock-host 预览页为 480×270，已退役）；宿主须用整数倍最近邻放大，
    否则像素边缘会糊。样板绘制全部落在整数设计像素（测试有断言）。
 8. **时间轴**：预览页共享时间轴覆盖原版全长（`max(sample.duration, refDuration)`），`t > sample.duration` 时
    `frameAt` 为空、由宿主画「已结束」占位，横版原版可继续播放到 6.81s；生产接入时可选择同样的策略或只播样板区间。
@@ -497,7 +472,7 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 |---|---|---|---|
 | 1 | 预览状态发布中断动画/拖轴/切方向切移动报错 | `render()` 写只读 getter → TypeError；改为内部 `lastSummary` + getter，`pause/play` 立即发布状态；tick/render 捕获异常不中断循环 | 交互：Play 0.7s 内 t 0→0.8 连续；Pause 冻结；拖轴 1.25→1.9；全程 `JS errors: 0` |
 | 1 | 横版延迟加载竞态 | 每次加载 generation token，过期回调忽略；关闭/切样板/重开原版不会访问已清空的 reference | 交互：快速开关原版、切样板后立即开关，`refReady=true`、无 stale 报错 |
-| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 28 条断言全过；path 探针 white=64/red=0 |
+| 1 | 真实控件交互 + Canvas 路径隔离 | 新增 `tools/verify-interactive.mjs`（CDP 真实鼠标事件；页面改用官方场景宿主后该脚本已退役）；宿主每次 item 前 `beginPath()`，两连续项探针 | 交互 28 条断言全过；path 探针 white=64/red=0 |
 | 2 | 参考场景姿态/挂点对齐 | `createActor` hand=`+facing*6,z=10`、hit=`+facing*3,z=10`；pawn 在 `project(hand)` 画握把、`project(hit)` 画胸口 | `test/anchor.test.mjs` + `anchorEvidence` 八方向 8/8；握点/胸口 ≤2.5px、蓄力/收束/回收 ≤4.5px |
 | 3 | 残影出生位置 | 每道在 `ap` 查询手部、重建自身弧并锁世界中点；扫掠边缘跟当前手、命中用 `hand@HIT_T` | 挥砍期间移动 60 单位：六道锚点全部改变（6.78/20.83/24.78/27.58/31.02/31.92）；凝固后移动/0.33→0.42/跳帧均保持一致 |
 | 3 | 扫掠分层 | 按弧段相对角色当前脚点的深度分 -1/+1；朝北全后层、朝东跨越前后；真实像素遮挡探针 | 交互：`north=[-1×6]`、`east=[-1,-1,-1,1,1,1]`、层遮挡 probe ok |
@@ -516,59 +491,63 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 
 | # | sampleId / 新 UID | 上游原版 UID | 分类 | 生命周期 | 验收的共用能力 | 分组套件 |
 |---:|---|---|---|---|---|---|
-| 1 | `arcane-beam` | `pixelfx:arcane/arcane-beam` | arcane | 循环 1.2s | 手部挂点逐帧跟随、能量脉冲沿束传播、末端火星 | batch1-chain |
+| 1 | `arcane-beam` | `pixelfx:arcane/arcane-beam` | arcane | 循环 1.2s | 手部挂点逐帧跟随、**光束随 facing 指向（8 方向余弦 ≥0.9991）**、能量脉冲沿束传播、末端火星 | batch1-chain |
 | 2 | `bat` | `pixelfx:critters/bat` | critters | 循环 2.4s | 空中 z 起伏/八字飞行、地面影子跟随、循环接缝 | batch1-attach |
-| 3 | `big-explosion` | `pixelfx:explosions/big-explosion` | explosions | 一次性 7.2s | 长时序（爆心→火球→烟柱→碎石落地→余火）、整帧覆盖 | batch1-impact |
+| 3 | `big-explosion` | `pixelfx:explosions/big-explosion` | explosions | 一次性 7.2s | 长时序（爆心→火球→烟柱→碎石落地→余火）、**三次主爆关键帧按画幅重映射不裁切** | batch1-impact |
 | 4 | `campfire` | `pixelfx:fire/campfire` | fire | 循环 3s | 固定地面点、火/烟/火星向上运动、严格周期 | batch1-loop |
 | 5 | `divine-shield` | `pixelfx:holy/divine-shield` | holy | 循环 2.4s | 角色实际位移 + `relativeOrder ±1` 后缘遮挡/前缘覆盖 | batch1-attach |
 | 6 | `ice-spikes` | `pixelfx:ice/ice-spikes` | ice | 一次性 3s | 地面逐簇顺序竖起、崩裂碎片 z 落回地面 | batch1-impact |
 | 7 | `heavy-landing` | `pixelfx:impacts/heavy-landing` | impacts | 一次性 1.6s | `scene.caster.moveAt` 跳跃弧 + 实际落脚点触发尘浪 | batch1-impact |
-| 8 | `chain-lightning` | `pixelfx:lightning/chain-lightning` | lightning | 一次性 1.8s | 多目标（`target2/target3`）锚点、固定时刻命中顺序 | batch1-chain |
+| 8 | `chain-lightning` | `pixelfx:lightning/chain-lightning` | lightning | 一次性 1.8s | 多目标（`target2/target3`）锚点、固定时刻命中顺序、**石柱前/后深度分段遮挡** | batch1-chain |
 | 9 | `uppercut` | `pixelfx:melee/uppercut` | melee | 一次性 0.85s | 八方向弧线、顶点命中反馈/hit-stop、挂点对齐 | batch1-melee |
-| 10 | `sword-combo` | `pixelfx:moves/sword-combo` | moves | 一次性 2.975s | 角色真实前移、三段动作/挂点/命中拍同步、末段劈地 | batch1-melee |
+| 10 | `sword-combo` | `pixelfx:moves/sword-combo` | moves | 一次性 2.975s | **面向感知**真实前移（8 方向世界位移 = facing×33）与击退、三段动作/挂点/命中拍同步、末段劈地 | batch1-melee |
 | 11 | `root-snare` | `pixelfx:nature/root-snare` | nature | 一次性 2.7s | 地面生长 + 前后绕腿贴分层、收束与崩解 | batch1-attach |
 | 12 | `loot-beam` | `pixelfx:pickups/loot-beam` | pickups | 循环 2.4s | 掉落点固定、贴地波纹、竖直光柱、循环 | batch1-loop |
 | 13 | `homing-missile` | `pixelfx:projectiles/homing-missile` | projectiles | 一次性 3.8s | 空中 3D 轨迹（爬升/翻转/俯冲）、烟迹留在经过位置、爆点=目标挂点 | batch1-space |
 | 14 | `laser-grid` | `pixelfx:scifi/laser-grid` | scifi | 循环 3s | `scene.props` 双柱实际锚点（base/top）、扫地位置与火花一致 | batch1-space |
 | 15 | `black-hole` | `pixelfx:shadow/black-hole` | shadow | 循环 4s | 倾斜盘面前后深度排序、碎屑沿轨迹吸入、循环 | batch1-space |
-| 16 | `disintegrate` | `pixelfx:spawn/disintegrate` | spawn | 一次性 3.4s | `characterPixels` + `replaceActor` 逐像素自上而下瓦解、飞散像素对齐 | batch1-ui |
+| 16 | `disintegrate` | `pixelfx:spawn/disintegrate` | spawn | 一次性 3.4s | `characterPixels` + `replaceActor` 逐像素自上而下瓦解、飞散像素对齐、**逐核心自身颜色/透明度** | batch1-ui |
 | 17 | `stunned` | `pixelfx:status/stunned` | status | 循环 2s | 头部挂点环绕、前后层切换（±1）、循环 | batch1-attach |
 | 18 | `damage-number` | `pixelfx:ui/damage-number` | ui | 一次性 1.05s | screen 层、`pixelText` 正立像素字、受击点弹出 | batch1-ui |
-| 19 | `waterfall` | `pixelfx:water/waterfall` | water | 循环 2s | 地形高差（道具锚点 base/top）、下落水幕、低处水潭 | batch1-loop |
-| 20 | `rain` | `pixelfx:weather/rain` | weather | 循环 8s | 远/近雨层（世界层遮挡 + screen 近景）、落地溅射、循环 | batch1-rain |
+| 19 | `waterfall` | `pixelfx:water/waterfall` | water | 循环 2s | 地形高差（水潭/泡沫/雾/溅射全部随实际道具锚点）、下落水幕、**接缝/内部 flow 相位连续** | batch1-loop |
+| 20 | `rain` | `pixelfx:weather/rain` | weather | 循环 8s | 远/近雨层（世界层遮挡 + screen 近景）、**2-D 落点与逐滴溅射一致**、连续驱动循环 | batch1-rain |
 | 21 | 兼容项：保留 `pixelfx:transitions/iris` | `pixelfx:transitions/iris` | transitions | 一次性 2.2s | screen 全屏转场复用原版（背景 `none` 叠在真实斜俯视场景上） | `work/oblique/scene/test/iris-compat.test.mjs` |
 
 ### 10.1 运行验收
 
 ```bash
-node work/oblique/samples/test.mjs            # 全部样板门禁（既有套件 + 首批通用契约 + 8 个分组套件）
-node work/oblique/scene/test.mjs              # 场景宿主（含首批共用能力）40 checks
+node work/oblique/samples/test.mjs            # 全部样板门禁（既有套件 + 首批通用契约 + 8 个分组套件，1,251 checks）
+node work/oblique/scene/test.mjs              # 场景宿主（含首批共用能力 + facing-relative moveAt）41 checks
 node work/oblique/scene/test/iris-compat.test.mjs  # 虹膜屏幕兼容 57 checks（保留原 UID）
+node work/oblique/samples/tools/verify-batch1-preview.mjs  # 预览页（官方场景宿主）23 checks
+node work/oblique/scene/verify-batch1-anchors.mjs          # 场景预览挂点/状态 JSON 12 checks
 node gallery/build.mjs --reference-dir <共享检出>   # 构建含 23 张斜俯视卡的单文件画廊
 node gallery/tools/audit-coverage.mjs --check # 1,751 基线 + 23 additions = 1,774
-node work/gallery-test.mjs                    # 画廊总验收（file:// + HTTP 子路径，逐条新增卡）
+node work/gallery-test.mjs                    # 画廊总验收（file:// + HTTP 子路径，逐条新增卡，50 checks）
 ```
 
 ### 10.2 已知差异与例外（可定位到具体原版 UID）
 
 - `pixelfx:lightning/chain-lightning`：三目标在斜俯视里跨度更大，跳跃节拍 0.075s→0.11s（命中 0.19/0.30/0.41s）；
-  WIND/HOLD/BREAK 与 1.8s 总时长不变，原因：两帧一跳在固定镜头下读不出顺序。
+  WIND/HOLD/BREAK 与 1.8s 总时长不变，原因：两帧一跳在固定镜头下读不出顺序。首批收口时按石柱地面深度把每段
+  闪电拆成前/后层运行项（`chain-link-<i>-back/front-<n>`），柱前可见、柱后被挡（repro 像素 (171,87) 恢复为柱石色）。
 - `pixelfx:spawn/disintegrate`：角色本体在 `SNAPSHOT_T=0.3s` 冻结取样（与上游 AGONY 冻结姿态一致），否则逐帧呼吸会
-  让每个像素在飞散前抖动 ±1px，无法保证「飞散像素 = 被移除的原角色像素」。
-- `pixelfx:moves/sword-combo`：步距 33 世界单位（≈33px）、目标移到近战位；上游三段 cue 0/0.5/1.04s 与命中拍
-  （0.06/0.56/0.66/1.375s）保留。
-- `pixelfx:impacts/heavy-landing`：角色跳跃方向固定 world +x（宿主 `moveAt(t)` 接口无朝向参数）；八方向仍改变
-  裂纹/尘土扇形。
+  让每个像素在飞散前抖动 ±1px，无法保证「飞散像素 = 被移除的原角色像素」；飞散粒子核心逐个显式设置自身
+  颜色/透明度（不再继承上一笔画布状态）。
+- `pixelfx:moves/sword-combo`：步距 33 世界单位、目标移到近战位；上游三段 cue 0/0.5/1.04s 与命中拍
+  （0.06/0.56/0.66/1.375s）保留。首批收口后步进/击退/命中/落点全部随 `facing` 旋转（八方向世界位移 = facing×33）。
+- `pixelfx:arcane/arcane-beam`：首批收口后把假想目标沿施法朝向摆在 64 世界单位处（世界边界内），光束/末端火花
+  随 8 方向旋转（世界地面方向余弦 ≥0.9991，末端与前光斑保持在画幅内）；光束长度因此较固定目标版短。
+- `pixelfx:impacts/heavy-landing`：角色跳跃方向固定 world +x（`moveAt(t,{facing})` 已支持朝向相对位移，但该样板保留
+  原验收的固定 +x 跳跃；八方向仍改变裂纹/尘土扇形）。
+- `pixelfx:weather/rain`：首批收口后落点改为真 2-D 分布（修复 x/y 共用同一随机值的 bug），每滴雨的溅射仍锚定在
+  它自己的落地点；远/近两层与遮挡语义不变。
+- `pixelfx:water/waterfall`：首批收口后水潭/泡沫/雾/溅射/落点全部从真实场景锚点 `resolveAnchor("waterfall-cliff",...)`
+  派生（崖台移动时整体跟随），并修复 1.999→2.001s 与内部水流回绕的纹理跳变（连续相位/整 cell 推进）。
+- `pixelfx:explosions/big-explosion`：上游 Light/bloom 层与镜头震屏属宿主层能力，斜俯视样板只重绘可绘制内容；
+  首批收口时按锚点周围可用画幅重映射主爆半径，三次主爆关键帧全部保持在 320×180 内（不再出现 x=348 的越界地闪）。
 - `pixelfx:transitions/iris`：不新增 UID，复用原版屏幕空间特效 + `runtime/player.js`（`background:"none"`）叠加在
   真实斜俯视场景上；兼容记录与逐相位像素证据由 iris 兼容测试导出。
-- `pixelfx:explosions/big-explosion`：上游 Light/bloom 层与镜头震屏属宿主层能力，斜俯视样板只重绘可绘制内容。
-
-### 10.3 独立预览页范围说明
-
-`samples/preview.html`（独立预览页）仍以首轮 3 条样板为主：首批中声明了额外目标/道具的场景型样板
-（chain-lightning、laser-grid、waterfall、sword-combo、heavy-landing、divine-shield 等）需要正式场景宿主
-（`work/oblique/scene`）提供多目标/道具锚点与移动角色才能完整播放，因此以**画廊**（`gallery/index.html`）
-与场景宿主为正式运行环境；Node 侧 8 个分组套件全部通过真实场景宿主驱动。独立预览页的接入不属于本批交付。
 
 ---
 

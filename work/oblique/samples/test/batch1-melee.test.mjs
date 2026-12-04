@@ -4,9 +4,10 @@
 //
 // Covers the two melee-group spatial adaptations through the *real* gallery scene host (work/oblique/scene):
 //   * sword-combo (pixelfx moves/sword-combo): three upstream strokes on the upstream cue times, a caster that
-//     really walks forward through `scene.caster.moveAt`, fixed-time hit anchors that stay exact, a finisher whose
-//     floor contact stays at z=0 with debris, and earlier-segment geometry that does not shift when later body
-//     positions change;
+//     really walks forward along the selected ground facing (`scene.caster.moveAt(t, { facing })`, three 11-unit
+//     strides = facing*33), a target staged ahead on that facing and shoved 26 units along it, fixed-time hit
+//     anchors that stay exact for all eight facings, a finisher whose floor contact stays at z=0 with debris, and
+//     earlier-segment geometry that does not shift when later body positions change;
 //   * uppercut (pixelfx melee/uppercut): a floor->face crescent whose start screen Y is far below the apex contact
 //     screen Y, an apex impact flash that holds through the hit-stop and is gone well after, and the exact fixed-time
 //     hand anchor for all eight facings.
@@ -171,7 +172,8 @@ async function checkGeneric(h, host, sample) {
 function checkSwordCombo(h, host) {
   const id = "sword-combo";
   const { timeline } = sword.debug;
-  h.section(`[${id}] acceptance: walking three-stroke combo`);
+  const seed = sword.defaultSeed;
+  h.section(`[${id}] acceptance: facing-relative walking three-stroke combo`);
 
   // upstream cue timing is preserved exactly
   h.check(timeline.a === 0 && timeline.b === 0.5 && timeline.c === 1.04, `[${id}] upstream 三段 cue 0 / 0.5 / 1.04s unchanged`);
@@ -225,42 +227,90 @@ function checkSwordCombo(h, host) {
   if (!snapshotHand || dist3(snapshotHand, query("target", "hit", sword.debug.timeline.slashHit)) > EPS) snapshotOk = false;
   h.check(snapshotOk, `[${id}] 场景 plan.anchors 与样板固定时刻取点一致`);
 
-  // ---- the caster really advances forward through scene.caster.moveAt ----------------------------
-  h.check(typeof sword.scene?.caster?.moveAt === "function", `[${id}] export scene.caster.moveAt (真实位移能力)`);
-  const start = host.plan(sword, 0, { seed: sword.defaultSeed });
-  const end = host.plan(sword, sword.duration, { seed: sword.defaultSeed });
-  const footStart = actorFoot(start);
-  const footEnd = actorFoot(end);
-  const travelled = footStart && footEnd ? Math.hypot(footEnd.x - footStart.x, footEnd.y - footStart.y) : 0;
-  h.check(!!footStart && !!footEnd && travelled > 20, `[${id}] 脚点屏幕位移 ${travelled.toFixed(2)}px > 20px (t=0 -> t=end)`);
-  h.check(Math.abs(travelled - 3 * sword.debug.timeline.step) < 1e-6, `[${id}] 位移 = 3 步 × ${sword.debug.timeline.step} 世界单位 (${travelled.toFixed(1)}px)`);
-  // the actor anchors and debug.moveAt agree; the walk is monotone and synced to the three cues
-  let moveSync = true;
-  const cueFeet = [];
-  for (const t of [0, 0.2, 0.38, 0.5, 0.8, 0.98, 1.04, 1.26, 1.375, 2.0, sword.duration]) {
-    const plan = host.plan(sword, t, { seed: sword.defaultSeed });
-    const footWorld = planAnchor(plan, "caster", "feet");
-    const debugPos = sword.debug.moveAt(t);
-    if (!footWorld || dist3(footWorld, debugPos) > EPS) moveSync = false;
-    if (dist3(planAnchor(plan, "caster", "feet"), query("caster", "feet", t)) > EPS) moveSync = false;
-    cueFeet.push({ t, x: planAnchor(plan, "caster", "feet").x });
-  }
-  for (let i = 1; i < cueFeet.length; i++) if (!(cueFeet[i].x >= cueFeet[i - 1].x - EPS)) moveSync = false;
-  h.check(moveSync, `[${id}] actor feet 锚点 == debug.moveAt(t)，单调前进且与宿主取点一致`);
-  const x0 = sword.debug.moveAt(0).x;
+  // ---- the caster takes three 11-unit strides along the selected ground facing -------------------
   h.check(
-    Math.abs(sword.debug.moveAt(0.5).x - (x0 + sword.debug.timeline.step)) < 1e-9 &&
-      Math.abs(sword.debug.moveAt(1.04).x - (x0 + 2 * sword.debug.timeline.step)) < 1e-9 &&
-      Math.abs(sword.debug.moveAt(1.375).x - (x0 + 3 * sword.debug.timeline.step)) < 1e-9,
-    `[${id}] 三段步进与 0.5 / 1.04 / 1.375s 命中拍同步 (x=${[0.5, 1.04, 1.375].map((t) => sword.debug.moveAt(t).x.toFixed(1)).join(" / ")})`,
+    typeof sword.scene?.caster?.moveAt === "function" && typeof sword.scene?.target?.moveAt === "function",
+    `[${id}] export scene.caster/target.moveAt (真实 facing 相对位移能力)`,
   );
-  // the target is really shoved by the hits (upstream hits.push / y rebuilt as scene.target.moveAt)
-  const targetStart = sword.debug.targetMoveAt(0);
-  const targetEnd = sword.debug.targetMoveAt(sword.duration);
-  h.check(targetEnd.x - targetStart.x > 20, `[${id}] 受击目标被击退 ${(targetEnd.x - targetStart.x).toFixed(1)} 世界单位，终段被抛起后落地`);
-  h.check(Math.abs(targetEnd.z) < 1e-9 && Math.abs(sword.debug.targetMoveAt(1.375).z) < 1e-9, `[${id}] 目标在砸地命中帧仍在地面 (z=0)`);
+  const footOf = (plan, actor = "caster") => planAnchor(plan, actor, "feet");
+  // readability floor kept from the previous round: the default east walk is 33 design px on screen
+  const footStart = footOf(host.plan(sword, 0, { seed }));
+  const footEnd = footOf(host.plan(sword, timeline.cleaveHit, { seed }));
+  const screenStart = host.api.project(footStart);
+  const screenEnd = host.api.project(footEnd);
+  const travelled = Math.hypot(screenEnd.x - screenStart.x, screenEnd.y - screenStart.y);
+  h.check(Math.abs(travelled - timeline.travel) < 1e-6, `[${id}] 东向脚点屏幕位移 ${travelled.toFixed(2)}px == 3 步 × ${timeline.step} 世界单位`);
 
-  // ---- final segment cleaves into the ground, contact exactly at z=0 -----------------------------
+  const strideTimes = [0, 0.5, 1.04, timeline.cleaveHit];
+  let strideVectorsOk = true;
+  let forwardOk = true;
+  let strideSyncOk = true;
+  const strideDetails = [];
+  for (const direction of EIGHT_DIRECTIONS) {
+    const f = direction.facing;
+    const facingQuery = resolverFor(sword, f);
+    const startFeet = footOf(host.plan(sword, 0, { seed, facing: f }));
+    const progress = [];
+    for (let k = 0; k < strideTimes.length; k += 1) {
+      const feet = footOf(host.plan(sword, strideTimes[k], { seed, facing: f }));
+      const disp = { x: feet.x - startFeet.x, y: feet.y - startFeet.y };
+      const expected = { x: f.x * timeline.step * k, y: f.y * timeline.step * k };
+      if (Math.abs(disp.x - expected.x) > EPS || Math.abs(disp.y - expected.y) > EPS || Math.abs(feet.z) > EPS) strideVectorsOk = false;
+      progress.push(disp.x * f.x + disp.y * f.y);
+    }
+    for (let i = 1; i < progress.length; i += 1) if (!(progress[i] >= progress[i - 1] - EPS)) forwardOk = false;
+    if (Math.abs(progress[progress.length - 1] - timeline.travel) > EPS) strideVectorsOk = false;
+    // debug.moveAt(t, { facing }) agrees with both the host actor anchors and the resolver at every cue frame
+    for (const t of [0, 0.2, 0.38, 0.5, 0.8, 0.98, 1.04, 1.26, timeline.cleaveHit, 2.0, sword.duration]) {
+      const hostFeet = footOf(host.plan(sword, t, { seed, facing: f }));
+      if (dist3(hostFeet, sword.debug.moveAt(t, { facing: f })) > EPS) strideSyncOk = false;
+      if (dist3(hostFeet, facingQuery("caster", "feet", t)) > EPS) strideSyncOk = false;
+    }
+    strideDetails.push(`${direction.id}→(${(startFeet.x + f.x * timeline.travel).toFixed(1)},${(startFeet.y + f.y * timeline.travel).toFixed(1)})`);
+  }
+  h.check(
+    strideVectorsOk,
+    `[${id}] 八方向 caster 脚点位移 == facing×${timeline.travel}（0.5 / 1.04 / 1.375s 同步点各 facing×${timeline.step}）(1e-9)`,
+  );
+  h.check(forwardOk, `[${id}] 八方向沿 facing 的推进单调不减 (${strideDetails.join(", ")})`);
+  h.check(strideSyncOk, `[${id}] 八方向 actor feet 锚点 == debug.moveAt(t,{facing}) == 宿主 resolveAnchor("caster","feet",t) (1e-9)`);
+
+  // ---- the target is staged ahead on that facing and shoved along it ----------------------------
+  let stagingOk = true;
+  let knockOk = true;
+  let targetLiftOk = true;
+  const targetDetails = [];
+  for (const direction of EIGHT_DIRECTIONS) {
+    const f = direction.facing;
+    const facingQuery = resolverFor(sword, f);
+    const stagePlan = host.plan(sword, 0, { seed, facing: f });
+    const casterStart = footOf(stagePlan, "caster");
+    const targetStart = footOf(stagePlan, "target");
+    const rel = { x: targetStart.x - casterStart.x, y: targetStart.y - casterStart.y };
+    const gap = Math.hypot(rel.x, rel.y);
+    const gapCos = gap > EPS ? (rel.x * f.x + rel.y * f.y) / gap : -1;
+    // staged exactly on the facing ray, ahead of the caster, on the floor: (for +x this is the old (-38, 34) spot)
+    if (!(Math.abs(gap - timeline.targetGap) <= EPS && Math.abs(gapCos - 1) <= EPS && Math.abs(targetStart.z) <= EPS)) stagingOk = false;
+    if (dist3(targetStart, sword.debug.targetMoveAt(0, { facing: f })) > EPS) stagingOk = false;
+    // whole-combo knock-back == facing * KNOCKBACK, feet on the floor at both ends
+    const targetEnd = footOf(host.plan(sword, sword.duration, { seed, facing: f }), "target");
+    const knock = { x: targetEnd.x - targetStart.x, y: targetEnd.y - targetStart.y };
+    if (Math.abs(knock.x - f.x * timeline.knockback) > EPS || Math.abs(knock.y - f.y * timeline.knockback) > EPS) knockOk = false;
+    if (dist3(targetEnd, sword.debug.targetMoveAt(sword.duration, { facing: f })) > EPS) knockOk = false;
+    if (dist3(targetEnd, facingQuery("target", "feet", sword.duration)) > EPS) knockOk = false;
+    // the knock-up is preserved: z=0 on the floor at the cleave hit and at the end, lifted in between
+    const liftMid = sword.debug.targetMoveAt(timeline.cleaveHit + 0.4, { facing: f }).z;
+    if (!(Math.abs(targetStart.z) <= EPS && Math.abs(targetEnd.z) <= EPS && Math.abs(sword.debug.targetMoveAt(timeline.cleaveHit, { facing: f }).z) <= EPS && liftMid > 5)) {
+      targetLiftOk = false;
+    }
+    targetDetails.push(`${direction.id}:gap ${gap.toFixed(1)}, knock ${Math.hypot(knock.x, knock.y).toFixed(1)}`);
+  }
+  h.check(stagingOk, `[${id}] 八方向目标都站在施法者正前方 facing 方向 ${timeline.targetGap} 世界单位处（随朝向旋转）`);
+  h.check(knockOk, `[${id}] 八方向目标整段沿 facing 击退 ${timeline.knockback} 世界单位 (1e-9; ${targetDetails.join(", ")})`);
+  h.check(targetLiftOk, `[${id}] 目标击退两端与砸地命中帧 z=0，抛起峰值保留`);
+
+  // ---- default facing: the finisher still cleaves the floor with its full debris set -------------
+  host.setFacing(DEFAULT_FACING);
   const impact = sword.debug.groundImpact(query);
   h.check(impact.contactWorld.z === 0, `[${id}] 重劈地面接触 z === 0`);
   h.check(impact.sourceZ === 0, `[${id}] 地面接触来源 (target.feet@1.375s) 本身在地面`);
@@ -271,7 +321,7 @@ function checkSwordCombo(h, host) {
   );
   const cleaveGround = segments[2].anchors.ground;
   h.check(cleaveGround.z === 0 && Math.abs(cleaveGround.x - impact.contactWorld.x) < EPS, `[${id}] 终段 cleave 弧终点 == 地面接触点`);
-  const impactPlan = host.plan(sword, impact.t + 0.02, { seed: sword.defaultSeed });
+  const impactPlan = host.plan(sword, impact.t + 0.02, { seed });
   const groundItem = impactPlan.ground.find((entry) => entry.id === "combo-cleave-ground");
   h.check(
     !!groundItem && Math.abs(groundItem.groundPoint.x - impact.contactWorld.x) < EPS && Math.abs(groundItem.groundPoint.y - impact.contactWorld.y) < EPS,
@@ -280,7 +330,7 @@ function checkSwordCombo(h, host) {
   const debrisIds = ["combo-cleave-impact", "combo-cleave-shock", "combo-cleave-dust", "combo-cleave-ground", "combo-target-hit"];
   const debrisPresent = debrisIds.every((itemId) => itemById(impactPlan, itemId));
   h.check(debrisPresent, `[${id}] 砸地帧包含冲击白闪/震环/扬尘/崩裂/受击反馈 (${debrisIds.join(", ")})`);
-  const beforeImpact = host.plan(sword, impact.t - 0.02, { seed: sword.defaultSeed });
+  const beforeImpact = host.plan(sword, impact.t - 0.02, { seed });
   h.check(!itemById(beforeImpact, "combo-cleave-impact") && !itemById(beforeImpact, "combo-cleave-ground"), `[${id}] 砸地前一帧还没有地面冲击（命中拍精确）`);
 
   // ---- moving-caster invariance: later body positions must not shift captured early geometry ----
@@ -309,15 +359,15 @@ function checkSwordCombo(h, host) {
     ...sword,
     scene: {
       caster: {
-        moveAt(t) {
-          const p = sword.debug.moveAt(t);
+        moveAt(t, context) {
+          const p = sword.debug.moveAt(t, context);
           const extra = t > 2.0 ? 45 * Math.min(1, (t - 2.0) / 0.2) : 0;
           return { x: p.x + extra, y: p.y + (t > 2.0 ? 10 * Math.min(1, (t - 2.0) / 0.2) : 0), z: 0 };
         },
       },
       target: {
-        moveAt(t) {
-          const p = sword.debug.targetMoveAt(t);
+        moveAt(t, context) {
+          const p = sword.debug.targetMoveAt(t, context);
           const extra = t > 2.0 ? 22 * Math.min(1, (t - 2.0) / 0.2) : 0;
           return { x: p.x + extra, y: p.y, z: p.z };
         },
@@ -325,11 +375,11 @@ function checkSwordCombo(h, host) {
     },
   };
   const variantQuery = resolverFor(variant);
-  const variantLate = host.plan(variant, 2.4, { seed: sword.defaultSeed });
+  const variantLate = host.plan(variant, 2.4, { seed });
   const variantFoot = actorFoot(variantLate);
   h.check(
-    !!variantFoot && Math.hypot(variantFoot.x - footEnd.x, variantFoot.y - footEnd.y) > 20,
-    `[${id}] 变体场景在 2.4s 确实移到别处（后段位置被改变；位移 ${variantFoot ? Math.hypot(variantFoot.x - footEnd.x, variantFoot.y - footEnd.y).toFixed(1) : "?"}px）`,
+    !!variantFoot && Math.hypot(variantFoot.x - screenEnd.x, variantFoot.y - screenEnd.y) > 20,
+    `[${id}] 变体场景在 2.4s 确实移到别处（后段位置被改变；位移 ${variantFoot ? Math.hypot(variantFoot.x - screenEnd.x, variantFoot.y - screenEnd.y).toFixed(1) : "?"}px）`,
   );
   const variantScars = scarsOf(variantLate);
   let variantFrozen = variantScars.length === lateScars.length;
@@ -342,23 +392,118 @@ function checkSwordCombo(h, host) {
   const beatsUnchanged = beats.every((beat, i) => dist3(beat.point, variantBeats[i].point) < EPS);
   h.check(beatsUnchanged, `[${id}] 后段位移改变后，早段 hit beat 世界点仍逐点相等 (1e-9)`);
 
-  // ---- 8 facings: every strike still lands on the fixed target-hit anchor ----------------------
-  let facingOk = true;
+  // ---- 8 directions: hit beats / swing arcs / frame items / ground contact / traces / sort anchors
+  let hitAnchorsOk = true;
+  let facingFrameOk = true;
+  let arcsOk = true;
+  let contactOk = true;
+  let tracesOk = true;
+  let sortOk = true;
+  let renderOk = true;
   const facingHashes = new Set();
+  const facingBeatTimes = [timeline.slashHit, timeline.doubleDownHit, timeline.doubleUpHit, timeline.cleaveHit];
   for (const direction of EIGHT_DIRECTIONS) {
-    const facingQuery = resolverFor(sword, direction.facing);
-    const facingBeats = sword.debug.hitBeats(facingQuery, direction.facing);
+    const f = direction.facing;
+    const facingQuery = resolverFor(sword, f);
+    const facingCapture = sword.debug.capture(facingQuery, f);
+    const facingBeats = sword.debug.hitBeats(facingQuery, f);
+
+    // (a) every hit point is the target's chest anchor at its fixed beat time (1e-9)
+    if (facingBeats.map((beat) => beat.t).join(",") !== facingBeatTimes.join(",")) hitAnchorsOk = false;
     for (const beat of facingBeats) {
-      const expected = facingQuery(beat.sourceActor, beat.sourceHook, beat.t);
-      if (dist3(beat.point, expected) > EPS) facingOk = false;
+      const expected = facingQuery("target", "hit", beat.t);
+      if (dist3(beat.point, expected) > EPS) hitAnchorsOk = false;
     }
-    const frame = host.render(sword, sword.debug.timeline.slashHit, { seed: sword.defaultSeed, facing: direction.facing });
-    facingHashes.add(frame.hash);
-    if (!frame.pixels || nonIntegerFills(frame).length) facingOk = false;
+    // (b) the exact beat frames put those captured points into their impact items
+    for (const beat of facingBeats) {
+      const plan = host.plan(sword, beat.t, { seed, facing: f });
+      const item = itemOfBeat(sword, plan, beat.id);
+      const expected = facingQuery("target", "hit", beat.t);
+      if (!item || !item.hitWorld || dist3(item.hitWorld, expected) > EPS) facingFrameOk = false;
+    }
+    // (c) every swing arc is centred on the captured hand and passes through the point it was captured from
+    const expectedBySwing = {
+      slash: facingCapture.slash.hit,
+      "double-down": facingCapture.doubleDown.hit,
+      "double-up": facingCapture.doubleUp.hit,
+      cleave: facingCapture.cleave.ground,
+    };
+    const handBySwing = {
+      slash: facingCapture.slash.hand,
+      "double-down": facingCapture.doubleDown.hand,
+      "double-up": facingCapture.doubleUp.hand,
+      cleave: facingCapture.cleave.hand,
+    };
+    for (const swing of sword.debug.buildSwings(facingCapture, f)) {
+      if (dist3(sword.debug.arcPoint(swing.arc, swing.arc.hitTheta), expectedBySwing[swing.id]) > EPS) arcsOk = false;
+      if (dist3(swing.arc.center, handBySwing[swing.id]) > EPS) arcsOk = false;
+    }
+    // (d) finisher floor contact: z=0, equals the target's feet at 1.375s and the cleave arc endpoint
+    const facingImpact = sword.debug.groundImpact(facingQuery, f);
+    const targetFeetAtFinisher = facingQuery("target", "feet", timeline.cleaveHit);
+    if (
+      facingImpact.contactWorld.z !== 0 ||
+      Math.abs(facingImpact.contactWorld.x - targetFeetAtFinisher.x) > EPS ||
+      Math.abs(facingImpact.contactWorld.y - targetFeetAtFinisher.y) > EPS ||
+      Math.abs(facingImpact.sourceZ) > EPS ||
+      facingCapture.cleave.ground.z !== 0 ||
+      dist3(facingCapture.cleave.ground, facingImpact.contactWorld) > EPS
+    ) {
+      contactOk = false;
+    }
+    // (e) persistent traces: scars are the fixed hit points, scuffs the rotated fixed-time caster feet
+    const tracePlan = host.plan(sword, 2.6, { seed, facing: f });
+    const expectedTraces = sword.debug.scarGroundPoints(facingQuery, f);
+    for (const trace of expectedTraces) {
+      const traceId = trace.id.startsWith("scuff-") ? `combo-${trace.id}` : `combo-scar-${trace.id}`;
+      const item = tracePlan.ground.find((entry) => entry.id === traceId);
+      if (!item || Math.abs(item.groundPoint.x - trace.groundPoint.x) > EPS || Math.abs(item.groundPoint.y - trace.groundPoint.y) > EPS) tracesOk = false;
+    }
+    for (const [index, landing] of [0.38, 0.98, 1.26].entries()) {
+      const landingFeet = facingQuery("caster", "feet", landing);
+      const trace = expectedTraces.find((entry) => entry.id === `scuff-${index}`);
+      if (!trace || Math.abs(trace.groundPoint.x - landingFeet.x) > EPS || Math.abs(trace.groundPoint.y - landingFeet.y) > EPS) tracesOk = false;
+    }
+    // (f) the plan sorts/draws the actors at their rotated ground contacts (sortY == current foot projection)
+    const sortPlan = host.plan(sword, timeline.cleaveHit, { seed, facing: f });
+    for (const actor of ["caster", "target"]) {
+      const entry = sortPlan.entries.find((item) => item.kind === "actor" && item.label === actor);
+      const foot = footOf(sortPlan, actor);
+      const projected = host.api.project({ x: foot.x, y: foot.y, z: 0 });
+      if (!entry || Math.abs(entry.anchorX - projected.x) > EPS || Math.abs(entry.sortY - projected.y) > EPS) sortOk = false;
+    }
+    // (g) the direction is visibly rendered: crisp, non-empty frames at every beat
+    const facingFrame = host.render(sword, timeline.cleaveHit, { seed, facing: f });
+    facingHashes.add(facingFrame.hash);
+    if (!facingFrame.pixels || nonIntegerFills(facingFrame).length) renderOk = false;
+    for (const t of [timeline.slashHit, timeline.doubleDownHit, timeline.doubleUpHit]) {
+      const beatFrame = host.render(sword, t, { seed, facing: f });
+      if (!beatFrame.pixels || nonIntegerFills(beatFrame).length) renderOk = false;
+    }
   }
   host.setFacing(DEFAULT_FACING);
-  h.check(facingOk, `[${id}] 八方向命中点全部等于对应固定时刻挂点（无屏幕偏移）`);
+  h.check(hitAnchorsOk, `[${id}] 八方向每个 hit beat 均等于 resolveAnchor("target","hit",beatTime) (1e-9)`);
+  h.check(facingFrameOk, `[${id}] 八方向命中帧冲击项 hitWorld 均等于该方向固定时刻受击挂点 (1e-9)`);
+  h.check(arcsOk, `[${id}] 八方向挥砍弧都以捕获手部为圆心并穿过该方向捕获的命中/砸地点 (1e-9)`);
+  h.check(contactOk, `[${id}] 八方向砸地接触 z=0 且 == resolveAnchor(target,feet,1.375) == cleave 弧终点`);
+  h.check(tracesOk, `[${id}] 八方向刀痕/足迹均为固定时刻捕获，足迹 == 该方向 caster 脚点锚点`);
+  h.check(sortOk, `[${id}] 八方向 plan 的 actor sortY/anchorX == 当前脚点投影（排序跟随朝向）`);
+  h.check(renderOk, `[${id}] 八方向命中帧都非空且全部落在整数像素`);
   h.check(facingHashes.size >= 6, `[${id}] 八方向帧方向敏感 (${facingHashes.size} 个不同帧)`);
+
+  // ---- jump/seek invariance: scrubbing across facings never leaks frame state --------------------
+  let seekOk = true;
+  const eastProbe = host.render(sword, 0.7, { seed, facing: DEFAULT_FACING }).hash;
+  for (const direction of EIGHT_DIRECTIONS) {
+    const f = direction.facing;
+    const late = host.render(sword, 2.4, { seed, facing: f }).hash;
+    host.render(sword, 0.2, { seed, facing: f });
+    if (host.render(sword, 2.4, { seed, facing: f }).hash !== late) seekOk = false;
+    host.render(sword, 2.4, { seed, facing: f });
+    if (host.render(sword, 0.7, { seed, facing: DEFAULT_FACING }).hash !== eastProbe) seekOk = false;
+  }
+  host.setFacing(DEFAULT_FACING);
+  h.check(seekOk, `[${id}] jump/seek 不变性：跨朝向跳帧后回到同一时刻仍是同一帧（无帧间状态）`);
 }
 
 // ---- uppercut specific acceptance --------------------------------------------------------------

@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T18:19:35.913Z",
+ "generated": "2026-12-04T06:27:41.639Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -18109,7 +18109,7 @@
    "id": "oblique/arcane-beam",
    "uid": "code-fx:oblique/arcane-beam",
    "name": "奥术光束",
-   "desc": "手部持续释放的奥术光束：白色核心 + 环绕光丝 + 沿线流动的能量脉冲，末端在固定世界点炸开火花与冲击环。",
+   "desc": "手部持续释放的奥术光束：白色核心 + 环绕光丝 + 沿线流动的能量脉冲，末端在朝向正前方的目标受击点炸开火花与冲击环。",
    "projectId": "code-fx",
    "sourceId": "oblique/arcane-beam",
    "cat": "arcane",
@@ -89394,10 +89394,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 6373359
+   "bytes": 6380284
   },
   "gallery/manifest.json": {
-   "bytes": 2298570
+   "bytes": 2298588
   }
  }
 }

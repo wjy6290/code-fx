@@ -9,8 +9,12 @@
 //   2. far world entries sort behind every actor and the pillar, and the pillar really covers a far streak;
 //   3. the near sheet is drawn after all world entries, and it really paints over the actors;
 //   4. every splash in the frame is at its own drop's ground landing point (projected ground Y), never at the
-//      drop's mid-air position;
-//   5. the 8 s loop is exactly periodic across at least two period boundaries and never empty.
+//      drop's mid-air position — and every splash world point equals the landing point of the fall that created
+//      it (the same `landingOf` helper the falling drop uses);
+//   5. landing points are genuinely 2-D: x and y are independent (not the same hash value), each (slot, fall)
+//      has its own landing point, the points spread over the whole ground band and 3+ seeds each give a
+//      distinct layout;
+//   6. the 8 s loop is exactly periodic across at least two period boundaries and never empty.
 
 import * as rain from "../fx/rain.mjs";
 import { createHarness, nowMs } from "./harness.mjs";
@@ -319,6 +323,98 @@ export async function run(h) {
     );
   }
 
+  // ---- [case] landing points are genuinely 2-D, spread out and multi-seed ----------------------
+  // A four-argument `rand(seed, i, salt, axis)` call silently drops the axis (lib/math rand is 3-argument), which
+  // made landX and landY read the same hash: every landing point sat on the diagonal of its band. These checks
+  // measure the landing distribution itself, across THREE seeds and all three sheets (far-0 / far-1 / near).
+  const landingSeeds = [1, 4, 7];
+  const layerBands = [
+    {
+      name: "far-0",
+      slots: rain.debug.layers.far[0].n,
+      x: rain.debug.layers.far[0].x,
+      y: rain.debug.layers.far[0].y,
+      landing: (slot, fall, seed) => rain.debug.farLanding(0, slot, fall, seed),
+      falls: (slot, seed) => rain.debug.farFallCount(0, slot, seed),
+    },
+    {
+      name: "far-1",
+      slots: rain.debug.layers.far[1].n,
+      x: rain.debug.layers.far[1].x,
+      y: rain.debug.layers.far[1].y,
+      landing: (slot, fall, seed) => rain.debug.farLanding(1, slot, fall, seed),
+      falls: (slot, seed) => rain.debug.farFallCount(1, slot, seed),
+    },
+    {
+      name: "near",
+      slots: rain.debug.layers.near.n,
+      x: rain.debug.layers.near.x,
+      y: rain.debug.layers.near.y,
+      landing: (slot, fall, seed) => rain.debug.nearLanding(slot, fall, seed),
+      falls: (slot, seed) => rain.debug.nearFallCount(slot, seed),
+    },
+  ];
+  const meanOf = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  function landingStats(band, seed) {
+    const points = [];
+    for (let slot = 0; slot < band.slots; slot += 1) {
+      const falls = band.falls(slot, seed);
+      for (let fall = 0; fall < falls; fall += 1) points.push(band.landing(slot, fall, seed));
+    }
+    const ux = points.map((point) => (point.x - band.x[0]) / (band.x[1] - band.x[0]));
+    const uy = points.map((point) => (point.y - band.y[0]) / (band.y[1] - band.y[0]));
+    const mx = meanOf(ux);
+    const my = meanOf(uy);
+    let cov = 0;
+    let vx = 0;
+    let vy = 0;
+    for (let i = 0; i < ux.length; i += 1) {
+      cov += (ux[i] - mx) * (uy[i] - my);
+      vx += (ux[i] - mx) ** 2;
+      vy += (uy[i] - my) ** 2;
+    }
+    const quartiles = (values) => [0, 1, 2, 3].every((bandIndex) => values.some((value) => value >= bandIndex / 4 && value < (bandIndex + 1) / 4));
+    return {
+      points,
+      correlation: cov / Math.sqrt(vx * vy),
+      unique: new Set(points.map((point) => `${point.x.toFixed(6)},${point.y.toFixed(6)}`)).size,
+      total: points.length,
+      // share of points whose normalised x and y are (nearly) the same value — exactly 100% before the fix
+      diagonal: ux.filter((value, index) => Math.abs(value - uy[index]) < 1 / 32).length / points.length,
+      spanX: Math.max(...ux) - Math.min(...ux),
+      spanY: Math.max(...uy) - Math.min(...uy),
+      quartilesX: quartiles(ux),
+      quartilesY: quartiles(uy),
+    };
+  }
+  const landingStatsRows = [];
+  for (const band of layerBands) for (const seed of landingSeeds) landingStatsRows.push({ band: band.name, seed, ...landingStats(band, seed) });
+  const maxCorrelation = Math.max(...landingStatsRows.map((row) => Math.abs(row.correlation)));
+  h.check(
+    maxCorrelation < 0.35,
+    `[case] landing x and y are independent across ${landingStatsRows.length} layer/seed tables (max |corr| ${maxCorrelation.toFixed(3)} < 0.35; the dropped 4th rand arg made it 1.000)`,
+  );
+  const minUniqueRatio = Math.min(...landingStatsRows.map((row) => row.unique / row.total));
+  h.check(minUniqueRatio >= 0.95, `[case] every (slot, fall) has its own 2-D landing point (worst ${(minUniqueRatio * 100).toFixed(1)}% unique of ${landingStatsRows[0].total}-ish points, >= 95%)`);
+  const minSpan = Math.min(...landingStatsRows.map((row) => Math.min(row.spanX, row.spanY)));
+  h.check(
+    minSpan >= 0.85 && landingStatsRows.every((row) => row.quartilesX && row.quartilesY),
+    `[case] landing points spread over the whole ground band in both axes (min span ${(minSpan * 100).toFixed(1)}% of the band >= 85%, every quartile populated)`,
+  );
+  const maxDiagonal = Math.max(...landingStatsRows.map((row) => row.diagonal));
+  h.check(maxDiagonal < 0.1, `[case] x and y are not the same random value (near-diagonal share ${(maxDiagonal * 100).toFixed(1)}% < 10%)`);
+  const layoutKeys = new Set(
+    landingSeeds.map((seed) =>
+      JSON.stringify(landingStats(layerBands[1], seed).points.map((point) => [Number(point.x.toFixed(3)), Number(point.y.toFixed(3))])),
+    ),
+  );
+  h.check(layoutKeys.size === landingSeeds.length, `[case] each of the ${landingSeeds.length} seeds gives a distinct 2-D landing layout (${layoutKeys.size} distinct)`);
+  const repeatRow = landingStatsRows.find((row) => row.band === "far-1" && row.seed === landingSeeds[0]);
+  h.check(
+    JSON.stringify(landingStats(layerBands[1], landingSeeds[0]).points) === JSON.stringify(repeatRow.points),
+    "the landing table is deterministic: re-evaluating the same (seed, slot, fall) reproduces every point",
+  );
+
   // ---- [case 4] splashes only where drops reach the ground (projected landing point) -----------
   const splashHit = findSplashFrame(host, timeList);
   if (!splashHit) {
@@ -342,12 +438,31 @@ export async function run(h) {
     }
     h.check(anchorsOk, `[case] every splash anchor is project(landing world point) = projected ground Y (${all.length} splashes)`);
 
+    // every splash world point is the landing point of the fall that created it — the same `landingOf` helper as
+    // the falling drop — and never the landing point of the drop that is still in the air for that slot.
+    let splashLandingOk = true;
+    let splashOwnFallOk = true;
+    for (const splash of all) {
+      const expected =
+        splash.layer === "far"
+          ? rain.debug.farLanding(splash.sheetIndex ?? 1, splash.slot, splash.fallIndex, SEED)
+          : rain.debug.nearLanding(splash.slot, splash.fallIndex, SEED);
+      const current =
+        splash.layer === "far"
+          ? rain.debug.farLanding(splash.sheetIndex ?? 1, splash.slot, splash.currentFallIndex, SEED)
+          : rain.debug.nearLanding(splash.slot, splash.currentFallIndex, SEED);
+      if (dist(splash.world, expected) > 1e-9) splashLandingOk = false;
+      if (dist(splash.world, current) < 1e-6) splashOwnFallOk = false;
+    }
+    h.check(splashLandingOk, `[case] every splash is anchored on the 2-D landing point of the fall that created it (${all.length} splashes)`);
+    h.check(splashOwnFallOk, `[case] no splash re-uses the still-falling drop's landing point (each fall lands on its own x/y)`);
+
     // every splash has visible ink at its own projected ground point
     const fillNear = (fills, point, radius) => fills.some((fill) => Math.hypot(fill.x + (fill.w - 1) / 2 - point.x, fill.y + (fill.h - 1) / 2 - point.y) <= radius);
     let presentOk = true;
-    for (const splash of splashHit.splashes.far) if (!fillNear(farSplashFills, splash.groundScreen, 3)) presentOk = false;
-    for (const splash of splashHit.splashes.near) if (!fillNear(nearSplashFills, splash.groundScreen, 4)) presentOk = false;
-    h.check(presentOk, "[case] every splash present in the frame paints ink at its own ground landing point");
+    for (const splash of splashHit.splashes.far) if (!fillNear(farSplashFills, splash.groundScreen, 3 + 6 * splash.size)) presentOk = false;
+    for (const splash of splashHit.splashes.near) if (!fillNear(nearSplashFills, splash.groundScreen, 3 + 6 * splash.size)) presentOk = false;
+    h.check(presentOk, "[case] every splash present in the frame paints ink at its own ground landing point (radius scales with the splash size)");
 
     // no splash ink lives at a mid-air drop position
     const groundedOk = (fills, anchors, radius) =>

@@ -4,12 +4,41 @@
 // 8-direction renderability, integer design pixels, one-shot tail / loop seam (>= 2 periods), scene-host integration,
 // and a side-view original reference-player smoke test through runtime/player.js under the DOM stub.
 //
+// Loop acceptance is DATA-DRIVEN (continuous driving section at the end): every sample whose `loop === true` is
+// stepped through the real scene host across two full periods at dt ~= 1/30 s and validated for: non-empty frames,
+// motion across both period boundaries, boundary-adjacent appearance continuity and exact same-phase effect hashes.
+// The read-only expansion fixture test/fixtures/loop-fixture.mjs is appended to that data-driven list, which proves
+// a NEW loop sample is accepted without editing any fixed name list; the first-batch fixed 10-loop-name list is
+// kept as a SEPARATE regression assertion only.
+//
 // Case-specific assertions live in the per-group suites (batch1-*.test.mjs); this file is the common floor.
+//
+// Standalone: node work/oblique/samples/test/batch1-generic.test.mjs
 
-import { samplesById } from "../index.mjs";
-import { createSceneHost, nonIntegerFills } from "./scene-support.mjs";
-import { createFakeCtx, hashCalls } from "./fake-ctx.mjs";
-import { createFakeCanvas, hashBuffer, installDomStub, lastCompositedImage } from "./dom-stub.mjs";
+import { registerHooks } from "node:module";
+import { pathToFileURL } from "node:url";
+import { createHarness, nowMs } from "./harness.mjs";
+
+// Node has no import map, so the one sandbox-layout import used by `fx/melee/afterimage-recall.js`
+// ("../../core/index.js") is resolved to runtime/core with module hooks — the same thing preview.html declares
+// with an import map (mirrors work/oblique/samples/test.mjs).
+const RUNTIME_CORE_URL = new URL("../../../../runtime/core/index.js", import.meta.url).href;
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    const parent = context.parentURL ?? "";
+    if (specifier.endsWith("core/index.js") && parent.includes("/fx/") && !parent.includes("/vendor/")) {
+      return { url: RUNTIME_CORE_URL, shortCircuit: true };
+    }
+    return nextResolve(specifier, context);
+  },
+});
+
+// Imported after the resolve hook is installed (a static import would resolve fx/melee/afterimage-recall.js first).
+const { samplesById } = await import("../index.mjs");
+const { createSceneHost, nonIntegerFills } = await import("./scene-support.mjs");
+const { createFakeCtx, hashCalls } = await import("./fake-ctx.mjs");
+const { createFakeCanvas, hashBuffer, installDomStub, lastCompositedImage } = await import("./dom-stub.mjs");
+const loopFixture = await import("./fixtures/loop-fixture.mjs");
 
 export const title = "batch-1 oblique samples: shared delivery contract";
 
@@ -48,6 +77,94 @@ function effectHash(host, sample, t, options = {}) {
   const project = host.api.project;
   for (const item of plan.items.all) item.draw(ctx, project);
   return hashCalls(ctx.calls);
+}
+
+/** Effect-only draw trace of one loop frame: hash, fill count, painted pixels and a colour-aware ink signature. */
+function effectTrace(host, sample, t) {
+  const plan = host.plan(sample, t, { seed: sample.defaultSeed ?? 1 });
+  const ctx = createFakeCtx({ width: host.design.width, height: host.design.height });
+  const project = host.api.project;
+  for (const item of plan.items.all) item.draw(ctx, project);
+  const fills = ctx.calls.filter((call) => call.op === "fillRect");
+  const signature = new Set();
+  let pixels = 0;
+  for (const fill of fills) {
+    const w = Math.max(1, Math.round(fill.w));
+    const h = Math.max(1, Math.round(fill.h));
+    pixels += w * h;
+    signature.add(`${Math.round(fill.x)},${Math.round(fill.y)},${fill.color}`);
+  }
+  return { fills: fills.length, pixels, signature, hash: hashCalls(ctx.calls) };
+}
+
+/** 0 = identical appearance, 1 = nothing in common (Jaccard distance of the ink signatures). */
+function inkDistance(a, b) {
+  let shared = 0;
+  const [small, big] = a.size <= b.size ? [a, b] : [b, a];
+  for (const item of small) if (big.has(item)) shared += 1;
+  const union = a.size + b.size - shared;
+  return union ? 1 - shared / union : 0;
+}
+
+/**
+ * Data-driven loop acceptance for ONE `loop === true` sample (no id is hardcoded here).
+ *
+ * Steps the real scene host / player at dt = duration / round(duration * 30) ~= 1/30 s across TWO full periods
+ * plus one step past the second boundary, and asserts:
+ *   1. every driven frame renders non-empty content;
+ *   2. same-phase effect-only hashes are exactly equal — evaluated as trace(t) vs trace(t + duration) so both terms
+ *      sit on the same loop phase (an i*dt grid would drift by a few float ULPs on samples without time
+ *      quantisation, e.g. the expansion fixture);
+ *   3. the frames adjacent to each of the two period boundaries differ (motion continues, not frozen);
+ *   4. those boundary-adjacent frames are as close in appearance as the sample's own ordinary adjacent frames
+ *      (the seam is a normal step of motion, not a jump) and agree with their wrapped-phase neighbours one period
+ *      earlier.
+ */
+function loopDrivingChecks(h, host, sample) {
+  const id = sample.id;
+  const duration = sample.duration;
+  const steps = Math.max(30, Math.round(duration * 30)); // ~30 driven frames per period
+  const dt = duration / steps;
+  const frames = [];
+  for (let i = 0; i <= 2 * steps + 1; i += 1) frames.push(effectTrace(host, sample, i * dt));
+
+  const emptyFrames = frames.filter((frame) => frame.fills === 0 || frame.pixels === 0).length;
+  h.check(emptyFrames === 0, `[${id}] 连续驱动 ${frames.length} 帧（dt=${dt.toFixed(4)}s≈1/30，跨 2 个完整周期）每帧都渲染出内容（空帧 ${emptyFrames}）`);
+
+  const samePhaseMisses = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i * dt;
+    const ahead = effectHash(host, sample, t + duration); // hash-only trace is enough here (cheaper)
+    if (frames[i].hash !== ahead) samePhaseMisses.push(t.toFixed(3));
+  }
+  h.check(
+    samePhaseMisses.length === 0,
+    `[${id}] 同相位效果轨迹哈希严格相等 (${steps + 1} 个相位，t 与 t+duration)${samePhaseMisses.length ? `；不匹配 ${samePhaseMisses.slice(0, 4).join(", ")}` : ""}`,
+  );
+
+  const boundaryIndexes = [steps, 2 * steps]; // grid frames whose time is ~duration / ~2*duration
+  const frozen = boundaryIndexes.filter((index) => frames[index - 1].hash === frames[index].hash);
+  h.check(
+    frozen.length === 0,
+    `[${id}] 两个周期边界两侧的相邻帧仍在运动（未冻结帧${frozen.length ? `；冻结于索引 ${frozen.join("/")}` : "，2/2 边界都有运动"}）`,
+  );
+
+  const adjacent = [];
+  for (let i = 1; i < frames.length; i += 1) adjacent.push(inkDistance(frames[i - 1].signature, frames[i].signature));
+  const sortedAdjacent = [...adjacent].sort((a, b) => a - b);
+  const medianAdjacent = sortedAdjacent[Math.floor(sortedAdjacent.length / 2)];
+  const boundaryDistance = boundaryIndexes.map((index) => inkDistance(frames[index - 1].signature, frames[index].signature));
+  const boundaryLimit = Math.min(0.99, Math.max(0.35, medianAdjacent * 2.5));
+  h.check(
+    boundaryDistance.every((value) => value <= boundaryLimit),
+    `[${id}] 周期边界相邻帧与普通相邻帧外观差异相当（边界 ${boundaryDistance.map((value) => `${(value * 100).toFixed(1)}%`).join("/")} vs 中位 ${(medianAdjacent * 100).toFixed(1)}%，上限 ${(boundaryLimit * 100).toFixed(1)}%）`,
+  );
+
+  const wrappedMismatches = boundaryIndexes.filter((index) => inkDistance(frames[index].signature, frames[index - steps].signature) !== 0);
+  h.check(
+    wrappedMismatches.length === 0,
+    `[${id}] 边界帧与一个周期前的同相位回绕邻居外观一致（${boundaryIndexes.length - wrappedMismatches.length}/${boundaryIndexes.length}）`,
+  );
 }
 
 export async function run(h) {
@@ -145,6 +262,31 @@ export async function run(h) {
     h.check(perFrame < 50, `[${id}] 单帧渲染 ${perFrame.toFixed(1)}ms < 50ms`);
   }
 
+  // --- data-driven loop acceptance: continuous driving across two full periods ---------------------
+  // Every loop sample delivered by batch-1 plus the read-only expansion fixture is validated by the same
+  // `sample.loop === true` data-driven list — no delivered id or count is hardcoded in this section, so a future
+  // batch's loop samples (and the fixture) are accepted without touching a fixed name list.
+  h.section("batch-1 loop acceptance: data-driven continuous driving + seam continuity (expansion fixture)");
+  const fixedLoopIds = batch1.filter((sample) => sample.loop).map((sample) => sample.id).sort();
+  // SEPARATE regression assertion: the first batch's fixed 10-loop-name delivery contract is unchanged.
+  h.check(fixedLoopIds.length === 10 && fixedLoopIds.every((id) => BATCH1_LOOP.has(id)), `回归：首批固定 10 个循环样板名清单不变（${fixedLoopIds.join(", ")}）`);
+  const loopSamples = [...batch1, loopFixture].filter((sample) => sample.loop === true);
+  h.check(
+    loopSamples.length === fixedLoopIds.length + 1 && loopSamples[loopSamples.length - 1].id === loopFixture.id,
+    `扩容：循环校验列表由 sample.loop 数据驱动并自动纳入夹具（${loopSamples.length} 个 = 首批 ${fixedLoopIds.length} + 夹具 1，未改固定名单）`,
+  );
+  h.check(
+    !batch1.some((sample) => sample.id === loopFixture.id) && !BATCH1_LOOP.has(loopFixture.id),
+    "扩容：夹具 loop-fixture 既不在已交付样板里也不在固定循环清单里——它只靠 loop 标记就被同一套连续驱动/接缝校验接受",
+  );
+  for (const sample of loopSamples) {
+    try {
+      loopDrivingChecks(h, host, sample);
+    } catch (error) {
+      h.fail(`[${sample.id}] 连续驱动循环校验抛错: ${error && error.stack ? error.stack : error}`);
+    }
+  }
+
   // --- side-view original reference players -------------------------------------------------------
   const dom = installDomStub();
   try {
@@ -197,4 +339,32 @@ function makeFallbackAnchor() {
     const z = hook === "feet" ? 0 : hook === "hand" ? 16 : 13;
     return { x: base.x, y: base.y, z };
   };
+}
+
+// ------------------------------------------------------------------------------------------------
+// Standalone runner: `node work/oblique/samples/test/batch1-generic.test.mjs`
+// (The same title/run pair is also imported by work/oblique/samples/test.mjs.)
+// ------------------------------------------------------------------------------------------------
+
+async function main() {
+  const h = createHarness();
+  const startedAt = nowMs();
+  try {
+    await run(h);
+  } catch (error) {
+    h.fail(`suite threw: ${error && error.stack ? error.stack : error}`);
+  }
+  console.log(h.lines.join("\n"));
+  const okCount = h.lines.filter((line) => line.startsWith("ok ")).length;
+  const elapsed = ((nowMs() - startedAt) / 1000).toFixed(2);
+  if (h.failures.length) {
+    console.log(`\nFAILED ${h.failures.length} check(s) in ${elapsed}s`);
+    process.exitCode = 1;
+  } else {
+    console.log(`\nok 1 suite, ${okCount} checks, 0 failures (${elapsed}s)`);
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
 }

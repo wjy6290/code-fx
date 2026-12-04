@@ -69,6 +69,56 @@ const BLASTS = Object.freeze([
   { t: 0.25, main: false, dz: 32, lateral: 12, forward: 9, rad: 15, power: 0.8 },
 ]);
 
+// ---- composition: the detonation has to stay inside the gallery stage ----------------------------------------
+// The epicentre is the target's foot anchor, and the gallery target sits right of stage centre (world x = 82 =>
+// design x = 242 of 320, BATCH1 contract §5). The blast itself therefore stays committed to the epicentre, but
+// the ground shock ring / light band / dome / flare are *placed per effect*: each one is capped to the room the
+// 320x180 stage actually leaves around the epicentre, so every detonation beat is fully visible with a small
+// margin instead of rolling off the right edge. The host projection is probed (1 world unit -> N design pixels)
+// rather than a screen position hard-coded, so the clamp follows any affine host camera.
+export const STAGE = Object.freeze({ width: 320, height: 180, margin: 4 });
+const RING_R0 = 34; // shock-ring radius at t = 0
+const RING_RMAX = 116; // ...and at the end of its 0.5 s growth (upstream's rolling ground ring)
+const BAND_LEN = 66; // half-length of the floor light band
+const DOME_R = 40; // white-hot hero dome radius (world units)
+const FLARE_PAD = 14; // vertical headroom kept above the hero flare (sparkle + glow)
+
+/** Ground scales of the host projection, probed through `project` (affine: 1 world unit -> fixed design pixels). */
+function projectionScales(project) {
+  const origin = project({ x: 0, y: 0, z: 0 });
+  const xScale = Math.abs(project({ x: 1, y: 0, z: 0 }).x - origin.x) || 1;
+  const depthScale = Math.abs(project({ x: 0, y: 1, z: 0 }).y - origin.y) || 0.55;
+  const heightScale = Math.abs(project({ x: 0, y: 0, z: 1 }).y - origin.y) || 0.85;
+  return { xScale, depthScale, heightScale };
+}
+
+/**
+ * Room (world units) between the committed ground epicentre and the design frame, plus the per-effect sizes that
+ * fit there while keeping STAGE.margin design pixels blank on every side of the stage.
+ */
+export function blastRoomOf(epicenter, project) {
+  const { xScale, depthScale, heightScale } = projectionScales(project);
+  const center = project({ x: epicenter.x, y: epicenter.y, z: 0 });
+  const { width, height, margin } = STAGE;
+  const room = {
+    left: (center.x - margin) / xScale,
+    right: (width - 1 - margin - center.x) / xScale,
+    up: (center.y - margin) / depthScale,
+    down: (height - 1 - margin - center.y) / depthScale,
+  };
+  const radius = Math.max(1, Math.min(room.left, room.right, room.up, room.down));
+  return {
+    center,
+    room,
+    /** Largest ground radius whose projected ring/disc still fits the stage with the margin. */
+    radius,
+    ringRadius: Math.max(1, Math.min(RING_RMAX, radius)),
+    bandLength: Math.max(2, Math.min(BAND_LEN, radius)),
+    domeRadius: Math.max(1, Math.min(DOME_R, radius)),
+    flareHeight: Math.max(8, Math.min(72, (center.y - margin) / heightScale - FLARE_PAD)),
+  };
+}
+
 const RAMP = fitPalette(PALETTES.fire, 8);
 const SM = Object.freeze(["#83777f", "#6e6470", "#575060", "#3f3947", "#29242f"]);
 const ST = Object.freeze({ light: "#6f6395", body: "#4a3f69", shade: "#2f2a3a", dust: mixHex("#8a8496", "#bdb6cc", 0.35) });
@@ -369,9 +419,11 @@ export function sparksOf(seed = defaultSeed) {
 
 /** A solid world-space dome (the white-hot hero dome that cools into the fire). */
 function drawDome(ctx, project, epicenter, R, white, alpha) {
-  if (R < 2 || alpha <= 0.02) return;
-  for (let u = -Math.round(R); u <= Math.round(R); u += 1) {
-    const top = Math.sqrt(Math.max(0, R * R - u * u));
+  // per-effect placement: never let the dome cross the stage edge (no-op on the gallery's target anchor)
+  const radius = Math.min(R, blastRoomOf(epicenter, project).domeRadius);
+  if (radius < 2 || alpha <= 0.02) return;
+  for (let u = -Math.round(radius); u <= Math.round(radius); u += 1) {
+    const top = Math.sqrt(Math.max(0, radius * radius - u * u));
     if (top < 1) continue;
     const baseP = projectWorld(project, { x: epicenter.x + u, y: epicenter.y, z: 0 });
     const topP = projectWorld(project, { x: epicenter.x + u, y: epicenter.y, z: top });
@@ -380,7 +432,7 @@ function drawDome(ctx, project, epicenter, R, white, alpha) {
     const span = y1 - y0 || 1;
     for (let y = y0; y <= y1; y += 1) {
       const z = ((y1 - y) / span) * top;
-      const q = Math.hypot(u, z) / R;
+      const q = Math.hypot(u, z) / radius;
       if (q > 1) continue;
       if (alpha < 0.95 && bayer(Math.round(baseP.x), y) >= alpha) continue;
       const c = white
@@ -404,7 +456,8 @@ function drawDome(ctx, project, epicenter, R, white, alpha) {
 function drawFlare(ctx, project, t, epicenter) {
   if (t > FLARE_END) return;
   const k = 1 - t / FLARE_END;
-  const H = 38 + 34 * k;
+  // per-effect placement: clamp the flare height to the headroom above the epicentre (no-op on the gallery anchor)
+  const H = Math.max(2, Math.min(38 + 34 * k, blastRoomOf(epicenter, project).flareHeight));
   const flick = 0.8 + 0.2 * Math.sin(t * 60);
   for (let z = 0; z <= H; z += 1) {
     const u = z / H;
@@ -423,21 +476,24 @@ function drawFlare(ctx, project, t, epicenter) {
 function drawGroundFlash(ctx, project, t, epicenter, facing, seed) {
   if (t > BAND_END) return;
   const S = sanitizeSeed(seed, defaultSeed);
+  const room = blastRoomOf(epicenter, project);
   const center = projectWorld(project, epicenter);
   // white-hot point on the floor
   const flash = clamp(1 - t / 0.14);
   if (flash > 0.02) {
-    groundDisc(ctx, project, epicenter, 6 + 10 * flash, {
+    groundDisc(ctx, project, epicenter, Math.min(6 + 10 * flash, room.radius), {
       step: 1,
       alphaAt: (d) => (0.95 - 0.6 * d) * flash,
       colorAt: () => "#ffffff",
     });
-    glowPx(ctx, center.x, center.y, 12 + 22 * flash, RAMP[5], 0.45 * flash);
+    glowPx(ctx, center.x, center.y, Math.min(12 + 22 * flash, room.radius), RAMP[5], 0.45 * flash);
   }
-  // the ground ring that rolls out with the first beat
+  // the ground ring that rolls out with the first beat: it grows from RING_R0 to the room the stage leaves around
+  // the epicentre (on the gallery target anchor that is the right edge, not the upstream 116-unit maximum)
   if (t < RING_END) {
     const u = clamp(t / RING_END);
-    const r = 34 + 82 * ease.outCubic(u);
+    const ringMax = room.ringRadius;
+    const r = Math.min(RING_R0, ringMax) + Math.max(0, ringMax - Math.min(RING_R0, ringMax)) * ease.outCubic(u);
     groundRing(ctx, project, epicenter, { radius: r, color: u < 0.3 ? RAMP[6] : u < 0.6 ? RAMP[5] : RAMP[3], alpha: (1 - u) * 0.85, thickness: Math.max(1, Math.round(3 * (1 - u) + 0.5)) });
     groundRing(ctx, project, epicenter, { radius: r * 0.85, color: RAMP[4], alpha: (1 - u) * 0.4 });
     // near half hotter
@@ -453,7 +509,7 @@ function drawGroundFlash(ctx, project, t, epicenter, facing, seed) {
   // the flat band of light along the floor (a screen-horizontal streak => the world +x axis in this projection)
   if (t < BAND_END) {
     const k = t / BAND_END;
-    const len = 66 * ease.outCubic(k);
+    const len = room.bandLength * ease.outCubic(k);
     const along = { x: 1, y: 0 };
     for (let off = -2; off <= 2; off += 1) {
       const z = 0.4 + Math.abs(off) * 0.9;
@@ -1035,6 +1091,8 @@ export const debug = Object.freeze({
   }),
   epicenterOf,
   blastCentersOf,
+  stage: STAGE,
+  blastRoomOf,
   plumeSpecs,
   plumeState,
   columnSpecs,

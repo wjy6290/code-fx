@@ -15,6 +15,11 @@
 //   * links are authored as 3D world polylines (jagged perpendicular offsets in world space), projected per segment
 //     and inked as halo/body/core pixel lines; everything stays true world geometry, so depth sorting with the
 //     target sprites and the pillar is the host's job;
+//   * the host sorts world items by their ground point's projected depth, so every bolt polyline is cut into
+//     contiguous *depth runs* at the scene pillar's ground depth (world y = -6): a run whose points are behind the
+//     pillar (world y < -6) becomes a world item that is drawn before the pillar sprite and is occluded by it,
+//     while a run in front (world y > -6) is drawn after it and covers it. Before this split one bolt item used its
+//     midpoint depth, so a trunk that crossed the pillar's depth plane painted over the stone;
 //   * each target grounds itself with a jagged arc from its hit anchor down to its feet anchor, a dithered scorch
 //     disc on the floor, floor sparks while the channel holds, and a smoke column after it pops.
 //
@@ -82,6 +87,80 @@ export const off = (i) => HOLD + i * 0.05;
 export const popAt = (i) => off(i) + BREAK;
 
 const TARGET_IDS = Object.freeze(["target", "target2", "target3"]);
+
+// ---- depth-correct ink ----------------------------------------------------------------------------
+// Ground depth of the scene pillar (world y = -6; documented scene constant — samples do not import the host).
+// The host sorts world items by project(groundPoint).y, therefore an item anchored deeper than the pillar
+// (world y < -6) is drawn before the pillar sprite and is occluded by it, while a shallower item (world y > -6)
+// is drawn after it and covers it.
+export const PILLAR_DEPTH = -6;
+const DEPTH_EPS = 1e-9;
+
+/**
+ * Split a world polyline into contiguous depth runs relative to the pillar's ground depth.
+ *
+ * Each run is `{ side: "back" | "front", points }`; crossing segments are cut at the interpolated point that lies
+ * exactly on the plane and that point is shared by both neighbouring runs, so the projected ink stays continuous.
+ * `interpolate: false` groups points without inserting boundary points (used for dotted spent channels).
+ */
+export function splitDepthRuns(points, options = {}) {
+  const depth = Number.isFinite(options.depth) ? options.depth : PILLAR_DEPTH;
+  const interpolate = options.interpolate !== false;
+  const sideAt = (point) => (point.y < depth - DEPTH_EPS ? "back" : "front");
+  const runs = [];
+  let current = null;
+  const startRun = (side) => {
+    current = { side, points: [] };
+    runs.push(current);
+  };
+  for (let i = 0; i < points.length; i += 1) {
+    const point = points[i];
+    const side = sideAt(point);
+    if (i === 0) {
+      startRun(side);
+      current.points.push(point);
+      continue;
+    }
+    const previous = points[i - 1];
+    const previousSide = sideAt(previous);
+    if (previousSide === side) {
+      current.points.push(point);
+      continue;
+    }
+    if (!interpolate) {
+      startRun(side);
+      current.points.push(point);
+      continue;
+    }
+    const span = point.y - previous.y;
+    const s = span === 0 ? 0 : (depth - previous.y) / span;
+    const crossing = {
+      x: previous.x + (point.x - previous.x) * s,
+      y: depth,
+      z: (previous.z ?? 0) + ((point.z ?? 0) - (previous.z ?? 0)) * s,
+    };
+    current.points.push(crossing);
+    startRun(side);
+    current.points.push(crossing, point);
+  }
+  return runs;
+}
+
+/**
+ * Sort anchor for one depth run: the average of its points. A run's interior points all lie strictly on the run's
+ * side of the plane (only the cut points sit on it), so the average keeps the sign — a "back" run anchors at
+ * world y < -6 (drawn before the pillar) and a "front" run at y > -6 (drawn after it) — while staying close to the
+ * run's visual middle for the relative order against actors.
+ */
+function runGroundPoint(run) {
+  let x = 0;
+  let y = 0;
+  for (const point of run.points) {
+    x += point.x;
+    y += point.y;
+  }
+  return { x: x / run.points.length, y: y / run.points.length };
+}
 
 // ---- palettes ------------------------------------------------------------------------------------
 // Upstream VOLT / PLASMA palettes (see lightning/_lib.js), plus a magenta ramp so the three targets read apart.
@@ -316,6 +395,119 @@ function drawBolt(ctx, project, worldPoints, k, ramp, opts = {}) {
   const stride = Math.max(3, Math.floor(screen.length / 6));
   for (let i = 2; i < screen.length - 1; i += stride) {
     glowPx(ctx, screen[i].x, screen[i].y, thin ? 5 : 8, ramp[4], 0.14 * k);
+  }
+}
+
+/** Hot head of a bolt that is still in flight (upstream `upTo`): white node + accent glow. */
+function drawLeapTip(ctx, project, worldPoint, linkIndex) {
+  const tip = projectWorld(project, worldPoint);
+  disc(ctx, tip.x, tip.y, 2, "#ffffff", 0.95);
+  glowPx(ctx, tip.x, tip.y, 12, ACCENTS[linkIndex][5], 0.55);
+}
+
+/**
+ * Everything one link paints at time `t`, as flat drawing pieces: the trunk (leap prefix or held bolt), the fresh
+ * forks, or the dotted spent trace. `frameAt` cuts each piece into depth runs and emits one world item per run.
+ */
+function linkInkPieces(link, time, seed, flick) {
+  const k = level(link.index, time);
+  if (time < link.land) {
+    // the leap: the bolt races from the previous node with a hot head (upstream `upTo`)
+    const u = ease.outQuad(seg(time, link.start, link.land));
+    const partial = pathPrefix(boltPathOf(link, seed, flick), u);
+    return [
+      Object.freeze({
+        points: partial,
+        tip: true,
+        draw(ctx, project, points) {
+          drawBolt(ctx, project, points, 0.85, CHAIN_RAMP, { light: false });
+        },
+      }),
+    ];
+  }
+  if (k > 0.02) {
+    const pieces = [
+      Object.freeze({
+        points: boltPathOf(link, seed, flick),
+        draw(ctx, project, points) {
+          drawBolt(ctx, project, points, k, CHAIN_RAMP);
+        },
+      }),
+    ];
+    // forks split off the trunk (upstream draws thinner forks while the link is fresh)
+    if (k > 0.5) {
+      for (let j = 0; j < 2; j += 1) {
+        if (rand(seed, 3000 + link.index * 20 + j, flick) > 0.55) continue;
+        const u = 0.25 + rand(seed, 3100 + link.index * 20 + j, flick) * 0.5;
+        const base = lerp3(link.from, link.to, u);
+        const dir = unitOrZero({
+          x: rand(seed, 3200 + link.index * 20 + j, flick) * 2 - 1,
+          y: rand(seed, 3300 + link.index * 20 + j, flick) * 2 - 1,
+          z: rand(seed, 3400 + link.index * 20 + j, flick) * 2 - 1,
+        });
+        const length = len3(sub3(link.to, link.from)) * (0.16 + rand(seed, 3500 + link.index * 20 + j, flick) * 0.24);
+        const end = add3(base, scale3(dir, length));
+        const fork = jaggedPath(base, end, { seed, salt: 3600 + link.index * 20 + j, flick, amp: 0.8 });
+        pieces.push(
+          Object.freeze({
+            points: fork,
+            draw(ctx, project, points) {
+              drawBolt(ctx, project, points, k * 0.7, CHAIN_RAMP, { thin: true, light: false });
+            },
+          }),
+        );
+      }
+    }
+    return pieces;
+  }
+  // spent channel: a dotted trace that cools and goes (upstream `trace`)
+  const spentAge = time - popAt(link.index);
+  if (spentAge >= 0 && spentAge < 0.35) {
+    const g = 1 - spentAge / 0.35;
+    const bolt = boltPathOf(link, seed, flick);
+    const dots = [];
+    for (let i = 0; i < bolt.length; i += 2) dots.push(bolt[i]);
+    return [
+      Object.freeze({
+        points: dots,
+        interpolate: false,
+        draw(ctx, project, points) {
+          for (const point of points) {
+            const q = projectWorld(project, point);
+            px(ctx, q.x, q.y, g > 0.5 ? CHAIN_RAMP[4] : CHAIN_RAMP[2], g * 0.9);
+          }
+        },
+      }),
+    ];
+  }
+  return [];
+}
+
+/**
+ * Emit one world item per contiguous depth run of one link. Back runs anchor behind the pillar (the host draws them
+ * before the pillar sprite, so the stone occludes their ink); front runs anchor in front (drawn after the pillar, so
+ * their ink covers the stone). The piece's last run also paints the in-flight bolt head when the piece has a tip.
+ */
+function pushLinkInkRuns(items, link, time, seed, flick) {
+  const counter = { value: 0 };
+  for (const piece of linkInkPieces(link, time, seed, flick)) {
+    const runs = splitDepthRuns(piece.points, { interpolate: piece.interpolate !== false });
+    runs.forEach((run, runIndex) => {
+      const isLast = runIndex === runs.length - 1;
+      items.push({
+        id: `chain-link-${link.index}-${run.side}-${counter.value}`,
+        layer: "world",
+        groundPoint: runGroundPoint(run),
+        linkIndex: link.index,
+        targetId: link.targetId,
+        depthSide: run.side,
+        draw(ctx, project) {
+          piece.draw(ctx, project, run.points);
+          if (piece.tip === true && isLast) drawLeapTip(ctx, project, run.points[run.points.length - 1], link.index);
+        },
+      });
+      counter.value += 1;
+    });
   }
 }
 
@@ -604,60 +796,10 @@ export function frameAt(t, options = {}) {
     });
   }
 
-  // ---- world layer: the three links (leap / held bolt / spent trace) ------------------------------
+  // ---- world layer: the three links, cut into depth runs (leap / held bolt / spent trace) ----------
   for (const link of links) {
     if (time < link.start) continue;
-    const midpoint = { x: (link.from.x + link.to.x) / 2, y: (link.from.y + link.to.y) / 2 };
-    items.push({
-      id: `chain-link-${link.index}`,
-      layer: "world",
-      groundPoint: midpoint,
-      draw(ctx, project) {
-        const k = level(link.index, time);
-        if (time < link.land) {
-          // the leap: the bolt races from the previous node with a hot head (upstream `upTo`)
-          const u = ease.outQuad(seg(time, link.start, link.land));
-          const bolt = boltPathOf(link, seed, flick);
-          const partial = pathPrefix(bolt, u);
-          drawBolt(ctx, project, partial, 0.85, CHAIN_RAMP, { light: false });
-          const tip = projectWorld(project, partial[partial.length - 1]);
-          disc(ctx, tip.x, tip.y, 2, "#ffffff", 0.95);
-          glowPx(ctx, tip.x, tip.y, 12, ACCENTS[link.index][5], 0.55);
-          return;
-        }
-        if (k > 0.02) {
-          const bolt = boltPathOf(link, seed, flick);
-          drawBolt(ctx, project, bolt, k, CHAIN_RAMP);
-          // forks split off the trunk (upstream draws thinner forks while the link is fresh)
-          if (k > 0.5) {
-            for (let j = 0; j < 2; j += 1) {
-              if (rand(seed, 3000 + link.index * 20 + j, flick) > 0.55) continue;
-              const u = 0.25 + rand(seed, 3100 + link.index * 20 + j, flick) * 0.5;
-              const base = lerp3(link.from, link.to, u);
-              const dir = unitOrZero({
-                x: rand(seed, 3200 + link.index * 20 + j, flick) * 2 - 1,
-                y: rand(seed, 3300 + link.index * 20 + j, flick) * 2 - 1,
-                z: rand(seed, 3400 + link.index * 20 + j, flick) * 2 - 1,
-              });
-              const length = len3(sub3(link.to, link.from)) * (0.16 + rand(seed, 3500 + link.index * 20 + j, flick) * 0.24);
-              const end = add3(base, scale3(dir, length));
-              drawBolt(ctx, project, jaggedPath(base, end, { seed, salt: 3600 + link.index * 20 + j, flick, amp: 0.8 }), k * 0.7, CHAIN_RAMP, { thin: true, light: false });
-            }
-          }
-          return;
-        }
-        // spent channel: a dotted trace that cools and goes (upstream `trace`)
-        const spentAge = time - popAt(link.index);
-        if (spentAge >= 0 && spentAge < 0.35) {
-          const g = 1 - spentAge / 0.35;
-          const bolt = boltPathOf(link, seed, flick);
-          for (let i = 0; i < bolt.length; i += 2) {
-            const q = projectWorld(project, bolt[i]);
-            px(ctx, q.x, q.y, g > 0.5 ? CHAIN_RAMP[4] : CHAIN_RAMP[2], g * 0.9);
-          }
-        }
-      },
-    });
+    pushLinkInkRuns(items, link, time, seed, flick);
   }
 
   // ---- world layer: per-target impact nodes (flash / arcs / grounding / pop / smoke) ---------------
@@ -700,6 +842,7 @@ export const debug = Object.freeze({
     leap: LEAP,
     hold: HOLD,
     break: BREAK,
+    flickHz: FLICK_HZ,
     popTimes: Object.freeze([popAt(0), popAt(1), popAt(2)]),
     impactTimes: Object.freeze([on(0), on(1), on(2)]),
     scorchFade: Object.freeze([SCORCH_FADE0, SCORCH_FADE1]),
@@ -707,6 +850,8 @@ export const debug = Object.freeze({
   }),
   targetIds: TARGET_IDS,
   accents: ACCENTS,
+  ramp: CHAIN_RAMP,
+  pillarDepth: PILLAR_DEPTH,
   castAnchors,
   linksOf,
   boltPathOf,
@@ -720,4 +865,5 @@ export const debug = Object.freeze({
   off,
   popAt,
   leapStart,
+  splitDepthRuns,
 });

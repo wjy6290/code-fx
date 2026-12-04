@@ -6,21 +6,25 @@
 // 2.975s total, 30 fps). Each stroke keeps the upstream palette identity: cooling blue for the slash, magenta for
 // the crossing double cut, ember orange for the cleave.
 //
-// Oblique rebuild (fixed camera, world coordinates):
-//   * the caster *walks the combo forward*: `scene.caster.moveAt` is a pure real displacement of three strides,
-//     one per stroke. The strides are synced to the strokes (slot 1 done before the 0.5s cue, slot 2 done before
-//     the 1.04s cue, the finisher step lands before the cleave hit at 1.375s). The advance is world +x (the base
-//     scene's "forward"); because `moveAt` cannot depend on the runtime `facing`, the walk keeps this absolute
-//     axis for every facing (the drawn strokes themselves rotate with facing).
+// Oblique rebuild (fixed camera, world coordinates, facing-relative):
+//   * the caster *walks the combo forward along the selected ground direction*: `scene.caster.moveAt(t, {facing})`
+//     is a pure real displacement of three 11-unit strides (33 world units in total), one per stroke. The strides
+//     are synced to the strokes (stride 1 done before the 0.5s cue, stride 2 done before the 1.04s cue, the
+//     finisher step lands before the cleave hit at 1.375s). The host hands `moveAt` the current scene facing, so
+//     the advance (and every trace it leaves) rotates with the eight-direction selector instead of staying on an
+//     absolute +x axis.
 //   * every slash is rebuilt as a world-space circle in the vertical plane that contains the caster->strike
 //     direction: the crescent is a projected ribbon (not a screen ellipse), so it reads correctly from the fixed
-//     camera. Each arc passes exactly through the captured hit point of its stroke.
-//   * the target is struck and shoved back: upstream `hits[].push` is rebuilt as a pure `scene.target.moveAt`
-//     knock-back, and the cleave throws the target up and back (`hits[].y`). The target's chest anchors are the
+//     camera. Each arc passes exactly through the captured hit point of its stroke, so the whole swing rotates
+//     with the facing.
+//   * the target is staged in front of the caster along the same facing and shoved along it: upstream `hits[].push`
+//     is rebuilt as `scene.target.moveAt(t, {facing})` (one shove per cut, then the cleave throw from `hits[].y`),
+//     26 world units of knock-back in total with the final knock-up preserved. The target's chest anchors are the
 //     capture of every cut hit beat, so the strikes land where the target really is at that fixed time.
 //   * all capture times are fixed offsets from the upstream cues (0.06 / 0.5+0.06 / 0.5+0.16 / 1.04+0.335), and
-//     every hit/scuff is a fixed-time `resolveAnchor` query: a host can jump to any frame (including the finisher
-//     aftermath) and the earlier geometry keeps the world position it was captured at.
+//     every hit, swing arc, floor contact and stride scuff is a fixed-time `resolveAnchor` query: a host can jump
+//     to any frame (including the finisher aftermath) and the earlier geometry keeps the rotated world position it
+//     was captured at.
 //   * the cleave arc ends exactly on the floor at the target's feet: its ground contact is z = 0, with a white
 //     slam star, radial cracks, rolling dust, grit and rising embers until the sample end.
 //
@@ -93,15 +97,33 @@ const CLEAVE_SWING = 0.135; // heavy-cleave.js: SWING = 0.135 (local)
 const FINISH = HIT.cleave;
 const DURATION = 2.975;
 
-// ---- forward walk (world units) ------------------------------------------------------------------
+// ---- facing-relative movement (world units) -----------------------------------------------------
 // Upstream steps 10 + 10 sprite px at the 0.5 / 1.04 cues (final pose x = 16). The fixed-camera oblique view
 // needs a readable advance (the acceptance floor is a >20 design-px foot displacement between t=0 and t=end),
-// so one stride is 11 world units: three strides = 33 design px of forward travel, walked in lockstep with the
-// three strokes. Documented deviation: upstream 20 px on a 264-px-wide side view (~7.6% of the stage);
-// 33 px on the 320-px oblique stage (~10.3%), i.e. the same "walking forward" read, enlarged enough to assert.
+// so one stride is 11 world units: three strides = 33 world units of travel along the selected ground facing,
+// walked in lockstep with the three strokes. The world displacement is always facing*33; on screen the projection
+// keeps it 33 design px for east/west and compresses north/south by the 0.55 depth factor. Documented deviation:
+// upstream 20 px on a 264-px-wide side view (~7.6% of the stage); 33 px on the 320-px oblique stage (~10.3%),
+// i.e. the same "walking forward" read, enlarged enough to assert.
 const STEP = 11;
-const START = Object.freeze({ x: -70, y: 34 }); // built-in scene caster foot at t = 0
-const TARGET_START = Object.freeze({ x: -38, y: 34 }); // melee-range target in front of the caster
+const STRIDES = 3;
+const START = Object.freeze({ x: -70, y: 34 }); // built-in scene caster foot at t = 0 (same origin for all facings)
+// Melee staging: the target stands TARGET_GAP world units ahead of the caster's start along the selected facing
+// (for +x facing this is exactly the previous absolute target start (-38, 34)), and the four hit shoves add up to
+// KNOCKBACK world units of knock-back along that same facing.
+const TARGET_GAP = 32;
+const SHOVES = Object.freeze({ slash: 5, doubleDown: 4, doubleUp: 5, cleave: 12 });
+const KNOCKBACK = SHOVES.slash + SHOVES.doubleDown + SHOVES.doubleUp + SHOVES.cleave;
+const EAST = Object.freeze({ x: 1, y: 0 });
+
+/** Read the ground facing from the host context `{ facing }` (also tolerates a bare unit vector). */
+function facingFrom(context) {
+  if (context && typeof context === "object") {
+    if (context.facing) return normalizeFacing(context.facing);
+    if (Number.isFinite(context.x) && Number.isFinite(context.y)) return normalizeFacing(context);
+  }
+  return EAST;
+}
 
 /** Eased 0..1 progress of stride `index` (one stride per stroke). */
 function strideProgress(index, t) {
@@ -109,25 +131,28 @@ function strideProgress(index, t) {
   const t1 = [0.38, 0.98, 1.26][index];
   return smooth(t0, t1, t);
 }
-/** Absolute caster foot position at t: three real strides toward +x, then hold. */
-export function moveAt(t) {
+/** Absolute caster foot position at t: three real strides along `facing`, then hold (z = 0). */
+export function moveAt(t, context) {
   const time = clamp(Number.isFinite(t) ? t : 0, 0, DURATION);
+  const facing = facingFrom(context);
   const strides = strideProgress(0, time) + strideProgress(1, time) + strideProgress(2, time);
-  return { x: START.x + STEP * strides, y: START.y, z: 0 };
+  return { x: START.x + facing.x * STEP * strides, y: START.y + facing.y * STEP * strides, z: 0 };
 }
-/** Knock-back of the target: one shove per cut, then the cleave throws it up and back (upstream hits.push/y). */
-export function targetMoveAt(t) {
+/** Knock-back of the target along `facing`: one shove per cut, then the cleave throws it up and back (upstream hits.push/y). */
+export function targetMoveAt(t, context) {
   const time = clamp(Number.isFinite(t) ? t : 0, 0, DURATION);
+  const facing = facingFrom(context);
   const shoved =
-    5 * smooth(HIT.slash, HIT.slash + 0.06, time) +
-    4 * smooth(HIT.doubleDown, HIT.doubleDown + 0.06, time) +
-    5 * smooth(HIT.doubleUp, HIT.doubleUp + 0.06, time) +
-    12 * smooth(HIT.cleave, HIT.cleave + 0.24, time);
+    SHOVES.slash * smooth(HIT.slash, HIT.slash + 0.06, time) +
+    SHOVES.doubleDown * smooth(HIT.doubleDown, HIT.doubleDown + 0.06, time) +
+    SHOVES.doubleUp * smooth(HIT.doubleUp, HIT.doubleUp + 0.06, time) +
+    SHOVES.cleave * smooth(HIT.cleave, HIT.cleave + 0.24, time);
   const lift = (() => {
     const u = seg(time, HIT.cleave, 2.15);
     return u <= 0 || u >= 1 ? 0 : 7 * Math.sin(Math.PI * u);
   })();
-  return { x: TARGET_START.x + shoved, y: TARGET_START.y, z: lift };
+  const reach = TARGET_GAP + shoved;
+  return { x: START.x + facing.x * reach, y: START.y + facing.y * reach, z: lift };
 }
 
 export const scene = Object.freeze({
@@ -144,24 +169,24 @@ const WHITE = "#ffffff";
 const INK = "#1a1422";
 
 // ---- fallbacks (frameAt without a host resolver still draws a stable frame) ----------------------
-const FALLBACK_FEET = { x: START.x, y: START.y, z: 0 };
-function fallbackAnchor(actor, hook, facing) {
-  const f = normalizeFacing(facing ?? { x: 1, y: 0 });
+function fallbackAnchor(actor, hook, time, facing) {
+  const f = normalizeFacing(facing ?? EAST);
   const right = rightOf(f);
   if (actor === "target") {
-    const feet = { x: TARGET_START.x, y: TARGET_START.y, z: 0 };
-    if (hook === "feet") return feet;
-    if (hook === "hand") return { x: feet.x - f.x * 5.6 + right.x * 2.4, y: feet.y - f.y * 5.6 + right.y * 2.4, z: 16.2 };
-    return { x: feet.x - f.x * 1.2, y: feet.y - f.y * 1.2, z: 13.2 };
+    const feet = targetMoveAt(time, { facing: f });
+    if (hook === "feet") return { ...feet };
+    if (hook === "hand") return { x: feet.x - f.x * 5.6 + right.x * 2.4, y: feet.y - f.y * 5.6 + right.y * 2.4, z: feet.z + 16.2 };
+    return { x: feet.x - f.x * 1.2, y: feet.y - f.y * 1.2, z: feet.z + 13.2 };
   }
-  if (hook === "feet") return { ...FALLBACK_FEET };
+  const feet = moveAt(time, { facing: f });
+  if (hook === "feet") return { ...feet };
   if (hook === "hand") {
-    return { x: START.x + f.x * 5.7 + right.x * 2.4, y: START.y + f.y * 5.7 + right.y * 2.4, z: 16.9 };
+    return { x: feet.x + f.x * 5.7 + right.x * 2.4, y: feet.y + f.y * 5.7 + right.y * 2.4, z: 16.9 };
   }
-  return { x: START.x + f.x * 1.2, y: START.y + f.y * 1.2, z: 13.2 };
+  return { x: feet.x + f.x * 1.2, y: feet.y + f.y * 1.2, z: 13.2 };
 }
 const queryAnchor = (resolveAnchor, actor, hook, time, facing) =>
-  anchorOf(resolveAnchor, actor, hook, time, fallbackAnchor(actor, hook, facing));
+  anchorOf(resolveAnchor, actor, hook, time, fallbackAnchor(actor, hook, time, facing));
 
 /** All fixed-time captures the combo commits to (queried at the upstream hit beats only). */
 export function capture(resolveAnchor, facing = { x: 1, y: 0 }) {
@@ -513,7 +538,8 @@ export function frameAt(t, options = {}) {
   const items = [];
 
   // ---- ground layer -----------------------------------------------------------------------------
-  // stride scuffs: captured at the stride landing times, so they never chase the caster afterwards.
+  // stride scuffs: captured from the host anchor at the stride landing times, so the footfalls rotate with the
+  // selected facing yet never chase the caster afterwards.
   const strides = [
     { id: "scuff-0", t: 0.38 },
     { id: "scuff-1", t: 0.98 },
@@ -521,7 +547,7 @@ export function frameAt(t, options = {}) {
   ];
   for (const scuff of strides) {
     if (time < scuff.t) continue;
-    const at = moveAt(scuff.t);
+    const at = queryAnchor(resolveAnchor, "caster", "feet", scuff.t, facing);
     const point = { x: at.x, y: at.y, z: 0 };
     items.push({
       id: `combo-${scuff.id}`,
@@ -609,7 +635,8 @@ export function frameAt(t, options = {}) {
         draw(ctx, project) {
           for (const side of [-1, 1]) {
             const d = 4 + side * (5 + 18 * ease.outCubic(clamp(age / 0.5)));
-            groundDisc(ctx, project, { x: ground.x + d, y: ground.y }, 7 + 9 * ease.outCubic(clamp(age / 0.8)), {
+            const dustPoint = { x: ground.x + facing.x * d, y: ground.y + facing.y * d };
+            groundDisc(ctx, project, dustPoint, 7 + 9 * ease.outCubic(clamp(age / 0.8)), {
               step: 2,
               alphaAt: (u) => clamp(0.3 * (1 - u) * (1 - age / 1.5)),
               colorAt: (u, wx, wy) => (rand(seed, Math.round(wx), Math.round(wy), 131) > 0.55 ? SOOT[3] : SOOT[2]),
@@ -742,6 +769,13 @@ export const debug = Object.freeze({
     finish: FINISH,
     duration: DURATION,
     step: STEP,
+    strideCount: STRIDES,
+    /** Total facing-relative advance: three strides of STEP. */
+    travel: STEP * STRIDES,
+    /** The target is staged this far ahead of the caster's start along the selected facing. */
+    targetGap: TARGET_GAP,
+    /** Total knock-back along the selected facing (the four hit shoves above). */
+    knockback: KNOCKBACK,
     hitStops: STOP,
   }),
   moveAt,
@@ -753,12 +787,12 @@ export const debug = Object.freeze({
   arcPoint,
   angleAt,
   frames: Object.freeze({ slashStart: A, doubleStart: B, cleaveStart: C, doubleUpStart: DOUBLE_UP_T0, cleaveRaise: CLEAVE_RAISE }),
-  /** The caster/target feet paths (world) — the real displacement of the combo, exposed for tests/telemetry. */
-  positions(t) {
-    return { caster: moveAt(t), target: targetMoveAt(t) };
+  /** The caster/target feet paths (world) along `facing` — the real displacement of the combo, for tests/telemetry. */
+  positions(t, facing = EAST) {
+    return { caster: moveAt(t, { facing }), target: targetMoveAt(t, { facing }) };
   },
   /** Three action segments with their upstream cue, fixed hit beats and captured anchors. */
-  segments(resolveAnchor, facing = { x: 1, y: 0 }) {
+  segments(resolveAnchor, facing = EAST) {
     const cap = capture(resolveAnchor, facing);
     return [
       { id: "slash", index: 0, cue: A, hitTimes: [...SEGMENT_HITS.slash], anchors: { hand: cap.slash.hand, hit: cap.slash.hit, feet: cap.slash.feet } },
@@ -767,7 +801,7 @@ export const debug = Object.freeze({
     ];
   },
   /** Every strike beat: strictly ordered fixed times, the anchor hook it was captured from, and the world point. */
-  hitBeats(resolveAnchor, facing = { x: 1, y: 0 }) {
+  hitBeats(resolveAnchor, facing = EAST) {
     const cap = capture(resolveAnchor, facing);
     return [
       { id: "slash", segment: "slash", segmentIndex: 0, t: HIT.slash, sourceActor: "target", sourceHook: "hit", point: cap.slash.hit },
@@ -777,20 +811,24 @@ export const debug = Object.freeze({
     ];
   },
   /** Finisher floor contact: the target's feet at the fixed cleave hit time, z forced to 0 (ground contract). */
-  groundImpact(resolveAnchor, facing = { x: 1, y: 0 }) {
+  groundImpact(resolveAnchor, facing = EAST) {
     const feet = queryAnchor(resolveAnchor, "target", "feet", HIT.cleave, facing);
     return { t: HIT.cleave, sourceActor: "target", sourceHook: "feet", sourceZ: feet.z, contactWorld: { x: feet.x, y: feet.y, z: 0 } };
   },
   /** Fixed world points of the persistent earlier-segment traces (scars/scuffs captured at their beat times). */
-  scarGroundPoints(resolveAnchor, facing = { x: 1, y: 0 }) {
+  scarGroundPoints(resolveAnchor, facing = EAST) {
     const cap = capture(resolveAnchor, facing);
+    const scuffAt = (time) => {
+      const at = queryAnchor(resolveAnchor, "caster", "feet", time, facing);
+      return { x: at.x, y: at.y };
+    };
     return [
       { id: "slash", t: HIT.slash, groundPoint: { x: cap.slash.hit.x, y: cap.slash.hit.y } },
       { id: "double-down", t: HIT.doubleDown, groundPoint: { x: cap.doubleDown.hit.x, y: cap.doubleDown.hit.y } },
       { id: "double-up", t: HIT.doubleUp, groundPoint: { x: cap.doubleUp.hit.x, y: cap.doubleUp.hit.y } },
-      { id: "scuff-0", t: 0.38, groundPoint: { x: moveAt(0.38).x, y: moveAt(0.38).y } },
-      { id: "scuff-1", t: 0.98, groundPoint: { x: moveAt(0.98).x, y: moveAt(0.98).y } },
-      { id: "scuff-2", t: 1.26, groundPoint: { x: moveAt(1.26).x, y: moveAt(1.26).y } },
+      { id: "scuff-0", t: 0.38, groundPoint: scuffAt(0.38) },
+      { id: "scuff-1", t: 0.98, groundPoint: scuffAt(0.98) },
+      { id: "scuff-2", t: 1.26, groundPoint: scuffAt(1.26) },
     ];
   },
 });

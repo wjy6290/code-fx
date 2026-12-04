@@ -1261,6 +1261,42 @@ test("样板契约：loop 必须是布尔、scene 必须是对象", () => {
   assert.throws(() => assertSampleContract({ ...base, scene: 3 }), /scene/);
 });
 
+test("样板 facing-relative moveAt：八方向位移/挂点随场景朝向旋转", () => {
+  const sample = syntheticSample([], 10);
+  sample.scene = {
+    caster: {
+      moveAt: (t, ctx) => {
+        const f = ctx.facing;
+        const k = Math.min(1, Math.max(0, t));
+        return { x: -70 + f.x * 30 * k, y: 34 + f.y * 30 * k, z: 0 };
+      },
+    },
+    target: {
+      moveAt: (t, ctx) => {
+        const f = ctx.facing;
+        const k = Math.min(1, Math.max(0, t));
+        return { x: -70 + f.x * (20 + 12 * k), y: 34 + f.y * (20 + 12 * k), z: 0 };
+      },
+    },
+  };
+  const registry = createActorRegistry(sample.scene);
+  const seen = new Set();
+  for (const direction of DIRECTIONS) {
+    const feet = resolveAnchor("caster", "feet", 1, { facing: direction.facing, registry });
+    assert.ok(Math.abs(feet.x - (-70 + direction.facing.x * 30)) < 1e-9, `${direction.id}: caster x 随朝向`);
+    assert.ok(Math.abs(feet.y - (34 + direction.facing.y * 30)) < 1e-9, `${direction.id}: caster y 随朝向`);
+    const targetFeet = resolveAnchor("target", "feet", 1, { facing: direction.facing, registry });
+    assert.ok(Math.abs(targetFeet.x - (-70 + direction.facing.x * 32)) < 1e-9, `${direction.id}: target x 随朝向击退`);
+    assert.ok(Math.abs(targetFeet.y - (34 + direction.facing.y * 32)) < 1e-9, `${direction.id}: target y 随朝向击退`);
+    const { plan } = play(sample, 1, { facing: direction.facing });
+    const entry = plan.entries.find((item) => item.actorId === "caster");
+    const expected = projectGround({ x: -70 + direction.facing.x * 30, y: 34 + direction.facing.y * 30 });
+    assert.ok(Math.abs(entry.sortY - expected.y) < 1e-9, `${direction.id}: 排序锚点用当前朝向下的脚点`);
+    seen.add(`${feet.x.toFixed(3)},${feet.y.toFixed(3)}`);
+  }
+  assert.equal(seen.size, 8, "八方向得到 8 个不同脚点");
+});
+
 // ---------------------------------------------------------------------------
 // 汇总
 // ---------------------------------------------------------------------------

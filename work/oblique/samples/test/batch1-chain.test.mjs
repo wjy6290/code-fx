@@ -16,21 +16,31 @@
 //                      impact time the bolt's last endpoint equals that target's resolveAnchor(<id>,"hit",impactTime)
 //                      within 1e-9 across all eight facings; the three hit items are distinguishable (distinct ids,
 //                      accents and palettes); each target grounds itself with a scorch on its feet anchor.
+//                      Acceptance bug 2 (pillar occlusion, facing east seed 3 t=0.334s): the first bolt crosses the
+//                      scene pillar's depth plane, so its ink is emitted as contiguous depth runs — runs behind the
+//                      pillar (world y < -6) are drawn before the pillar sprite and stay stone, front runs are drawn
+//                      after it and stay visible. Repro pixel (171,87) used to be "#ffffff" bolt core over the stone.
 //   arcane-beam      — the beam origin tracks the live caster hand anchor (<= 1 px), it moves when the hand moves,
 //                      pulses travel along the beam, sparks appear at the fixed far end (the target's hit anchor),
-//                      and the loop is seam-equal across two period boundaries and never empty.
+//                      and the loop is seam-equal across two period boundaries and continuous at the seam.
+//                      Acceptance bug 1 (casting direction): the sample stages the dummy target in front along the
+//                      selected facing (`scene.target.moveAt`), so for all eight facings the far end =
+//                      resolveAnchor('target','hit',0) lies on the casting ray (hand->end ground cosine >= 0.999),
+//                      inside the 320x180 frame. Facing west @0.45s used to aim at the fixed side-view target
+//                      (hand x=-76, far end x=+81, cosine -0.932).
 
 import { createHarness, nowMs } from "./harness.mjs";
 import {
   createFakeCtx,
   createSceneHost,
+  DESIGN,
   EIGHT_DIRECTIONS,
   entryOf,
   hashCalls,
   nonIntegerFills,
   pixelAt,
 } from "./scene-support.mjs";
-import { CHARACTER_PALETTES, createActorRegistry, resolveAnchor } from "../../scene/index.mjs";
+import { ACTORS, CHARACTER_PALETTES, PILLAR, SCENE_COLORS, createActorRegistry, resolveAnchor } from "../../scene/index.mjs";
 import { createFakeCanvas, hashBuffer, installDomStub, lastCompositedImage } from "./dom-stub.mjs";
 import * as chain from "../fx/chain-lightning.mjs";
 import * as beam from "../fx/arcane-beam.mjs";
@@ -85,6 +95,39 @@ function hasPixelNear(frame, screenPoint, radius = 1) {
   }
   return false;
 }
+
+/* ================================================================================================
+ * shared geometry helpers for the two acceptance bugs
+ * ============================================================================================== */
+
+/** World ground bounds documented by the batch-1 contract (§5); the staged target must stay inside them. */
+const WORLD_GROUND = Object.freeze({ minX: -150, maxX: 150, minY: -120, maxY: 120 });
+
+/** Largest distance along `facing` before the caster's feet leave the world ground bounds. */
+function maxStagedDistance(facing, feet = ACTORS.caster.world, bounds = WORLD_GROUND) {
+  let max = Infinity;
+  if (facing.x > 1e-9) max = Math.min(max, (bounds.maxX - feet.x) / facing.x);
+  else if (facing.x < -1e-9) max = Math.min(max, (bounds.minX - feet.x) / facing.x);
+  if (facing.y > 1e-9) max = Math.min(max, (bounds.maxY - feet.y) / facing.y);
+  else if (facing.y < -1e-9) max = Math.min(max, (bounds.minY - feet.y) / facing.y);
+  return Math.max(0, max);
+}
+
+/** The scene pillar's screen-space column body (the rectangle every interior pixel is stone-coloured in). */
+function pillarColumn(project) {
+  const base = project({ x: PILLAR.world.x, y: PILLAR.world.y, z: 0 });
+  const top = project({ x: PILLAR.world.x, y: PILLAR.world.y, z: PILLAR.height });
+  const centreX = Math.round(base.x);
+  const half = PILLAR.halfWidth;
+  return {
+    x0: centreX - half + 2, // columnLeft from scene/art.mjs drawPillarScreen
+    x1: centreX + half - 3,
+    y0: Math.round(top.y) + 4,
+    y1: Math.round(base.y) - 4,
+  };
+}
+
+const STONE_COLORS = new Set([SCENE_COLORS.stone, SCENE_COLORS.stoneLight, SCENE_COLORS.stoneDark, SCENE_COLORS.stoneLine, SCENE_COLORS.moss]);
 
 /* ================================================================================================
  * Generic contract floor (both samples)
@@ -335,6 +378,137 @@ function planHasAllThreeTargets(plan) {
 }
 
 /* ================================================================================================
+ * chain-lightning acceptance bug 2: pillar depth occlusion
+ * ============================================================================================== */
+
+/**
+ * Repro: facing east, seed 3, t=0.334 s. Link 0 (hand -> target) crosses the scene pillar's depth plane; before the
+ * fix its single world item used the link midpoint (world y ~ +3.4, in front of the pillar's world y=-6), so the
+ * whole jagged trunk was drawn after the pillar and its behind-pillar ink painted over the stone at (171,87).
+ * After the fix the trunk is cut into contiguous depth runs: back runs (ground y < -6) sort before the pillar sprite
+ * and are occluded, front runs (ground y > -6) sort after it and stay visible.
+ */
+function runChainOcclusionCase() {
+  const REPRO_SEED = 3;
+  const REPRO_T = 0.334;
+  const facing = EAST;
+  const frame = host.render(chain, REPRO_T, { seed: REPRO_SEED, facing });
+  const plan = frame.plan;
+  const pillarIndex = plan.entries.findIndex((entry) => entry.label === "pillar");
+  const column = pillarColumn(project);
+
+  h.section("chain-lightning: bolt depth runs vs the scene pillar (facing east, seed 3, t=0.334s)");
+
+  // ---- the sample's depth constant matches the real scene pillar ---------------------------------
+  h.check(chain.debug.pillarDepth === PILLAR.world.y, `chain: bolt depth plane is the scene pillar ground depth (world y=${chain.debug.pillarDepth}, PILLAR.world.y=${PILLAR.world.y})`);
+
+  // ---- repro pixel: pillar stone, not bolt ink ---------------------------------------------------
+  const reproPixel = pixelAt(frame, 171, 87);
+  const reproIsStone = !!reproPixel && STONE_COLORS.has(reproPixel.color);
+  h.note(`probe (171,87) @ seed ${REPRO_SEED} facing east t=${REPRO_T}s: BEFORE fix = "#ffffff" (bolt core, alpha 0.997, painted by "chain-link-0" over the stone) -> AFTER fix = ${reproPixel ? `"${reproPixel.color}" alpha ${reproPixel.alpha}` : "unpainted"}`);
+  h.check(reproIsStone, `chain: the behind-pillar bolt ink no longer paints the pillar interior: pixel (171,87) = ${reproPixel ? `"${reproPixel.color}"` : "unpainted"} is a stone colour (not bolt ink)`);
+
+  // ---- plan order: every back run before the pillar, every front run after it ---------------------
+  const runEntries = plan.entries.filter((entry) => /^chain-link-\d+-(back|front)-\d+$/.test(entry.label));
+  const backRuns = runEntries.filter((entry) => entry.item.depthSide === "back");
+  const frontRuns = runEntries.filter((entry) => entry.item.depthSide === "front");
+  const indexOf = new Map(plan.entries.map((entry, index) => [entry, index]));
+  h.check(pillarIndex >= 0, "chain: the scene pillar is in the depth-sorted plan");
+  h.check(backRuns.length > 0 && frontRuns.length > 0, `chain: the repro frame carries both behind-pillar and front-of-pillar bolt runs (${backRuns.length} back, ${frontRuns.length} front)`);
+  h.check(backRuns.every((entry) => indexOf.get(entry) < pillarIndex), `chain: every behind-pillar bolt run draws BEFORE the pillar sprite (${backRuns.map((entry) => entry.label).join(", ")})`);
+  h.check(frontRuns.every((entry) => indexOf.get(entry) > pillarIndex), `chain: every front-of-pillar bolt run draws AFTER the pillar sprite (${frontRuns.map((entry) => entry.label).join(", ")})`);
+  const depth = chain.debug.pillarDepth;
+  h.check(
+    backRuns.every((entry) => entry.item.groundPoint.y < depth) && frontRuns.every((entry) => entry.item.groundPoint.y > depth),
+    "chain: each run's world sort anchor is on the correct side of the pillar depth plane (back y < -6 < front y)",
+  );
+  h.check(
+    backRuns.some((entry) => entry.label.startsWith("chain-link-0-")) && frontRuns.some((entry) => entry.label.startsWith("chain-link-0-")),
+    "chain: the crossing repro link (link 0, hand -> target) is split into both a behind and a front run",
+  );
+  h.note(`plan order @ t=${REPRO_T}s: ${plan.order.join(" | ")}`);
+  h.note(`back runs (before pillar): ${backRuns.map((entry) => entry.label).join(", ")}`);
+  h.note(`front runs (after pillar): ${frontRuns.map((entry) => entry.label).join(", ")}`);
+
+  // ---- the split is contiguous and one-sided (what makes the host sort correct) -------------------
+  const anchors = chain.castAnchors(resolverFor(chain, facing), facing);
+  const link0 = chain.linksOf(anchors)[0];
+  const flick = Math.floor(REPRO_T * chain.debug.timeline.flickHz);
+  const trunkRuns = chain.debug.splitDepthRuns(chain.boltPathOf(link0, REPRO_SEED, flick));
+  const oneSided = trunkRuns.every((run) => run.points.every((point) => (run.side === "back" ? point.y <= depth + 1e-9 : point.y >= depth - 1e-9)));
+  h.check(trunkRuns.filter((run) => run.side === "back").length >= 1 && trunkRuns.filter((run) => run.side === "front").length >= 1, `chain: splitDepthRuns cuts the repro trunk into contiguous runs (${trunkRuns.map((run) => `${run.side}:${run.points.length}`).join(", ")})`);
+  h.check(oneSided, "chain: every depth run is contiguous and stays on one side of the pillar depth plane");
+  h.check(chain.debug.pillarDepth === -6, "chain: the documented pillar ground depth (world y=-6) is what the runs are cut at");
+
+  // ---- at least one front-of-pillar bolt pixel is visible over the stone --------------------------
+  const boltColors = new Set([...chain.debug.ramp, "#ffffff"]);
+  const frontCandidates = [];
+  for (const run of trunkRuns.filter((candidate) => candidate.side === "front")) {
+    for (let i = 0; i < run.points.length - 1; i += 1) {
+      const a = project(run.points[i]);
+      const b = project(run.points[i + 1]);
+      const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y)));
+      for (let s = 0; s <= steps; s += 1) {
+        const x = Math.round(a.x + ((b.x - a.x) * s) / steps);
+        const y = Math.round(a.y + ((b.y - a.y) * s) / steps);
+        if (x < column.x0 || x > column.x1 || y < column.y0 || y > column.y1) continue;
+        const painted = pixelAt(frame, x, y);
+        if (!painted || !boltColors.has(painted.color)) continue;
+        // prefer the candidate furthest from the pillar-column borders: the strongest "covers the stone" probe
+        const margin = Math.min(x - column.x0, column.x1 - x, y - column.y0, column.y1 - y);
+        frontCandidates.push({ x, y, color: painted.color, margin });
+      }
+    }
+  }
+  frontCandidates.sort((a, b) => b.margin - a.margin || a.y - b.y || a.x - b.x);
+  const frontProbe = frontCandidates[0] ?? null;
+  h.check(frontProbe !== null, `chain: at least one front-of-pillar bolt pixel stays visible over the stone${frontProbe ? ` — (${frontProbe.x},${frontProbe.y}) = "${frontProbe.color}"` : " (none found)"}`);
+  if (frontProbe) h.note(`probe (${frontProbe.x},${frontProbe.y}) @ t=${REPRO_T}s = "${frontProbe.color}" (bolt ink on top of the pillar: the run is in front, so the pillar must NOT occlude it; ${frontCandidates.length} front-run pixels inside the pillar column are bolt-coloured)`);
+
+  // ---- the same depth ordering holds for every facing and across the timeline --------------------
+  let orderOk = true;
+  let sideOk = true;
+  const probeTimes = [0.14, 0.2, REPRO_T, 0.45, 0.7, 1.0, 1.2];
+  for (const time of probeTimes) {
+    for (const direction of EIGHT_DIRECTIONS) {
+      const testPlan = host.plan(chain, time, { seed: REPRO_SEED, facing: direction.facing });
+      const pillarAt = testPlan.entries.findIndex((entry) => entry.label === "pillar");
+      const position = new Map(testPlan.entries.map((entry, index) => [entry, index]));
+      for (const entry of testPlan.entries) {
+        if (!entry.label.startsWith("chain-link-")) continue;
+        const runSide = entry.item.depthSide;
+        if (runSide !== "back" && runSide !== "front") {
+          sideOk = false;
+          continue;
+        }
+        const back = runSide === "back";
+        if ((back && !(entry.item.groundPoint.y < depth)) || (!back && !(entry.item.groundPoint.y > depth))) sideOk = false;
+        if (back !== position.get(entry) < pillarAt) orderOk = false;
+      }
+    }
+  }
+  h.check(sideOk, "chain: every bolt world item is a depth run anchored on the correct side of the pillar for 8 facings x 7 times");
+  h.check(orderOk, "chain: behind-pillar runs sort before and front runs sort after the pillar sprite for 8 facings x 7 times");
+
+  // ---- preserved: hit order, 1e-9 hit anchors over 8 facings, one-shot tail cleanup ---------------
+  const impacts = chain.impactsOf(resolverFor(chain, facing), facing);
+  h.check(impacts.map((impact) => impact.targetId).join(" -> ") === "target -> target2 -> target3", "chain: hit order target -> target2 -> target3 preserved after the depth split");
+  let hitAnchorWorst = 0;
+  for (let index = 0; index < 3; index += 1) {
+    for (const direction of EIGHT_DIRECTIONS) {
+      const impactTime = chain.debug.timeline.impactTimes[index];
+      const targetId = chain.debug.targetIds[index];
+      const impactPlan = host.plan(chain, impactTime, { seed: REPRO_SEED, facing: direction.facing });
+      const hostHit = anchorIn(impactPlan, targetId, "hit");
+      const path = chain.chainPathAt(resolverFor(chain, direction.facing), direction.facing, impactTime, REPRO_SEED);
+      hitAnchorWorst = Math.max(hitAnchorWorst, maxAxisError(path[path.length - 1], hostHit));
+    }
+  }
+  h.check(hitAnchorWorst <= 1e-9, `chain: bolt tip still lands on the target hit anchor within 1e-9 over 8 facings x 3 impacts after the depth split (max err ${hitAnchorWorst.toExponential(1)})`);
+  h.check(chain.frameAt(chain.duration, { seed: REPRO_SEED, facing, resolveAnchor: resolverFor(chain, facing) }).length === 0, "chain: 1.8s one-shot tail cleanup kept (frameAt(duration) returns [])");
+}
+
+/* ================================================================================================
  * arcane-beam case-specific
  * ============================================================================================== */
 
@@ -421,23 +595,130 @@ function runBeamCase() {
   const sparkFrame = host.render(beam, 0.4, { seed, facing: EAST });
   h.check(hasPixelNear(sparkFrame, project(end), 2), "beam: the end flare + sparks paint at the fixed far end (within 2px)");
 
-  // ---- the far end is one fixed world point = the target's hit anchor at t=0 --------------------
-  const planAtZero = host.plan(beam, 0, { seed, facing: EAST });
-  const hostEnd = anchorIn(planAtZero, "target", "hit");
-  let endOk = true;
-  let endAllEqual = true;
-  let reference = null;
+  // ---- ACCEPTANCE BUG 1: the dummy target is staged in front along the selected facing -----------
+  // Before the fix the far end was the fixed side-view target (82,-30) whatever the facing: facing west @0.45s the
+  // hand was at x=-76.279 while the far end was at x=+80.894 (ground cosine -0.932), so the beam pointed east. The
+  // sample now exports `scene.target.moveAt`, staging the dummy at caster feet + facing * d (d clamped into the world
+  // ground bounds) and the far end stays resolveAnchor("target","hit",0), i.e. always on the casting ray.
+  const casterFeet = ACTORS.caster.world;
+  const reproT = 0.45;
+  h.check(!!beam.scene && !!beam.scene.target && typeof beam.scene.target.moveAt === "function", "beam: the sample exports a scene descriptor that re-stages the dummy target (scene.target.moveAt)");
+
+  let stagedOk = true;
+  let stagedDetail = "";
+  let farEndOk = true;
+  const groundLightOk = [];
+  let dotWorst = 1;
+  let dotWorstAt = "";
   for (const direction of EIGHT_DIRECTIONS) {
-    const framePlan = host.plan(beam, 0.4, { seed, facing: direction.facing });
-    const item = framePlan.items.all.find((entry) => entry.id === "arcane-beam");
-    if (!item || maxAxisError(item.endWorld, hostEnd) > 1e-9) endOk = false;
-    if (!reference) reference = item ? item.endWorld : null;
-    else if (item && maxAxisError(item.endWorld, reference) > 1e-9) endAllEqual = false;
+    const facing = direction.facing;
+    const plan45 = host.plan(beam, reproT, { seed, facing });
+    const plan0 = host.plan(beam, 0, { seed, facing });
+    // staged target: caster feet + facing * d, with d clamped so the target stays inside the world ground bounds
+    const expectedDistance = Math.min(timeline.targetDistance, maxStagedDistance(facing, casterFeet));
+    const expectedFeet = { x: casterFeet.x + facing.x * expectedDistance, y: casterFeet.y + facing.y * expectedDistance, z: 0 };
+    const feet = anchorIn(plan45, "target", "feet");
+    const feetErr = maxAxisError(feet, expectedFeet);
+    const insideBounds = feet.x >= WORLD_GROUND.minX - 1e-9 && feet.x <= WORLD_GROUND.maxX + 1e-9 && feet.y >= WORLD_GROUND.minY - 1e-9 && feet.y <= WORLD_GROUND.maxY + 1e-9;
+    if (!(feetErr <= 1e-9) || !(expectedDistance > 0) || !insideBounds) {
+      stagedOk = false;
+      stagedDetail = `${dirName(direction)} feetErr=${feetErr} d=${expectedDistance.toFixed(2)} insideBounds=${insideBounds}`;
+    }
+    const hand = anchorIn(plan45, "caster", "hand");
+    const item = plan45.items.all.find((entry) => entry.id === "arcane-beam");
+    const farEndAnchor = anchorIn(plan0, "target", "hit");
+    if (!item || maxAxisError(item.endWorld, farEndAnchor) > 1e-9) farEndOk = false;
+    const gdx = (item?.endWorld.x ?? 0) - hand.x;
+    const gdy = (item?.endWorld.y ?? 0) - hand.y;
+    const cosine = (gdx * facing.x + gdy * facing.y) / Math.hypot(gdx, gdy);
+    if (cosine < dotWorst) {
+      dotWorst = cosine;
+      dotWorstAt = dirName(direction);
+    }
+    const groundItem = plan0.ground.find((entry) => entry.id === "arcane-beam-floor");
+    groundLightOk.push(!!groundItem && h.approx(groundItem.groundPoint.x, farEndAnchor.x, 1e-9) && h.approx(groundItem.groundPoint.y, farEndAnchor.y, 1e-9));
   }
-  h.check(endOk, `beam: far end = resolveAnchor('target','hit',0) = ${fmtCoord(hostEnd)} for all 8 facings`);
-  h.check(endAllEqual, "beam: the far end is a single fixed world point (identical across facings)");
-  const groundItem = planAtZero.ground.find((entry) => entry.id === "arcane-beam-floor");
-  h.check(!!groundItem && h.approx(groundItem.groundPoint.x, hostEnd.x, 1e-9) && h.approx(groundItem.groundPoint.y, hostEnd.y, 1e-9), "beam: the ground-light item is anchored under the far end");
+  h.check(stagedOk, `beam: for all 8 facings the target feet = caster feet + facing * ${timeline.targetDistance}, clamped inside the world ground bounds${stagedOk ? "" : ` (${stagedDetail})`}`);
+  h.check(farEndOk, "beam: far end = resolveAnchor('target','hit',0) on the staged target for all 8 facings (max err 0)");
+  h.check(dotWorst >= 0.999, `beam: hand -> far end world ground direction follows the selected facing for all 8 facings (worst cosine ${dotWorst.toFixed(6)} at ${dotWorstAt} @${reproT}s >= 0.999)`);
+  h.check(groundLightOk.every(Boolean), "beam: the ground-light item is anchored under the staged far end for all 8 facings");
+  // same alignment for every phase of the loop, not only at the repro time
+  const dotTimes = [0, 0.0937, 0.23, 0.45, 0.6, 0.84, 1.05, 1.16];
+  let allPhaseDotWorst = 1;
+  let allPhaseDotAt = "";
+  for (const direction of EIGHT_DIRECTIONS) {
+    for (const t of dotTimes) {
+      const plan = host.plan(beam, t, { seed, facing: direction.facing });
+      const hand = anchorIn(plan, "caster", "hand");
+      const item = plan.items.all.find((entry) => entry.id === "arcane-beam");
+      const gdx = item.endWorld.x - hand.x;
+      const gdy = item.endWorld.y - hand.y;
+      const cosine = (gdx * direction.facing.x + gdy * direction.facing.y) / Math.hypot(gdx, gdy);
+      if (cosine < allPhaseDotWorst) {
+        allPhaseDotWorst = cosine;
+        allPhaseDotAt = `${dirName(direction)} @${t.toFixed(3)}s`;
+      }
+    }
+  }
+  h.check(allPhaseDotWorst >= 0.999, `beam: the beam points along the facing across the whole loop (8 facings x ${dotTimes.length} phases, worst cosine ${allPhaseDotWorst.toFixed(6)} at ${allPhaseDotAt})`);
+  // the residual z offset of the target's chest is upstream scene geometry, not aiming error: the full 3D cosine
+  // stays well above 0.99 (a 3D-normalised >= 0.999 is impossible because the hand sits ~5 world units above the
+  // hit anchor and the facing only spans the ground plane).
+  const westPlan = host.plan(beam, reproT, { seed, facing: { x: -1, y: 0 } });
+  const westItem = westPlan.items.all.find((entry) => entry.id === "arcane-beam");
+  const westHand = anchorIn(westPlan, "caster", "hand");
+  const westGdx = westItem.endWorld.x - westHand.x;
+  const westGdy = westItem.endWorld.y - westHand.y;
+  const westGdz = westItem.endWorld.z - westHand.z;
+  const west3D = (westGdx * -1) / Math.hypot(westGdx, westGdy, westGdz);
+  h.check(west3D >= 0.99, `beam: full 3D hand->end cosine (incl. the chest's z offset) is ${west3D.toFixed(6)} >= 0.99 for the west repro`);
+  h.note(`facing west @${reproT}s: BEFORE fix hand=(-76.279, 31.600, 19.450) far end=(80.894, -29.534, 14.092) ground cosine -0.932 (beam aimed east, opposite the facing)`);
+  h.note(`facing west @${reproT}s: AFTER fix hand=${fmtCoord(westHand)} far end=${fmtCoord(westItem.endWorld)} ground cosine ${((westGdx * -1) / Math.hypot(westGdx, westGdy)).toFixed(6)}`);
+
+  // ---- far end / end flare / spark fountain stay inside the 320x180 design frame -------------------
+  // The staged distance is chosen so the far end and its flare sit inside the frame with a margin for every facing;
+  // the spark fountain is contained too, apart from a few end-of-life particles on the southern facings (see note).
+  const FLARE_RADIUS = 19; // shock rings reach 3 + 15 px, rays 16 px; 19 is a conservative bound
+  let endInsideOk = true;
+  let flareInsideOk = true;
+  const insideDetail = [];
+  for (const direction of EIGHT_DIRECTIONS) {
+    const facing = direction.facing;
+    const end = anchorIn(host.plan(beam, 0, { seed, facing }), "target", "hit");
+    const screen = project(end);
+    const endInside = screen.x >= 4 && screen.x <= DESIGN.width - 5 && screen.y >= 4 && screen.y <= DESIGN.height - 5;
+    const flareInside = screen.x - FLARE_RADIUS >= 2 && screen.x + FLARE_RADIUS <= DESIGN.width - 3 && screen.y - FLARE_RADIUS >= 2 && screen.y + FLARE_RADIUS <= DESIGN.height - 3;
+    if (!endInside) endInsideOk = false;
+    if (!flareInside) flareInsideOk = false;
+    insideDetail.push(`${dirName(direction)}(${screen.x.toFixed(0)},${screen.y.toFixed(0)})`);
+  }
+  h.check(endInsideOk, `beam: the far end stays inside the 320x180 design frame with a small margin for all 8 facings (${insideDetail.join(" ")})`);
+  h.check(flareInsideOk, `beam: the far-end flare (shock rings / rays, radius <= ${FLARE_RADIUS}px) stays inside the design frame for all 8 facings`);
+  let sparkTotal = 0;
+  let sparkOutside = 0;
+  let sparkWorst = 0;
+  let sparkPhaseCount = 0;
+  for (const direction of EIGHT_DIRECTIONS) {
+    const facing = direction.facing;
+    const end = anchorIn(host.plan(beam, 0, { seed, facing }), "target", "hit");
+    for (let step = 0; step < timeline.loopFrames; step += 1) {
+      const phase = step / timeline.loopFrames;
+      const geometry = beam.debug.beamAt(resolverFor(beam, facing), phase * beam.duration, facing, seed);
+      sparkPhaseCount += 1;
+      for (const spark of beam.debug.sparksAt(geometry.origin, end, phase, seed)) {
+        const q = project(spark.pos);
+        sparkTotal += 1;
+        const overflow = Math.max(-q.x, q.x - (DESIGN.width - 1), -q.y, q.y - (DESIGN.height - 1), 0);
+        if (overflow > 0) {
+          sparkOutside += 1;
+          sparkWorst = Math.max(sparkWorst, overflow);
+        }
+      }
+    }
+  }
+  const sparkInsideRatio = (sparkTotal - sparkOutside) / sparkTotal;
+  h.check(sparkInsideRatio >= 0.995 && sparkWorst <= 4, `beam: the far-end spark fountain stays inside the design frame (${(sparkInsideRatio * 100).toFixed(2)}% of ${sparkTotal} sampled sparks inside, ${sparkOutside} end-of-life particles dip at most ${sparkWorst.toFixed(2)}px past the bottom edge, ${sparkPhaseCount} phases)`);
+  h.note(`spark containment residual: ${sparkOutside}/${sparkTotal} sampled spark positions cross the frame edge by <= ${sparkWorst.toFixed(2)}px (only the s/se facings, particles at the end of the gravity arc; the far end itself is fully inside)`);
 
   // ---- loop seam through the effect's own draw trace, across three boundary pairs ---------------
   const seamBases = [0.13, 0.47, 0.91];
@@ -452,6 +733,35 @@ function runBeamCase() {
   }
   h.check(seamOk, `beam: loop seam equal across two period boundaries at three phases (${seamDetail.join(", ")})`);
   h.check(beam.frameAt(beam.duration, { seed, facing: EAST, resolveAnchor: resolverFor(beam, EAST) }).length > 0, "beam: frameAt(duration) is the wrapped first frame and still non-empty");
+
+  // ---- continuous motion through the seam (equality alone could also mean a hard freeze) ----------
+  const delta = 1 / timeline.loopFps;
+  let seamEndOk = true;
+  let seamJumpWorst = 0;
+  let seamJumpAt = "";
+  for (const direction of EIGHT_DIRECTIONS) {
+    const facing = direction.facing;
+    const before = host.plan(beam, beam.duration - delta, { seed, facing });
+    const after = host.plan(beam, 0, { seed, facing });
+    const itemBefore = before.items.all.find((entry) => entry.id === "arcane-beam");
+    const itemAfter = after.items.all.find((entry) => entry.id === "arcane-beam");
+    if (!itemBefore || !itemAfter || maxAxisError(itemBefore.endWorld, itemAfter.endWorld) > 1e-9) seamEndOk = false;
+    const a = project(itemBefore.originWorld);
+    const b = project(itemAfter.originWorld);
+    const jump = Math.hypot(a.x - b.x, a.y - b.y);
+    if (jump > seamJumpWorst) {
+      seamJumpWorst = jump;
+      seamJumpAt = dirName(direction);
+    }
+  }
+  h.check(seamEndOk, "beam: the far end is continuous across the loop seam (the staged target's hit anchor is the same fixed world point on both sides of the boundary)");
+  h.check(seamJumpWorst <= 1.5, `beam: the live-hand origin keeps moving continuously through the seam for all 8 facings (worst ${seamJumpWorst.toFixed(2)}px < 1.5px between the last and the first 1/60s phase, ${seamJumpAt})`);
+  const phaseBefore = beam.debug.phaseOf(beam.duration - delta).phase;
+  const phaseAfter = beam.debug.phaseOf(0).phase;
+  const pulseStep = timeline.pulseCount * (delta / beam.duration);
+  const carried = beam.debug.pulsesAt(phaseBefore).map((u) => (((u + pulseStep) % 1) + 1) % 1).sort((a, b) => a - b);
+  const landed = beam.debug.pulsesAt(phaseAfter).sort((a, b) => a - b);
+  h.check(carried.length === landed.length && carried.every((u, i) => Math.abs(u - landed[i]) <= 1e-12), `beam: the ${timeline.pulseCount} traveling pulses advance by exactly one phase step through the seam (${(pulseStep * 100).toFixed(2)}% of the beam), so the energy keeps moving`);
 }
 
 /* ================================================================================================
@@ -519,6 +829,7 @@ async function runReferencePlayers() {
 h.section("generic delivery contract (interface / determinism / 8 directions / lifecycle / perf)");
 runGenericContract();
 runChainCase();
+runChainOcclusionCase();
 runBeamCase();
 await runReferencePlayers();
 

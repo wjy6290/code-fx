@@ -16,8 +16,8 @@
 | 场景内容 | 设计分辨率 **320×180**；地面网格 + 两个像素角色（脚点/朝向/手部/胸口挂点共用姿态）+ 石柱；固定斜俯视投影 `project({x,y,z})` |
 | 排序 | 角色、石柱、普通 world 项按地面接触点投影 Y 排序；`actor + relativeOrder(±1)` 贴身层钉在角色深度槽、紧邻角色 |
 | 预览页 | 横版原版 + 斜俯版本并排、同一秒数；样板切换 / 八方向 / 播放暂停 / 重播 / 拖时间轴 / seed / 调试叠层 / 整数倍缩放；原版播放器有 loading 状态与单次创建生命周期 |
-| Node 测试 | `node work/oblique/scene/test.mjs` → **32 checks, 0 failures** |
-| 浏览器测试 | `node work/oblique/scene/verify-preview.mjs` → **77 checks, 0 failures** + 8 张截图 + `verify-report.json` |
+| Node 测试 | `node work/oblique/scene/test.mjs` → **41 checks, 0 failures** |
+| 浏览器测试 | `node work/oblique/scene/verify-preview.mjs` → **77 checks, 0 failures** + 8 张截图 + `verify-report.json`；首批锚点面板/状态 JSON：`node work/oblique/scene/verify-batch1-anchors.mjs` → **12 checks** |
 | 与 23 样板联调 | 载入其已提交分支快照（3 个样板，含异步 `ready` 原版播放器）：0 JS errors，排序/贴身层/原版/结束清空全部通过（见 §6.4） |
 
 ## 1. 文件与入口
@@ -37,6 +37,7 @@ work/oblique/scene/
 ├─ preview.css
 ├─ preview.mjs        预览页逻辑：URL 参数、播放/暂停/seek、八方向、调试、缩放、浏览器自检、state JSON
 ├─ verify-preview.mjs 无头 Chrome 验证脚本：runtime/serve.mjs 起服务 + --dump-dom 断言 + 截图 + 报告
+├─ verify-batch1-anchors.mjs 无头 Chrome：验证挂点面板/状态 JSON 读取当帧 plan.anchors（重落腾空 z / 链电三目标）
 └─ README.md
 ```
 
@@ -221,7 +222,7 @@ URL 参数用于复现/截图：
 ## 5. 测试与验证命令
 
 ```bash
-# 1) Node 无 DOM 测试（32 checks）
+# 1) Node 无 DOM 测试（41 checks）
 node work/oblique/scene/test.mjs
 
 # 2) 无头 Chrome 页面验证（77 checks + 8 张截图 + verify-report.json；需要 Chrome/Edge）
@@ -369,14 +370,17 @@ reference-ui 回归（失败原因在覆盖层/快照/错误面板一致，恢�
 
 ```js
 export const scene = {
-  caster: { moveAt: (t) => ({ x, y, z }) },   // 内置角色运动覆盖：返回该时刻绝对脚点世界坐标，z = 离地高度
-  target: { moveAt: (t) => ({ x, y, z }) },   // 可选
+  caster: { moveAt: (t, { facing }) => ({ x, y, z }) },   // 内置角色运动覆盖：返回该时刻绝对脚点世界坐标，z = 离地高度
+  target: { moveAt: (t, { facing }) => ({ x, y, z }) },   // 可选
   actors: [{ id: "target2", name, world: { x, y }, palette: "target2", facing?: {x,y}, moveAt? }],
   props: [{ id: "laser-post-a", name, world: { x, y }, halfWidth, height }],
 };
 ```
 
 - 注册表由 `createActorRegistry(sample.scene)` 每帧构建；默认含 `caster`、`target` 与石柱 `pillar`（`counts.scene=3`）。
+- **`moveAt(t, { facing })` 第二参数是当前场景地面朝向单位向量**：需要「步进/击退/跳跃跟随所选朝向」的样板用它做
+  朝向相对位移（`sword-combo` 的步进与击退即如此）；只声明 `(t)` 的旧样板保持原有行为。任意时刻可查询，跳帧/拖轴
+  结果一致（`test.mjs` 有八方向位移/挂点断言）。
 - 额外角色默认面向施法者**当前位置**（移动会被考虑），`palette` 可用 `caster/target/target2/target3`（后两套由受击者
   色板派生，布料/甲片换色、肤色不变，用于多目标区分）。
 - 角色挂点 `resolveAnchor(actorId, hook, time)`：`feet` 为当前地面接触点（含移动，z 为离地高度）、`hand`/`hit`
@@ -412,7 +416,8 @@ world 项可带 `replaceActor: "<actorId>"`：宿主不再画该角色精灵，�
 
 ### 9.5 新增测试
 
-`node work/oblique/scene/test.mjs` 由 32 checks 扩展到 **40 checks**：新增多目标/道具锚点、角色位移与跳跃影子、
+`node work/oblique/scene/test.mjs` 由 32 checks 扩展到 **41 checks**：新增多目标/道具锚点、角色位移与跳跃影子、
+facing-relative `moveAt`（八方向位移/挂点随朝向旋转）、
 screen 层排序与校验、replaceActor 抑制原角色、`characterPixels` 逐像素一致（e 向/北向/西南向）、动态上下文注入、
 样板 `loop/scene` 契约等断言；既有 32 条回归全部保持通过。
 

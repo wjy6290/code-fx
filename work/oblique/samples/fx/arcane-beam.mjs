@@ -8,8 +8,12 @@
 // Oblique rebuild:
 //   * the beam origin is the *live* caster hand anchor, queried at the loop-local time every frame
 //     (`resolveAnchor("caster","hand",tt)`), so the beam visibly follows the hand's breathing / cast sway;
-//   * the far end is one fixed world point: `resolveAnchor("target","hit",0)` — the target's chest — which puts
-//     the end flare and the spark fountain on the target and keeps the beam length stable;
+//   * the target is staged *in front of the caster along the selected facing* by this sample's `scene` export:
+//     the dummy's feet are `caster feet + facing * TARGET_DISTANCE` (clamped into the world ground bounds), so the
+//     far end — `resolveAnchor("target","hit",0)`, the target's chest — lies on the casting ray for all eight
+//     facings instead of always pointing at the fixed side-view target. TARGET_DISTANCE is the shortest reach that
+//     keeps hand->end aligned with the facing (>= 0.999 ground-plane cosine, hand side-offset is 2.4 world units)
+//     while the far end, its end flare and the spark fountain stay inside the 320x180 design frame;
 //   * all geometry is authored as a 3D world segment between those two anchors and projected per column: the
 //     body is a projected cross-section (integer pixels, ordered dither on the outer edge), the strands and the
 //     pulses are offsets in the projected perpendicular, and the sparks/vapour are world-space 3D particles;
@@ -17,7 +21,7 @@
 //     subdivision of the 1.2 s loop), which makes frameAt strictly periodic (`frameAt(t)` and
 //     `frameAt(t + duration)` evaluate the identical phase instead of drifting) and jump-safe.
 
-import { add3, clamp, ease, fitPalette, len3, lerp, rand, randRange, sanitizeSeed, scale3, sub3, TAU } from "../lib/math.mjs";
+import { add3, clamp, ease, fitPalette, len3, lerp, normalizeFacing, rand, randRange, sanitizeSeed, scale3, sub3, TAU } from "../lib/math.mjs";
 import { bayer, disc, ellipseRing, glowPx, groundDisc, groundRing, linePx, projectWorld, px } from "../lib/pixel.mjs";
 import { anchorOf } from "../lib/scene.mjs";
 import { createSideViewPlayer } from "../lib/refplayer.mjs";
@@ -29,7 +33,7 @@ export const referenceEffectId = "pixelfx:arcane/arcane-beam";
 export const duration = 1.2;
 export const loop = true;
 export const defaultSeed = 10;
-export const description = "手部持续释放的奥术光束：白色核心 + 环绕光丝 + 沿线流动的能量脉冲，末端在固定世界点炸开火花与冲击环。";
+export const description = "手部持续释放的奥术光束：白色核心 + 环绕光丝 + 沿线流动的能量脉冲，末端在朝向正前方的目标受击点炸开火花与冲击环。";
 
 export const keyframes = Object.freeze([
   { t: 0.05, label: "光束起手 / 源头闪光" },
@@ -53,6 +57,52 @@ const BEAM_STEP = 1.1; // world units between beam cross-sections
 const SPARK_COUNT = 44;
 const SPARK_GRAVITY = 90; // world z units / s^2
 
+// ---- facing-relative target staging ---------------------------------------------------------------
+// Fixed oblique scene constants (documented by the batch-1 sample contract §5, copied here because samples must
+// not import the host scene module): the caster's feet point and the world ground bounds.
+const CASTER_FEET = Object.freeze({ x: -70, y: 34 });
+const WORLD_GROUND_BOUNDS = Object.freeze({ minX: -150, maxX: 150, minY: -120, maxY: 120 });
+// Target reach along the casting direction. The caster hand sits `side = 2.4` world units off the facing ray, so
+// the hand->end direction only approaches the facing as the reach grows; 64 keeps the ground-plane cosine >= 0.999
+// for every t in the loop while the far end, its flare (rings <= 18 px) and the spark fountain still fit the
+// 320x180 design frame for all eight facings (the south-east/south spark tails overshoot the bottom edge by a few
+// pixels less than any shorter aligned reach would allow).
+export const TARGET_DISTANCE = 64;
+// The target's `hit` hook sits 1.2 world units in front of its feet (toward the caster) and 13.2 world units up.
+const HIT_OFFSET = 1.2;
+const HIT_HEIGHT = 13.2;
+
+/** Largest reach that still puts the staged target's feet inside the world ground bounds. */
+function maxStagedDistance(facing) {
+  const bounds = WORLD_GROUND_BOUNDS;
+  let max = Infinity;
+  if (facing.x > 1e-9) max = Math.min(max, (bounds.maxX - CASTER_FEET.x) / facing.x);
+  else if (facing.x < -1e-9) max = Math.min(max, (bounds.minX - CASTER_FEET.x) / facing.x);
+  if (facing.y > 1e-9) max = Math.min(max, (bounds.maxY - CASTER_FEET.y) / facing.y);
+  else if (facing.y < -1e-9) max = Math.min(max, (bounds.minY - CASTER_FEET.y) / facing.y);
+  return Math.max(0, max);
+}
+
+/** Distance picked for `facing`: TARGET_DISTANCE, clamped so the staged target stays inside the world bounds. */
+export function targetDistanceFor(facing = { x: 1, y: 0 }) {
+  return Math.min(TARGET_DISTANCE, maxStagedDistance(normalizeFacing(facing)));
+}
+
+/** The staged dummy target's ground position: caster feet + facing * (clamped) distance. */
+export function stagedTarget(facing = { x: 1, y: 0 }) {
+  const f = normalizeFacing(facing);
+  const d = Math.min(TARGET_DISTANCE, maxStagedDistance(f));
+  return { x: CASTER_FEET.x + f.x * d, y: CASTER_FEET.y + f.y * d, z: 0 };
+}
+
+// The dummy target (the built-in `target` actor) is re-staged every frame along the current facing. `moveAt`
+// receives the scene ground facing as `{ facing }` (batch-1 contract §3); the fallback keeps old hosts working.
+export const scene = Object.freeze({
+  target: Object.freeze({
+    moveAt: (t, context = {}) => stagedTarget(context.facing ?? { x: 1, y: 0 }),
+  }),
+});
+
 // Upstream `PAL.arcane` (pixelfx src/core/color.js): void violet to white.
 const ARCANE = fitPalette(["#140a26", "#2b1252", "#481c88", "#6b2cc0", "#9a48ec", "#c684ff", "#ecc8ff", "#ffffff"], 8);
 const LEVELS = Object.freeze(["#ffffff", ARCANE[6], ARCANE[5], ARCANE[4], ARCANE[3], ARCANE[2]]);
@@ -60,7 +110,7 @@ const LEVELS = Object.freeze(["#ffffff", ARCANE[6], ARCANE[5], ARCANE[4], ARCANE
 // ---- deterministic geometry ----------------------------------------------------------------------
 
 const fallbackHand = (facing) => ({ x: facing.x * 6, y: facing.y * 6, z: 10 });
-const fallbackEnd = (facing) => ({ x: facing.x * 146, y: facing.y * 146 - 60, z: 14 });
+const fallbackEnd = (facing) => ({ x: facing.x * 146, y: facing.y * 146, z: 14 });
 
 /**
  * Loop-local time: wraps into [0, duration) and snaps to the effect's 30 Hz frame grid, so every value is exactly
@@ -79,7 +129,11 @@ export function phaseOf(t) {
   return { time, phase: time / DURATION, frame: Math.round(time * LOOP_FPS) };
 }
 
-/** The fixed far-end world point: the target's hit anchor at time 0 (the target's chest). */
+/**
+ * The fixed far-end world point: the staged target's hit anchor at time 0 (its chest). The target is staged in
+ * front along `facing` by `scene.target.moveAt`, so this point is always on the casting ray (a host without a
+ * target resolver falls back to a point on the facing ray as well).
+ */
 export function endPoint(resolveAnchor, facing = { x: 1, y: 0 }) {
   return anchorOf(resolveAnchor, "target", "hit", 0, fallbackEnd(facing));
 }
@@ -431,7 +485,14 @@ export const debug = Object.freeze({
     halfWidth: HALF_WIDTH,
     sparkCount: SPARK_COUNT,
     sparkGravity: SPARK_GRAVITY,
+    targetDistance: TARGET_DISTANCE,
+    hitOffset: HIT_OFFSET,
+    hitHeight: HIT_HEIGHT,
   }),
+  casterFeet: CASTER_FEET,
+  worldGroundBounds: WORLD_GROUND_BOUNDS,
+  targetDistanceFor,
+  stagedTarget,
   phaseTime,
   phaseOf,
   handAt,

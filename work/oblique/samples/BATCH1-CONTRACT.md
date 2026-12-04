@@ -75,7 +75,7 @@ const pixels = snapshot ? snapshot.pixels : []; // 无该能力时退化为纯�
 ```js
 export const scene = {
   // 覆盖内置角色的运动：返回该时刻绝对脚点世界坐标（z = 离地高度，跳跃/砸地必须用）。
-  caster: { moveAt: (t) => ({ x: -70, y: 34 - 40 * progress(t), z: 0 }) },
+  caster: { moveAt: (t, { facing }) => ({ x: casterStart.x + facing.x * 33 * progress(t), y: casterStart.y + facing.y * 33 * progress(t), z: 0 }) },
   target: { moveAt: (t) => ({ x: 82, y: -30 }) },
   // 额外目标：id 不能是 caster/target；palette 可用 "target"/"target2"/"target3"（场景内置三套可区分色板）。
   actors: [
@@ -88,6 +88,9 @@ export const scene = {
 ```
 
 - 额外角色默认面向施法者当前所在位置；`facing` 固定朝向时传单位向量。
+- **`moveAt(t, { facing })` 的第二参数是当前场景地面朝向**（单位向量，来自 `frameAt` 的 `facing`）：
+  需要「步进/击退/跳跃跟随所选朝向」的样板必须用它做朝向相对位移（旧样板只用 `(t)` 仍兼容）。
+  例如连击：`caster.moveAt = (t, { facing }) => start + facing * stride(t)`；受击者击退同理。
 - 角色数目会改变 `frameAt` 可用的 actor id；`resolveAnchor` 对未知 id 抛错，所以**所有对额外目标的查询都必须
   建立在自己导出的 `scene` 上**。
 - 道具绘制由宿主完成（同一石柱美术），样板只画光束/火花等特效内容。
