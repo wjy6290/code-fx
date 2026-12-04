@@ -16,7 +16,7 @@
 | 场景内容 | 设计分辨率 **320×180**；地面网格 + 两个像素角色（脚点/朝向/手部/胸口挂点共用姿态）+ 石柱；固定斜俯视投影 `project({x,y,z})` |
 | 排序 | 角色、石柱、普通 world 项按地面接触点投影 Y 排序；`actor + relativeOrder(±1)` 贴身层钉在角色深度槽、紧邻角色 |
 | 预览页 | 横版原版 + 斜俯版本并排、同一秒数；样板切换 / 八方向 / 播放暂停 / 重播 / 拖时间轴 / seed / 调试叠层 / 整数倍缩放；原版播放器有 loading 状态与单次创建生命周期 |
-| Node 测试 | `node work/oblique/scene/test.mjs` → **42 checks, 0 failures** |
+| Node 测试 | `node work/oblique/scene/test.mjs` → **47 checks, 0 failures**（含 NEW-1 水下体积 5 条） |
 | 浏览器测试 | `node work/oblique/scene/verify-preview.mjs` → **77 checks, 0 failures** + 8 张截图 + `verify-report.json`；首批锚点面板/状态 JSON：`node work/oblique/scene/verify-batch1-anchors.mjs` → **12 checks** |
 | 与 23 样板联调 | 载入其已提交分支快照（3 个样板，含异步 `ready` 原版播放器）：0 JS errors，排序/贴身层/原版/结束清空全部通过（见 §6.4） |
 
@@ -222,7 +222,7 @@ URL 参数用于复现/截图：
 ## 5. 测试与验证命令
 
 ```bash
-# 1) Node 无 DOM 测试（42 checks）
+# 1) Node 无 DOM 测试（47 checks，含 NEW-1 水体）
 node work/oblique/scene/test.mjs
 
 # 2) 无头 Chrome 页面验证（77 checks + 8 张截图 + verify-report.json；需要 Chrome/Edge）
@@ -430,3 +430,64 @@ screen 层排序与校验、replaceActor 抑制原角色、`characterPixels` 逐
 21 个案例的验收表、原版对照与逐条断言见
 [`../samples/BATCH1-ACCEPTANCE.md`](../samples/BATCH1-ACCEPTANCE.md)；244 条上游适配清单见
 [`../samples/BATCH1-ADAPTATION-MATRIX.md`](../samples/BATCH1-ADAPTATION-MATRIX.md)。
+
+### 9.7 水下体积能力（NEW-1，GP2）
+
+NEW-1 是矩阵里最后一个未落地的共享能力：让固定斜俯视场景拥有**真实水下体积**，驱动两条 critters
+（`pixelfx:critters/fish-school`、`pixelfx:critters/jellyfish` → `code-fx:oblique/fish-school`、
+`code-fx:oblique/jellyfish`）。它没有新的渲染器：水体被拆成普通绘制项，仍走既有
+`project` / 排序 / ground-world-screen 管线。
+
+**样板声明（可选）**
+
+```js
+export const scene = {
+  water: {
+    volume: { x0, y0, x1, y1, z0, z1 }, // 世界空间体积：地面占地 x/y + 高度 z（z 向上）
+    surfaceZ,                          // 水面高度，必须落在 [z0, z1] 内
+    tint: "#2f7f9f",                   // 可选，默认 #2f7f9f
+    caustics: true,                    // 可选，默认 true：水底焦散光斑
+    bubbles: true,                     // 可选，默认 true：近景气泡
+  },
+};
+```
+
+**校验（`layout.mjs` 的 `normalizeWater`）**：缺字段 / 非有限数字 / 空或反向体积
+（`x0>=x1`、`y0>=y1`、`z0>=z1`）/ 水面不在 `[z0,z1]` / `tint` 不是非空颜色 / `caustics`、`bubbles`
+不是布尔值，都会抛带字段路径的 `TypeError`。注册（`assertSampleContract`）与逐帧 `buildPlan` 都会校验，
+构建期 `gallery/build.mjs` 导入样板/场景时同样会失败。
+
+**`ctx.waterAt(worldPoint) -> { inside, depth, surfaceDistance }`**（仅声明 `scene.water` 时注入
+`frameAt` 上下文；旧宿主没有该函数时样板回退到自己的本地描述符）：
+
+- `inside`：x/y 在体积占地内、z 在 `[z0, surfaceZ]` 内（水面以上不算水里）；
+- `depth`：水面以下的垂直深度 `max(0, surfaceZ - z)`；`surfaceDistance`：到水面的绝对垂直距离；
+- 体积外（含“陆地”）返回 `inside:false` 且两个距离仍有限；非有限世界点抛 `TypeError`；
+- `clampToWater(water, point)`（`layout.mjs` 导出）给样板提供「出界降级」：任何点夹回水体内部。
+
+**渲染（`scene.mjs`，`buildPlan` 的 `plan.water`）**：
+
+| 层 | 绘制项 | 说明 |
+|---|---|---|
+| ground | `water-basin`、`water-caustics` | 水底按纵深分带染色 + 边缘；世界平面采样 + Bayer 抖动的焦散光斑；在背景之后、普通 ground 特效之前 |
+| world | `water-volume`、`water-surface` | 后壁 + 水面平面、水面亮边/波纹高光；按体积**远边缘**的地面投影 Y 作为普通 world 原子参与统一排序（永远在角色/石柱/特效之后，即最远层） |
+| screen | `water-tint`、`water-bubbles` | 近景水色 + 确定性上升气泡；在普通 screen 项之后、调试图层之前绘制（压在最上层） |
+
+- `plan.water` 暴露 `descriptor / phase / palette / footprint / surfaceRect / ground / world / screen /
+  counts / at(point)`；`plan.counts.water` 同步三层数量；关闭 caustics/bubbles 时对应项消失。
+- **循环闭合**：水体动画相位按样板 `duration` 量化到 240 帧网格，循环样板
+  `hash(t) === hash(t + duration) === hash(t + 2*duration)`（水体与样板内容一起）。
+- 个体约束/深度排序由样板负责：个体世界点通过 `ctx.waterAt` 检查（出界则 `clampToWater` 降级，绝不悬空
+  在陆地机位）；world 项排序锚点始终是地面接触 `{x,y}`，`z` 只改变投影绘制高度。
+
+**验收证据**
+
+- `node work/oblique/scene/test.mjs` → **47 checks, 0 failures**（42 既有 + 5 条 NEW-1：字段校验、
+  `waterAt` 边界/体积外、ctx 注入、三层归属与渲染顺序、world 排序）；
+- `node work/oblique/samples/test/grow-gp2.test.mjs` → **179 checks, 0 failures**（AC-UW-1..6：API/边界、
+  三层渲染、个体约束、深度排序、`hash(t)=hash(t+D)` + 水面/中层/深水三相位、画廊 UID/registry/横版原版）；
+- 驱动样板：`work/oblique/samples/fx/fish-school.mjs`（4.8s，7 鱼两排 + 冲刺 + 气泡/光柱）、
+  `work/oblique/samples/fx/jellyfish.mjs`（3.2s，两次收伞 + 9 触手/4 口腕世界空间拖尾）；
+- 横版原版对照：vendored `critters/fish-school.js` / `critters/jellyfish.js`（与固定上游提交逐字节一致，
+  见 `../samples/vendor/pixelfx/PROVENANCE.md`）经 `createSideViewPlayer` 播放，meta/duration/loop/bg 与
+  上游一致。

@@ -1,6 +1,6 @@
 {
  "summary": {
-  "total": 1774,
+  "total": 1776,
   "baseline": {
    "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
@@ -512,7 +512,7 @@
    }
   },
   "additions": {
-   "total": 23,
+   "total": 25,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -536,14 +536,16 @@
     "code-fx:oblique/stunned",
     "code-fx:oblique/damage-number",
     "code-fx:oblique/waterfall",
-    "code-fx:oblique/rain"
+    "code-fx:oblique/rain",
+    "code-fx:oblique/fish-school",
+    "code-fx:oblique/jellyfish"
    ],
    "perspectives": {
-    "oblique": 23
+    "oblique": 25
    }
   },
   "finalCounts": {
-   "live": 309,
+   "live": 311,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -551,7 +553,7 @@
   },
   "dispositions": {
    "retained-live": 286,
-   "new-live": 23,
+   "new-live": 25,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -571,15 +573,15 @@
     }
    },
    "code-fx": {
-    "total": 34,
-    "live": 34,
+    "total": 36,
+    "live": 36,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
      "retained-live": 11,
-     "new-live": 23
+     "new-live": 25
     }
    },
    "jeff-fx-forge": {
@@ -7787,6 +7789,60 @@
     "sampleId": "rain",
     "perspective": "oblique",
     "referenceEffectId": "pixelfx:weather/rain"
+   },
+   "reason": null
+  },
+  {
+   "uid": "code-fx:oblique/fish-school",
+   "projectId": "code-fx",
+   "name": "鱼群",
+   "sourceId": "oblique/fish-school",
+   "baselineMode": null,
+   "finalMode": "live",
+   "disposition": "new-live",
+   "sourcePath": "work/oblique/samples/fx/fish-school.mjs",
+   "previewUrl": null,
+   "projectCommit": "68ba18fe2aa240a0c4358e797582eaccbced67e8",
+   "license": "MIT",
+   "perspective": "oblique",
+   "referenceEffectId": "pixelfx:critters/fish-school",
+   "media": null,
+   "reuseOf": null,
+   "evidence": {
+    "kind": "live-player",
+    "runtime": "oblique",
+    "duration": 4.8,
+    "loop": true,
+    "sampleId": "fish-school",
+    "perspective": "oblique",
+    "referenceEffectId": "pixelfx:critters/fish-school"
+   },
+   "reason": null
+  },
+  {
+   "uid": "code-fx:oblique/jellyfish",
+   "projectId": "code-fx",
+   "name": "水母",
+   "sourceId": "oblique/jellyfish",
+   "baselineMode": null,
+   "finalMode": "live",
+   "disposition": "new-live",
+   "sourcePath": "work/oblique/samples/fx/jellyfish.mjs",
+   "previewUrl": null,
+   "projectCommit": "68ba18fe2aa240a0c4358e797582eaccbced67e8",
+   "license": "MIT",
+   "perspective": "oblique",
+   "referenceEffectId": "pixelfx:critters/jellyfish",
+   "media": null,
+   "reuseOf": null,
+   "evidence": {
+    "kind": "live-player",
+    "runtime": "oblique",
+    "duration": 3.2,
+    "loop": true,
+    "sampleId": "jellyfish",
+    "perspective": "oblique",
+    "referenceEffectId": "pixelfx:critters/jellyfish"
    },
    "reason": null
   },

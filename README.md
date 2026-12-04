@@ -137,6 +137,7 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `gallery/test/offline-media.test.mjs` | 正式构建回归：真实两帧 PNG 离线条目可构建并在 headless Chrome 换帧；只有文件头的坏图集、未知 PNG 关键块、损坏内嵌 PNG 必须构建失败（且失败在写画廊产物前） |
 | `gallery/tools/audit-coverage.mjs --check` | 历史覆盖审计：锁定 1,751 条基线 UID 与完整清单新增 UID 逐条核对（理由/来源/校验和），漏基线/伪造新增/不可播新增失败 |
 | `work/oblique/samples/test.mjs` | 23 条斜俯视像素条目的接口/渲染/横版原版播放器验收：7 个既有套件 + 首批通用契约套件 + 8 个分组套件（每项均含接口/确定性/跳帧/八方向/整数像素/循环接缝或一次性尾段/特例断言） |
+| `work/oblique/samples/tools/verify-matrix.mjs` | 244 条斜俯视适配矩阵校验（12 组断言，**需先 `node tools/setup.mjs`** 读取 `references/pixelfx` 上游清单）：§3 覆盖/唯一性/列对齐、交付对账 `2 + 21 + D + P = 244`、增量交付证据、样板/画廊注册表对账、keep-UID 横版卡片保留、§4.4 进度与 §5 异常项覆盖、§2.1 能力表、摘要常量；支持 `--json`，缺上游退出码 2 |
 | `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具/多目标/角色位移/道具锚点/screen 层/replaceActor/characterPixels（42 checks） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
 | `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |

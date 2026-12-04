@@ -30,6 +30,7 @@
 | 层语义 | `relativeOrder: -1` = 在角色**之前**绘制（角色后层，被角色遮挡）；`+1` = 在角色**之后**绘制（角色前层，覆盖角色） |
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
 | 运行测试 | `node work/oblique/samples/test.mjs` → 8 个既有/通用套件 + 8 个分组套件（子进程），1,272 in-process checks，全部 0 failures；单套件也可独立运行 |
+| 适配矩阵校验 | `node work/oblique/samples/tools/verify-matrix.mjs` → 12 组断言（244 行覆盖/交付对账/样板注册表/§4.4 进度/§5 异常项等，输出 ok/FAIL 与 `--json` 摘要）；**需先 `node tools/setup.mjs`**（读取 gitignored 的 `references/pixelfx` 上游清单） |
 | 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html>（官方场景宿主渲染全部 23 条样板 + 可播横版原版） |
 | 预览页浏览器验证 | `node work/oblique/samples/tools/verify-batch1-preview.mjs`（Chrome/CDP）→ 29 条断言（含火球原版 6.81s 尾部三条路径），截图与 `verify-report.json` 在 `work/tmp/oblique-batch1-preview/` |
 | 场景锚点面板验证 | `node work/oblique/scene/verify-batch1-anchors.mjs`（headless Chrome）→ 12 条断言，验证状态 JSON 读取当帧 plan.anchors（重落腾空脚点高度 / 链电三目标挂点） |
@@ -124,6 +125,9 @@ URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）�
 ```bash
 node work/oblique/samples/tools/verify-batch1-preview.mjs   # 预览页 29 checks
 node work/oblique/scene/verify-batch1-anchors.mjs           # 场景预览挂点/状态 JSON 12 checks
+# 每批交付验收（新增条目逐 UID）：画廊搜索/卡片可播/「打开横版原版」关联 + 独立预览页可播/原版尾部
+node work/oblique/samples/tools/verify-delivery-browser.mjs --uids code-fx:oblique/<sampleId>,... [--require-uid-search]
+node work/oblique/samples/tools/verify-delivery-browser.mjs --samples <sampleId>,...   # 由 sampleId 推导 UID
 ```
 
 - `verify-batch1-preview.mjs`：起 `runtime/serve.mjs` + CDP 真实浏览器，覆盖：页面在官方场景宿主启动、
@@ -135,6 +139,23 @@ node work/oblique/scene/verify-batch1-anchors.mjs           # 场景预览挂点
   读取**当帧 plan.anchors**：heavy-landing 腾空帧 caster feet z=46（地面帧 z=0），chain-lightning 暴露
   target/target2/target3 三个 hit 挂点；截图/报告：`work/tmp/oblique-batch1-scene/`。
 - 场景预览页自身的历史回归（77 checks）仍可跑：`node work/oblique/scene/verify-preview.mjs`。
+
+### 2.4 适配矩阵校验（需先 `node tools/setup.mjs`）
+
+```bash
+node tools/setup.mjs                                      # 前置：拉取 references/pixelfx（244 条上游清单；gitignored）
+node work/oblique/samples/tools/verify-matrix.mjs          # 12 组断言；OK 退出 0 / FAIL 退出 1 / 缺上游退出 2
+node work/oblique/samples/tools/verify-matrix.mjs --json   # CI 用 JSON 摘要
+node work/oblique/samples/tools/sync-vendor-provenance.mjs --check  # vendor 逐字节 + PROVENANCE 再生成校验（0/1/2；--write 重生成）
+```
+
+与 §2.1 的纯 Node 验收不同，本命令要读 `references/pixelfx/src/fx/index.js`（244 条上游特效的唯一清单）与
+`gallery/manifest.json`；`references/pixelfx` 由 `tools/setup.mjs` 拉取且不入库，缺失时脚本打印
+`run node tools/setup.mjs first` 并以退出码 2 结束。校验内容：§3 的 244 行覆盖/唯一性/10 列与全文列对齐、
+交付对账（`2 + 21 + D + P = 244`、`P = 221 - D`）、增量交付行证据（`delivered Gx`/`verified GPx` token +
+sample UID + `evidence <仓库相对路径>`）、样板/画廊注册表与 §3 行一一对账、keep-UID 行（G10/GP1）的横版卡片保留、
+pending 的 `dispatch` 唯一归属、§4.4 交付进度表、§5 异常项覆盖（S1/S2/SKY/UW）、§2.1 能力表「全部」列、摘要常量
+（244 / loop 108 / multi-target 2 / 证据 R42 C42 P160）与 §0.1 合计对账算术。
 
 ## 3. 接口契约（场景/宿主对接用）
 
@@ -270,8 +291,8 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
   `target.hit@1.41s` 作为命中点、`target.feet@1.41s` 作为脚点。飞行 = 地面直线轨迹（发射点→命中点的 x/y）
   + 独立 z 弹道（`lerp(z0,z1,p) + 11·sin(πp)`）。火球核心按**投影后的飞行方向**旋转；影子贴当前地面点；
   尾迹按固定时间间隔发射，所以每个尾迹点留在它飞过的空间位置。爆焰中心 = 受击点，焦痕/地面冲击环 = 脚点。
-- 横版原版完整时长 6.81s（斜俯样板 2.9s）：预览页共享时间轴覆盖 6.81s，`t > 2.9s` 时左侧显示样板已结束、
-  右侧继续渲染原版尾部，并有「原版尾部」按钮/尾部关键帧（见 §2.2）；Node/浏览器验证覆盖 3.5s 原版帧。
+- 横版原版完整时长 6.81s（斜俯样板 2.9s）：预览页共享时间轴覆盖 `max(样板, 原版)`，`t > 2.9s` 时左侧显示样板已结束、
+  右侧继续渲染原版尾部；入口是 URL `?t=`（如 `?t=3.5`）、拖动时间轴或正常播放跨过样板结束点，没有独立的按钮/关键帧入口（见 §2.2）；Node/浏览器验证覆盖 3.5s 原版帧。
 
 | t | 关键时点 |
 |---:|---|
@@ -346,7 +367,8 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
   断言原版帧非空、同 seed 确定性、不同 seed 变化、整数放大、dispose 后 render 为 no-op；
 - 预览页右侧即横版原版画布，与左侧斜俯视共用时间轴/seed；URL `ref=0` 可关闭以加速截图；
 - **原版尾部直接可播**：共享时间轴覆盖 `max(样板 duration, 原版 duration)`（火球 6.81s）。`t > 2.9s` 时左侧舞台
-  显示「斜俯视样板已结束」，右侧继续渲染原版；有「原版尾部 ▶」按钮和尾部关键帧，URL 直接带 `t=3.5` 也可进入。
+  显示「斜俯视样板已结束」，右侧继续渲染原版；尾部入口是 URL `?t=3.5`、拖动时间轴或播放跨过 2.9s，预览页
+  **没有**单独的「原版尾部 ▶」按钮或尾部关键帧按钮（旧说明已同步更正）。
   静态浏览器验证覆盖 `t=3.5s`（`sampleEnded/refT/timelineEnd`），交互回归读取原版画布实际像素
   （3.5s 帧 nonBackground=22923），Node 测试覆盖 3.5s 尾部 seek 确定性。
 
@@ -479,7 +501,7 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 | 3 | 实时刀光分层（返修二轮） | `recall-sweep` 不再整段 `+1`：刀锋 span 按当前脚点深度二分拆分，短尾迹/火星按各自位置归层；六道残影逻辑不变 | Node：north 0.205s 单后层且在 actor 前；east 0.20s 前后层 boundary=0 且夹住 actor；浏览器：legacy 覆盖 17 像素→修复后 16/16 恢复、前方 42/42 正常覆盖；静态 34 场景含 3 个 live-sweep |
 | 3 | 刀尖跨深度线漏画（返修三轮） | tip 不再由 `splitArcSpanByDepth` 末段决定；按 `arc.atS(sHead).p` 的世界深度独立归层，每个有效挥砍帧只在一层绘制一次 | Node：NE/SW 0.214/0.215/0.216 每帧 1 个 tip，NE `[-1,1,1]`、SW `[1,-1,-1]`，tip owner 在投影点实际出像素；22 联合页真实时间轴 NE/SW 0.215s 亮点 18→34 / 15→31，0.214/0.216 hash 不变 |
 | 4 | 治疗阵光丝 | 步数用投影后的实际距离，位置用 `project(世界点@z)` 采样；不再依赖负的屏幕 Y 差值 | `test/heal.test.mjs` 在上升 plus 上采样 3 个投影点 ≥2 命中；等距环到达断言保留 |
-| 4 | 火球原版尾部入口 | 共享时间轴覆盖原版全长 + 尾部按钮/关键帧/URL t>样板；左侧结束提示 | 静态场景 `fireball-09-original-tail` t=3.5s 通过；交互 `refT=3.5 / nonBackground=22923` + 截图 |
+| 4 | 火球原版尾部入口 | 共享时间轴覆盖原版全长；入口 = URL `t>样板` / 拖轴 / 正常播放跨过 2.9s（无独立按钮/关键帧入口）；左侧结束提示 | 无头 Chrome：`?t=3.5` 直达、拖轴 1.2→3.5、播放跨过 2.9s；`refT=3.5 / nonBackground=22923` + 截图 |
 
 ---
 
@@ -565,6 +587,37 @@ node work/gallery-test.mjs                    # 画廊总验收（file:// + HTTP
 4. **rain-mist 周期跳变**：mist 漂移按 320 世界环绕宽度整周期对齐（320×整数圈/loop）。mist-only 边界帧像素距离
    由 1.000 降到 **0.606**（普通 4ms 相邻帧中位 0.583，8 seeds 最大比值 1.19），同相位 `(t,t+8,t+16)` 逐位一致；
    2-D 落点/逐滴溅射回归保持绿。
+
+---
+
+## 11. Growth GP2：NEW-1 水下体积（fish-school / jellyfish）
+
+矩阵 §5.4 的 GP2（两条水下 critters）由 **NEW-1 水下体积能力**解锁；能力 API / 校验 / 三层渲染 /
+`ctx.waterAt` 细节见 [`../scene/README.md` §9.7](../scene/README.md)。本节只登记样板与验收。
+
+```js
+// 样板可选声明水体；宿主注入 ctx.waterAt(worldPoint) -> { inside, depth, surfaceDistance }
+export const scene = { water: { volume: { x0, y0, x1, y1, z0, z1 }, surfaceZ, tint?, caustics?, bubbles? } };
+```
+
+| # | sampleId / 新 UID | 上游原版 UID | 分类 | 生命周期 | 保留的原版节拍 / 斜俯视重建 | 验收套件 |
+|---:|---|---|---|---|---|---|
+| 1 | `fish-school`（`code-fx:oblique/fish-school`） | `pixelfx:critters/fish-school` | critters | 循环 4.8s | 七鱼两排顶流悬停（后排压暗）；尾摆 12 拍/循环、4 号鱼每循环冲刺 0.25s 再 1.35s 退回；嘴边气泡、斜射光柱、水底焦散；个体按世界 (x,y,z) 定位、按地面接触点与角色/石柱排序、`ctx.waterAt` 约束在水体内 | `test/grow-gp2.test.mjs` |
+| 2 | `jellyfish`（`code-fx:oblique/jellyfish`） | `pixelfx:critters/jellyfish` | critters | 循环 3.2s | 每循环两次收伞上浮/放松下沉（沿用上游 `squeeze()`/`lift()` 曲线）；9 条触手 + 4 条口腕为世界空间下垂拖尾（延迟波）、伞内辉光、浮游生物与气泡；整体缓慢漂移并按地面接触点前后排序 | `test/grow-gp2.test.mjs` |
+
+- 两条样板共用整片海床水体（`volume x∈[-150,150], y∈[-120,120], z∈[0,70]`，水面 `z=70`）；`scene.water`
+  由宿主渲染成 ground/world/screen 三层（水底+焦散 / 体块+水面 / 近景水色+气泡），仍走既有 project/排序管线。
+- 旧宿主不注入 `ctx.waterAt` 时，样板回退到自身描述符并调用 `constrainToWater()` 降级——个体绝不悬空在陆地机位。
+- 严格循环：水体和样板动画相位都量化到 240 帧网格，`hash(t)=hash(t+D)=hash(t+2D)`；`z` 只决定绘制高度，
+  排序锚点始终是地面接触 `{x,y}`。
+- 横版原版：`vendor/pixelfx/src/fx/critters/fish-school.js` / `jellyfish.js`（与固定上游提交逐字节一致，
+  见 `vendor/pixelfx/PROVENANCE.md`）经 `createReferencePlayer` 播放。
+
+```bash
+node work/oblique/samples/test/grow-gp2.test.mjs   # GP2 + NEW-1 专项（AC-UW-1..6，179 checks）
+node work/oblique/scene/test.mjs                    # 场景宿主（含 NEW-1 5 条，47 checks）
+node work/oblique/samples/test.mjs                  # 全部样板门禁（分组套件新增 grow-gp2）
+```
 
 ---
 

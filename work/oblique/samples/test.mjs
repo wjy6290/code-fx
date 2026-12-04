@@ -76,6 +76,7 @@ const GROUP_SUITES = [
   "batch1-impact",
   "batch1-space",
   "batch1-attach",
+  "grow-gp2",
 ];
 const groupResults = [];
 for (const name of GROUP_SUITES) {

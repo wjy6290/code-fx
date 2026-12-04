@@ -44,6 +44,9 @@ import * as stunned from "./fx/stunned.mjs";
 import * as damageNumber from "./fx/damage-number.mjs";
 import * as waterfall from "./fx/waterfall.mjs";
 import * as rain from "./fx/rain.mjs";
+// ---- growth GP2 (NEW-1 underwater volume): two critters rebuilt inside a real water body ----------------
+import * as fishSchool from "./fx/fish-school.mjs";
+import * as jellyfish from "./fx/jellyfish.mjs";
 
 export const samples = Object.freeze([
   // first-round samples (regression baseline)
@@ -71,6 +74,9 @@ export const samples = Object.freeze([
   damageNumber,
   waterfall,
   rain,
+  // growth GP2 (NEW-1 water volume)
+  fishSchool,
+  jellyfish,
 ]);
 
 /** Lookup by sample id (`heal-aoe`, `fireball-throw`, `afterimage-recall`, `campfire`, …). */

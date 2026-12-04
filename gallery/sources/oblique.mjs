@@ -178,6 +178,20 @@ export const entries = Object.freeze([
     tags: Object.freeze([...OBLIQUE, "weather", "rain", "layers", "loop"]),
     aliases: Object.freeze([...CN_OBLIQUE, "rain", "下雨", "雨"]),
   }),
+
+  // ---- growth GP2：NEW-1 水下体积（underwater volume）驱动的两条 critters ----------------------------
+  Object.freeze({
+    sampleId: "fish-school",
+    category: "critters",
+    tags: Object.freeze([...OBLIQUE, "critters", "fish", "school", "underwater", "water-volume", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "fish school", "鱼群"]),
+  }),
+  Object.freeze({
+    sampleId: "jellyfish",
+    category: "critters",
+    tags: Object.freeze([...OBLIQUE, "critters", "jellyfish", "underwater", "water-volume", "glow", "loop"]),
+    aliases: Object.freeze([...CN_OBLIQUE, "jellyfish", "水母"]),
+  }),
 ]);
 
 export const sampleIds = Object.freeze(entries.map((entry) => entry.sampleId));

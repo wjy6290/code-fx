@@ -9,7 +9,7 @@
 
 ## 0. 摘要
 
-### 0.1 交付对账（244 = 2 + 20 + 1 + 221）
+### 0.1 交付对账（244 = 2 + 20 + 1 + 2 + 219）
 
 | 项 | 数量 | 说明 |
 |---|---:|---|
@@ -17,8 +17,9 @@
 | 首轮已交付（previously delivered） | 2 | `pixelfx:holy/heal-aoe` → `code-fx:oblique/heal-aoe`；`pixelfx:moves/fireball-throw` → `code-fx:oblique/fireball-throw`（首轮样板，早于 Batch-1；**不在 pending**） |
 | Batch-1 空间改编（本轮新交付） | 20 | 20 个新斜俯视 UID `code-fx:oblique/<sampleId>` |
 | Batch-1 screen-compat | 1 | `pixelfx:transitions/iris` 保留原 UID（不新增卡片） |
-| 待分发（pending） | 221 | 见 §4，全部且唯一地归入 9 个可执行批次 + 2 个停放清单 |
-| **合计对账** | **244** | 2 + 20 + 1 + 221 = 244 ✅ |
+| 全量扩充已交付（A–F，§4.4） | 2 | 逐批 status 见 §3；证据与 suite 见 §4.4 |
+| 待分发（pending） | 219 | 221 - D；逐批归属见 §4.1/§4.4 |
+| **合计对账** | **244** | 2 + 20 + 1 + 2 + 219 = 244 ✅ |
 | 上游 loop:true | 108 | 斜俯视卡片必须自带循环与无缝 wrap（C8） |
 | anchor 含 multi-target | 2 | 需要有序多目标挂点（C9） |
 | 证据深度 [R] / [C] / [P] | 42 / 42 / 160 | 见 §1.4 |
@@ -32,6 +33,8 @@
 | needs-new-capability | 2 | 0 | 0 | 2 | 仅 NEW-1 水下体积；驱动 UID 见 §2.2/§5.4 |
 | not-spatial index-only | 5 | 0 | 0 | 5 | 天空/背景美术，无承载面；只保留横版卡片（§5.3） |
 | **合计** | **244** | **2** | **21** | **221** | 20 spatial + 1 iris = 21 batch-1；2 + 21 + 221 = 244 |
+
+> 本表是 Batch-1 时点的交付交叉表快照（冻结）；全量扩充的逐批已交付/剩余以 §4.4 为准，不改写本表计数。
 
 ### 0.3 首轮已交付的 2 条（previously delivered，不进 pending）
 
@@ -130,7 +133,7 @@
 | C8 | loop lifecycle + seam-free wrap | loop:true + frameAt 严格周期；跨两次周期 hash 相同、任何时刻非空（§1/§7）；**available（已落地，见 §1.6）** |
 | C9 | multi-target ordered hits | scene.actors 额外目标 + 每人命中时刻固定锚点查询（§3/§6）；**available（已落地，见 §1.6）** |
 | C10 | screen-fixed text | screen 层上的正立像素字（lib/pixel.mjs pixelText；不随投影缩放）；**available（已落地，见 §1.6）** |
-| NEW-1 | underwater volume（新增，未落地） | 水体区域 bounds + 水色/焦散/气泡层；陆地机位不需要；驱动 UID `critters/fish-school` / `critters/jellyfish`（§5.4） |
+| NEW-1 | underwater volume（新增，**已落地**） | 水体区域 bounds + 水色/焦散/气泡六层渲染；`scene.water` + `ctx.waterAt(worldPoint)`；驱动 UID `critters/fish-school` / `critters/jellyfish`（GP2 已交付，见 §5.4/§1.6） |
 
 ### 1.6 能力落地状态（available / landed）
 
@@ -146,9 +149,9 @@
 | C8 loop / wrap | available（已落地） | batch-1 10 条 loop 样板（campfire/arcane-beam/divine-shield/loot-beam/laser-grid/black-hole/stunned/waterfall/rain/bat）+ `work/gallery-test.mjs` 跨周期断言 | 108 条上游 loop 一律需要 |
 | C9 multi-target ordered hits | available（已落地） | chain-lightning（batch-1，3 个有序目标）；`scene.actors` 注册表 + `resolveAnchor` 任意时刻 | 每个目标命中时刻独立 |
 | C10 screen-fixed text | available（已落地） | damage-number（batch-1）；`lib/pixel.mjs` `pixelText`；屏幕层绘制 | 字形 MIT 署名保留 |
-| NEW-1 underwater volume | **future（未落地）** | 无实现；设计方案见 §5.4（scene.water / ctx.waterAt 提案） | 唯一未落地的共享能力 |
+| NEW-1 underwater volume | available（已落地） | `layout.mjs` `normalizeWater`/`waterAt`/`clampToWater`（非法 volume 逐字段抛错）；`scene.mjs` 注入 `ctx.waterAt` + basin/caustics/volume/surface/tint/bubbles 层、240 相位量化；`scene/test.mjs` 47 checks（含 5 条 NEW-1）；`grow-gp2.test.mjs` 179 checks（AC-UW-1..6） | 2026-12-05 交付（delivered-gp2） |
 
-> 结论：C1-C10 **全部 available/landed**，不再是开放问题或未来项；未来项只剩 NEW-1（驱动 UID `pixelfx:critters/fish-school`、`pixelfx:critters/jellyfish`，见 §5.4）。
+> 结论：C1-C10 **全部 available/landed**；唯一曾缺失的 NEW-1 水下体积能力已于 2026-12-05 随 GP2 交付落地（驱动 UID `pixelfx:critters/fish-school`、`pixelfx:critters/jellyfish`，见 §1.6/§5.4），当前不存在未落地的共享能力。
 
 ---
 
@@ -170,11 +173,13 @@
 | C10 screen-fixed text | screen 层上的正立像素字（lib/pixel.mjs pixelText；不随投影缩放） | available（landed） | `damage-number` | 5 / 0 / 1 / 4 | ui/crit-number、ui/level-up、explosions/cartoon-pow、scifi/scanner | 字形来自上游 MIT 字体（core/font.js，NOTICE 已有署名）；复制时要保留署名；文本不随投影缩放。 |
 
 > 口径说明：「全部 / 首轮已交付 / Batch-1 / 待分发」按**主能力**统计（每条只计 1 个主能力；C8 loop/wrap 例外，按主+次横切统计，因为它是 108 条 loop 的共同前置条件），四列恒有 `全部 = 首轮 + Batch-1 + 待分发`。首轮 2 条 = `holy/heal-aoe`（C1）+ `moves/fireball-throw`（C2）；Batch-1 21 条（20 spatial + iris）覆盖 C1-C10（C7 由 iris/damage-number/rain 三条验证）。
+>
+> **Batch-1 快照（冻结，勿随后续批次改数）**：上表「首轮已交付 / Batch-1 / 待分发」三列（即 d/b/p 拆分）是 batch-1 验收时的一次性快照，后续批次交付**不回填**；「全部」列恒等于 §3 的主能力行分布，由 `work/oblique/samples/tools/verify-matrix.mjs` 动态核对。逐批交付进度统一见 §4.4。
 
 ### 2.2 需要新增的共享能力（仅 1 类，附驱动 UID）
 
-1. **NEW-1 underwater volume / 水下场景模式（future，未落地）**。驱动：`pixelfx:critters/fish-school`（鱼群在水体中游动、焦散/气泡影响整个画面），`pixelfx:critters/jellyfish` 同需。要求：水体体积/区域 bounds、整体水色与光线衰减、水下焦散与气泡层、游动个体在水体内 3D 定位。陆地固定斜俯视机位用不到，是**唯一**仍未落地的共享能力；计划交付条目与验收方法已写成可执行派发单（§5.4）。
-2. **已落地、不再算「新能力/未来项」**：`screen` 层（C7）、`characterPixels` + `replaceActor`（C6）、facing-aware `moveAt(t,{facing})` + props `base`/`top` + 多目标锚点（C5）——场景已支持并有 `node work/oblique/scene/test.mjs` 41 checks 断言（§1.6）。HUD 类不是新层，而是 screen-compat（§5.2）；天空美术不新增能力，而是 not-spatial（§5.3）。
+1. **NEW-1 underwater volume / 水下场景模式（已落地，2026-12-05）**。驱动：`pixelfx:critters/fish-school`（鱼群在水体中游动、焦散/气泡影响整个画面），`pixelfx:critters/jellyfish` 同需。落地内容：`scene.water` 体积/表面描述符、`ctx.waterAt` 查询、水色/焦散/气泡的 ground/world/screen 三层渲染、个体水体内约束与深度排序；交付条目 `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`，验收方法 AC-UW-1..6 见 §5.4。
+2. **已落地、不再算「新能力/未来项」**：`screen` 层（C7）、`characterPixels` + `replaceActor`（C6）、facing-aware `moveAt(t,{facing})` + props `base`/`top` + 多目标锚点（C5）——场景已支持并有 `node work/oblique/scene/test.mjs` 47 checks 断言（§1.6）。HUD 类不是新层，而是 screen-compat（§5.2）；天空美术不新增能力，而是 not-spatial（§5.3）。
 
 ### 2.3 Batch-1 能力覆盖核对（21 条 → 能力）
 
@@ -537,11 +542,11 @@
 | `pixelfx:critters/bird` | Bird | loop 2.4s | A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C2, C8 | spatial-adapt | pending | Flying critter loop: world item on a closed path at height z, wing/flap animation from loop phase; depth sorted against actors/props. [C; dispatch G7] |
 | `pixelfx:critters/butterfly` | Butterfly | loop 3.2s | A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C2, C8 | spatial-adapt | pending | Flying critter loop: world item on a closed path at height z, wing/flap animation from loop phase; depth sorted against actors/props. [C; dispatch G7] |
 | `pixelfx:critters/eyeball` | Eyeball | loop 3.2s | A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C2, C8 | spatial-adapt | pending | Flying critter loop: world item on a closed path at height z, wing/flap animation from loop phase; depth sorted against actors/props. [P; dispatch G7] |
-| `pixelfx:critters/fish-school` | Fish school | loop 4.8s | A+W | loop 3.2-4.8s: fish swim in schools / jellyfish pulse through open water | none | NEW-1 underwater volume；sec: C3, C8 | needs-new-capability | pending | Genuinely new capability needed: an underwater volume/area scene mode (water tint, caustics, volume bounds). Driver UID: critters/fish-school; critters/jellyfish shares the same requirement. Not needed for the land oblique camera; park until an underwater scene is specified. [P; dispatch GP2] |
+| `pixelfx:critters/fish-school` | Fish school | loop 4.8s | A+W | loop 4.8s: 7 fish in two depth rows; one fish darts ahead and returns; bubbles, light shafts, caustics | none | NEW-1 underwater volume（landed）；sec: C3, C8 | needs-new-capability | delivered-gp2；sample `fish-school` → `code-fx:oblique/fish-school` | 已交付（delivered GP2）· 水下新能力 NEW-1 落地后重建：七鱼两排世界 (x,y,z) 定位、`ctx.waterAt` 水体内约束、地面接触点与角色/石柱深度排序、4.8s 严格循环。验收：`grow-gp2.test.mjs` 179 checks（AC-UW-1..6，含水面/中层/深水三相帧）+ `scene/test.mjs` 47 checks。 [P; delivered GP2; evidence work/oblique/samples/test/grow-gp2.test.mjs; sample "fish-school" → `code-fx:oblique/fish-school`] |
 | `pixelfx:critters/flying-skull` | Flying skull | loop 2.4s | A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C2, C8 | spatial-adapt | pending | Flying critter loop: world item on a closed path at height z, wing/flap animation from loop phase; depth sorted against actors/props. [P; dispatch G7] |
 | `pixelfx:critters/frog` | Frog | loop 2.6s | G+A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C1, C8 | spatial-adapt | pending | Ground critter loop: hops/slithers along the ground plane; ground-point depth sorting + ground contact shadow; no z except hop arcs. [P; dispatch G7] |
 | `pixelfx:critters/ghost` | Ghost | loop 2.4s | A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C2, C8 | spatial-adapt | pending | Flying critter loop: world item on a closed path at height z, wing/flap animation from loop phase; depth sorted against actors/props. [P; dispatch G7] |
-| `pixelfx:critters/jellyfish` | Jellyfish | loop 3.2s | A+W | loop 3.2-4.8s: fish swim in schools / jellyfish pulse through open water | none | NEW-1 underwater volume；sec: C3, C8 | needs-new-capability | pending | Genuinely new capability needed: an underwater volume/area scene mode (water tint, caustics, volume bounds). Driver UID: critters/fish-school; critters/jellyfish shares the same requirement. Not needed for the land oblique camera; park until an underwater scene is specified. [P; dispatch GP2] |
+| `pixelfx:critters/jellyfish` | Jellyfish | loop 3.2s | A+W | loop 3.2s: two bell pulses; 9 world-space tentacles + 4 arms trail; glow/bubbles/plankton; slow drift crossing the pillar depth | none | NEW-1 underwater volume（landed）；sec: C3, C8 | needs-new-capability | delivered-gp2；sample `jellyfish` → `code-fx:oblique/jellyfish` | 已交付（delivered GP2）· 水母钟状体挤压抬升 + 世界空间触手拖尾，`ctx.waterAt` 约束与水体内排序；3.2s 严格循环、两次脉冲相位。验收：`grow-gp2.test.mjs` 179 checks（AC-UW-1..6）+ `scene/test.mjs` 47 checks。 [P; delivered GP2; evidence work/oblique/samples/test/grow-gp2.test.mjs; sample "jellyfish" → `code-fx:oblique/jellyfish`] |
 | `pixelfx:critters/slime` | Slime | loop 1.8s | G+A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C1, C8 | spatial-adapt | pending | Ground critter loop: hops/slithers along the ground plane; ground-point depth sorting + ground contact shadow; no z except hop arcs. [P; dispatch G7] |
 | `pixelfx:critters/snake` | Snake | loop 2.4s | G+A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C1, C8 | spatial-adapt | pending | Ground critter loop: hops/slithers along the ground plane; ground-point depth sorting + ground contact shadow; no z except hop arcs. [P; dispatch G7] |
 | `pixelfx:critters/wisp` | Wisp | loop 3.2s | A+W | loop; world point moves on a closed path, phase-wrapped | none | C3 world-depth；sec: C2, C8 | spatial-adapt | pending | Flying critter loop: world item on a closed path at height z, wing/flap animation from loop phase; depth sorted against actors/props. [P; dispatch G7] |
@@ -564,7 +569,7 @@
 | G9 | Screen-space weather loops (C7/C8) | C7 | 8 | `lightning/storm-cloud`、`weather/blizzard`、`weather/cherry-blossoms`、`weather/falling-leaves` | 复用 batch-1 rain 的 screen 层 + 地面落点 + 整 tile 平移；snow/blizzard/storm 为同构变体。 |
 | G10 | Screen-compat (transitions/HUD) (C7) | C7 | 18 | `impacts/impact-frame`、`ui/achievement`、`ui/coin-collect`、`ui/combo-counter` | 全部是 screenMeta 全屏效果/HUD，按 iris 的 keep-UID 口径复用；下一轮可直接执行的派发单见 §5.1/§5.2。 |
 | GP1 | Parked: not-spatial (sky art) | - | 5 | `shadow/eclipse`、`weather/aurora`、`weather/clouds`、`weather/god-rays` | 不排期：天空美术无斜俯视承载面；只保留横版卡片；下一轮验收规则见 §5.3。 |
-| GP2 | Parked: needs new capability | - | 2 | `critters/fish-school`、`critters/jellyfish` | 不排期：需要水下场景模式（NEW-1）；计划条目与验收方法见 §5.4。 |
+| GP2 | Parked: needs new capability | - | 2 | `critters/fish-school`、`critters/jellyfish` | 已交付（delivered-gp2，2026-12-05）：NEW-1 水下体积落地 + `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`；验收与证据见 §5.4/§4.4。 |
 | **合计** | | | **221** | | 必须等于 pending 总数 221 |
 
 > 相对 v1 的交付修正：G2 46→45（`pixelfx:holy/heal-aoe` 首轮已交付）、G4 33→32（`pixelfx:moves/fireball-throw` 首轮已交付）。这两条已从 pending 与所有 G 批次移除，只在 §0.3/§3 以 `delivered-round1` 登记。
@@ -591,11 +596,31 @@
 
 所有 loop 适配前必须通过同 3 个用例：① `frameAt(D-ε)` 与 `frameAt(0+ε)` 外观连续；② 随机位置由 `hash(seed, slot)` + 相位函数生成，禁止逐帧累积状态；③ 场类/平铺类噪声每个循环位移整数个 tile（`weather/_lib.js` 的 `trips()`/`field()` 口径）。上表 5 条 not-spatial 天空 loop（`shadow/eclipse`、`weather/aurora`、`weather/clouds`、`weather/god-rays`、`weather/shooting-stars`）不进入斜俯视改编，不适用该用例。
 
+### 4.4 交付进度对账（逐批）
+
+> 机器核对入口：`node work/oblique/samples/tools/verify-matrix.mjs`（需先 `node tools/setup.mjs`；见 `work/oblique/samples/README.md` §2.4）。「初始 pending」取自 §4.1；「已交付」= §3 中 status 为 `delivered-g2`…`delivered-g9` / `delivered-gp2`（新增斜俯视卡片）、`delivered-g10` / `verified-gp1`（keep-UID）的行数；「剩余」= §3 pending 行的 `dispatch` tally。每行恒有 `初始 = 已交付 + 剩余`，11 行合计 `221 = D + P`（D=已交付、P=剩余），总体仍满足 `2 + 21 + D + P = 244`。
+>
+> 每交付一批：改 §3 对应行的 status/notes（status 用 `delivered-g2` 等；notes 加 `delivered G2` / `verified GP1`、反引号内的 `code-fx:oblique/<sampleId>`（G10/GP1 不加）、`evidence <仓库相对路径>`，并删掉原 `dispatch Gx]`），再回填本表并重跑上面的校验命令。
+
+| 批次 | 初始 pending | 已交付 | 剩余 | 证据/说明 |
+|---|---:|---:|---:|---|
+| G2 | 45 | 0 | 45 | 待开工；交付后 status `delivered-g2` |
+| G3 | 37 | 0 | 37 | 待开工；交付后 status `delivered-g3` |
+| G4 | 32 | 0 | 32 | 待开工；交付后 status `delivered-g4` |
+| G5 | 22 | 0 | 22 | 待开工；交付后 status `delivered-g5` |
+| G6 | 24 | 0 | 24 | 待开工；交付后 status `delivered-g6` |
+| G7 | 19 | 0 | 19 | 待开工；交付后 status `delivered-g7` |
+| G8 | 9 | 0 | 9 | 待开工；交付后 status `delivered-g8` |
+| G9 | 8 | 0 | 8 | 待开工；交付后 status `delivered-g9` |
+| G10 | 18 | 0 | 18 | 待开工；交付后 status `delivered-g10` |
+| GP1 | 5 | 0 | 5 | 待开工；交付后 status `delivered-gp1` |
+| GP2 | 2 | 2 | 0 | `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`；grow-gp2 179 checks + scene 47 checks；2026-12-05 |
+
 ---
 
 ## 5. 下一轮派发单（next-round dispatch，可直接执行）
 
-本节覆盖 §3 中**不能按普通空间改编开工**的异常项与已确定 keep-UID 口径的复用项，写成可直接派发的任务；除了 NEW-1 需要先落能力外，其余不依赖再做分析。总数 25 = 221 pending 中的 18 条 screen-compat（G10）+ 7 条停放项（GP1 5 + GP2 2）；**本节不改变 §4 的分批归属**。
+本节覆盖 §3 中**不能按普通空间改编开工**的异常项与已确定 keep-UID 口径的复用项，写成可直接派发的任务。总数 25 = 221 pending 中的 18 条 screen-compat（G10）+ 7 条停放项（GP1 5 + GP2 2）；**本节不改变 §4 的分批归属**。NEW-1 已于 2026-12-05 随 GP2 落地，UW 两条进入已交付；其余组不依赖再做分析。
 
 ### 5.0 派发总表
 
@@ -604,7 +629,7 @@
 | S1 | transitions/*（全屏转场） | 9 | keep-UID `pixelfx:transitions/<name>`；**不新增斜俯视卡片** | C7 screen layer（available） | AC-SC-1..4（§5.1） | G10 / 可立即开工 |
 | S2 | HUD ui/* + impacts/impact-frame | 9 | keep-UID `pixelfx:ui/<name>`、`pixelfx:impacts/impact-frame`；**不新增卡片** | C7 screen layer（available） | AC-SC-1..4（§5.2） | G10 / 可立即开工 |
 | SKY | 天空/背景美术 | 5 | 保留横版卡片 + §4.2/§5.3 源码索引；**无 oblique 卡片/UID** | 无（index-only） | AC-SKY-1..4（§5.3） | GP1 / 文档级，当前即满足 |
-| UW | 水下 critters | 2 | 计划 `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish` | NEW-1（future，未落地） | AC-UW-1..6（§5.4） | GP2 / 阻塞于 NEW-1 |
+| UW | 水下 critters | 2 | `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`（已交付） | NEW-1（2026-12-05 已落地） | AC-UW-1..6（§5.4） | GP2 / 已交付 delivered-gp2 |
 | **合计** | | **25** | | | | 18 + 5 + 2；不重复计入 pending 批次 |
 
 ### 5.1 S1：transitions/* screen-compat（9 条，G10）
@@ -657,91 +682,81 @@
 | SKY-04 | `pixelfx:weather/god-rays` | 横版卡片 `pixelfx:weather/god-rays` + §4.2/§5.3 索引（无 oblique 卡片） | 无（index-only） | AC-SKY-1..4 |
 | SKY-05 | `pixelfx:weather/shooting-stars` | 横版卡片 `pixelfx:weather/shooting-stars` + §4.2/§5.3 索引（无 oblique 卡片） | 无（index-only） | AC-SKY-1..4 |
 
-### 5.4 UW：水下 critters（2 条，GP2；阻塞于 NEW-1）
+### 5.4 UW：水下 critters（2 条，GP2；NEW-1 已落地，delivered-gp2）
 
-**所需能力**：NEW-1 underwater volume（唯一未落地的共享能力）。**计划交付条目**：`code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`（新样板 id 同名；`referenceEffectId` 指回上游 UID）。
+**交付结果（2026-12-05）**：NEW-1 underwater volume 已落地（`scene/index.mjs`、`layout.mjs`、`scene.mjs`，`scene/test.mjs` 47 checks），交付条目 `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`（`referenceEffectId` 指回上游 UID），验收套件 `work/oblique/samples/test/grow-gp2.test.mjs`（179 checks，AC-UW-1..6）。接口文档见 `work/oblique/scene/README.md` §9.7。
 
-**NEW-1 接口提案（未落地，供下一轮直接实现）**：
-- scene 描述符新增（提案，未落地）：`export const scene = { water: { volume: { x0, y0, x1, y1, z0, z1 }, surfaceZ, tint, caustics, bubbles } }`；
-- ctx 新增（提案，未落地）：`ctx.waterAt(worldPoint) -> { inside, depth, surfaceDistance }`，供样板把个体约束在水体内并决定 tint/焦散权重；
-- scene 渲染：water volume 的 tint/caustics/bubbles 分别以 ground/world/screen 项输出，仍走既有 project/排序/屏幕层。
+**落地接口（实现，见 scene/README §9.7）**：
+- scene 描述符：`export const scene = { water: { volume: { x0, y0, x1, y1, z0, z1 }, surfaceZ, tint, caustics, bubbles } }`；
+- ctx：`ctx.waterAt(worldPoint) -> { inside, depth, surfaceDistance }`（水体外返回 `inside:false` 且数值有限），供样板把个体约束在水体内并决定 tint/焦散权重；
+- scene 渲染：water volume 的 tint/caustics/bubbles 分别以 ground/world/screen 项输出，仍走既有 project/排序/屏幕层；相位按 240 量化以保严格循环。
 
 **验收方法 AC-UW**：AC-UW-1：NEW-1 API 在 `scene.mjs`/`layout.mjs` 落地并有 `scene/test.mjs` 断言（未知 volume 报错、waterAt 边界正确）； AC-UW-2：水体体积渲染正确（tint/焦散/气泡三层的投影与 ground/world/screen 归属）； AC-UW-3：个体约束——鱼群/水母位置由 waterAt 判定在体积内，出界报错或降级，不得悬空在陆地机位； AC-UW-4：深度排序——水体内个体 z 决定绘制高度，并与角色/道具按地面点正确排序； AC-UW-5：loop 闭合 `hash(t)=hash(t+D)` + 关键相位组成帧证据（水面/中层/深水各 1 帧）； AC-UW-6：画廊门禁——新 UID `code-fx:oblique/<sampleId>`、`perspective:"oblique"`、`referenceEffectId` 指回上游、实时播放器，`gallery/build.mjs` + `gallery/test/effect-coverage.test.mjs` 10/10 通过。
 
 | # | upstream UID | 计划交付条目 UID | required capability | 验收规则 | 前置阻断 |
 |---|---|---|---|---|---|
-| UW-01 | `pixelfx:critters/fish-school` | `code-fx:oblique/fish-school`（sample id `fish-school`） | NEW-1 underwater volume（future） | AC-UW-1..6 | NEW-1 未落地前保持 GP2 停放；不改变本轮 221 pending 台账（GP2 仍计 2）。落地后由 lead 决定是否开 G11。 |
-| UW-02 | `pixelfx:critters/jellyfish` | `code-fx:oblique/jellyfish`（sample id `jellyfish`） | NEW-1 underwater volume（future） | AC-UW-1..6 | NEW-1 未落地前保持 GP2 停放；不改变本轮 221 pending 台账（GP2 仍计 2）。落地后由 lead 决定是否开 G11。 |
+| UW-01 | `pixelfx:critters/fish-school` | `code-fx:oblique/fish-school`（sample id `fish-school`） | NEW-1 underwater volume（landed） | AC-UW-1..6 | **已交付**（delivered-gp2）：`grow-gp2.test.mjs` 179 checks 全过、画廊 25 条斜俯视 / additions 25 / 门禁 10/10 / 审计 PASS。 |
+| UW-02 | `pixelfx:critters/jellyfish` | `code-fx:oblique/jellyfish`（sample id `jellyfish`） | NEW-1 underwater volume（landed） | AC-UW-1..6 | **已交付**（delivered-gp2）：同 UW-01。 |
 
 ### 5.5 执行顺序与完成判据
 
 1. **S1（9 条）**：先泛化 harness → 逐条相位/合成证据；完成判据 = `screen-compat.test.mjs` 全绿、keep-UID 断言通过、画廊构建无新增卡片/计数不变。
 2. **S2（9 条）**：复用 S1 harness；完成判据同 S1，额外断言 `impact-frame` 的 8 帧阶梯顺序。
 3. **SKY（5 条）**：纯文档/索引项，当前 §4.2/§5.3 已登记；完成判据 = §6.1 [7] 的 SKY 断言保持通过、且 oblique 注册表不含这些 UID。
-4. **UW（2 条）**：阻塞——先落 NEW-1（scene.water + ctx.waterAt + scene 测试），再按 AC-UW-1..6 交付；完成判据 = AC-UW 全过 + 画廊门禁 10/10。
+4. **UW（2 条）**：**已完成**（2026-12-05）——NEW-1（scene.water + ctx.waterAt + scene 测试）落地，AC-UW-1..6 全过，画廊门禁 10/10、审计 PASS；记录见 §4.4/§5.4。
 5. 每轮交付后回写本文件：把对应行 status 改为交付结果（并同步 §0 对账与 §4 计数），重跑 §6.1 校验保持 `OK`。
 
 ---
 
 ## 6. 校验（机器可复现）
 
-### 6.1 一键校验（`work/tmp` 脚本，8 组断言）
+### 6.1 一键校验（新检出可运行，12 组断言）
 
-在 worktree 根目录执行：
-
-```bash
-node work/tmp/verify-matrix.mjs
-```
-
-本机实测输出（2026-12-04，Node v25.8.1，worktree `G:/personal ai project/code-fx-worktrees/fx-oblique-first-batch`）：
-
-```text
-<!-- VERIFY-REPORT-START -->
-[1/8] 244 条覆盖/唯一性            rows 244 | unique 244 | index 244 | missing [] | extra [] | dupes []
-[2/8] 交付对账（§0.1）            prev-delivered 2 [pixelfx:holy/heal-aoe, pixelfx:moves/fireball-throw] + batch-1 spatial 20 + iris screen-compat 1 + pending 221 = 244 OK
-[3/8] handling × status           spatial-adapt 218=2+20+196 | screen-compat 19=0+1+18 | needs-new-capability 2=0+0+2 | not-spatial index-only 5=0+0+5 | sum 244 OK
-[4/8] 能力表对账（§2.1）          10/10 capability rows | mismatches 0
-[5/8] 列对齐 lint                 全文 41 tables / 406 rows / broken 0 | §3 表 broken 0（244 行 × 10 列）
-[6/8] pending 批次完整性/唯一性    pending 221 | assigned 221 | missing 0 | dup 0 | sum 221 | §4.1 rows 11/11 mismatches 0 | total 221
-      dispatch tally             {"G4":32,"G3":37,"G2":45,"G6":24,"G9":8,"G5":22,"G10":18,"G8":9,"GP1":5,"G7":19,"GP2":2}
-[7/8] 下一轮异常项覆盖            S1 9 + S2 9 = 18 vs pending screen-compat 18 | SKY 5 vs GP1 5 | UW 2 vs GP2 2 | cross-dup 0
-[8/8] 摘要常量                    total 244 | prev 2 | b1-spatial 20 | iris 1 | pending 221 | loop 108 | multi-target 2/2 | evidence R42 C42 P160=42/42/160
-OK — all checks passed
-<!-- VERIFY-REPORT-END -->
-```
-
-> `work/tmp/verify-matrix.mjs` 是 gitignored 的一次性校验脚本（只读本文件与上游 `src/fx/index.js`）；8 组断言对应：[1] 244 覆盖/唯一性、[2] 交付对账 2/20/1/221、[3] handling×status、[4] §2.1 能力表对账、[5] 列对齐 lint、[6] 221 pending 批次唯一性、[7] 下一轮异常项覆盖、[8] 摘要常量。
-
-### 6.2 自包含内联复核（不依赖 work/tmp）
-
-只依赖本文件 + 上游 index，复算 244 行/唯一性/交付对账（完整断言见 6.1）：
+新检出先跑一次 setup 取上游检出（`references/pixelfx`，gitignored），之后随时可复跑：
 
 ```bash
-node --input-type=module -e 'import{readFileSync}from"node:fs";const d=readFileSync("work/oblique/samples/BATCH1-ADAPTATION-MATRIX.md","utf8");const rows=d.split("\n").filter(l=>/^\| `pixelfx:/.test(l)&&/\| (spatial-adapt|screen-compat|needs-new-capability|not-spatial index-only) \|/.test(l));const uid=l=>l.match(/`(pixelfx:[^`]+)`/)[1];const idx=[...readFileSync("references/pixelfx/src/fx/index.js","utf8").matchAll(/"([a-z0-9-]+\/[a-z0-9-]+)":/g)].length;const n=p=>rows.filter(l=>l.includes(p)).length;const b1=rows.filter(l=>l.includes("| batch-1；"));console.log("rows",rows.length,"unique",new Set(rows.map(uid)).size,"index",idx,"prev-delivered",n("| delivered-round1；"),"batch1-spatial",b1.filter(l=>l.includes("| spatial-adapt |")).length,"batch1-iris",b1.filter(l=>l.includes("| screen-compat |")).length,"pending",n("| pending |"),"sum",n("| delivered-round1；")+b1.length+n("| pending |"));'
+node tools/setup.mjs
+node work/oblique/samples/tools/verify-matrix.mjs          # 人读输出；加 --json 出机器摘要
 ```
 
-本机实测输出：
+退出码：`0` 全过 / `1` 断言失败（逐条列出问题）/ `2` 缺上游检出（提示先跑 setup）。断言范围：
+[1] 244 行覆盖/唯一性、[2] 全文列对齐 lint、[3] 状态词/交付对账（`2 + 21 + D + P = 244`）、[4] 增量交付行证据（status/notes/evidence 路径存在）、[5] 样板与画廊注册表对账、[6] keep-UID 行约束、[7] pending dispatch 归属、[8] §4.4 逐批进度对账、[9] §5 异常项覆盖、[10] §2.1 能力「全部」列、[11] 摘要常量、[12] 交付护栏/§0.1 算术。
+
+2026-12-05（GP2 交付后）实测（Node v25.8.1）：
 
 ```text
-rows 244 unique 244 index 244 prev-delivered 2 batch1-spatial 20 batch1-iris 1 pending 221 sum 244
+[1/12] §3 行覆盖/唯一性           rows 244 | unique 244 | upstream 244 | 10 列 244 | missing 0 | extra 0 | dupes 0
+[2/12] 全文列对齐 lint            全文 42 表 / 418 行 / broken 0 | §3 broken 0
+[3/12] 状态词/交付对账            2 + 21 + 2 + 219 = 244 | D 2（spatial 2 / keep-UID 0） | P 219 = 221 - D | handling×status 守恒
+[4/12] 增量交付行证据             growth rows 2 | evidence tokens 2（bad 0）| token/sample 规则 2 行
+[5/12] 样板/画廊注册表对账        samples 25（pixelfx 24 + 自研基线 1） | gallery 25 | delivered rows 25（round1 2 / batch-1 21 / growth 2） | 卡片行 24 | 已认领 24 | 基线豁免 1
+[6/12] keep-UID 行约束            keep-UID rows 0 | 注册表冲突 0 | manifest 横版卡片 0/0 | manifest 1776 条
+[7/12] pending dispatch 归属      pending 219 | 唯一归属 219 | sum 219 | §4.1 11 行合计 221 | tally {"G2":45,"G3":37,"G4":32,"G5":22,"G6":24,"G7":19,"G8":9,"G9":8,"G10":18,"GP1":5,"GP2":0}
+[8/12] §4.4 交付进度对账          §4.4 11/11 行 | Σ初始 221 | Σ已交付 2 | Σ剩余 219
+[9/12] §5 异常项覆盖              S1 9 + S2 9 = 18 vs G10 18 | SKY 5 vs GP1 5 | UW 2 vs GP2 2 | cross-dup 0
+[10/12] §2.1 能力表「全部」列      能力行 10/10 | 「全部」合计 340（主能力分布，不含 5 条 index-only）| d/b/p 为冻结快照
+[11/12] 摘要常量                   total 244 | loop 108/108 | multi-target 2/2 | evidence R42 C42 P160
+[12/12] 交付护栏/§0.1 算术         growth 状态批次 tally = §4.4 已交付 | §0.1 合计对账 244 | 2 + 21 + 2 + 219 = 244 | P = 221 - D
+OK — 12/12 checks passed; rows=244; upstreamIds=244; pending=219; growthDelivered=2; samples=25; galleryEntries=25
 ```
 
 ### 6.3 验收复核项对照
 
 | 验收复核项 | 落点 | 机器证据 |
 |---|---|---|
-| 交付对账 244 = 2 + 20 + 1 + 221 | §0.1 / §0.2 / §2.1 / §4.1 | 6.1 [2][3][4][6]；6.2 |
-| `holy/heal-aoe`、`moves/fireball-throw` 标记首轮已交付并从 G2/G4 移除 | §0.3 / §3 status / §4.1（G2 45、G4 32） | 6.1 [2][6]（delivered 行无 dispatch；G2/G4 计数对账） |
-| 能力状态改为 available/landed，仅 NEW-1 为 future | §1.5 / §1.6 / §2.1 / §2.2 / §7.1-7.2 | 代码行引用 + `scene.test.mjs` 41 checks |
-| 全表列对齐（244 行 × 10 列） | §3 全部 13 张分类表 + 全文 | 6.1 [5]：全文 broken 0、§3 broken 0 |
-| 221 pending 每条唯一批次 | §3 notes + §4.1 | 6.1 [6]：assigned 221 / missing 0 / dup 0 / sum 221 |
-| 下一轮异常项（18 screen-compat + 5 sky + 2 underwater） | §5.1-§5.4 | 6.1 [7] |
+| 244 条覆盖/唯一/10 列 | §3 全部 13 张分类表 | 6.1 [1][2] |
+| 交付对账 `244 = 2 + 20 + 1 + D + P` | §0.1 / §3 status / §4.4 | 6.1 [3][8][12] |
+| 首轮 2 条与 Batch-1 21 条不重复排队 | §0.3 / §4.1 | 6.1 [3][7] |
+| 每个增量交付行有 sample/evidence 且注册表已接 | §3 notes + §4.4 | 6.1 [4][5] |
+| keep-UID（G10/GP1）不新增卡片、横版卡片保留 | §5.1-§5.3 | 6.1 [6][9] |
+| 221 pending 每条唯一批次 | §3 notes + §4.1 | 6.1 [7] |
+| 能力状态 available/landed（含 NEW-1 水下体积） | §1.5 / §1.6 / §2.1 / §2.2 / §5.4 / §7 | 6.1 [10]；`scene/test.mjs` 47 checks |
 
 ### 6.4 复核环境
 
-- 工作树：`G:/personal ai project/code-fx-worktrees/fx-oblique-first-batch`（分支 `codex/fx-oblique-first-batch` @ `d93b03a`）
-- Node：`v25.8.1`；上游：`references/pixelfx` @ `5294518c`（244 条）
-- 以上输出均为本机实际运行结果，不是手写数字；校验脚本与内联命令的断言范围见 6.1/6.2。
+- 工作树：`G:/personal ai project/code-fx-worktrees/fx-oblique-full`（分支 `codex/fx-oblique-full`，基线 `f73b1f7`）
+- Node：`v25.8.1`；上游：`references/pixelfx` @ `5294518c`（244 条，由 `node tools/setup.mjs` 取得）
+- 以上输出均为本机实际运行结果；校验入口为 6.1 的 tracked 命令 `work/oblique/samples/tools/verify-matrix.mjs`。
 
 ---
 
@@ -758,7 +773,7 @@ rows 244 unique 244 index 244 prev-delivered 2 batch1-spatial 20 batch1-iris 1 p
 
 ### 7.2 仍未落地（future，附 concrete UIDs）
 
-- **NEW-1 underwater volume**：驱动 `pixelfx:critters/fish-school`、`pixelfx:critters/jellyfish`；计划交付 `code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`；接口提案与验收方法见 §5.4（AC-UW-1..6）。在 NEW-1 落地前这两条保持 GP2 停放，不进入 G2-G10。
+- **无**。NEW-1 underwater volume 已于 2026-12-05 随 GP2 落地（`code-fx:oblique/fish-school`、`code-fx:oblique/jellyfish`；验收 AC-UW-1..6，见 §1.6/§5.4/§4.4），此前记录的唯一 future 能力项关闭。
 
 ### 7.3 非能力类注意项（保留）
 
@@ -776,4 +791,4 @@ rows 244 unique 244 index 244 prev-delivered 2 batch1-spatial 20 batch1-iris 1 p
 | 渲染几何 profile | `work/tmp/fx-profile.json` / `work/tmp/fx-report.txt` | 每条 9 个时间点的像素统计（bbox/覆盖/上下分布/帧间变化） |
 | 分类数据 | `work/tmp/matrix-data.mjs` | 本文件的唯一数据源（cluster → id 覆盖校验；含 `ROUND1` 与 `NEXT_ROUND` 派发数据） |
 | 生成脚本 | `work/tmp/generate-matrix.mjs` | 校验 244 覆盖 → 渲染本文 → 内嵌 §6 校验输出 |
-| 校验脚本 | `work/tmp/verify-matrix.mjs` | 8 组断言（覆盖/对账/列对齐/批次/异常项），输出即 §6.1 |
+| 校验脚本（已转正） | `work/oblique/samples/tools/verify-matrix.mjs` | 12 组断言（覆盖/列对齐/交付对账/证据/注册表/keep-UID/批次/§4.4/异常项/能力表/摘要/护栏），新检出可运行；见 §6.1 |

@@ -764,8 +764,8 @@ for (const e of effects) {
   e.perspectiveLabel = e.perspective ? PERSPECTIVE_CN[e.perspective] || e.perspective : null;
   e.previewLabel = PREVIEW_CN[e.preview] || e.preview;
   e.projectName = (project && project.name) || e.projectId;
-  // Search aliases: project name, upstream id, Chinese/English name, source path.
-  const hay = [e.name, e.nameEn, e.sourceId, e.id, e.projectId, e.projectName, e.desc, e.category, e.categoryLabel]
+  // Search aliases: project name, upstream id, Chinese/English name, source path, full stable UID.
+  const hay = [e.uid, e.name, e.nameEn, e.sourceId, e.id, e.projectId, e.projectName, e.desc, e.category, e.categoryLabel, e.referenceEffectId]
     .concat(e.aliases || [])
     .concat(e.tags || [])
     .filter(Boolean)

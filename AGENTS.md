@@ -66,6 +66,7 @@ node gallery/test/offline-media.test.mjs                  # 正式构建回归�
 node gallery/tools/audit-coverage.mjs --check             # 历史覆盖审计：锁定 1,751 条基线 UID + 当前完整清单的新增 UID（逐条理由/来源/哈希）
 node work/oblique/samples/test.mjs                        # 斜俯视 23 条样板：接口/渲染/横版原版播放器 + 首批通用契约套件 + 8 个分组套件（数量随 samples 数组增长）
 node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向/多目标/位移/道具锚点/screen 层（42 checks）
+node work/oblique/samples/tools/verify-matrix.mjs         # 244 条适配矩阵全量校验（12 组断言；新检出可运行，先跑 tools/setup.mjs 取上游检出）
 node work/verify-core-node.mjs                            # 动了 core/ 或补丁时
 ```
 

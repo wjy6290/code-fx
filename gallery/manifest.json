@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-04T10:04:26.255Z",
+ "generated": "2026-12-04T18:15:37.229Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 1774,
-  "ours": 34,
+  "total": 1776,
+  "ours": 36,
   "simulated": 136,
-  "pure": 138,
-  "loop": 442,
+  "pure": 140,
+  "loop": 444,
   "act": 73,
   "categories": 28,
-  "live": 309,
+  "live": 311,
   "offline": 392,
   "reuse": 244,
   "link": 651,
@@ -20,14 +20,14 @@
   "projects": 47,
   "variantGroups": 2,
   "styles": {
-   "pixel": 895,
+   "pixel": 897,
    "cartoon": 121,
    "realistic": 206,
    "other": 552,
    "unknown": 0
   },
   "perspectives": {
-   "oblique": 23
+   "oblique": 25
   },
   "bySource": {
    "pixelfx": {
@@ -42,14 +42,14 @@
     }
    },
    "code-fx": {
-    "total": 34,
-    "live": 34,
+    "total": 36,
+    "live": 36,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "styles": {
-     "pixel": 30,
+     "pixel": 32,
      "cartoon": 2,
      "realistic": 2
     }
@@ -559,7 +559,7 @@
    "ledger": "gallery/coverage/animation-coverage.json"
   },
   "additions": {
-   "total": 23,
+   "total": 25,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -583,10 +583,12 @@
     "code-fx:oblique/stunned",
     "code-fx:oblique/damage-number",
     "code-fx:oblique/waterfall",
-    "code-fx:oblique/rain"
+    "code-fx:oblique/rain",
+    "code-fx:oblique/fish-school",
+    "code-fx:oblique/jellyfish"
    ],
    "perspectives": {
-    "oblique": 23
+    "oblique": 25
    }
   }
  },
@@ -594,7 +596,7 @@
   {
    "id": "pixel",
    "label": "像素",
-   "count": 895
+   "count": 897
   },
   {
    "id": "cartoon",
@@ -621,14 +623,14 @@
   {
    "id": "oblique",
    "label": "斜俯视",
-   "count": 23
+   "count": 25
   }
  ],
  "previewModes": [
   {
    "id": "live",
    "label": "实时播放",
-   "count": 309
+   "count": 311
   },
   {
    "id": "offline",
@@ -687,7 +689,7 @@
    "registry": "gallery/sources/oblique.mjs",
    "samples": "work/oblique/samples/index.mjs",
    "scene": "work/oblique/scene/index.mjs",
-   "entries": 23,
+   "entries": 25,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -711,7 +713,9 @@
     "code-fx:oblique/stunned",
     "code-fx:oblique/damage-number",
     "code-fx:oblique/waterfall",
-    "code-fx:oblique/rain"
+    "code-fx:oblique/rain",
+    "code-fx:oblique/fish-school",
+    "code-fx:oblique/jellyfish"
    ],
    "design": [
     320,
@@ -944,14 +948,14 @@
   ],
   "sources": {
    "jeff-fx-forge": {
-    "checkout": "../../code-fx/work/reference/jeff-fx-forge",
+    "checkout": "work/reference/jeff-fx-forge",
     "commit": "692db658bed853ffb4258f47852253ffcd51c8a9",
     "entries": 31,
     "live": 31,
     "warnings": []
    },
    "pixel-vfx-codex": {
-    "checkout": "../../code-fx/work/reference/pixel-vfx-codex",
+    "checkout": "work/reference/pixel-vfx-codex",
     "commit": "7636ee640563ecdb018e3afb6e8a92f260e4f4bc",
     "entries": 138,
     "offline": 138,
@@ -965,8 +969,8 @@
  },
  "baseline": {
   "previous": {
-   "previousTotal": 1774,
-   "currentTotal": 1774
+   "previousTotal": 1776,
+   "currentTotal": 1776
   },
   "legacy": {
    "effects": 247,
@@ -1011,15 +1015,15 @@
     "withSourceUrl": 3
    },
    "counts": {
-    "total": 34,
-    "live": 34,
+    "total": 36,
+    "live": 36,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
-    "effects": 34
+    "effects": 36
    },
-   "effects": 34
+   "effects": 36
   },
   {
    "id": "pixelfx",
@@ -2721,7 +2725,7 @@
   }
  ],
  "animationCoverage": {
-  "total": 1774,
+  "total": 1776,
   "baseline": {
    "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
@@ -3233,7 +3237,7 @@
    }
   },
   "additions": {
-   "total": 23,
+   "total": 25,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -3257,14 +3261,16 @@
     "code-fx:oblique/stunned",
     "code-fx:oblique/damage-number",
     "code-fx:oblique/waterfall",
-    "code-fx:oblique/rain"
+    "code-fx:oblique/rain",
+    "code-fx:oblique/fish-school",
+    "code-fx:oblique/jellyfish"
    ],
    "perspectives": {
-    "oblique": 23
+    "oblique": 25
    }
   },
   "finalCounts": {
-   "live": 309,
+   "live": 311,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -3272,7 +3278,7 @@
   },
   "dispositions": {
    "retained-live": 286,
-   "new-live": 23,
+   "new-live": 25,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -3292,15 +3298,15 @@
     }
    },
    "code-fx": {
-    "total": 34,
-    "live": 34,
+    "total": 36,
+    "live": 36,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
      "retained-live": 11,
-     "new-live": 23
+     "new-live": 25
     }
    },
    "jeff-fx-forge": {
@@ -4359,7 +4365,7 @@
   },
   {
    "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
-   "chars": 20847
+   "chars": 24450
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
@@ -19145,6 +19151,114 @@
     "kind": "oblique",
     "sampleId": "rain",
     "index": 22
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/fish-school",
+   "uid": "code-fx:oblique/fish-school",
+   "name": "鱼群",
+   "desc": "七条鱼分前后两排顶流悬停：身体随摆尾摆动、4 号鱼每循环抢先冲刺再退回、嘴边冒气泡、光柱斜射、焦散光斑铺满水底；个体按真实世界 (x,y,z) 定位并由 waterAt 约束在水体内，斜俯视下按地面接触点与角色/石柱正确前后排序；4.8s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/fish-school",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "fish",
+    "school",
+    "underwater",
+    "water-volume",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/fish-school.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/fish-school",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "fish-school",
+    "index": 23
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/jellyfish",
+   "uid": "code-fx:oblique/jellyfish",
+   "name": "水母",
+   "desc": "水母每循环两次收伞上浮、放松下沉：伞盖按上游 squeeze/lift 曲线挤压变形并透出内部辉光，四条褶边口腕与九条长触手在世界空间下垂拖曳、随延迟波摆动，浮游生物与气泡缓缓上浮；整体在海底缓慢漂移，按地面接触点与石柱/角色前后排序，3.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/jellyfish",
+   "cat": "critters",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "critters",
+    "jellyfish",
+    "underwater",
+    "water-volume",
+    "glow",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/jellyfish.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:critters/jellyfish",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "jellyfish",
+    "index": 24
    },
    "source": "ours"
   },
@@ -89394,10 +89508,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 6380439
+   "bytes": 6469743
   },
   "gallery/manifest.json": {
-   "bytes": 2298588
+   "bytes": 2301412
   }
  }
 }

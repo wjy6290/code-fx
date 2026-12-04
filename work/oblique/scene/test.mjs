@@ -27,9 +27,13 @@ import {
   PILLAR,
   PROJECTION,
   SCENE_COLORS,
+  WATER_DEFAULTS,
   actorFacing,
   assertSampleContract,
   bootBottomY,
+  clampToWater,
+  normalizeWater,
+  waterAt,
   characterPose,
   createFixtureReferencePlayer,
   createObliqueScene,
@@ -1336,6 +1340,167 @@ test("真实目标像素与命中挂点对齐：场景施法朝向与精灵朝�
     }
     assert.ok(handBest <= 2.5, `${direction.id}: 施法者手部像素与 hand 挂点距离 ${Number.isFinite(handBest) ? handBest.toFixed(2) : "∞"}px > 2.5px`);
   }
+});
+
+// ---------------------------------------------------------------------------
+// NEW-1 水下体积（water volume）：API 校验 / waterAt 边界 / ctx 注入 / 三层渲染 / 排序
+// ---------------------------------------------------------------------------
+
+const WATER_RAW = Object.freeze({
+  volume: Object.freeze({ x0: -150, y0: -120, x1: 150, y1: 120, z0: 0, z1: 70 }),
+  surfaceZ: 70,
+  tint: "#2f7f9f",
+});
+
+function waterSample(items = [], water = WATER_RAW) {
+  const sample = syntheticSample(items, 10);
+  sample.id = "water-sample";
+  sample.scene = water ? { water } : {};
+  return sample;
+}
+
+test("NEW-1 水体：normalizeWater 校验体积字段并给 tint/caustics/bubbles 默认值", () => {
+  const water = normalizeWater(WATER_RAW);
+  assert.deepEqual({ ...water.volume }, { x0: -150, y0: -120, x1: 150, y1: 120, z0: 0, z1: 70 });
+  assert.equal(water.surfaceZ, 70);
+  assert.equal(water.tint, WATER_DEFAULTS.tint);
+  assert.equal(water.caustics, true);
+  assert.equal(water.bubbles, true);
+  assert.ok(Object.isFrozen(water) && Object.isFrozen(water.volume), "归一化结果应冻结，避免跨帧改写");
+  assert.equal(normalizeWater({ ...WATER_RAW, tint: "#123456", caustics: false, bubbles: false }).tint, "#123456");
+  assert.throws(() => normalizeWater(null), /水体描述必须是对象/);
+  assert.throws(() => normalizeWater({}), /\.volume/);
+  const base = { volume: { x0: 0, y0: 0, x1: 10, y1: 10, z0: 0, z1: 10 }, surfaceZ: 10 };
+  assert.throws(() => normalizeWater({ ...base, volume: { x0: 0, y0: 0, x1: 10, y1: 10, z0: 0 } }), /volume\.z1.*缺失/);
+  assert.throws(() => normalizeWater({ ...base, volume: { ...base.volume, z1: Number.POSITIVE_INFINITY } }), /volume\.z1.*有限数字/);
+  assert.throws(() => normalizeWater({ ...base, volume: { ...base.volume, x0: 10, x1: 10 } }), /x0 < x1/);
+  assert.throws(() => normalizeWater({ ...base, volume: { ...base.volume, y0: 10, y1: 10 } }), /y0 < y1/);
+  assert.throws(() => normalizeWater({ ...base, volume: { ...base.volume, z0: 10, z1: 0 } }), /z0 < z1/);
+  assert.throws(() => normalizeWater({ ...base, surfaceZ: 11 }), /surfaceZ.*\[z0/);
+  assert.throws(() => normalizeWater({ ...base, tint: "" }), /tint/);
+  assert.throws(() => normalizeWater({ ...base, caustics: "yes" }), /caustics/);
+  assert.throws(() => normalizeWater({ ...base, bubbles: 1 }), /bubbles/);
+  // 契约入口同样校验水体：注册样板时就能拿到带字段路径的错误
+  assert.throws(() => assertSampleContract({ ...syntheticSample([]), scene: { water: { ...base, surfaceZ: 99 } } }), /scene\.water/);
+});
+
+test("NEW-1 水体：waterAt 边界包含、体积外仍有限、非法世界点报错", () => {
+  const water = normalizeWater({ volume: { x0: -10, y0: -20, x1: 30, y1: 40, z0: 2, z1: 50 }, surfaceZ: 50 });
+  assert.deepEqual(waterAt(water, { x: -10, y: -20, z: 2 }), { inside: true, depth: 48, surfaceDistance: 48 });
+  assert.deepEqual(waterAt(water, { x: 30, y: 40, z: 50 }), { inside: true, depth: 0, surfaceDistance: 0 });
+  assert.deepEqual(waterAt(water, { x: 30.001, y: 0, z: 20 }), { inside: false, depth: 30, surfaceDistance: 30 });
+  assert.deepEqual(waterAt(water, { x: 0, y: 0, z: 50.5 }), { inside: false, depth: 0, surfaceDistance: 0.5 });
+  assert.equal(waterAt(water, { x: 0, y: 0, z: 1 }).inside, false, "低于 z0 不在水里");
+  assert.deepEqual(waterAt(water, { x: 0, y: 0 }), waterAt(water, { x: 0, y: 0, z: 0 }), "省略 z 按地平面处理");
+  assert.equal(waterAt(water, { x: 0, y: 0 }).inside, false, "z=0 低于该水体的 z0=2");
+  const outside = waterAt(water, { x: 999, y: -999, z: 0 });
+  assert.equal(outside.inside, false);
+  assert.ok(Number.isFinite(outside.depth) && Number.isFinite(outside.surfaceDistance));
+  assert.throws(() => waterAt(water, { x: Number.NaN, y: 0, z: 0 }), /有限数字/);
+  assert.throws(() => waterAt(water, null), /世界点/);
+  assert.throws(() => waterAt({}, { x: 0, y: 0, z: 0 }), /normalizeWater/);
+  const clamped = clampToWater(water, { x: 999, y: -999, z: 999 });
+  assert.equal(waterAt(water, clamped).inside, true, "clampToWater 的降级结果必须在水体内");
+});
+
+test("NEW-1 水体：仅声明 scene.water 的样板会在 frameAt 上下文里拿到 ctx.waterAt", () => {
+  const sample = waterSample();
+  let captured = null;
+  sample.frameAt = (t, context) => {
+    captured = context;
+    return [];
+  };
+  play(sample, 0.5);
+  assert.ok(captured, "frameAt 应被调用");
+  assert.equal(typeof captured.waterAt, "function", "声明水体时应注入 ctx.waterAt");
+  assert.deepEqual(captured.waterAt({ x: 0, y: 0, z: 30 }), { inside: true, depth: 40, surfaceDistance: 40 });
+  assert.equal(captured.waterAt({ x: 500, y: 0, z: 30 }).inside, false);
+  // 未声明水体的样板上下文没有 waterAt（向后兼容）
+  const dry = syntheticSample([]);
+  let dryContext = null;
+  dry.frameAt = (t, context) => {
+    dryContext = context;
+    return [];
+  };
+  play(dry, 0.5);
+  assert.equal(dryContext.waterAt, undefined);
+  // 注册期就拒绝非法水体
+  assert.throws(() => createScene().buildPlan(waterSample([], { volume: { x0: 0, y0: 0, x1: 0, y1: 1, z0: 0, z1: 1 }, surfaceZ: 1 }), 0.1), /x0 < x1/);
+});
+
+test("NEW-1 水体：ground（水底/焦散）/ world（体块/水面）/ screen（近景水色/气泡）三层归属与渲染顺序", () => {
+  const items = [
+    { id: "marker-ground", layer: "ground", groundPoint: { x: 0, y: 20 }, draw(ctx) { ctx.fillStyle = "#00ff00"; ctx.fillRect(4, 4, 2, 2); } },
+    { id: "marker-world", layer: "world", groundPoint: { x: 60, y: 60 }, draw(ctx) { ctx.fillStyle = "#0000ff"; ctx.fillRect(200, 20, 2, 2); } },
+    { id: "marker-screen", layer: "screen", draw(ctx) { ctx.fillStyle = "#ff00ff"; ctx.fillRect(300, 170, 2, 2); } },
+  ];
+  const scene = createScene();
+  const plan = scene.buildPlan(waterSample(items), 0.5, { seed: 2 });
+  assert.deepEqual(plan.counts.water, { ground: 2, world: 2, screen: 2 });
+  assert.deepEqual(plan.water.ground.map((entry) => entry.id), ["water-basin", "water-caustics"]);
+  assert.deepEqual(plan.water.world.map((entry) => entry.id), ["water-volume", "water-surface"]);
+  assert.deepEqual(plan.water.screen.map((entry) => entry.id), ["water-tint", "water-bubbles"]);
+  assert.ok(plan.order.includes("water-volume") && plan.order.includes("water-surface"), "水体 world 项参与统一排序");
+  const v = WATER_RAW.volume;
+  for (const entry of plan.water.world) {
+    assert.equal(entry.sortY, projectGround({ x: (v.x0 + v.x1) / 2, y: v.y0 }).y, "水按体积远边缘的地面投影 Y 排序");
+  }
+  const planDry = scene.buildPlan(syntheticSample(items), 0.5, { seed: 2 });
+  assert.equal(planDry.water, null);
+  assert.deepEqual(planDry.counts.water, { ground: 0, world: 0, screen: 0 });
+
+  const fillIndex = (ops, style, x, y) => ops.filter((op) => op.op === "fillRect").findIndex((op) => op.style === style && op.x === x && op.y === y);
+  const renderPlan = (target) => {
+    const ctx = new MockCtx();
+    scene.renderPlan(ctx, target);
+    return ctx.ops;
+  };
+  const opsDry = renderPlan(planDry);
+  const opsWet = renderPlan(plan);
+  const waterGroundCtx = new MockCtx();
+  for (const entry of plan.water.ground) entry.draw(waterGroundCtx, (point) => scene.project(point));
+  const waterGroundFills = waterGroundCtx.ops.filter((op) => op.op === "fillRect").length;
+  const waterWorldCtx = new MockCtx();
+  for (const entry of plan.water.world) entry.draw(waterWorldCtx, (point) => scene.project(point));
+  const waterWorldFills = waterWorldCtx.ops.filter((op) => op.op === "fillRect").length;
+  assert.ok(waterGroundFills > 20 && waterWorldFills > 10, `水体三层应绘制真实内容（ground ${waterGroundFills} px / world ${waterWorldFills} px）`);
+  const dryGround = fillIndex(opsDry, "#00ff00", 4, 4);
+  const wetGround = fillIndex(opsWet, "#00ff00", 4, 4);
+  assert.equal(wetGround - dryGround, waterGroundFills, "水底/焦散在背景之后、普通 ground 项之前绘制");
+  const dryScreen = fillIndex(opsDry, "#ff00ff", 300, 170);
+  const wetScreen = fillIndex(opsWet, "#ff00ff", 300, 170);
+  assert.equal(wetScreen - dryScreen, waterGroundFills + waterWorldFills, "水体 world 项（远边缘）在特效 world 项之前绘制");
+  const wetFills = opsWet.filter((op) => op.op === "fillRect");
+  assert.ok(wetFills.length > wetScreen + 30, "近景水色/气泡在普通 screen 项之后绘制（画面最后）");
+  assert.equal(nonIntegerOps(opsWet), 0, "水体绘制坐标必须是整数像素");
+  // 关闭焦散/气泡后对应层消失
+  const togglePlan = scene.buildPlan(waterSample(items, { ...WATER_RAW, caustics: false, bubbles: false }), 0.5, { seed: 2 });
+  assert.deepEqual(togglePlan.counts.water, { ground: 1, world: 2, screen: 1 });
+  assert.ok(!togglePlan.water.ground.some((entry) => entry.id === "water-caustics"));
+  assert.ok(!togglePlan.water.screen.some((entry) => entry.id === "water-bubbles"));
+});
+
+function nonIntegerOps(ops) {
+  return ops.filter((op) => op.op === "fillRect" && !(Number.isInteger(op.x) && Number.isInteger(op.y) && Number.isInteger(op.w) && Number.isInteger(op.h))).length;
+}
+
+test("NEW-1 水体：世界项仍按地面接触点排序（z 只抬高度），水体排在最远层", () => {
+  const items = [
+    worldMarker({ color: "#111111", groundPoint: { x: 0, y: -110 }, z: 0 }),
+    worldMarker({ color: "#222222", groundPoint: { x: 0, y: 100 }, z: 40 }),
+  ];
+  const scene = createScene();
+  const plan = scene.buildPlan(waterSample(items), 0.5, { seed: 2 });
+  const sortYs = plan.entries.map((entry) => entry.sortY);
+  for (let i = 1; i < sortYs.length; i += 1) assert.ok(sortYs[i] >= sortYs[i - 1], "world 层必须按 sortY 升序");
+  const worldEntries = plan.entries.filter((entry) => entry.kind === "world");
+  assert.equal(worldEntries.length, 2);
+  assert.equal(worldEntries[0].sortY, projectGround({ x: 0, y: -110 }).y, "z=0 项用地面接触点投影");
+  assert.equal(worldEntries[1].sortY, projectGround({ x: 0, y: 100 }).y, "z=40 项排序锚点仍是地面接触点（z 只影响绘制高度）");
+  const waterWorld = plan.entries.filter((entry) => entry.kind === "water");
+  assert.equal(waterWorld.length, 2);
+  assert.ok(waterWorld.every((entry) => entry.sortY <= worldEntries[0].sortY), "水体在全部世界内容之后（最远层）");
+  assert.ok(plan.order.indexOf("water-volume") < plan.order.indexOf("world#0"), "plan.order 中水体先画");
 });
 
 // ---------------------------------------------------------------------------

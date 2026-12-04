@@ -121,6 +121,165 @@ export function projectGround(point, projection = PROJECTION) {
   return project({ x: point?.x, y: point?.y, z: 0 }, projection);
 }
 
+// ---------------------------------------------------------------------------
+// NEW-1 水下体积（water volume）：斜俯视场景的「水体」能力。
+//
+// 样板可选导出：
+//   export const scene = {
+//     water: {
+//       volume: { x0, y0, x1, y1, z0, z1 }, // 世界空间体积：地面占地 x/y + 高度 z（z 向上）
+//       surfaceZ,                            // 水面高度，必须落在 [z0, z1]
+//       tint?: "#rrggbb",                    // 水色（默认 #2f7f9f）
+//       caustics?: boolean,                  // 地面焦散光斑（默认 true）
+//       bubbles?: boolean,                   // 近景气泡（默认 true）
+//     },
+//   };
+//
+// 宿主把 `ctx.waterAt(worldPoint) -> { inside, depth, surfaceDistance }` 注入 frameAt 的上下文，
+// 并把水体本身作为真实场景内容（ground 层水底/焦散、world 层水体/水面、screen 层近景水色/气泡）
+// 走既有的 project / 排序 / screen 管线绘制（见 scene.mjs）。
+// ---------------------------------------------------------------------------
+
+/** 水体体积的六个坐标字段（缺一不可，且必须是有限数字）。 */
+export const WATER_VOLUME_FIELDS = Object.freeze(["x0", "y0", "x1", "y1", "z0", "z1"]);
+
+/** 水体可选字段的默认值。 */
+export const WATER_DEFAULTS = Object.freeze({
+  tint: "#2f7f9f",
+  caustics: true,
+  bubbles: true,
+});
+
+/**
+ * 校验并归一化样板声明的 `scene.water` 水体描述。
+ *
+ * 非法输入一律抛带字段路径的 TypeError：缺字段 / 非有限数字 / 空或反向体积（x0>=x1、y0>=y1、z0>=z1）/
+ * 水面不在 [z0,z1] 内 / tint 不是非空颜色字符串 / caustics、bubbles 不是布尔值。
+ *
+ * @param {object} water 原始 `scene.water`
+ * @param {string} [where] 错误信息里的位置标签
+ * @returns {{volume:{x0:number,y0:number,x1:number,y1:number,z0:number,z1:number}, surfaceZ:number, tint:string, caustics:boolean, bubbles:boolean}}
+ */
+export function normalizeWater(water, where = "sample.scene.water") {
+  if (!water || typeof water !== "object") {
+    throw new TypeError(`${where}: 水体描述必须是对象 { volume, surfaceZ, tint?, caustics?, bubbles? }，收到 ${JSON.stringify(water)}`);
+  }
+  const source = water.volume;
+  if (!source || typeof source !== "object") {
+    throw new TypeError(`${where}.volume: 必须是 {${WATER_VOLUME_FIELDS.join(",")}} 体积对象，收到 ${JSON.stringify(source)}`);
+  }
+  const volume = {};
+  for (const key of WATER_VOLUME_FIELDS) {
+    const value = source[key];
+    if (value === undefined) {
+      throw new TypeError(`${where}.volume.${key}: 缺失（体积需要 ${WATER_VOLUME_FIELDS.join(",")} 六个有限数字）`);
+    }
+    if (!Number.isFinite(value)) {
+      throw new TypeError(`${where}.volume.${key}: 必须是有限数字，收到 ${JSON.stringify(value)}`);
+    }
+    volume[key] = value;
+  }
+  if (!(volume.x0 < volume.x1)) {
+    throw new TypeError(`${where}.volume: 必须满足 x0 < x1（收到 x0=${volume.x0}, x1=${volume.x1}；空/反向体积无效）`);
+  }
+  if (!(volume.y0 < volume.y1)) {
+    throw new TypeError(`${where}.volume: 必须满足 y0 < y1（收到 y0=${volume.y0}, y1=${volume.y1}；空/反向体积无效）`);
+  }
+  if (!(volume.z0 < volume.z1)) {
+    throw new TypeError(`${where}.volume: 必须满足 z0 < z1（收到 z0=${volume.z0}, z1=${volume.z1}；空/反向体积无效）`);
+  }
+  if (water.surfaceZ === undefined) {
+    throw new TypeError(`${where}.surfaceZ: 缺失（水面高度必须是有限数字且落在 [z0, z1] 内）`);
+  }
+  if (!Number.isFinite(water.surfaceZ)) {
+    throw new TypeError(`${where}.surfaceZ: 必须是有限数字，收到 ${JSON.stringify(water.surfaceZ)}`);
+  }
+  if (water.surfaceZ < volume.z0 || water.surfaceZ > volume.z1) {
+    throw new TypeError(`${where}.surfaceZ: 必须落在体积高度范围 [z0=${volume.z0}, z1=${volume.z1}] 内，收到 ${water.surfaceZ}`);
+  }
+  const tint = water.tint === undefined ? WATER_DEFAULTS.tint : water.tint;
+  if (typeof tint !== "string" || trim(tint) === "") {
+    throw new TypeError(`${where}.tint: 必须是非空颜色字符串（如 "#2f7f9f"），收到 ${JSON.stringify(water.tint)}`);
+  }
+  const caustics = water.caustics === undefined ? WATER_DEFAULTS.caustics : water.caustics;
+  if (typeof caustics !== "boolean") {
+    throw new TypeError(`${where}.caustics: 必须是布尔值，收到 ${JSON.stringify(water.caustics)}`);
+  }
+  const bubbles = water.bubbles === undefined ? WATER_DEFAULTS.bubbles : water.bubbles;
+  if (typeof bubbles !== "boolean") {
+    throw new TypeError(`${where}.bubbles: 必须是布尔值，收到 ${JSON.stringify(water.bubbles)}`);
+  }
+  return Object.freeze({
+    volume: Object.freeze(volume),
+    surfaceZ: water.surfaceZ,
+    tint,
+    caustics,
+    bubbles,
+  });
+}
+
+/** trim 的小包装（避免与 DOM/宿主环境冲突，纯字符串处理）。 */
+function trim(text) {
+  return String(text).trim();
+}
+
+/**
+ * 世界点 -> 水体查询。纯函数，可对任意世界点调用：
+ *   inside          点是否在该水体的水中：x/y 在体积占地内、z 在 [z0, surfaceZ]（水面以上不算水里）；
+ *   depth           水面以下的垂直深度 max(0, surfaceZ - z)（高于水面时为 0）；
+ *   surfaceDistance 到水面的绝对垂直距离 |z - surfaceZ|（体积外也有意义）。
+ *
+ * 体积外的点返回 inside:false 且 depth/surfaceDistance 仍然有限、可解释；非有限世界点抛 TypeError。
+ *
+ * @param {ReturnType<typeof normalizeWater>} water 已归一化的水体描述
+ * @param {{x:number,y:number,z?:number}} point 世界点（z 可省略，按 0 处理）
+ * @returns {{inside:boolean, depth:number, surfaceDistance:number}}
+ */
+export function waterAt(water, point) {
+  const volume = water && water.volume;
+  if (!volume || !Number.isFinite(volume.x0) || !Number.isFinite(volume.x1)) {
+    throw new TypeError("waterAt: 需要 normalizeWater() 归一化后的水体描述 { volume, surfaceZ, ... }");
+  }
+  if (!point || typeof point !== "object") {
+    throw new TypeError(`waterAt: 世界点必须是 {x,y,z}，收到 ${JSON.stringify(point)}`);
+  }
+  const x = readCoordinate(point, "x");
+  const y = readCoordinate(point, "y");
+  const z = readCoordinate(point, "z", { optional: true });
+  const inside =
+    x >= volume.x0 &&
+    x <= volume.x1 &&
+    y >= volume.y0 &&
+    y <= volume.y1 &&
+    z >= volume.z0 &&
+    z <= Math.min(volume.z1, water.surfaceZ);
+  return {
+    inside,
+    depth: Math.max(0, water.surfaceZ - z),
+    surfaceDistance: Math.abs(z - water.surfaceZ),
+  };
+}
+
+/** 把一个世界点夹取到水体内部（样板「出界降级」用；不会返回水外的点）。 */
+export function clampToWater(water, point) {
+  const volume = water && water.volume;
+  if (!volume) throw new TypeError("clampToWater: 需要 normalizeWater() 归一化后的水体描述");
+  if (!point || typeof point !== "object") {
+    throw new TypeError(`clampToWater: 世界点必须是 {x,y,z}，收到 ${JSON.stringify(point)}`);
+  }
+  const x = readCoordinate(point, "x");
+  const y = readCoordinate(point, "y");
+  const z = readCoordinate(point, "z", { optional: true });
+  const top = Math.min(volume.z1, water.surfaceZ);
+  const margin = 1e-6;
+  const clamp = (value, lo, hi) => (value < lo ? lo : value > hi ? hi : value);
+  return {
+    x: clamp(x, volume.x0 + margin, volume.x1 - margin),
+    y: clamp(y, volume.y0 + margin, volume.y1 - margin),
+    z: clamp(z, volume.z0 + margin, top - margin),
+  };
+}
+
 export const ACTOR_IDS = Object.freeze(["caster", "target"]);
 export const HOOKS = Object.freeze(["feet", "hand", "hit"]);
 /** 场景道具（柱子等柱状锚点）的挂点：底部 / 顶端。 */

@@ -22,10 +22,282 @@ import {
   actorFacingAt,
   createActorRegistry,
   normalizeFacing,
+  normalizeWater,
   project,
   resolveAnchor,
+  waterAt,
 } from "./layout.mjs";
 import { drawCharacter, drawDebugOverlay, drawGroundBackground, drawPillar, recordCharacterPixels } from "./art.mjs";
+
+// ---------------------------------------------------------------------------
+// NEW-1 水下体积渲染（water volume）。
+//
+// 水体不是新的渲染器：它被拆成普通的绘制项，分别走既有的 ground / world / screen 管线——
+//   * ground 层：`water-basin`（按纵深分带的水底染色 + 边缘）+ `water-caustics`（焦散光斑，可选）；
+//   * world 层：`water-volume`（后壁 + 水面平面）与 `water-surface`（水面高光线），按体积远边缘的
+//     地面投影 Y 和角色/石柱/特效一起排序；
+//   * screen 层：`water-tint`（近景水色）与 `water-bubbles`（近景气泡，可选），在普通 screen 项之后、
+//     调试叠层之前绘制（近景水色压在所有内容之上）。
+//
+// 动画相位按样板周期量化到 240 步，保证 `hash(t) === hash(t + duration)`（循环样板跨周期逐像素一致）。
+// ---------------------------------------------------------------------------
+
+const WATER_PHASE_STEPS = 240;
+const WATER_BAYER4 = Object.freeze([0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]);
+const waterBayer = (x, y) => (WATER_BAYER4[((y & 3) << 2) | (x & 3)] + 0.5) / 16;
+
+function parseHexColor(hex) {
+  let h = String(hex).replace("#", "").trim();
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  const n = Number.parseInt(h, 16);
+  if (!Number.isFinite(n)) return [255, 255, 255];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+const hexPad2 = (value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, "0");
+
+/** 颜色混合（k=0 -> a，k=1 -> b）。 */
+function mixWaterColor(a, b, k) {
+  const A = parseHexColor(a);
+  const B = parseHexColor(b);
+  const mix = (i) => A[i] + (B[i] - A[i]) * Math.max(0, Math.min(1, k));
+  return `#${hexPad2(mix(0))}${hexPad2(mix(1))}${hexPad2(mix(2))}`;
+}
+
+/** 整数填充一个设计像素矩形（水体绘制专用；宿主保证绘制项内部状态隔离）。 */
+function waterFill(ctx, color, alpha, x, y, w, h) {
+  const W = Math.round(w);
+  const H = Math.round(h);
+  if (!(W > 0) || !(H > 0) || alpha <= 0) return;
+  ctx.globalAlpha = Math.min(1, alpha);
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), W, H);
+}
+
+/** 水体动画相位：循环样板量化到 1/WATER_PHASE_STEPS 网格（跨周期逐位一致），一次性样板取 0..1 进度。 */
+function waterPhase(t, sample) {
+  const duration = Number.isFinite(sample?.duration) && sample.duration > 0 ? sample.duration : 1;
+  const time = Number.isFinite(t) ? t : 0;
+  if (sample?.loop === true) {
+    const wrapped = ((time % duration) + duration) % duration;
+    // +1e-6 frame 的 snep：避免了 0.5 帧边界上 `t` 与 `t+k*duration` 的浮点噪声把同一相位量化到相邻两帧
+    // （例如 duration=4.8 时 t=0.13 正好落在 6.5 帧），保证跨周期逐像素一致。
+    const step = Math.round((wrapped / duration) * WATER_PHASE_STEPS + 1e-6) % WATER_PHASE_STEPS;
+    return step / WATER_PHASE_STEPS;
+  }
+  return Math.max(0, Math.min(1, time / duration));
+}
+
+/** 稳定的哈希随机 [0,1)（气泡/焦散抖动）；同 (seed,i,salt) 永远同值。 */
+function waterRand(seed, i, salt) {
+  let h =
+    (Math.imul((seed | 0) ^ 0x9e3779b9, 0x85ebca6b) ^
+      Math.imul((i | 0) + 0x27d4eb2f, 0xc2b2ae35) ^
+      Math.imul((salt | 0) + 0x165667b1, 0x9e3779b1)) >>>
+    0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 0x846ca68b) >>> 0;
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+
+const WATER_ITEM_IDS = Object.freeze({
+  basin: "water-basin",
+  caustics: "water-caustics",
+  volume: "water-volume",
+  surface: "water-surface",
+  tint: "water-tint",
+  bubbles: "water-bubbles",
+});
+
+/** 体积按仿射投影后的轴对齐屏幕矩形（x0<x1、y0<y1、z0<z1 已由 normalizeWater 保证）。 */
+function waterFootprint(projectFn, volume, z = 0) {
+  const a = projectFn({ x: volume.x0, y: volume.y0, z });
+  const b = projectFn({ x: volume.x1, y: volume.y1, z });
+  return {
+    left: Math.round(a.x),
+    top: Math.round(a.y),
+    right: Math.round(b.x),
+    bottom: Math.round(b.y),
+  };
+}
+
+/**
+ * 由归一化水体描述生成三层的绘制项描述（world 项的 sortY 由宿主按 groundPoint 统一计算）。
+ * @returns {{ground:object[], world:object[], screen:object[], palette:object, footprint:object, surfaceRect:object}}
+ */
+function createWaterPlan(water, { t, seed, sample, projectFn }) {
+  const volume = water.volume;
+  const phase = waterPhase(t, sample);
+  const tauPhase = phase * Math.PI * 2;
+  const palette = {
+    deep: mixWaterColor(water.tint, "#03121d", 0.62),
+    mid: water.tint,
+    light: mixWaterColor(water.tint, "#dffbff", 0.55),
+    glow: mixWaterColor(water.tint, "#f2ffff", 0.82),
+    rim: mixWaterColor(water.tint, "#ffffff", 0.45),
+  };
+  const footprint = waterFootprint(projectFn, volume, 0);
+  const surfaceTopLeft = projectFn({ x: volume.x0, y: volume.y0, z: water.surfaceZ });
+  const surfaceBottomRight = projectFn({ x: volume.x1, y: volume.y1, z: water.surfaceZ });
+  const surfaceRect = {
+    left: Math.round(surfaceTopLeft.x),
+    top: Math.round(surfaceTopLeft.y),
+    right: Math.round(surfaceBottomRight.x),
+    bottom: Math.round(surfaceBottomRight.y),
+  };
+  const width = Math.max(1, footprint.right - footprint.left);
+  const height = Math.max(1, footprint.bottom - footprint.top);
+  const center = (volume.x0 + volume.x1) / 2;
+  const groundPoint = { x: center, y: (volume.y0 + volume.y1) / 2 };
+  const farGroundPoint = { x: center, y: volume.y0 };
+
+  // ---- ground 层：水底染色 + 焦散 ---------------------------------------------------------------
+  const ground = [
+    {
+      id: WATER_ITEM_IDS.basin,
+      label: WATER_ITEM_IDS.basin,
+      kind: "water-ground",
+      groundPoint: { ...groundPoint },
+      draw(ctx) {
+        // 从远到近分 6 带加深水底色调（没有额外 renderer：就是普通的整数 fillRect 地面内容）
+        const bands = 6;
+        for (let i = 0; i < bands; i += 1) {
+          const y0 = footprint.top + Math.floor((i * height) / bands);
+          const y1 = footprint.top + Math.floor(((i + 1) * height) / bands);
+          const k = i / (bands - 1);
+          waterFill(ctx, mixWaterColor(palette.deep, palette.mid, 0.25 + 0.45 * k), 0.3 + 0.16 * k, footprint.left, y0, width, Math.max(1, y1 - y0));
+        }
+        // 水底边缘：远/近边与两侧各 1px 的水色亮边
+        waterFill(ctx, palette.light, 0.34, footprint.left, footprint.top, width, 1);
+        waterFill(ctx, palette.deep, 0.5, footprint.left, footprint.bottom - 1, width, 1);
+        waterFill(ctx, palette.mid, 0.3, footprint.left, footprint.top, 1, height);
+        waterFill(ctx, palette.mid, 0.3, footprint.right - 1, footprint.top, 1, height);
+      },
+    },
+  ];
+  if (water.caustics) {
+    ground.push({
+      id: WATER_ITEM_IDS.caustics,
+      label: WATER_ITEM_IDS.caustics,
+      kind: "water-ground",
+      groundPoint: { ...groundPoint },
+      draw(ctx) {
+        // 世界平面采样 + Bayer 抖动的焦散光斑（与上游 fish-school/jellyfish 的 caustics/bubbles 同源意象）
+        const step = 9;
+        for (let wy = volume.y0; wy < volume.y1; wy += step) {
+          for (let wx = volume.x0; wx < volume.x1; wx += step) {
+            const u = wx * 0.16 + 1.9 * Math.sin(wy * 0.12 + tauPhase);
+            const v = wy * 0.19 + 1.9 * Math.sin(wx * 0.1 - tauPhase);
+            const n = Math.sin(u) + Math.sin(v);
+            const fall = Math.max(0, 1 - ((wx - center) / 150) ** 2 - ((wy - (volume.y0 + volume.y1) / 2) / 120) ** 2);
+            const f = Math.max(0, 1 - Math.abs(n) * 5) * fall * (0.75 + 0.25 * Math.sin(wx * 0.05 - wy * 0.04 + 2 * tauPhase));
+            if (f <= 0.22) continue;
+            const p = projectFn({ x: wx, y: wy, z: 0 });
+            const X = Math.round(p.x);
+            const Y = Math.round(p.y);
+            if (waterBayer(X, Y) >= f + 0.12) continue;
+            waterFill(ctx, f > 0.55 ? palette.glow : palette.light, f > 0.55 ? 0.55 : 0.3, X, Y, 2, 1);
+          }
+        }
+      },
+    });
+  }
+
+  // ---- world 层：后壁 + 水面平面 / 水面高光 ------------------------------------------------------
+  const world = [
+    {
+      id: WATER_ITEM_IDS.volume,
+      label: WATER_ITEM_IDS.volume,
+      kind: "water-world",
+      groundPoint: { ...farGroundPoint },
+      draw(ctx) {
+        // 后壁：体积远边 y0 从水底到水面的水体截面（半透明水色，随深度的分带）
+        const wall = waterFootprint(projectFn, volume, 0);
+        const backWallTop = Math.round(projectFn({ x: volume.x0, y: volume.y0, z: water.surfaceZ }).y);
+        const wallBottom = wall.top;
+        const wallHeight = Math.max(1, wallBottom - backWallTop);
+        const wallBands = 5;
+        for (let i = 0; i < wallBands; i += 1) {
+          const y0 = backWallTop + Math.floor((i * wallHeight) / wallBands);
+          const y1 = backWallTop + Math.floor(((i + 1) * wallHeight) / wallBands);
+          const k = i / (wallBands - 1);
+          waterFill(ctx, mixWaterColor(palette.mid, palette.deep, 0.65 - 0.45 * k), 0.1 + 0.1 * (1 - k), wall.left, y0, Math.max(1, wall.right - wall.left), Math.max(1, y1 - y0));
+        }
+        // 水面平面：整个体积顶面的半透明水色（与水面高光分别成项，方便验收断言）
+        const sw = Math.max(1, surfaceRect.right - surfaceRect.left);
+        const sh = Math.max(1, surfaceRect.bottom - surfaceRect.top);
+        waterFill(ctx, mixWaterColor(palette.mid, palette.light, 0.35), 0.1, surfaceRect.left, surfaceRect.top, sw, sh);
+        waterFill(ctx, palette.light, 0.14, surfaceRect.left, surfaceRect.top + Math.floor(sh / 2), sw, Math.max(1, Math.floor(sh / 2)));
+      },
+    },
+    {
+      id: WATER_ITEM_IDS.surface,
+      label: WATER_ITEM_IDS.surface,
+      kind: "water-world",
+      groundPoint: { ...farGroundPoint },
+      draw(ctx) {
+        // 水面线：体积顶面的亮边 + 随相位起伏的水面波纹高光
+        const sw = Math.max(1, surfaceRect.right - surfaceRect.left);
+        waterFill(ctx, palette.rim, 0.5, surfaceRect.left, surfaceRect.top, sw, 1);
+        waterFill(ctx, palette.light, 0.3, surfaceRect.left, surfaceRect.top + 1, sw, 1);
+        const points = Math.max(8, Math.floor(sw / 14));
+        for (let i = 0; i < points; i += 1) {
+          const x = surfaceRect.left + Math.round((i + 0.5) * (sw / points));
+          const b = Math.sin(tauPhase * 2 + i * 1.9) * 2;
+          waterFill(ctx, palette.glow, 0.5, x, surfaceRect.top + 1 + Math.round(b * 0.5), 3, 1);
+        }
+      },
+    },
+  ];
+
+  // ---- screen 层：近景水色 + 近景气泡 ------------------------------------------------------------
+  const screen = [
+    {
+      id: WATER_ITEM_IDS.tint,
+      label: WATER_ITEM_IDS.tint,
+      kind: "water-screen",
+      draw(ctx) {
+        // 近景水体色：整屏水色 + 向下渐深的 3 条扫描带（截屏压在所有 world/screen 内容之上）
+        waterFill(ctx, mixWaterColor(palette.mid, "#071b28", 0.35), 0.14, 0, 0, DESIGN.width, DESIGN.height);
+        waterFill(ctx, palette.deep, 0.1, 0, Math.round(DESIGN.height * 0.55), DESIGN.width, Math.round(DESIGN.height * 0.45));
+        waterFill(ctx, palette.deep, 0.08, 0, Math.round(DESIGN.height * 0.78), DESIGN.width, Math.round(DESIGN.height * 0.22));
+      },
+    },
+  ];
+  if (water.bubbles) {
+    screen.push({
+      id: WATER_ITEM_IDS.bubbles,
+      label: WATER_ITEM_IDS.bubbles,
+      kind: "water-screen",
+      draw(ctx) {
+        // 近景气泡：确定性哈希起点 + 相位上升，整屏散落的水下气泡（屏幕层，体现「近景」）
+        const count = 14;
+        for (let i = 0; i < count; i += 1) {
+          const speed = 0.55 + 0.55 * waterRand(seed, i, 1);
+          const progress = (phase * speed + waterRand(seed, i, 2)) % 1;
+          const x = 8 + Math.round(waterRand(seed, i, 3) * (DESIGN.width - 16));
+          const bottom = DESIGN.height - 8;
+          const y = Math.round(bottom - progress * (bottom - 26));
+          const radius = 1 + Math.round(waterRand(seed, i, 4) * 1.4);
+          const alpha = 0.42 * (1 - progress * 0.55);
+          waterFill(ctx, palette.glow, alpha, x, y, 1, 1);
+          if (radius > 1) {
+            const ring = Math.max(8, Math.round(radius * 12));
+            for (let k = 0; k < ring; k += 1) {
+              const a = (k / ring) * Math.PI * 2;
+              waterFill(ctx, palette.light, alpha * 0.8, x + Math.cos(a) * radius, y + Math.sin(a) * radius, 1, 1);
+            }
+          }
+        }
+      },
+    });
+  }
+
+  return { ground, world, screen, palette, footprint, surfaceRect, phase };
+}
 
 const SAMPLE_REQUIRED_FIELDS = Object.freeze([
   ["id", "string"],
@@ -60,7 +332,11 @@ export function assertSampleContract(sample, where = "样板") {
     throw new TypeError(`${label}: 可选字段 loop 必须是布尔值，收到 ${String(sample.loop)}`);
   }
   if (sample.scene !== undefined && (sample.scene === null || typeof sample.scene !== "object")) {
-    throw new TypeError(`${label}: 可选字段 scene 必须是对象（额外角色/道具/运动声明）`);
+    throw new TypeError(`${label}: 可选字段 scene 必须是对象（额外角色/道具/运动/水体声明）`);
+  }
+  if (sample.scene && sample.scene.water !== undefined) {
+    // NEW-1：水体体积描述必须是合法的；不合法时在注册/构建期就抛出带字段路径的错误。
+    normalizeWater(sample.scene.water, `${label}: scene.water`);
   }
   return sample;
 }
@@ -194,8 +470,13 @@ export function createScene(options = {}) {
     const seed = planOptions.seed ?? 1;
     const debug = planOptions.debug === true;
     const facingSnapshot = { ...facing };
-    // 每个样板可选声明额外目标 / 道具锚点 / 角色位移（`export const scene = {...}`），默认帧与首轮一致。
+    // 每个样板可选声明额外目标 / 道具锚点 / 角色位移 / 水下体积（`export const scene = {...}`），默认帧与首轮一致。
     const registry = createActorRegistry(sample.scene ?? {});
+    // NEW-1：样板可选声明 `scene.water`（水下体积）。非法体积在这里抛带字段路径的 TypeError。
+    const waterDescriptor =
+      sample.scene && sample.scene.water !== undefined
+        ? normalizeWater(sample.scene.water, `样板 ${sample.id}: scene.water`)
+        : null;
     const anchorFn = (actorId, hook, time) =>
       resolveAnchor(actorId, hook, time, { facing: facingSnapshot, registry });
     const facingAt = (actorId, time) => actorFacingAt(actorId, time, { facing: facingSnapshot, registry });
@@ -216,6 +497,8 @@ export function createScene(options = {}) {
         facing: { ...facingSnapshot },
         resolveAnchor: anchorFn,
         characterPixels,
+        // NEW-1：只有声明了水体的样板才会拿到 waterAt（世界点 -> {inside, depth, surfaceDistance}）。
+        ...(waterDescriptor ? { waterAt: (point) => waterAt(waterDescriptor, point) } : {}),
       });
     } catch (error) {
       const wrapped = new Error(`[oblique] 样板 ${sample.id} frameAt(${Number(t).toFixed(3)}) 抛错：${error?.message ?? error}`);
@@ -225,6 +508,11 @@ export function createScene(options = {}) {
     if (!Array.isArray(rawItems)) {
       throw new TypeError(`[oblique] 样板 ${sample.id} frameAt(${Number(t).toFixed(3)}) 必须返回数组，收到 ${typeof rawItems}`);
     }
+
+    // NEW-1：水体本身作为真实场景内容生成绘制项（ground / world / screen 三层，仍走既有管线）。
+    const waterPlan = waterDescriptor
+      ? createWaterPlan(waterDescriptor, { t, seed, sample, projectFn })
+      : null;
 
     const groundItems = [];
     const worldItems = [];
@@ -295,6 +583,31 @@ export function createScene(options = {}) {
           drawPillar(ctx, prop);
         },
       });
+    }
+
+    // NEW-1 world 层：water 体块 / 水面高光作为普通 world 原子参与同一套地面投影 Y 排序。
+    const waterWorldEntries = [];
+    if (waterPlan) {
+      for (const waterItem of waterPlan.world) {
+        const foot = projectFn({ x: waterItem.groundPoint.x, y: waterItem.groundPoint.y, z: 0 });
+        const entry = {
+          kind: "water",
+          water: true,
+          label: waterItem.id,
+          id: waterItem.id,
+          item: waterItem,
+          groundPoint: { ...waterItem.groundPoint },
+          seq: seq++,
+          tier: 0,
+          anchorX: foot.x,
+          sortY: foot.y,
+          draw(ctx, projectArg) {
+            waterItem.draw(ctx, projectArg);
+          },
+        };
+        atoms.push(entry);
+        waterWorldEntries.push(entry);
+      }
     }
 
     worldItems.forEach((item, index) => {
@@ -394,6 +707,35 @@ export function createScene(options = {}) {
       },
     }));
 
+    // NEW-1：water 的 ground 项在背景之后、普通 ground 层之前整体绘制；screen 项在普通 screen 层之后绘制。
+    const waterGroundEntries = waterPlan
+      ? waterPlan.ground.map((item, index) => ({
+          kind: "water",
+          water: true,
+          label: item.id,
+          id: item.id,
+          item,
+          groundPoint: item.groundPoint ? { ...item.groundPoint } : null,
+          seq: index,
+          draw(ctx, projectArg) {
+            item.draw(ctx, projectArg);
+          },
+        }))
+      : [];
+    const waterScreenEntries = waterPlan
+      ? waterPlan.screen.map((item, index) => ({
+          kind: "water",
+          water: true,
+          label: item.id,
+          id: item.id,
+          item,
+          seq: index,
+          draw(ctx, projectArg) {
+            item.draw(ctx, projectArg);
+          },
+        }))
+      : [];
+
     // 该帧的挂点快照：调试叠层/历史帧重绘只用这里的数据，不再按当前场景朝向重算。
     const anchors = [];
     for (const actorId of registry.actorIds) {
@@ -422,6 +764,27 @@ export function createScene(options = {}) {
       ground,
       entries,
       screen,
+      water: waterPlan
+        ? {
+            // NEW-1 水体快照：归一化描述 + 该帧投影范围 + 三层绘制项（ground/world/screen）+ 世界点查询。
+            descriptor: waterDescriptor,
+            phase: waterPlan.phase,
+            palette: waterPlan.palette,
+            footprint: waterPlan.footprint,
+            surfaceRect: waterPlan.surfaceRect,
+            counts: {
+              ground: waterGroundEntries.length,
+              world: waterWorldEntries.length,
+              screen: waterScreenEntries.length,
+            },
+            ground: waterGroundEntries,
+            world: waterWorldEntries,
+            screen: waterScreenEntries,
+            at(point) {
+              return waterAt(waterDescriptor, point);
+            },
+          }
+        : null,
       anchors,
       order: entries.map((entry) => entry.label),
       screenOrder: screen.map((entry) => entry.label),
@@ -430,6 +793,11 @@ export function createScene(options = {}) {
         effectGround: groundItems.length,
         effectWorld: worldItems.length,
         effectScreen: screenItems.length,
+        water: {
+          ground: waterGroundEntries.length,
+          world: waterWorldEntries.length,
+          screen: waterScreenEntries.length,
+        },
         scene: registry.actorIds.length + registry.propIds.length,
         ordered: entries.length,
       },
@@ -452,6 +820,12 @@ export function createScene(options = {}) {
       resetCanvasState(ctx);
       clearCanvasPath(ctx);
       drawGroundBackground(ctx);
+      // NEW-1：水底染色/焦散压在地面背景上、普通 ground 特效之下。
+      if (plan.water) {
+        for (const entry of plan.water.ground) {
+          withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
+        }
+      }
       for (const entry of plan.ground) {
         withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
       }
@@ -460,6 +834,12 @@ export function createScene(options = {}) {
       }
       for (const entry of plan.screen ?? []) {
         withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
+      }
+      // NEW-1：近景水色/气泡在普通 screen 内容之后（压在所有内容最上层，符合「近景」）。
+      if (plan.water) {
+        for (const entry of plan.water.screen) {
+          withIsolatedState(ctx, () => entry.draw(ctx, projectFn));
+        }
       }
       if (debug) {
         withIsolatedState(ctx, () => drawDebugOverlay(ctx, plan, { project: projectFn }));
