@@ -5,7 +5,7 @@
 //   node work/oblique/samples/tools/verify-delivery-browser.mjs --uids-file work/tmp/batch-uids.json
 //   node work/oblique/samples/tools/verify-delivery-browser.mjs --samples campfire,rain
 //   node work/oblique/samples/tools/verify-delivery-browser.mjs --group g2
-//   ... [--report <path>] [--out-dir <dir>] [--http] [--keep] [--no-preview] [--require-uid-search]
+//   ... [--report <path>] [--out-dir <dir>] [--http] [--keep] [--no-preview] [--require-uid-search] [--keep-uid]
 //   CHROME="/path/to/chrome" node work/oblique/samples/tools/verify-delivery-browser.mjs --samples campfire
 //
 // What it proves, for every requested UID, in ONE real headless Chrome session:
@@ -81,6 +81,9 @@ const HTTP_GALLERY = has("--http");
 const KEEP = has("--keep");
 const NO_PREVIEW = has("--no-preview");
 const REQUIRE_UID_SEARCH = has("--require-uid-search");
+// G10 / GP1 keep-UID deliveries add NO new gallery card: their acceptance target is the EXISTING horizontal
+// pixelfx card (searchable, playable, no oblique perspective). --keep-uid verifies that card instead.
+const KEEP_UID = has("--keep-uid");
 const WANT_HELP = has("--help") || has("-h");
 
 const USAGE = `usage:
@@ -101,6 +104,8 @@ options:
   --no-preview           skip the samples preview page phase
   --require-uid-search   fail when the exact-UID gallery search finds no card (default: warning; the card is
                          still required to be findable by entry id/name)
+  --keep-uid             keep-UID delivery mode (G10/GP1): the requested UIDs are EXISTING horizontal pixelfx
+                         cards; verify they are searchable/playable and have no oblique perspective
   --chrome <path>        Chrome/Chromium executable (or CHROME env var)
   --help                 show this help`;
 
@@ -119,7 +124,7 @@ const report = {
   command: [process.argv[0], ...process.argv.slice(1)].join(" "),
   cwd: process.cwd(),
   chrome: { path: null, debugPort: null },
-  options: { http: HTTP_GALLERY, keep: KEEP, preview: !NO_PREVIEW, requireUidSearch: REQUIRE_UID_SEARCH },
+  options: { http: HTTP_GALLERY, keep: KEEP, preview: !NO_PREVIEW, requireUidSearch: REQUIRE_UID_SEARCH, keepUid: KEEP_UID },
   gallery: { file: null, http: null },
   preview: { source: "skipped", fileAttempt: null, server: null, samples: [] },
   requested: [],
@@ -1462,8 +1467,17 @@ async function main() {
       continue;
     }
     if (entry.perspective !== "oblique" || entry.live?.kind !== "oblique") {
-      kase.skipReason = "not-an-oblique-entry";
-      addFinding(`UID ${j(uid)} is not an oblique live entry (perspective=${j(entry.perspective)}, live.kind=${j(entry.live?.kind)}); preview phase will be skipped for it.`);
+      if (KEEP_UID && (entry.perspective ?? null) === null && isPlayable(entry)) {
+        kase.keepUid = true;
+        checkGlobal(
+          `UID ${uid}: kept horizontal card is still playable`,
+          true,
+          `preview=${j(entry.preview)} live.kind=${j(entry.live?.kind)} perspective=${j(entry.perspective ?? null)}`,
+        );
+      } else {
+        kase.skipReason = "not-an-oblique-entry";
+        addFinding(`UID ${j(uid)} is not an oblique live entry (perspective=${j(entry.perspective)}, live.kind=${j(entry.live?.kind)}); preview phase will be skipped for it.`);
+      }
     }
   }
   const runnable = report.cases.filter((kase) => !kase.skipReason);

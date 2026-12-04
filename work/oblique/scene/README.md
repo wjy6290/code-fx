@@ -491,3 +491,22 @@ export const scene = {
 - 横版原版对照：vendored `critters/fish-school.js` / `critters/jellyfish.js`（与固定上游提交逐字节一致，
   见 `../samples/vendor/pixelfx/PROVENANCE.md`）经 `createSideViewPlayer` 播放，meta/duration/loop/bg 与
   上游一致。
+
+### 9.8 屏幕兼容复用与按 UID 合成预览（G10 + GP1）
+
+G10 的 18 条屏幕空间效果（transitions 全屏转场 + HUD ui/* + impacts/impact-frame）与 GP1 的 5 条天空/背景美术
+都**保留上游 UID、不新增斜俯视卡片**：原版 vendored 模块经 `runtime/player.js`（`background:"none"`）播放，
+原生尺寸、保留 `meta.origin` 屏幕锚点，再 source-over 合成到**同一张真实斜俯视场景帧**（`sword-combo`
+t=0.56 seed=6 facing=e）上。共享 harness 与逐 UID 案例：
+
+- `screen-compat.mjs`：透明 overlay 播放、原生居中放置、场景 draw-list 光栅化、source-over 合成、
+  alpha/覆盖率/探针统计、keep-UID 兼容记录；`screen-compat/{define,cases/*}.mjs` 给出逐 UID 相位表
+  （由 vendored 源码常量派生）与期望值。
+- 验收：`node work/oblique/scene/test/screen-compat.test.mjs`（19 cases / 1554 checks，含 iris 回归）、
+  `node work/oblique/scene/test/sky-index.test.mjs`（GP1 5 条 / 129 checks）、
+  `node work/oblique/samples/tools/verify-delivery-browser.mjs --uids-file <uids> --keep-uid --no-preview`
+  （18+5 条横版卡片在画廊可搜索/可播/无 perspective）。
+- **按 UID 的屏幕合成预览**：`node work/oblique/scene/tools/screen-compat-preview.mjs` 为每条 keep-UID 输出
+  多相位合成 PNG 与自包含 HTML 接触表（默认 `work/tmp/screen-compat-preview/`，gitignored）；
+  `screen-compat-probe.mjs` 可按任意时刻/像素/行列取样测量。
+- 逐条证据与相位表：`../samples/SCREEN-COMPAT-ACCEPTANCE.md`。

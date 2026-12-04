@@ -18,7 +18,7 @@ ordering) and verify it with `--check`, which fails unless every vendored byte, 
 sample import closure and row below agree. The document is generated with LF line endings; `--check`
 normalises a CRLF checkout before comparing.
 
-The tree currently holds **89 upstream files** (87 under `src/fx/` plus 2 upstream
+The tree currently holds **112 upstream files** (110 under `src/fx/` plus 2 upstream
 licence/notice files) and **1 local shim** (`src/core/index.js`), grouped by delivery batch below.
 
 ## Files
@@ -54,7 +54,7 @@ Upstream effect ids covered by this batch (2): spatial-adapt (2) — `holy/heal-
 
 ### Batch-1 additions
 
-Upstream effect ids covered by this batch (21): spatial-adapt (20) — `arcane/arcane-beam`, `critters/bat`, `explosions/big-explosion`, `fire/campfire`, `holy/divine-shield`, `ice/ice-spikes`, `impacts/heavy-landing`, `lightning/chain-lightning`, `melee/uppercut`, `moves/sword-combo`, `nature/root-snare`, `pickups/loot-beam`, `projectiles/homing-missile`, `scifi/laser-grid`, `shadow/black-hole`, `spawn/disintegrate`, `status/stunned`, `ui/damage-number`, `water/waterfall`, `weather/rain`; screen-compat (1) — `transitions/iris` (consumer: `work/oblique/scene/iris-compat.mjs`).
+Upstream effect ids covered by this batch (21): spatial-adapt (20) — `arcane/arcane-beam`, `critters/bat`, `explosions/big-explosion`, `fire/campfire`, `holy/divine-shield`, `ice/ice-spikes`, `impacts/heavy-landing`, `lightning/chain-lightning`, `melee/uppercut`, `moves/sword-combo`, `nature/root-snare`, `pickups/loot-beam`, `projectiles/homing-missile`, `scifi/laser-grid`, `shadow/black-hole`, `spawn/disintegrate`, `status/stunned`, `ui/damage-number`, `water/waterfall`, `weather/rain`; screen-compat (1) — `transitions/iris` (consumer: `matrix:keep-UID`, `work/oblique/scene/iris-compat.mjs`, `work/oblique/scene/screen-compat/cases/iris.mjs`).
 
 | file | upstream path | blob bytes | SHA-256 (16) | samples | batches |
 |---|---|---:|---:|---:|---|
@@ -91,9 +91,9 @@ Upstream effect ids covered by this batch (21): spatial-adapt (20) — `arcane/a
 | `src/fx/spawn/disintegrate.js` | `src/fx/spawn/disintegrate.js` | 9699 | `1e970c4983acef36` | 1 | batch-1 |
 | `src/fx/status/_lib.js` | `src/fx/status/_lib.js` | 12198 | `4e6b6d0fff28f8c2` | 1 | batch-1 |
 | `src/fx/status/stunned.js` | `src/fx/status/stunned.js` | 5058 | `c0287339fd48ce6a` | 1 | batch-1 |
-| `src/fx/transitions/_lib.js` | `src/fx/transitions/_lib.js` | 8190 | `e5759d1ff63d0bd4` | — | batch-1 |
+| `src/fx/transitions/_lib.js` | `src/fx/transitions/_lib.js` | 8190 | `e5759d1ff63d0bd4` | — | batch-1, G10 |
 | `src/fx/transitions/iris.js` | `src/fx/transitions/iris.js` | 6689 | `af9b4ee367a27e50` | — | batch-1 |
-| `src/fx/ui/_lib.js` | `src/fx/ui/_lib.js` | 9311 | `f87956224dfa2da6` | 1 | batch-1 |
+| `src/fx/ui/_lib.js` | `src/fx/ui/_lib.js` | 9311 | `f87956224dfa2da6` | 1 | batch-1, G10 |
 | `src/fx/ui/damage-number.js` | `src/fx/ui/damage-number.js` | 4224 | `f5b84c09633783be` | 1 | batch-1 |
 | `src/fx/water/_lib.js` | `src/fx/water/_lib.js` | 9701 | `367d4014ef7c173a` | 7 | batch-1, G3 |
 | `src/fx/water/waterfall.js` | `src/fx/water/waterfall.js` | 15511 | `b5c42cbbf32237be` | 1 | batch-1 |
@@ -149,6 +149,43 @@ Upstream effect ids covered by this batch (37): spatial-adapt (37) — `arcane/a
 | `src/fx/water/water-jet.js` | `src/fx/water/water-jet.js` | 4643 | `63dbf2653cbb23eb` | 1 | G3 |
 | `src/fx/water/water-orb.js` | `src/fx/water/water-orb.js` | 5864 | `945e1a40366a3462` | 1 | G3 |
 
+#### G10
+
+Upstream effect ids covered by this batch (18): screen-compat (18) — `impacts/impact-frame`, `transitions/blinds`, `transitions/burn-away`, `transitions/crt-off`, `transitions/diamond-wipe`, `transitions/glitch-wipe`, `transitions/pixel-dissolve`, `transitions/shatter-wipe`, `transitions/slash-wipe`, `transitions/star-iris`, `ui/achievement`, `ui/coin-collect`, `ui/combo-counter`, `ui/confetti`, `ui/countdown`, `ui/health-bar-hit`, `ui/heart-lost`, `ui/quest-complete` (consumer: `matrix:keep-UID`, `work/oblique/scene/screen-compat/cases/transitions.mjs`, `work/oblique/scene/screen-compat/cases/ui.mjs`).
+
+| file | upstream path | blob bytes | SHA-256 (16) | samples | batches |
+|---|---|---:|---:|---:|---|
+| `src/fx/impacts/impact-frame.js` | `src/fx/impacts/impact-frame.js` | 3603 | `09c52a74082d6626` | — | G10 |
+| `src/fx/transitions/blinds.js` | `src/fx/transitions/blinds.js` | 5484 | `8fe468a3a9766ed6` | — | G10 |
+| `src/fx/transitions/burn-away.js` | `src/fx/transitions/burn-away.js` | 15759 | `9df5c637f8975d82` | — | G10 |
+| `src/fx/transitions/crt-off.js` | `src/fx/transitions/crt-off.js` | 5074 | `da0c1fa24c71f577` | — | G10 |
+| `src/fx/transitions/diamond-wipe.js` | `src/fx/transitions/diamond-wipe.js` | 4905 | `9f1a8eed6e410b53` | — | G10 |
+| `src/fx/transitions/glitch-wipe.js` | `src/fx/transitions/glitch-wipe.js` | 6455 | `5060a2b6911c0274` | — | G10 |
+| `src/fx/transitions/pixel-dissolve.js` | `src/fx/transitions/pixel-dissolve.js` | 5984 | `c94fa0707381f562` | — | G10 |
+| `src/fx/transitions/shatter-wipe.js` | `src/fx/transitions/shatter-wipe.js` | 15248 | `da122838ec6e613c` | — | G10 |
+| `src/fx/transitions/slash-wipe.js` | `src/fx/transitions/slash-wipe.js` | 11241 | `5fea77bb14a6e642` | — | G10 |
+| `src/fx/transitions/star-iris.js` | `src/fx/transitions/star-iris.js` | 5667 | `aaac87ad41c304ba` | — | G10 |
+| `src/fx/ui/achievement.js` | `src/fx/ui/achievement.js` | 6442 | `439e45fc7ca65a60` | — | G10 |
+| `src/fx/ui/coin-collect.js` | `src/fx/ui/coin-collect.js` | 9740 | `1353216b9b2caa54` | — | G10 |
+| `src/fx/ui/combo-counter.js` | `src/fx/ui/combo-counter.js` | 7012 | `c7219cfa737f0e2f` | — | G10 |
+| `src/fx/ui/confetti.js` | `src/fx/ui/confetti.js` | 7906 | `7bd43bfa31ea7e46` | — | G10 |
+| `src/fx/ui/countdown.js` | `src/fx/ui/countdown.js` | 9860 | `55808a615cfa314c` | — | G10 |
+| `src/fx/ui/health-bar-hit.js` | `src/fx/ui/health-bar-hit.js` | 5356 | `518b98f7ec96d180` | — | G10 |
+| `src/fx/ui/heart-lost.js` | `src/fx/ui/heart-lost.js` | 7475 | `05238a29c405e8fa` | — | G10 |
+| `src/fx/ui/quest-complete.js` | `src/fx/ui/quest-complete.js` | 8740 | `92de84ad350431e7` | — | G10 |
+
+#### GP1
+
+Upstream effect ids covered by this batch (5): not-spatial index-only (5) — `shadow/eclipse`, `weather/aurora`, `weather/clouds`, `weather/god-rays`, `weather/shooting-stars` (consumer: `matrix:keep-UID`).
+
+| file | upstream path | blob bytes | SHA-256 (16) | samples | batches |
+|---|---|---:|---:|---:|---|
+| `src/fx/shadow/eclipse.js` | `src/fx/shadow/eclipse.js` | 4476 | `98a5e82fc3847f21` | — | GP1 |
+| `src/fx/weather/aurora.js` | `src/fx/weather/aurora.js` | 8025 | `0ef659ed7f6103d1` | — | GP1 |
+| `src/fx/weather/clouds.js` | `src/fx/weather/clouds.js` | 5370 | `c418c2f58555efb1` | — | GP1 |
+| `src/fx/weather/god-rays.js` | `src/fx/weather/god-rays.js` | 5344 | `fc9782d584a0be0f` | — | GP1 |
+| `src/fx/weather/shooting-stars.js` | `src/fx/weather/shooting-stars.js` | 6319 | `283e2d5dc46b9e67` | — | GP1 |
+
 #### GP2
 
 Upstream effect ids covered by this batch (2): needs-new-capability (2) — `critters/fish-school`, `critters/jellyfish`.
@@ -167,7 +204,7 @@ Upstream MIT licence and notice files, copied verbatim for attribution and not i
 | `LICENSE` | `LICENSE` | 1093 | `0a77565a50c34628` |
 | `NOTICE.md` | `NOTICE.md` | 620 | `d12932473f98b1a3` |
 
-Every one of the 89 upstream blobs above compares byte-for-byte `Buffer.compare === 0` against the
+Every one of the 112 upstream blobs above compares byte-for-byte `Buffer.compare === 0` against the
 pinned upstream commit after CRLF→LF normalisation; the 1 local shim is compared against its documented content.
 
 ### Local shim (`src/core/index.js`)
@@ -246,6 +283,7 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/fx/ice/icicle-fall.js` | G3 | 12419 | `948d0632ac7e712c94355dc73cee8f18d9f23e5a9b57b645712631927d5cb359` | `948d0632ac7e712c94355dc73cee8f18d9f23e5a9b57b645712631927d5cb359` |
 | `src/fx/impacts/_lib.js` | batch-1 | 10507 | `43950b54c0c6de11254084366bef58940b673e7558359f7714207b6b6ec50872` | `0f47f85f805295eac267f159e27ce88a8766bbcd4e3b31c75359c97471861d9f` |
 | `src/fx/impacts/heavy-landing.js` | batch-1 | 6151 | `0999220f34a4c58fff25a3495b23747eff93a1f7e1ff1f5e226684fefab64ecf` | `317027b70876cdbc974d74c982935e698327215fdd98335ec5c98cf984aed6a7` |
+| `src/fx/impacts/impact-frame.js` | G10 | 3679 | `501fdd9329a877c310d72c1b063d5df39ba3565deebd87397ce348347ad89475` | `09c52a74082d6626f04eee0e32bc7ff3df3e56bee6b44f50f9910d5e892d0a0b` |
 | `src/fx/lightning/_lib.js` | batch-1 | 10627 | `cedf88a1d8b8970feb310c3bba9af631fa2237fe3fcc118899a99a6cce710e42` | `6fa0eba00e706590865c0cadbcb0c79b07ae934f0f40dbf72426e45b51ccf487` |
 | `src/fx/lightning/ball-lightning.js` | G3 | 4393 | `559d1766a4833ceceae6110087855315d90d35ecf1cd11836cb0f0e70ae8dc17` | `559d1766a4833ceceae6110087855315d90d35ecf1cd11836cb0f0e70ae8dc17` |
 | `src/fx/lightning/chain-lightning.js` | batch-1 | 9897 | `2e5cd0818e7b7deb6592839fef34996643951b2f1f8ec5cb5dc7aa6d22292eab` | `da2b9b377af6339ac2020dee990f4fb8e1b128ac6af05456bea85655bd6c4879` |
@@ -277,6 +315,7 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/fx/scifi/tractor-beam.js` | G3 | 12125 | `1a63f3f3178c6325298758021619cf3c40fdd3b736d885ea92f530d516d0b02b` | `1a63f3f3178c6325298758021619cf3c40fdd3b736d885ea92f530d516d0b02b` |
 | `src/fx/shadow/_lib.js` | batch-1 | 15745 | `16df0db78b54244c3a92c35e4e84cbac343dcf1ec6be9fd10978854f928bb7cd` | `ed341e0aa203e465fd3a7ada6faefc9aefbb161eac8bf836514bb6c12e79f7a0` |
 | `src/fx/shadow/black-hole.js` | batch-1 | 8086 | `e4265f664fc61f8031ffd9ef4b61f3a3380f5cf5fb0968cfa510b49801a6c28d` | `ec0a19b590ba4bb9c5aea9d1361146afcd6caf17f1225a5349a3edee58baf2c7` |
+| `src/fx/shadow/eclipse.js` | GP1 | 4566 | `a22833eea760c2be33ea759217f9dfb4803c714e96b1950a346ed5b00c13c954` | `98a5e82fc3847f21350b9bab3491bc9e527deb5fbf3e5b5aad39e515339f7b67` |
 | `src/fx/shadow/necro-skulls.js` | G3 | 5121 | `5798304bd71979cabd26834c3714856cbc47b9a4631cd267bd4f1e62ae62e765` | `5798304bd71979cabd26834c3714856cbc47b9a4631cd267bd4f1e62ae62e765` |
 | `src/fx/shadow/void-orb.js` | G3 | 9180 | `db92a6c6bf55654b39cee74c233e30002dd2a55f6b1da973a4fa56bc972a5a94` | `db92a6c6bf55654b39cee74c233e30002dd2a55f6b1da973a4fa56bc972a5a94` |
 | `src/fx/spawn/_lib.js` | batch-1 | 1882 | `70223f20e6abaf100f2eda3ac94379bb9634a3d1814ca59fa8a0d2aa4f0c1489` | `3fc1e30b3e58e714941b11f09f11dfbcfb1207ef892d484f017224475e971e19` |
@@ -285,9 +324,26 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/fx/status/_lib.js` | batch-1 | 12459 | `e791f8fd2f4e47a049ea71a87ec18505c80bed11f0efbf901d705e73e1849ec6` | `4e6b6d0fff28f8c2cfdbc0245be59284d141c5a461521a176a2e2c1bca254c90` |
 | `src/fx/status/stunned.js` | batch-1 | 5166 | `c8e61d2089680fd976a7e292cb9b3515f3f85bdea654ea46a7c5d6785af75c64` | `c0287339fd48ce6aedc117707dfd0ff1038b24b11f6ca9437d42b4beea556d55` |
 | `src/fx/transitions/_lib.js` | batch-1 | 8393 | `e1c5d7ae9b7b14672f92130c02ac4ace58f1343e87619e05789ff21a15615e1b` | `e5759d1ff63d0bd467277874b15ac3c5b69a1244c38be8a33006ad5bd2759b1e` |
+| `src/fx/transitions/blinds.js` | G10 | 5579 | `81d4e4d12c5ff33fee0be5359d9d17c4bf97ad0d1c44ebbde0ab908d75611b97` | `8fe468a3a9766ed617d1cd9e52f1af46c50d7900ed7301700dc9d48db13817f9` |
+| `src/fx/transitions/burn-away.js` | G10 | 16021 | `98ac2de83849445aca36f3f8664e37da21a8bde34776a25ecf95642f8882f84e` | `9df5c637f8975d828aed408a0c999e70c5eaed5eda013721226dcfc5d94d78d1` |
+| `src/fx/transitions/crt-off.js` | G10 | 5161 | `1a5766318e7389c1c24cb6feeb550b418f77d8ce3815425a5843276a7debcf17` | `da0c1fa24c71f5772d0dd411a677f8d30f5ac0ef76fd9ba2665f387de4868d19` |
+| `src/fx/transitions/diamond-wipe.js` | G10 | 4994 | `5ab1909ba66f1eeec33bfe55af4f8720015e714ee0ac172398fc76548690cc0d` | `9f1a8eed6e410b537b349b82c297066e81004beab2176f0fb6e58d1305d39f28` |
+| `src/fx/transitions/glitch-wipe.js` | G10 | 6557 | `d26458eb2042151d7f72e4f6967370b781d1885de9f6c187129ccc8715bfec27` | `5060a2b6911c02741a05fefa866983a94b0e1776421ef6cc8f5b66785e0ce8e7` |
 | `src/fx/transitions/iris.js` | batch-1 | 6810 | `08b3d93dcc6b3ce480e3d71943ee87a4824498d368f2e752387fdd79809d7c22` | `af9b4ee367a27e50329cef9df29bf93591e1e206325835626b83158e136bdab6` |
+| `src/fx/transitions/pixel-dissolve.js` | G10 | 6091 | `aee0b5148026ca0516b93a521ebdaeed38da5a57fb5d86d7033fb30d2b620a90` | `c94fa0707381f562c36b87a112c3178b7d6da3db82675c5ec6c5afcda7394072` |
+| `src/fx/transitions/shatter-wipe.js` | G10 | 15528 | `92898867b7ae407cb8773aaa4a4d0f15131c4c89dada14314514d5014544375e` | `da122838ec6e613c59d70b9b6f8abed011fedd64dc9b3996c931cffff930a2e9` |
+| `src/fx/transitions/slash-wipe.js` | G10 | 11442 | `f1f3fac95c7b8e2a61e217b007d7c20f447ffc5e3797f1f6b4ae201cac913bf1` | `5fea77bb14a6e642644e7f75519ebf21af04ad1fe3a15806c1783a785d0818c2` |
+| `src/fx/transitions/star-iris.js` | G10 | 5783 | `0c536528f5fab75e762ecc34209157e3c8b607a94754a69a42d6d43fc79a3acc` | `aaac87ad41c304ba10b9df897fd9e12020bf11efd5504fa18461effb4babcc7e` |
 | `src/fx/ui/_lib.js` | batch-1 | 9506 | `d58fb4ece2f426daadc494e1647650fa72f9369e502dae13b66d66831660f06a` | `f87956224dfa2da62ec556f73f3f1fe952b5467060d4962eb328d3649e62c5ce` |
+| `src/fx/ui/achievement.js` | G10 | 6558 | `6f9462f0553001c3d4ba7d4de180ca35f281449b622fe0a69973cd0a6f8267bf` | `439e45fc7ca65a6074beeb922c714018da44d4d072dcefbd3f43d90c356c97ef` |
+| `src/fx/ui/coin-collect.js` | G10 | 9916 | `7933e000be240bb8561e6e1d5540e83ab388b6e21027d2b6199d7e2d10ada11b` | `1353216b9b2caa543e6d1d733a6944397bc50742727ff4d43268cb14e4c4e0c5` |
+| `src/fx/ui/combo-counter.js` | G10 | 7141 | `95a3675a2a0c6d5e1fd930bb62b0ac98d7970a1bc0b6c11b3b4baddc4404621d` | `c7219cfa737f0e2fe532dfd0ccf0f8abc9e4d8c744e73ad0cf4591e08baa3a8b` |
+| `src/fx/ui/confetti.js` | G10 | 8074 | `8d2552bec9708b0affaab089167f6ca1ab35ceeb2196459d6eae599c73177145` | `7bd43bfa31ea7e468bef95df2f7da38a7f017d9d69d87a78f9911fd3fc466a56` |
+| `src/fx/ui/countdown.js` | G10 | 10036 | `d0d1dd39e6d1776f29e904207bdf4dc376ca1a8c57aa1b99d722a0d816672b2b` | `55808a615cfa314c580529b2b308da8e7456d543808b44dd60d4cc2a284bf91b` |
 | `src/fx/ui/damage-number.js` | batch-1 | 4313 | `7d61183eece9d8ac33d28f90ff168a38e39ef846be3089cd2bc804f85e72031b` | `f5b84c09633783bec5f01ab06663504d0d8f2a6e32a6b4335c089f6034356fe2` |
+| `src/fx/ui/health-bar-hit.js` | G10 | 5452 | `109c133de3854f828275b4e14e130ec79c7938171fd06fe556a12860baa0dc62` | `518b98f7ec96d180b275378463c6bd99bc135ec834a30afcb69f1f6e18b0d50f` |
+| `src/fx/ui/heart-lost.js` | G10 | 7634 | `65a901dd1a47b946f968ae426deba62c08d54a4e8d9ec05548f6a6ca8e599118` | `05238a29c405e8faf095d143aa5462872bb2d155e0d3ff26fd576b04960244c8` |
+| `src/fx/ui/quest-complete.js` | G10 | 8905 | `27e94db37de47b2ade1b1245e3e8c2fa31b322172d24cf99afac84ca42fde084` | `92de84ad350431e73803b1c9d3b537a63ac226031f7249c132b9ffd4326e29b7` |
 | `src/fx/water/_lib.js` | batch-1 | 9932 | `89177df0867cad3b10b816ac039fe192aa8f8d73d77a93263e67dde866946005` | `367d4014ef7c173a722cde22b9a132e61b39e5942e5cee6fa0a7737beaa4fd2a` |
 | `src/fx/water/bubbles.js` | G3 | 7021 | `09c394ca41163cea1be27dd8e133ad361a68ca95a16f60103f9b5c642f8ec71d` | `09c394ca41163cea1be27dd8e133ad361a68ca95a16f60103f9b5c642f8ec71d` |
 | `src/fx/water/drip.js` | G3 | 6042 | `b024a58d39ddcd66ddf746440cc1d54397705febd54975473c9fc06632595896` | `b024a58d39ddcd66ddf746440cc1d54397705febd54975473c9fc06632595896` |
@@ -297,7 +353,11 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/fx/water/water-orb.js` | G3 | 5864 | `945e1a40366a34624b8cdf57586945d3a8294a44fe6b79106761ace51aea9ff3` | `945e1a40366a34624b8cdf57586945d3a8294a44fe6b79106761ace51aea9ff3` |
 | `src/fx/water/waterfall.js` | batch-1 | 15801 | `b7564a90ff0edbe7ffa34de5500a089615cd0889c2c90737aabaf9ff5dd3b7fb` | `b5c42cbbf32237be897924af19e493e602fe20e9750da37e19f9e31f98590850` |
 | `src/fx/weather/_lib.js` | batch-1 | 15061 | `e40c89da8585c2190622cf1754208641ffdeaa3e9592eac53b4a2b50986bb7ee` | `21ef7ecb43876b21d64e12126db7735d879ed6cdf119a8b17ce1cc0970ce8b84` |
+| `src/fx/weather/aurora.js` | GP1 | 8178 | `a014037c09b1d043a113c50039b7114ee63fbdbcc9c485be321e067b20697386` | `0ef659ed7f6103d18b6fe05d11c5a3d3008af0f36b16f1a3df959aa52986d7a5` |
+| `src/fx/weather/clouds.js` | GP1 | 5472 | `419838a828cebf70d3b5a67e63d14a562d8d312d1ee32d1911261ef10299af83` | `c418c2f58555efb1a658e000f7c4af59c5e09218c41ee26996275a1259e489cb` |
+| `src/fx/weather/god-rays.js` | GP1 | 5461 | `cfa9c80ea3fe182e4a88f92990b89a66ec434f94d1945fe6bb1604c6993d3377` | `fc9782d584a0be0f46f8f54633e9cf83aedb9ed89366383afa099ca2ef611cdb` |
 | `src/fx/weather/rain.js` | batch-1 | 7300 | `979f5401a0d32fedcb0d359de9dd1378f3e1c3ee26c86d0b29f4a8a6febae541` | `af054eb7622571dc63e765026c764d81bf17bd9f3d2ebdf6564d9b574ba0ee63` |
+| `src/fx/weather/shooting-stars.js` | GP1 | 6440 | `5202d19120c1fe77215ff4a85a5fdbaaecf19b110d718a2b3e774f7f39573ef5` | `283e2d5dc46b9e67e8e9451b349335a9ce00952e445bfc5a7c340982e1f00c29` |
 
 Re-verify a file and the whole document with:
 

@@ -128,6 +128,10 @@ node work/oblique/scene/verify-batch1-anchors.mjs           # 场景预览挂点
 # 每批交付验收（新增条目逐 UID）：画廊搜索/卡片可播/「打开横版原版」关联 + 独立预览页可播/原版尾部
 node work/oblique/samples/tools/verify-delivery-browser.mjs --uids code-fx:oblique/<sampleId>,... [--require-uid-search]
 node work/oblique/samples/tools/verify-delivery-browser.mjs --samples <sampleId>,...   # 由 sampleId 推导 UID
+# keep-UID 交付（G10/GP1）：验证既有横版卡片在画廊可搜索/可播且无 perspective（不新增斜俯视卡片）
+node work/oblique/samples/tools/verify-delivery-browser.mjs --uids-file work/tmp/f-keep-uids.txt --keep-uid --no-preview
+# 按 UID 的屏幕合成预览（G10 screen-compat）：19 条 keep-UID 合成 PNG + HTML 接触表 → work/tmp/screen-compat-preview/
+node work/oblique/scene/tools/screen-compat-preview.mjs [--uid <upstream UID>] [--group transitions|hud|impact|iris-regression]
 ```
 
 - `verify-batch1-preview.mjs`：起 `runtime/serve.mjs` + CDP 真实浏览器，覆盖：页面在官方场景宿主启动、

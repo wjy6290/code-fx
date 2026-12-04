@@ -205,7 +205,9 @@ function splitTableRow(line) {
 function batchFromStatus(statusToken) {
   if (statusToken === 'delivered-round1') return FIXED_BATCHES.get('round-1');
   if (statusToken === 'batch-1') return FIXED_BATCHES.get('batch-1');
-  const growth = /^delivered-(g|gp)(\d+)$/i.exec(statusToken);
+  // `verified-gpN` is the keep-UID / index-only delivery status (e.g. GP1 sky art); it owns no
+  // sample module, so its vendored originals are declared directly from the matrix (see §2b below).
+  const growth = /^(?:delivered|verified)-(g|gp)(\d+)$/i.exec(statusToken);
   if (growth) {
     const family = growth[1].toLowerCase();
     const index = Number(growth[2]);
@@ -558,13 +560,34 @@ function analyze({ mode }) {
   }
   problems.push(...missingProblems, ...consistencyProblems);
 
+  // ---- 2b. keep-UID / index-only delivery bands (screen-compat, not-spatial index-only) ----
+  // G10 / GP1 have no sample modules and (for GP1) no screen-compat consumer: the matrix delivery
+  // status is the only declaration that the vendored original is legitimately kept. Treat each such
+  // delivered row whose upstream module is vendored as a consumer of that file for its band.
+  const keepUidDeclarations = [];
+  for (const row of matrix.values()) {
+    if (!row.batch) continue;
+    if (row.handling !== 'screen-compat' && row.handling !== 'not-spatial index-only') continue;
+    const rel = `src/fx/${row.id}.js`;
+    if (!allVendorRels.includes(rel)) continue;
+    const slot = reached.get(rel) ?? { samples: 0, batches: new Map(), unassigned: false };
+    slot.batches.set(row.batch.key, row.batch);
+    reached.set(rel, slot);
+    const bucket = effectBuckets.get(row.batch.key) ?? new Map();
+    const effect = bucket.get(row.id) ?? { id: row.id, handling: row.handling, batch: row.batch, consumers: new Set() };
+    effect.consumers.add('matrix:keep-UID');
+    bucket.set(row.id, effect);
+    effectBuckets.set(row.batch.key, bucket);
+    keepUidDeclarations.push(rel);
+  }
+
   // ---- 3. reachability: every vendored file must be used (licence/notice excepted)
   const unreachable = [];
   for (const entry of vendorFiles) {
     if (entry.kind === 'licence') continue;
     if (!reached.has(entry.rel)) unreachable.push(entry.rel);
   }
-  for (const rel of unreachable) problems.push(`unreachable vendored file: ${rel} (not in any sample/screen-compat import closure)`);
+  for (const rel of unreachable) problems.push(`unreachable vendored file: ${rel} (not in any sample/screen-compat/matrix keep-UID import closure)`);
 
   // ---- 4. batch buckets for the document
   const filesByBatch = new Map();
