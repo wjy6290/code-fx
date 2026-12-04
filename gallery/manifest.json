@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-04T18:31:01.055Z",
+ "generated": "2026-12-04T18:49:54.654Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
  },
  "counts": {
-  "total": 1867,
-  "ours": 127,
+  "total": 1900,
+  "ours": 160,
   "simulated": 136,
-  "pure": 231,
-  "loop": 488,
+  "pure": 264,
+  "loop": 502,
   "act": 73,
   "categories": 28,
-  "live": 402,
+  "live": 435,
   "offline": 392,
   "reuse": 244,
   "link": 651,
@@ -20,14 +20,14 @@
   "projects": 47,
   "variantGroups": 2,
   "styles": {
-   "pixel": 988,
+   "pixel": 1021,
    "cartoon": 121,
    "realistic": 206,
    "other": 552,
    "unknown": 0
   },
   "perspectives": {
-   "oblique": 116
+   "oblique": 149
   },
   "bySource": {
    "pixelfx": {
@@ -42,14 +42,14 @@
     }
    },
    "code-fx": {
-    "total": 127,
-    "live": 127,
+    "total": 160,
+    "live": 160,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "styles": {
-     "pixel": 123,
+     "pixel": 156,
      "cartoon": 2,
      "realistic": 2
     }
@@ -559,7 +559,7 @@
    "ledger": "gallery/coverage/animation-coverage.json"
   },
   "additions": {
-   "total": 116,
+   "total": 149,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -676,10 +676,43 @@
     "code-fx:oblique/sword-slash",
     "code-fx:oblique/thrust",
     "code-fx:oblique/vine-whip",
-    "code-fx:oblique/whip-crack"
+    "code-fx:oblique/whip-crack",
+    "code-fx:oblique/bleeding",
+    "code-fx:oblique/blink-in",
+    "code-fx:oblique/blink-out",
+    "code-fx:oblique/burning",
+    "code-fx:oblique/charge-up",
+    "code-fx:oblique/charmed",
+    "code-fx:oblique/coin-drop",
+    "code-fx:oblique/confused",
+    "code-fx:oblique/crit-number",
+    "code-fx:oblique/curse",
+    "code-fx:oblique/cursed",
+    "code-fx:oblique/dissolve-burn",
+    "code-fx:oblique/electrified",
+    "code-fx:oblique/exclamation",
+    "code-fx:oblique/freeze",
+    "code-fx:oblique/frozen",
+    "code-fx:oblique/glitch",
+    "code-fx:oblique/haste",
+    "code-fx:oblique/hit-flash",
+    "code-fx:oblique/leaf-storm",
+    "code-fx:oblique/level-up",
+    "code-fx:oblique/petrified",
+    "code-fx:oblique/poisoned",
+    "code-fx:oblique/poof",
+    "code-fx:oblique/rage",
+    "code-fx:oblique/respawn-beam",
+    "code-fx:oblique/resurrection",
+    "code-fx:oblique/shatter-death",
+    "code-fx:oblique/sleep",
+    "code-fx:oblique/slowed",
+    "code-fx:oblique/soul-rise",
+    "code-fx:oblique/warp-in",
+    "code-fx:oblique/warp-out"
    ],
    "perspectives": {
-    "oblique": 116
+    "oblique": 149
    }
   }
  },
@@ -687,7 +720,7 @@
   {
    "id": "pixel",
    "label": "像素",
-   "count": 988
+   "count": 1021
   },
   {
    "id": "cartoon",
@@ -714,14 +747,14 @@
   {
    "id": "oblique",
    "label": "斜俯视",
-   "count": 116
+   "count": 149
   }
  ],
  "previewModes": [
   {
    "id": "live",
    "label": "实时播放",
-   "count": 402
+   "count": 435
   },
   {
    "id": "offline",
@@ -780,7 +813,7 @@
    "registry": "gallery/sources/oblique.mjs",
    "samples": "work/oblique/samples/index.mjs",
    "scene": "work/oblique/scene/index.mjs",
-   "entries": 116,
+   "entries": 149,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -897,7 +930,40 @@
     "code-fx:oblique/sword-slash",
     "code-fx:oblique/thrust",
     "code-fx:oblique/vine-whip",
-    "code-fx:oblique/whip-crack"
+    "code-fx:oblique/whip-crack",
+    "code-fx:oblique/bleeding",
+    "code-fx:oblique/blink-in",
+    "code-fx:oblique/blink-out",
+    "code-fx:oblique/burning",
+    "code-fx:oblique/charge-up",
+    "code-fx:oblique/charmed",
+    "code-fx:oblique/coin-drop",
+    "code-fx:oblique/confused",
+    "code-fx:oblique/crit-number",
+    "code-fx:oblique/curse",
+    "code-fx:oblique/cursed",
+    "code-fx:oblique/dissolve-burn",
+    "code-fx:oblique/electrified",
+    "code-fx:oblique/exclamation",
+    "code-fx:oblique/freeze",
+    "code-fx:oblique/frozen",
+    "code-fx:oblique/glitch",
+    "code-fx:oblique/haste",
+    "code-fx:oblique/hit-flash",
+    "code-fx:oblique/leaf-storm",
+    "code-fx:oblique/level-up",
+    "code-fx:oblique/petrified",
+    "code-fx:oblique/poisoned",
+    "code-fx:oblique/poof",
+    "code-fx:oblique/rage",
+    "code-fx:oblique/respawn-beam",
+    "code-fx:oblique/resurrection",
+    "code-fx:oblique/shatter-death",
+    "code-fx:oblique/sleep",
+    "code-fx:oblique/slowed",
+    "code-fx:oblique/soul-rise",
+    "code-fx:oblique/warp-in",
+    "code-fx:oblique/warp-out"
    ],
    "design": [
     320,
@@ -1151,15 +1217,15 @@
  },
  "baseline": {
   "previous": {
-   "previousTotal": 1813,
-   "currentTotal": 1867
+   "previousTotal": 1900,
+   "currentTotal": 1900
   },
   "legacy": {
    "effects": 247,
    "ours": 3,
    "upstream": 244
   },
-  "changed": true
+  "changed": false
  },
  "coverage": {
   "total": 1743,
@@ -1197,15 +1263,15 @@
     "withSourceUrl": 3
    },
    "counts": {
-    "total": 127,
-    "live": 127,
+    "total": 160,
+    "live": 160,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
-    "effects": 127
+    "effects": 160
    },
-   "effects": 127
+   "effects": 160
   },
   {
    "id": "pixelfx",
@@ -2907,7 +2973,7 @@
   }
  ],
  "animationCoverage": {
-  "total": 1867,
+  "total": 1900,
   "baseline": {
    "total": 1751,
    "source": "4f497a7:gallery/manifest.json",
@@ -3419,7 +3485,7 @@
    }
   },
   "additions": {
-   "total": 116,
+   "total": 149,
    "uids": [
     "code-fx:oblique/heal-aoe",
     "code-fx:oblique/fireball-throw",
@@ -3536,14 +3602,47 @@
     "code-fx:oblique/sword-slash",
     "code-fx:oblique/thrust",
     "code-fx:oblique/vine-whip",
-    "code-fx:oblique/whip-crack"
+    "code-fx:oblique/whip-crack",
+    "code-fx:oblique/bleeding",
+    "code-fx:oblique/blink-in",
+    "code-fx:oblique/blink-out",
+    "code-fx:oblique/burning",
+    "code-fx:oblique/charge-up",
+    "code-fx:oblique/charmed",
+    "code-fx:oblique/coin-drop",
+    "code-fx:oblique/confused",
+    "code-fx:oblique/crit-number",
+    "code-fx:oblique/curse",
+    "code-fx:oblique/cursed",
+    "code-fx:oblique/dissolve-burn",
+    "code-fx:oblique/electrified",
+    "code-fx:oblique/exclamation",
+    "code-fx:oblique/freeze",
+    "code-fx:oblique/frozen",
+    "code-fx:oblique/glitch",
+    "code-fx:oblique/haste",
+    "code-fx:oblique/hit-flash",
+    "code-fx:oblique/leaf-storm",
+    "code-fx:oblique/level-up",
+    "code-fx:oblique/petrified",
+    "code-fx:oblique/poisoned",
+    "code-fx:oblique/poof",
+    "code-fx:oblique/rage",
+    "code-fx:oblique/respawn-beam",
+    "code-fx:oblique/resurrection",
+    "code-fx:oblique/shatter-death",
+    "code-fx:oblique/sleep",
+    "code-fx:oblique/slowed",
+    "code-fx:oblique/soul-rise",
+    "code-fx:oblique/warp-in",
+    "code-fx:oblique/warp-out"
    ],
    "perspectives": {
-    "oblique": 116
+    "oblique": 149
    }
   },
   "finalCounts": {
-   "live": 402,
+   "live": 435,
    "offline": 392,
    "reuse": 244,
    "link": 651,
@@ -3551,7 +3650,7 @@
   },
   "dispositions": {
    "retained-live": 286,
-   "new-live": 116,
+   "new-live": 149,
    "retained-offline": 8,
    "new-offline": 384,
    "source-index": 178,
@@ -3571,15 +3670,15 @@
     }
    },
    "code-fx": {
-    "total": 127,
-    "live": 127,
+    "total": 160,
+    "live": 160,
     "offline": 0,
     "reuse": 0,
     "link": 0,
     "index": 0,
     "dispositions": {
      "retained-live": 11,
-     "new-live": 116
+     "new-live": 149
     }
    },
    "jeff-fx-forge": {
@@ -4638,7 +4737,7 @@
   },
   {
    "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
-   "chars": 61324
+   "chars": 71583
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
@@ -24181,6 +24280,1684 @@
     "kind": "oblique",
     "sampleId": "whip-crack",
     "index": 115
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/bleeding",
+   "uid": "code-fx:oblique/bleeding",
+   "name": "流血",
+   "desc": "贴身流血状态：三道伤口沿角色轮廓渗血、血珠下淌后垂直坠落到脚下，在世界血泊里溅开并随心跳泛起涟漪；心跳时身体泛红、第一道伤口喷出血点，远近血雾按角色前后层遮挡；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/bleeding",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "bleeding",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/bleeding.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/bleeding",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "bleeding",
+    "index": 116
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/blink-in",
+   "uid": "code-fx:oblique/blink-in",
+   "name": "闪现入场",
+   "desc": "光屑螺旋汇聚成一点亮光，亮点先拉成竖线、再向两侧张开成白色人影（横向挤压展开）；0.48s 人影即为本人、恢复原精灵并被抵达闪光点亮，光晕与描边从新身体上冷却，星光四散、地面光环扩散后散尽。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/blink-in",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "blink",
+    "in"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/blink-in.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/blink-in",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "blink-in",
+    "index": 117
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/blink-out",
+   "uid": "code-fx:oblique/blink-out",
+   "name": "闪现离场",
+   "desc": "光流汇向胸口、身体被光填满同时轮廓电弧闪烁；0.32s 白闪后角色隐去，人影横向收成一道竖光、竖光再缩成一点并炸开成四散光屑；半透明残影淡去、地面光环与余烬散尽。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/blink-out",
+   "cat": "arcane",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "arcane",
+    "blink",
+    "out"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/blink-out.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:arcane/blink-out",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "blink-out",
+    "index": 118
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/burning",
+   "uid": "code-fx:oblique/burning",
+   "name": "燃烧",
+   "desc": "贴身燃烧状态：四处火舌从角色轮廓向上舔、火星上飘、薄烟在身后升起；每 0.6s 火焰猛地窜高，角色像素闪白一帧后转为橙色余温，衣物上留下焦痕；1.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/burning",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "burning",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/burning.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/burning",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "burning",
+    "index": 119
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/charge-up",
+   "uid": "code-fx:oblique/charge-up",
+   "name": "蓄力电光",
+   "desc": "受击者胸口高度聚起一团噼啪作响的电核：光条从四周世界空间螺旋汇聚（远侧在角色身后、近侧在身前），脉冲环越缩越快；1.6s 释放时角色全身白闪、光环炸开、八道闪电向八方劈出（向下的落地炸出地面电环），余电与地面焦痕慢慢褪去，2.7s 收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/charge-up",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "charge",
+    "up"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/charge-up.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/charge-up",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.7,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "charge-up",
+    "index": 120
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/charmed",
+   "uid": "code-fx:oblique/charmed",
+   "name": "魅惑",
+   "desc": "贴身魅惑状态：一颗大爱心在头顶搏动，每次心跳（每循环两次）甩出一圈爱心波纹；六颗小爱心沿倾斜光环绕身、按 depth 在前/后层之间切换，另有小爱心从身侧上浮、星光点缀；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/charmed",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "charmed",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/charmed.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/charmed",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "charmed",
+    "index": 121
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/coin-drop",
+   "uid": "code-fx:oblique/coin-drop",
+   "name": "金币喷落",
+   "desc": "目标胸口炸开烟团后 7 枚金币旋转着喷出：各自沿世界 z 抛物线上升、落地反弹两次并带落地光尘，按地面 y 参与场景深度排序，最终平躺在地面按序闪烁消失；末段地面余晖收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/coin-drop",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "coin",
+    "drop"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/coin-drop.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/coin-drop",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "coin-drop",
+    "index": 122
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/confused",
+   "uid": "code-fx:oblique/confused",
+   "name": "混乱",
+   "desc": "贴身混乱状态：头顶一圈倾斜的紫色螺旋每循环转两圈、呼吸般伸缩；三个问号依次弹出后绕头盘旋，近侧绕过脸前（前层）、远侧躲在头后（后层），螺旋甩出闪烁碎屑；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/confused",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "confused",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/confused.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/confused",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "confused",
+    "index": 123
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/crit-number",
+   "uid": "code-fx:oblique/crit-number",
+   "name": "暴击数字",
+   "desc": "命中点投影上的屏幕正立暴击文字：白色巨型数字砸下 + 锯齿星爆/速度线/整像素抖屏 → 冷却为火焰色、CRIT 标签盖章 → 高光扫过 → 1.06s 炸成星环火花；HUD 原生整数 scale，八方向字形不变。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/crit-number",
+   "cat": "ui",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ui",
+    "crit",
+    "number"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/crit-number.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ui/crit-number",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "crit-number",
+    "index": 124
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/curse",
+   "uid": "code-fx:oblique/curse",
+   "name": "暗影诅咒",
+   "desc": "黑雾在受击者头顶聚集，骷髅印记从高处砸落（白光冲击环），眼窝燃起紫焰并把诅咒从头顶灌满全身（暗紫贴体、亮紫边缘、下行的光带），1.72s 骷髅裂开、1.98s 崩成坠落的骨块；脚下暗影池张开，随后诅咒退去、骷髅印记淡去，地面留下暗影残渍到 3.4s 收尾。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/curse",
+   "cat": "shadow",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "shadow",
+    "curse"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/curse.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:shadow/curse",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "curse",
+    "index": 125
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/cursed",
+   "uid": "code-fx:oblique/cursed",
+   "name": "诅咒状态",
+   "desc": "贴身诅咒状态：暗紫色污渍从脚下向上爬满身体、边缘发亮，四条紫烟贴身在前后层间升腾；胸口一圈暗色符文按 depth 绕身，头顶骷髅带行撕裂故障浮现（0.5s 进、2.1s 出），脚下暗影池发光；2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/cursed",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "cursed",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/cursed.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/cursed",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "cursed",
+    "index": 126
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/dissolve-burn",
+   "uid": "code-fx:oblique/dissolve-burn",
+   "name": "焚烧消散",
+   "desc": "以目标脚点为燃点：灼热的灰烬缝从脚底向上爬过身体，缝上沿先是白热、再炭化、再被烤成褐色，缝口不断舔出火舌；缝线以下的身体像素逐个化作下落的灰、上升的余烬与烟，全部烧尽后余烟与地面焦痕慢慢散去。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/dissolve-burn",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "dissolve",
+    "burn"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/dissolve-burn.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/dissolve-burn",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "dissolve-burn",
+    "index": 127
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/electrified",
+   "uid": "code-fx:oblique/electrified",
+   "name": "感电",
+   "desc": "受击者全身通电流转：2~4 道电弧在真实身体像素的轮廓上爬行/互相跳跃（远侧重弧被身体挡住、近侧电弧扫过胸前），每次电击全身闪成电气剪影并迸出火花，双脚不时对地面放电；电弧每两帧重劈一次，2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/electrified",
+   "cat": "lightning",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "lightning",
+    "electrified",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/electrified.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:lightning/electrified",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "electrified",
+    "index": 128
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/exclamation",
+   "uid": "code-fx:oblique/exclamation",
+   "name": "头顶感叹号",
+   "desc": "目标头顶命中挂点上方的世界 z 位置悬着一个屏幕正立的感叹号 billboard：弹簧上冲拉长 → 落地压扁 → 抖动回稳 → 1.1s 白色爆开成星环散尽；始终画在屏幕最前层，不被角色/石柱遮挡。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/exclamation",
+   "cat": "ui",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ui",
+    "exclamation"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/exclamation.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ui/exclamation",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "exclamation",
+    "index": 129
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/freeze",
+   "uid": "code-fx:oblique/freeze",
+   "name": "冰封",
+   "desc": "目标受击点所在身体被逐像素冻住：霜线沿地面从两侧窜入脚下、霜缘从脚向头顶爬升（轮廓先冻），世界空间里 20 面冰棱窗格由下往上依次结晶把角色裹住，光在棱面上扫过、裂痕扩散、白闪后整块冰炸成带 z 弧线的碎片，冰壳自上而下融化，地面霜壳最后褪去。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/freeze",
+   "cat": "ice",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ice",
+    "freeze"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/freeze.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ice/freeze",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "freeze",
+    "index": 130
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/frozen",
+   "uid": "code-fx:oblique/frozen",
+   "name": "冰冻",
+   "desc": "全身冰壳换皮（角色像素被逐像素接管）：冰色身体 + 从轮廓向内的霜蕨、头顶积雪、下巴/手侧六根冰棱生长并滴水、每循环两次发抖、呼气白雾、雪花飘落；角色深度槽前后各一层（后层冷雾光晕/远侧霜棱，前层近侧冰棱轮廓），地面霜壳随循环呼吸。2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/frozen",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "frozen",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/frozen.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/frozen",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "frozen",
+    "index": 131
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/glitch",
+   "uid": "code-fx:oblique/glitch",
+   "name": "故障撕裂",
+   "desc": "角色信号故障：三段爆发里逐行切片错位、红/青 RGB 分离鬼影、隔行抽线、整身滚动、坏块与死像素甩出、海报化白闪；爆发之间一条扫描亮带缓慢滚过身体，然后瞬间恢复。2.4s 无缝循环（120Hz 相位量化，接缝即普通一步）。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/glitch",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "glitch",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/glitch.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/glitch",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "glitch",
+    "index": 132
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/haste",
+   "uid": "code-fx:oblique/haste",
+   "name": "疾速",
+   "desc": "贴身疾速状态：三道条纹残影沿移动反方向拖在身后、速度线沿朝向轴从身侧掠过（部分切过身体前层）、脚后跟踢起尘土、朝向侧边缘被风吹出冷光；整体随八方向朝向旋转；1.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/haste",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "haste",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/haste.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/haste",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "haste",
+    "index": 133
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/hit-flash",
+   "uid": "code-fx:oblique/hit-flash",
+   "name": "受击闪白",
+   "desc": "受击短闪：白帧 → 自色泛红/闪白 → 冲击爆点与漫画式受击线从施法者一侧扎入 → 红色冷却回原色；0.36s 前由 replaceActor 接管角色像素（仅闪帧），之后立即恢复宿主原精灵。0.5s 一次性。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/hit-flash",
+   "cat": "impacts",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "impacts",
+    "hit",
+    "flash"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/hit-flash.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:impacts/hit-flash",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 0.5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "hit-flash",
+    "index": 134
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/leaf-storm",
+   "uid": "code-fx:oblique/leaf-storm",
+   "name": "落叶风暴",
+   "desc": "风环绕目标旋转：一圈圈落叶沿上升的螺旋从脚边卷起、绕身两圈后从头顶甩出，近侧叶子扫到身前、远侧叶子转到身后被身体挡住，叶片边转边翻（侧转时收成 1px 细片）；12 条明亮风带沿倾斜的环绕身流动，脚下落叶尘土打旋。2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/leaf-storm",
+   "cat": "nature",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "nature",
+    "leaf",
+    "storm",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/leaf-storm.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:nature/leaf-storm",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "leaf-storm",
+    "index": 135
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/level-up",
+   "uid": "code-fx:oblique/level-up",
+   "name": "升级光柱",
+   "desc": "目标脚下金色流光汇聚 → 0.28s 白闪后光柱拔地而起、光环沿柱身攀爬、体表染金并描出光环边 → LEVEL UP! 逐字落下弹跳、高光扫过后逐字爆散；世界光柱/光环分前后层，HUD 字保持原生整数尺寸。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/level-up",
+   "cat": "ui",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "ui",
+    "level",
+    "up"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/level-up.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:ui/level-up",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "level-up",
+    "index": 136
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/petrified",
+   "uid": "code-fx:oblique/petrified",
+   "name": "石化",
+   "desc": "目标被石化：前段角色仍正常显示，石灰色的石化前沿从脚底沿身体爬升（边缘迸出碎石与灰雾，此时尚未接管角色精灵）；0.95s 整尊石化定格并由 replaceActor 接管换皮，1.75s 起裂纹自胸口扩散、碎石剥落，2.2s 白闪后炸成带 z 弧线的翻滚石块、碎屑与尘雾，最后碎屑落地、尘雾与地面碎石堆留在原地。3.8s 一次性。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/petrified",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "petrified"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/petrified.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/petrified",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "petrified",
+    "index": 137
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/poisoned",
+   "uid": "code-fx:oblique/poisoned",
+   "name": "中毒",
+   "desc": "目标全身被中毒换皮：毒绿沿身体从脚向头顶一阵阵涌起、暗色毒脉从手臂伤口爬出、皮肤上的水泡鼓起并在每 0.8s 的一拍炸开，毒汗从身上流下滴到地面嘶嘶冒烟；脚下毒光与半环随拍脉冲，毒气气泡从身体两侧升起（远侧被身体挡住、近侧飘到身前）。1.6s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/poisoned",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "poisoned",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/poisoned.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/poisoned",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "poisoned",
+    "index": 138
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/poof",
+   "uid": "code-fx:oblique/poof",
+   "name": "卡通烟团消散",
+   "desc": "卡通式消失：白色爆闪与八角星芒、一圈软圆烟球在速度线中炸开、碎星旋转飞出、脚下扬起烟尘；烟团上浮扩散并逐球收缩消失，最后几缕余烟在 1.6s 内散尽。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/poof",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "poof"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/poof.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/poof",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "poof",
+    "index": 139
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/rage",
+   "uid": "code-fx:oblique/rage",
+   "name": "暴怒",
+   "desc": "目标心跳暴怒：每 1.2s 两次心跳（小拍 0.05s、重拍 0.29s）身体整体抖动 1px 并被怒火染红（换皮帧），太阳穴上的怒气符号随拍涨大、应力线向外炸开、头顶喷出蒸汽；脚下的地面裂纹与红热余烬随每次跺地发亮，拍间冷却。1.2s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/rage",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "rage",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/rage.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/rage",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 1.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "rage",
+    "index": 140
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/respawn-beam",
+   "uid": "code-fx:oblique/respawn-beam",
+   "name": "重生光柱",
+   "desc": "地面光点滑向复活点、天际导引光丝落下；重生光柱砸落并炸出地面光斑与冲击环，白色扫描光带自上而下把身体逐行写回（新行白热、轮廓亮边、个别行抖动一帧再冷却成原色），1.39s 后恢复原精灵；光柱底部离地向上收走，余下上升光点与地面余光散尽。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/respawn-beam",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "respawn",
+    "beam"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/respawn-beam.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/respawn-beam",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.5,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "respawn-beam",
+    "index": 141
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/resurrection",
+   "uid": "code-fx:oblique/resurrection",
+   "name": "圣光复活",
+   "desc": "圣光自天而降落在倒下的目标脚边：生命自脚底向上爬回身体（灰烬→白热缝→金色→原色），白光一闪后身体复原；肩后展开一对光翼、头顶聚出光环，一次振翅后羽翼散成落羽，光环化为上升光点，地面留光池与光带。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/resurrection",
+   "cat": "holy",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "holy",
+    "resurrection"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/resurrection.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:holy/resurrection",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 4.8,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "resurrection",
+    "index": 142
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/shatter-death",
+   "uid": "code-fx:oblique/shatter-death",
+   "name": "碎冰之死",
+   "desc": "目标脚底起霜：寒霜沿身体向上封成多面冰壳，斜向流光扫过冰面、胸口裂纹扩开；1.4s 冰壳炸成自身像素大小的碎面，每个碎面带着真实的 z 弧线飞出、弹跳落地后融成地面霜痕。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/shatter-death",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "shatter",
+    "death"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/shatter-death.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/shatter-death",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "shatter-death",
+    "index": 143
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/sleep",
+   "uid": "code-fx:oblique/sleep",
+   "name": "睡眠",
+   "desc": "目标陷入沉眠：四枚带描边的 Z 字从头顶一枚接一枚升起，边升边长大、左右摇摆并翻到头顶前后两侧（后层被头部遮挡、前层盖在头发上），升到最高处碎成光点；头周围有缓慢呼吸的梦光与上飘的梦尘。2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/sleep",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "sleep",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/sleep.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/sleep",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "sleep",
+    "index": 144
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/slowed",
+   "uid": "code-fx:oblique/slowed",
+   "name": "减速",
+   "desc": "目标被时间拖慢：半透明的时钟表盘悬在脑后缓慢而沉重地走动，每 0.6s 走一格并闪一下、荡出一圈涟漪；冷色时间薄膜覆在身体像素上、每次走针后身体拖出残影；慢动作的水滴从身上缓缓下沉，落地时荡开两圈慢涟漪。2.4s 无缝循环。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/slowed",
+   "cat": "status",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "status",
+    "slowed",
+    "loop"
+   ],
+   "form": "pure",
+   "loop": true,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/slowed.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:status/slowed",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.4,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "slowed",
+    "index": 145
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/soul-rise",
+   "uid": "code-fx:oblique/soul-rise",
+   "name": "灵魂升天",
+   "desc": "身体轮廓先亮起再暗下，一层苍白的魂体从躯壳中升起：随世界 z 抬升、拉长、腰部以下融成摆动魂尾，边缘不断洒出光点；魂体从下往上变薄化成光，地面留下光池与光环，角色本体始终保留。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/soul-rise",
+   "cat": "spawn",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "spawn",
+    "soul",
+    "rise"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/soul-rise.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:spawn/soul-rise",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3.2,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "soul-rise",
+    "index": 146
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/warp-in",
+   "uid": "code-fx:oblique/warp-in",
+   "name": "跃迁抵达",
+   "desc": "天际导引光丝落下、地面靶环收拢，光柱砸在目标脚下：管状光柱里光带脉冲、光环顺柱而下，白色扫描线自上而下把身体逐行写亮（新行白热、经光色冷却回本体色），1.82s 后恢复原精灵；光柱收细后向上收束消失，地面光池与上升光点散尽。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/warp-in",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "warp",
+    "in"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/warp-in.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/warp-in",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 3,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "warp-in",
+    "index": 147
+   },
+   "source": "ours"
+  },
+  {
+   "id": "oblique/warp-out",
+   "uid": "code-fx:oblique/warp-out",
+   "name": "跃迁离开",
+   "desc": "身体上光屑汇聚、轮廓电弧闪烁、地面靶环收拢，0.42s 白闪后角色隐去：光柱自脚下升起，身体自头顶向下逐像素化作上升光流；1.3s 起光柱底部离地、向上收束，只留最后升腾的光点与地面光环散尽。",
+   "projectId": "code-fx",
+   "sourceId": "oblique/warp-out",
+   "cat": "scifi",
+   "tags": [
+    "oblique",
+    "fixed-camera",
+    "pixel",
+    "scifi",
+    "warp",
+    "out"
+   ],
+   "form": "pure",
+   "loop": false,
+   "style": "pixel",
+   "perspective": "oblique",
+   "preview": "live",
+   "sourcePath": "work/oblique/samples/fx/warp-out.mjs",
+   "license": {
+    "id": "MIT",
+    "project": "code-fx"
+   },
+   "referenceEffectId": "pixelfx:scifi/warp-out",
+   "act": false,
+   "actor": false,
+   "size": [
+    320,
+    180
+   ],
+   "origin": [
+    160,
+    90
+   ],
+   "duration": 2.6,
+   "fps": 30,
+   "capabilities": {
+    "seed": true,
+    "palette": false
+   },
+   "playback": "oblique",
+   "live": {
+    "kind": "oblique",
+    "sampleId": "warp-out",
+    "index": 148
    },
    "source": "ours"
   },
@@ -94430,10 +96207,10 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 7858588
+   "bytes": 8435092
   },
   "gallery/manifest.json": {
-   "bytes": 2416399
+   "bytes": 2459564
   }
  }
 }

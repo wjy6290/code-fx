@@ -139,6 +139,39 @@ import * as swordSlash from "./fx/sword-slash.mjs";
 import * as thrust from "./fx/thrust.mjs";
 import * as vineWhip from "./fx/vine-whip.mjs";
 import * as whipCrack from "./fx/whip-crack.mjs";
+import * as bleeding from "./fx/bleeding.mjs";
+import * as blinkIn from "./fx/blink-in.mjs";
+import * as blinkOut from "./fx/blink-out.mjs";
+import * as burning from "./fx/burning.mjs";
+import * as chargeUp from "./fx/charge-up.mjs";
+import * as charmed from "./fx/charmed.mjs";
+import * as coinDrop from "./fx/coin-drop.mjs";
+import * as confused from "./fx/confused.mjs";
+import * as critNumber from "./fx/crit-number.mjs";
+import * as curse from "./fx/curse.mjs";
+import * as cursed from "./fx/cursed.mjs";
+import * as dissolveBurn from "./fx/dissolve-burn.mjs";
+import * as electrified from "./fx/electrified.mjs";
+import * as exclamation from "./fx/exclamation.mjs";
+import * as freeze from "./fx/freeze.mjs";
+import * as frozen from "./fx/frozen.mjs";
+import * as glitch from "./fx/glitch.mjs";
+import * as haste from "./fx/haste.mjs";
+import * as hitFlash from "./fx/hit-flash.mjs";
+import * as leafStorm from "./fx/leaf-storm.mjs";
+import * as levelUp from "./fx/level-up.mjs";
+import * as petrified from "./fx/petrified.mjs";
+import * as poisoned from "./fx/poisoned.mjs";
+import * as poof from "./fx/poof.mjs";
+import * as rage from "./fx/rage.mjs";
+import * as respawnBeam from "./fx/respawn-beam.mjs";
+import * as resurrection from "./fx/resurrection.mjs";
+import * as shatterDeath from "./fx/shatter-death.mjs";
+import * as sleep from "./fx/sleep.mjs";
+import * as slowed from "./fx/slowed.mjs";
+import * as soulRise from "./fx/soul-rise.mjs";
+import * as warpIn from "./fx/warp-in.mjs";
+import * as warpOut from "./fx/warp-out.mjs";
 export const samples = Object.freeze([
   // first-round samples (regression baseline)
   healAoe,
@@ -259,6 +292,39 @@ export const samples = Object.freeze([
   thrust,
   vineWhip,
   whipCrack,
+  bleeding,
+  blinkIn,
+  blinkOut,
+  burning,
+  chargeUp,
+  charmed,
+  coinDrop,
+  confused,
+  critNumber,
+  curse,
+  cursed,
+  dissolveBurn,
+  electrified,
+  exclamation,
+  freeze,
+  frozen,
+  glitch,
+  haste,
+  hitFlash,
+  leafStorm,
+  levelUp,
+  petrified,
+  poisoned,
+  poof,
+  rage,
+  respawnBeam,
+  resurrection,
+  shatterDeath,
+  sleep,
+  slowed,
+  soulRise,
+  warpIn,
+  warpOut,
 ]);
 
 /** Lookup by sample id (`heal-aoe`, `fireball-throw`, `afterimage-recall`, `campfire`, …). */

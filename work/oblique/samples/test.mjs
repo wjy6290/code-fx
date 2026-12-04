@@ -80,6 +80,15 @@ const GROUP_SUITES = [
   "grow-g3",
   "batch1-grow-g4",
   "batch1-grow-g5",
+  "grow-d-conformance",
+  "grow-d-r",
+  "grow-d-reps",
+  "grow-d-s",
+  "grow-d-t",
+  "grow-d-u",
+  "grow-d-v",
+  "grow-d-w",
+  "grow-d-x",
 ];
 const groupResults = [];
 for (const name of GROUP_SUITES) {
