@@ -115,7 +115,7 @@ node gallery/test/effect-coverage.test.mjs  # 新增特效交付覆盖门禁：1
 node gallery/test/offline-media.test.mjs    # 正式构建回归：真实两帧图集构建 + headless Chrome 换帧；文件头坏图集/内嵌损坏被拦截
 node gallery/tools/audit-coverage.mjs --check # 历史覆盖审计：锁定 1,751 条基线 UID + 完整清单新增 UID，保留逐条理由/来源/哈希
 node work/oblique/samples/test.mjs          # 斜俯视 23 条：7 个既有套件 + 首批通用契约套件 + 8 个分组套件（数量随样板数组增长）
-node work/oblique/scene/test.mjs            # 斜俯视场景播放器：排序/挂点/八方向/夹具/多目标/位移/道具锚点/screen 层（41 checks）
+node work/oblique/scene/test.mjs            # 斜俯视场景播放器：排序/挂点/八方向/夹具/多目标/位移/道具锚点/screen 层（42 checks）
 node gallery/test/jeff.test.mjs             # Jeff FX 31 preset（JEFF_FX_CHECKOUT 指定共享检出）
 node gallery/test/codex.test.mjs            # Codex 138 条（CODEX_CHECKOUT 指定共享检出）
 node gallery/test/style.test.mjs            # 风格播放层 + WebGL2 池（可用 --no-browser 跳过浏览器部分）

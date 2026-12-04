@@ -29,9 +29,9 @@
 | 绘制项 | `layer: "ground" \| "world" \| "screen"`、`groundPoint: {x,y}`、`draw(ctx, project)`；贴身项带 `actor` + `relativeOrder`；角色顶替项带 `replaceActor`；screen 层不参与地面排序 |
 | 层语义 | `relativeOrder: -1` = 在角色**之前**绘制（角色后层，被角色遮挡）；`+1` = 在角色**之后**绘制（角色前层，覆盖角色） |
 | 横版原版 | `createReferencePlayer` 返回 `{ render(t), dispose() }`；原版 pixelfx 源码按固定 SHA vendor 在本目录，跑在仓库 `runtime/core` 上 |
-| 运行测试 | `node work/oblique/samples/test.mjs` → 8 个既有/通用套件 + 8 个分组套件（子进程），1,251 in-process checks，全部 0 failures；单套件也可独立运行 |
+| 运行测试 | `node work/oblique/samples/test.mjs` → 8 个既有/通用套件 + 8 个分组套件（子进程），1,272 in-process checks，全部 0 failures；单套件也可独立运行 |
 | 运行预览 | `node runtime/serve.mjs 8123` → <http://127.0.0.1:8123/work/oblique/samples/preview.html>（官方场景宿主渲染全部 23 条样板 + 可播横版原版） |
-| 预览页浏览器验证 | `node work/oblique/samples/tools/verify-batch1-preview.mjs`（Chrome/CDP）→ 23 条断言，截图与 `verify-report.json` 在 `work/tmp/oblique-batch1-preview/` |
+| 预览页浏览器验证 | `node work/oblique/samples/tools/verify-batch1-preview.mjs`（Chrome/CDP）→ 29 条断言（含火球原版 6.81s 尾部三条路径），截图与 `verify-report.json` 在 `work/tmp/oblique-batch1-preview/` |
 | 场景锚点面板验证 | `node work/oblique/scene/verify-batch1-anchors.mjs`（headless Chrome）→ 12 条断言，验证状态 JSON 读取当帧 plan.anchors（重落腾空脚点高度 / 链电三目标挂点） |
 | 像素边缘 | 设计分辨率 320×180（官方场景宿主/预览页/画廊；横版原版用各自 `meta.size`）× 整数倍最近邻放大；所有绘制落到整数设计像素（测试断言） |
 
@@ -122,7 +122,7 @@ URL 参数（页面加载即同步到地址栏，便于截图与缺陷复现）�
 ### 2.3 浏览器自动验证（可选，需要 Chrome）
 
 ```bash
-node work/oblique/samples/tools/verify-batch1-preview.mjs   # 预览页 23 checks
+node work/oblique/samples/tools/verify-batch1-preview.mjs   # 预览页 29 checks
 node work/oblique/scene/verify-batch1-anchors.mjs           # 场景预览挂点/状态 JSON 12 checks
 ```
 
@@ -516,10 +516,10 @@ z=10 经 `height=1.15` 投影约高出脚点 11.5 设计像素，与 pawn 躯干
 ### 10.1 运行验收
 
 ```bash
-node work/oblique/samples/test.mjs            # 全部样板门禁（既有套件 + 首批通用契约 + 8 个分组套件，1,251 checks）
-node work/oblique/scene/test.mjs              # 场景宿主（含首批共用能力 + facing-relative moveAt）41 checks
+node work/oblique/samples/test.mjs            # 全部样板门禁（既有套件 + 首批通用契约 + 8 个分组套件，1,272 checks）
+node work/oblique/scene/test.mjs              # 场景宿主（含首批共用能力 + facing-relative moveAt + 场景/精灵朝向分离）42 checks
 node work/oblique/scene/test/iris-compat.test.mjs  # 虹膜屏幕兼容 57 checks（保留原 UID）
-node work/oblique/samples/tools/verify-batch1-preview.mjs  # 预览页（官方场景宿主）23 checks
+node work/oblique/samples/tools/verify-batch1-preview.mjs  # 预览页（官方场景宿主 + 火球原版尾部）29 checks
 node work/oblique/scene/verify-batch1-anchors.mjs          # 场景预览挂点/状态 JSON 12 checks
 node gallery/build.mjs --reference-dir <共享检出>   # 构建含 23 张斜俯视卡的单文件画廊
 node gallery/tools/audit-coverage.mjs --check # 1,751 基线 + 23 additions = 1,774
@@ -541,13 +541,30 @@ node work/gallery-test.mjs                    # 画廊总验收（file:// + HTTP
 - `pixelfx:impacts/heavy-landing`：角色跳跃方向固定 world +x（`moveAt(t,{facing})` 已支持朝向相对位移，但该样板保留
   原验收的固定 +x 跳跃；八方向仍改变裂纹/尘土扇形）。
 - `pixelfx:weather/rain`：首批收口后落点改为真 2-D 分布（修复 x/y 共用同一随机值的 bug），每滴雨的溅射仍锚定在
-  它自己的落地点；远/近两层与遮挡语义不变。
+  它自己的落地点；远/近两层与遮挡语义不变。返修二轮修复 rain-mist 的周期跳变（漂移按 320 世界环绕宽度整周期对齐）。
 - `pixelfx:water/waterfall`：首批收口后水潭/泡沫/雾/溅射/落点全部从真实场景锚点 `resolveAnchor("waterfall-cliff",...)`
   派生（崖台移动时整体跟随），并修复 1.999→2.001s 与内部水流回绕的纹理跳变（连续相位/整 cell 推进）。
 - `pixelfx:explosions/big-explosion`：上游 Light/bloom 层与镜头震屏属宿主层能力，斜俯视样板只重绘可绘制内容；
   首批收口时按锚点周围可用画幅重映射主爆半径，三次主爆关键帧全部保持在 320×180 内（不再出现 x=348 的越界地闪）。
 - `pixelfx:transitions/iris`：不新增 UID，复用原版屏幕空间特效 + `runtime/player.js`（`background:"none"`）叠加在
   真实斜俯视场景上；兼容记录与逐相位像素证据由 iris 兼容测试导出。
+
+### 10.3 返修二轮（四项复验）
+
+1. **角色绘制与挂点位置来源统一**：区分「场景施法朝向」与「角色精灵朝向」。`drawCharacter` / `recordCharacterPixels`
+   新增 `sceneFacing` 参数，角色本体、影子、像素快照与 `moveAt`/`resolveAnchor` 挂点统一使用同一帧场景朝向；
+   `moveAt(t,{facing})` 的朝向相对位移不再被精灵朝向镜像。正式宿主八方向断言真实目标胸口像素与
+   `resolveAnchor(target,hit,t)` 对齐：sword-combo 0.06s 最差 **0.33px**（修复前朝东 33.68px）、arcane-beam 0.45s
+   最差 **0.46px**（修复前朝东 125.80px）；复跑朝东 0.06s / 0.45s 已加入分组套件。
+2. **真实扩容**：首批 20 UID / 10 循环名单只作为历史回归子集；画廊总测、`batch1-generic` 与预览验证均从实际注册表
+   /manifest 推导全量集合。隔离工作树登记 1 循环 + 1 一次性夹具后，正式构建 **1,776 effects / 311 live / oblique 25 /
+   additions 25**、覆盖门禁 10/10、画廊 Node 总测 19/19、样板通用测试 **1,374 checks 0 failures**（夹具自动进入
+   八方向/确定性/循环连续驱动/参考播放器检查）。
+3. **独立对照页火球原版尾部**：共享时间轴恢复 `max(样板 2.9s, 原版 6.81s)`；URL `?t=3.5`、拖轴到 3.5s、正常播放
+   跨过 2.9s 三条路径均 `sampleEnded=true`、原版 refT 同步继续；预览验证 29 checks。
+4. **rain-mist 周期跳变**：mist 漂移按 320 世界环绕宽度整周期对齐（320×整数圈/loop）。mist-only 边界帧像素距离
+   由 1.000 降到 **0.606**（普通 4ms 相邻帧中位 0.583，8 seeds 最大比值 1.19），同相位 `(t,t+8,t+16)` 逐位一致；
+   2-D 落点/逐滴溅射回归保持绿。
 
 ---
 

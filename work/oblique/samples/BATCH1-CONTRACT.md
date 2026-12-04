@@ -91,6 +91,10 @@ export const scene = {
 - **`moveAt(t, { facing })` 的第二参数是当前场景地面朝向**（单位向量，来自 `frameAt` 的 `facing`）：
   需要「步进/击退/跳跃跟随所选朝向」的样板必须用它做朝向相对位移（旧样板只用 `(t)` 仍兼容）。
   例如连击：`caster.moveAt = (t, { facing }) => start + facing * stride(t)`；受击者击退同理。
+- **场景施法朝向 ≠ 角色精灵朝向**：宿主用场景朝向计算 `moveAt` 位移与 `resolveAnchor` 挂点；精灵朝向只决定角色
+  的 view/mirror 与头部朝向（受击者精灵面向施法者，但它的 `moveAt`/挂点仍按场景施法朝向计算）。样板只通过
+  `resolveAnchor` 取位置，不要自己用精灵朝向重算位置，否则移动目标会镜像错位（`test/batch1-melee.test.mjs`、
+  `batch1-chain.test.mjs` 有「真实目标胸口像素 == 命中挂点」的八方向断言）。
 - 角色数目会改变 `frameAt` 可用的 actor id；`resolveAnchor` 对未知 id 抛错，所以**所有对额外目标的查询都必须
   建立在自己导出的 `scene` 上**。
 - 道具绘制由宿主完成（同一石柱美术），样板只画光束/火花等特效内容。

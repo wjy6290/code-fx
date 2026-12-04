@@ -28,7 +28,7 @@ import {
   sampleTimes,
 } from "./scene-support.mjs";
 import { createFakeCanvas, hashBuffer, installDomStub, lastCompositedImage } from "./dom-stub.mjs";
-import { createActorRegistry, resolveAnchor as resolveSceneAnchor } from "../../scene/index.mjs";
+import { createActorRegistry, CHARACTER_PALETTES, recordCharacterPixels, resolveAnchor as resolveSceneAnchor } from "../../scene/index.mjs";
 import * as sword from "../fx/sword-combo.mjs";
 import * as uppercut from "../fx/uppercut.mjs";
 
@@ -590,11 +590,59 @@ function checkUppercut(h, host) {
   h.check(facingHashes.size >= 6, `[${id}] 八方向帧方向敏感 (${facingHashes.size} 个不同帧)`);
 }
 
+// ---- real target pixels vs hit anchors (scene facing vs sprite facing separation) ----------------
+function checkTargetPixelAlignment(h, host) {
+  const id = sword.id;
+  const t = 0.06; // acceptance re-run beat (east 0.06s combo hit)
+  const registry = createActorRegistry(sword.scene ?? {});
+  let worst = 0;
+  let worstDir = "";
+  let east = null;
+  let snapshotOk = true;
+  for (const direction of EIGHT_DIRECTIONS) {
+    const facing = direction.facing;
+    const hit = resolveSceneAnchor("target", "hit", t, { facing, registry });
+    const hitPx = host.api.project(hit);
+    const frame = host.render(sword, t, { seed: sword.defaultSeed, facing });
+    let best = Infinity;
+    for (const fill of frame.fills) {
+      if (fill.color !== CHARACTER_PALETTES.target.chest) continue;
+      const d = Math.hypot(fill.x + fill.w / 2 - hitPx.x, fill.y + fill.h / 2 - hitPx.y);
+      if (d < best) best = d;
+    }
+    if (!Number.isFinite(best)) best = 999;
+    if (best > worst) { worst = best; worstDir = direction.id; }
+    if (direction.id === "e") east = { best, hitPx, facing };
+    // characterPixels snapshot must be in the same frame position as the drawn sprite / hit anchor.
+    const snapshot = recordCharacterPixels({
+      actorId: "target",
+      facing: (() => {
+        // target sprite faces the caster, like the host does; resolveAnchor ignores this for "caster" mode.
+        const caster = resolveSceneAnchor("caster", "feet", t, { facing, registry });
+        const dir = { x: caster.x - hit.x, y: caster.y - hit.y };
+        const len = Math.hypot(dir.x, dir.y) || 1;
+        return { x: dir.x / len, y: dir.y / len };
+      })(),
+      sceneFacing: facing,
+      time: t,
+      registry,
+    });
+    const chestPixel = snapshot.pixels.find((pixel) => pixel.color === CHARACTER_PALETTES.target.chest);
+    if (!chestPixel) snapshotOk = false;
+    else if (Math.hypot(chestPixel.x + 0.5 - hitPx.x, chestPixel.y + 0.5 - hitPx.y) > 2.5) snapshotOk = false;
+  }
+  host.setFacing(DEFAULT_FACING);
+  h.check(worst <= 1.5, `[${id}] 八方向真实目标胸口像素与 resolveAnchor(target,hit,0.06s) 对齐（最差 ${worstDir} ${worst.toFixed(2)}px ≤1.5px）`);
+  h.check(snapshotOk, `[${id}] 八方向 characterPixels 像素快照与同一帧精灵/命中挂点一致（允许 ≤2.5px 像素中心误差）`);
+  h.check(east && east.best <= 1.5, `[${id}] 复跑朝东 0.06s：目标胸口像素距命中挂点 ${east ? east.best.toFixed(2) : "∞"}px（修复前 33.68px）`);
+}
+
 // ---- runner -------------------------------------------------------------------------------------
 export async function run(h) {
   const host = createSceneHost();
   for (const sample of [sword, uppercut]) await checkGeneric(h, host, sample);
   checkSwordCombo(h, host);
+  checkTargetPixelAlignment(h, host);
   checkUppercut(h, host);
   return h;
 }

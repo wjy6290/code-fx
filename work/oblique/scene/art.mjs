@@ -385,13 +385,18 @@ function drawCharacterHead(ctx, plan) {
  * 角色姿态快照：手部/武器握点/命中胸口全部来自 resolveAnchor 的同一套世界挂点，
  * 再经场景投影得到屏幕位置。渲染与测试都以这份数据为准，避免「画出来的手」和
  * 「样板查询到的手」各算一套。
+ *
+ * `facingInput` 是**角色精灵朝向**（决定 view/mirror 与头部朝向）；`sceneFacing` 是**场景施法朝向**
+ * （决定 moveAt 朝向相对位移与 scene/caster 模式的挂点方向）。两者必须分开传：受击者精灵面向施法者，
+ * 但它的 moveAt 使用的是场景施法朝向（否则 facing-relative 击退会被镜像到反方向）。
  */
-export function characterPose(actorId, facingInput, timeInput, projectFn = project, registry = null) {
+export function characterPose(actorId, facingInput, timeInput, projectFn = project, registry = null, sceneFacing = null) {
   const actor = registry ? registry.actors?.[actorId] : ACTORS[actorId];
   if (!actor) throw new TypeError(`characterPose: 未知 actor ${String(actorId)}`);
   const facing = normalizeFacing(facingInput ?? { x: 1, y: 0 });
+  const resolveFacing = normalizeFacing(sceneFacing ?? facing);
   const time = Number.isFinite(timeInput) ? timeInput : 0;
-  const resolveOptions = registry ? { facing, registry } : { facing, actors: ACTORS };
+  const resolveOptions = registry ? { facing: resolveFacing, registry } : { facing: resolveFacing, actors: ACTORS };
   const feetWorld = resolveAnchor(actorId, "feet", time, resolveOptions);
   const handWorld = resolveAnchor(actorId, "hand", time, resolveOptions);
   const hitWorld = resolveAnchor(actorId, "hit", time, resolveOptions);
@@ -498,13 +503,15 @@ export function drawCharacter(ctx, options = {}) {
   const actorDef = registry ? registry.actors?.[actorId] : ACTORS[actorId];
   if (!actorDef) throw new TypeError(`drawCharacter: 未知 actor ${String(actorId)}`);
   const facing = normalizeFacing(options.facing ?? { x: 1, y: 0 });
+  // 场景施法朝向与精灵朝向分离：moveAt 使用场景朝向，view/mirror 使用精灵朝向。
+  const sceneFacing = options.sceneFacing ?? facing;
   const time = Number.isFinite(options.time) ? options.time : 0;
   const paletteKey =
     options.paletteKey ??
     (registry ? actorDef.palette : actorDef.palette) ??
     "target";
   const palette = CHARACTER_PALETTES[paletteKey] ?? CHARACTER_PALETTES.target;
-  const pose = characterPose(actorId, facing, time, project, registry);
+  const pose = characterPose(actorId, facing, time, project, registry, sceneFacing);
   const plan = {
     originX: pose.feetPx.x,
     feetY: pose.feetPx.y,
@@ -625,6 +632,7 @@ export function recordCharacterPixels(options = {}) {
   if (typeof actorId !== "string" || !actorId) throw new TypeError("recordCharacterPixels: 需要 actorId");
   const time = Number.isFinite(options.time) ? options.time : 0;
   const facing = normalizeFacing(options.facing ?? { x: 1, y: 0 });
+  const sceneFacing = options.sceneFacing ?? facing;
   const registry = options.registry ?? null;
   let color = "#000000";
   const order = [];
@@ -653,6 +661,7 @@ export function recordCharacterPixels(options = {}) {
   drawCharacter(recorder, {
     actorId,
     facing,
+    sceneFacing,
     time,
     registry,
     shadow: options.shadow === true,

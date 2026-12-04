@@ -137,7 +137,7 @@ node style/webgl2/serve.mjs     # → http://127.0.0.1:8125/style/webgl2/preview
 | `gallery/test/offline-media.test.mjs` | 正式构建回归：真实两帧 PNG 离线条目可构建并在 headless Chrome 换帧；只有文件头的坏图集、未知 PNG 关键块、损坏内嵌 PNG 必须构建失败（且失败在写画廊产物前） |
 | `gallery/tools/audit-coverage.mjs --check` | 历史覆盖审计：锁定 1,751 条基线 UID 与完整清单新增 UID 逐条核对（理由/来源/校验和），漏基线/伪造新增/不可播新增失败 |
 | `work/oblique/samples/test.mjs` | 23 条斜俯视像素条目的接口/渲染/横版原版播放器验收：7 个既有套件 + 首批通用契约套件 + 8 个分组套件（每项均含接口/确定性/跳帧/八方向/整数像素/循环接缝或一次性尾段/特例断言） |
-| `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具/多目标/角色位移/道具锚点/screen 层/replaceActor/characterPixels（41 checks） |
+| `work/oblique/scene/test.mjs` | 固定镜头斜俯视场景播放器验收：投影/排序/挂点/八方向/独立夹具/多目标/角色位移/道具锚点/screen 层/replaceActor/characterPixels（42 checks） |
 | `tools/cdp-shot.mjs` | 通过已有 headless Chrome 的 CDP 截图并收集控制台错误 |
 | `tools/apply-patches.mjs` | 应用/校验 `patches/`（`--check` 只校验）；`setup.mjs` 会自动调用 |
 | `tools/sprite-sheets.mjs` | **三图导出（P0）**：每个特效输出 color / light / index 三张对齐图 + `palette.json` + 扩展 Aseprite JSON，并对索引重放、`composite` 等价做逐像素自检；跑完全量出 `report.md` |

@@ -1,8 +1,8 @@
 # 斜俯视首批（batch-1）21 个代表案例验收表（返修收口版）
 
-> 分支：`codex/fx-oblique-first-batch` ｜ 首轮交付提交：`d93b03a100299b494cbed2be2af5d51f897130be`
-> 本轮返修：从远端 `d93b03a` 继续，按验收复核修复方向/遮挡、雨与瀑布、两个画面回归、真实对照入口、
-> 浏览器断言与全量分发表；提交 SHA 见远端分支 HEAD（本文件所在返修提交）。
+> 分支：`codex/fx-oblique-first-batch` ｜ 历史交付：`d93b03a`（首轮）→ `2c3eaa8`（返修一轮）
+> 本轮（返修二轮）：从 `9786048` 继续，修复角色绘制/挂点位置来源统一、真实扩容、独立对照页火球原版尾部、
+> rain-mist 周期跳变；提交 SHA 见远端分支 HEAD（本文件所在返修提交）。
 > 基线：`origin/main @ 4bb2ab7ad8ab3af6391e8f449957a1c2cb0c3ed5`（main 由 Codex 验收会话统一集成，本分支未改 main）
 > 上游：`patch-gg/pixelfx @ 5294518ce7c72e48b6100a744596e0acf57f2826`（244 条，MIT）
 > 交付：20 个新画廊实时条目 `code-fx:oblique/<sampleId>`（`style:"pixel"`、`perspective:"oblique"`）
@@ -15,7 +15,8 @@
 | 项 | 结果 |
 |---|---|
 | 21 个代表案例 | 20 条空间改编 + 1 条屏幕兼容，全部有可复验证据 |
-| 本轮复核反例 | 7 类全部修复并有修复前后实测证据（§3.4）：方向/遮挡 3、雨/瀑布 2、画面 2、真实对照 1、浏览器断言 3、分发表 1 |
+| 返修一轮复核反例 | 7 类全部修复并有修复前后实测证据（§3.4）：方向/遮挡 3、雨/瀑布 2、画面 2、真实对照 1、浏览器断言 3、分发表 1 |
+| 返修二轮复核项 | 4 项全部修复并复验（§3.5）：角色绘制/挂点同帧位置、真实扩容、火球原版尾部、rain-mist 周期跳变 |
 | 新增画廊条目 | 20（UID/原版关联/loop 标记/实时播放器不变） |
 | 斜俯视卡 | 3 → 23；`manifest.counts.perspectives.oblique = 23` |
 | 全库 | 1,774 条 = 1,751 锁定基线 + 23 additions；`audit-coverage --check` PASS |
@@ -54,34 +55,35 @@ Windows / Node v25.8.1 / Chrome 160 headless（`--headless=new --no-sandbox --di
 | 命令 | 结果 |
 |---|---|
 | `node tools/setup.mjs` / `node tools/apply-patches.mjs --check` | setup ok；补丁 verified（2 在位） |
-| `node work/oblique/samples/test.mjs` | **ok 8 in-process suites + 8/8 batch-1 group suites, 1,251 in-process checks, 0 failures** |
-| ├ `batch1-generic`（20 条通用契约 + 循环连续驱动 + 夹具扩容） | 654 checks |
+| `node work/oblique/samples/test.mjs` | **ok 8 in-process suites + 8/8 batch-1 group suites, 1,272 in-process checks, 0 failures** |
+| ├ `batch1-generic`（数据驱动全量 + 循环连续驱动 + 夹具扩容） | 675 checks |
 | ├ `batch1-loop`（campfire/waterfall/loot-beam + 接缝/纹理连续） | 142 checks |
-| ├ `batch1-chain`（chain-lightning/arcane-beam，方向/遮挡） | 131 checks |
-| ├ `batch1-melee`（sword-combo/uppercut，八方向位移/挂点） | 110 checks |
+| ├ `batch1-chain`（chain-lightning/arcane-beam，方向/遮挡 + 真实目标像素对齐） | 134 checks |
+| ├ `batch1-melee`（sword-combo/uppercut，八方向位移/挂点 + 真实目标像素对齐） | 113 checks |
 | ├ `batch1-ui`（disintegrate/damage-number，逐核心样式） | 141 checks |
-| ├ `batch1-rain`（rain 2-D 落点 + 溅射一致性） | 60 checks |
+| ├ `batch1-rain`（rain 2-D 落点 + 溅射一致性 + rain-mist 边界连续性） | 62 checks |
 | ├ `batch1-impact`（big-explosion/ice-spikes/heavy-landing，构图） | 152 checks |
 | ├ `batch1-space`（homing-missile/laser-grid/black-hole） | 144 checks |
 | └ `batch1-attach`（divine-shield/root-snare/stunned/bat） | 173 checks |
-| `node work/oblique/scene/test.mjs` | **ok 41 checks, 0 failures**（含 facing-relative `moveAt` 八方向断言） |
+| `node work/oblique/scene/test.mjs` | **ok 42 checks, 0 failures**（含 facing-relative `moveAt` 与场景/精灵朝向分离的八方向像素-挂点断言） |
 | `node work/oblique/scene/test/iris-compat.test.mjs` | **57 checks, 0 failures** |
-| `node work/oblique/samples/tools/verify-batch1-preview.mjs` | **23/23 checks**（预览页官方场景宿主 + 4 个代表案例 + 23 样板可渲染 + 0 JS 错误） |
+| `node work/oblique/samples/tools/verify-batch1-preview.mjs` | **29/29 checks**（预览页官方场景宿主 + 4 个代表案例 + 全量注册样板可渲染 + 火球原版尾部三条路径 + 0 JS 错误） |
 | `node work/oblique/scene/verify-batch1-anchors.mjs` | **12/12 checks**（当帧 plan.anchors：重落腾空 z=46 / 链电三目标） |
 | `node work/oblique/scene/verify-preview.mjs` | 77 checks（场景预览历史回归） |
 | `node gallery/build.mjs --reference-dir <shared refs>` | exit 0；`1,774 effects · 309 live · perspectives: oblique 23 · coverage 1,751+23=1,774` |
 | `node gallery/test/effect-coverage.test.mjs` | **10/10 checks** |
 | `node gallery/tools/audit-coverage.mjs --check` | **CHECK PASS** |
 | `node gallery/test/offline-media.test.mjs` | **5 checks**（真实两帧图集构建 + Chrome 换帧 + 坏图集拦截） |
-| `node work/gallery-test.mjs` | **PASS 50/50**（19 Node + 31 browser；含本轮 replay 拆分、effect/actor 分层取证、数据驱动循环 + 夹具扩容） |
+| `node work/gallery-test.mjs` | **PASS 50/50**（19 Node + 31 browser；含 replay 拆分、effect/actor 分层取证、数据驱动全量集合 + 首批固定回归子集） |
+| 隔离工作树扩容验证（返修二轮） | 额外注册 1 循环 + 1 一次性夹具：正式构建 **1,776 effects / 311 live / oblique 25 / additions 25**、`effect-coverage` **10/10**、`gallery-test --node-only` **19/19**、`samples/test.mjs` **1,374 in-process checks 全绿** |
 
 ### 1.3 构建 SHAs
 
 | 项 | SHA |
 |---|---|
 | code-fx 任务分支首轮交付 | `d93b03a100299b494cbed2be2af5d51f897130be` |
-| 本轮返修（构建与全部验收运行的代码状态） | `2c3eaa826627d6105f26c8290e8c7238647d06c0` |
-| 本轮文档记录修订 | 该提交之后的 docs 提交（只改验收表 SHA 记录与证据引用） |
+| 返修一轮（构建与验收运行代码状态） | `2c3eaa826627d6105f26c8290e8c7238647d06c0` |
+| 返修二轮（本文件所在提交） | 见远端分支 HEAD（提交后回填） |
 | 上游 pixelfx（vendor / 原版对照） | `5294518ce7c72e48b6100a744596e0acf57f2826` |
 
 远端：`origin/codex/fx-oblique-first-batch`；推送后核对 `git rev-parse origin/codex/fx-oblique-first-batch` 与本地 HEAD 一致。
@@ -93,16 +95,16 @@ Windows / Node v25.8.1 / Chrome 160 headless（`--headless=new --no-sandbox --di
 
 | # | 原版 UID | 新 UID / 兼容入口 | 关键时点（s，可复现） | 专项断言（能检出该案例特有错误） | 浏览器证据 |
 |---:|---|---|---|---|---|
-| 1 | `pixelfx:arcane/arcane-beam` | `code-fx:oblique/arcane-beam` | 0.05 起手 / 0.2 脉冲1 / 0.4 脉冲2 / 0.62 末端火花 / 0.84 脉冲3 / 1.05 冲击环 / 1.16 接缝 | **修正后**：假想目标沿 facing 摆在 64 世界单位处；hand→end 世界地面方向余弦 8 方向 ≥0.9991（west@0.45s 由 -0.932 修正为 +0.9991）；末端/前光斑 8 方向均在 320×180 内；手部跟随 ≤0.062px；跨 2 周期接缝一致且边界帧连续 | `gallery-oblique-card-arcane-beam.png`、`.../detail-*.png` |
+| 1 | `pixelfx:arcane/arcane-beam` | `code-fx:oblique/arcane-beam` | 0.05 起手 / 0.2 脉冲1 / 0.4 脉冲2 / 0.62 末端火花 / 0.84 脉冲3 / 1.05 冲击环 / 1.16 接缝 | **返修二轮**：假想目标沿 facing 摆在 64 世界单位处；hand→end 地面方向余弦 8 方向 ≥0.9991（west@0.45s 由 -0.932→+0.9991）；**真实目标胸口像素与 `resolveAnchor(target,hit,0.45s)` 8 方向最差 0.46px（修复前朝东 125.80px）**、characterPixels 快照同帧对齐；跨 2 周期接缝一致 | card+detail；预览页 0.45s 截图 |
 | 2 | `pixelfx:critters/bat` | `.../bat` | 0.1/0.6/1.2/1.8/2.3 | 4 振翅态相邻帧不同；高度 z 26.92↔39.58；影子 groundPoint 每帧=当前 x/y；跨 2 周期接缝一致 | card+detail |
 | 3 | `pixelfx:explosions/big-explosion` | `.../big-explosion` | 0.02/0.13/0.25/0.5/1.2/2.2/3.6/6.8 | **修正后**：三次主爆关键帧主爆/闪光像素全部在 [4,315]×[4,175]（3 帧 × 6 seeds × 8 方向）；t=0.25s seed1 最大 x 由 348（越界裁剪）降到 310；7.2s 长时序/碎石落地/余火不变 | card |
 | 4 | `pixelfx:fire/campfire` | `.../campfire` | 0.32/0.78/1.24/1.86/2.42/2.94 | 固定地面点（火/烟/火星不越地面线）；火星/烟 z 单调上升；连续驱动跨 2 周期每帧非空且边界仍运动；同相位哈希一致 | card+detail |
 | 5 | `pixelfx:holy/divine-shield` | `.../divine-shield` | 0.1/0.55/1.0/1.55/2.1 | 球心每帧跟随移动施法者（52 世界单位闭合 7e-15）；后缘遮挡 18px/前缘覆盖 47px；跨 2 周期接缝一致 | card |
 | 6 | `pixelfx:ice/ice-spikes` | `.../ice-spikes` | 0.12/0.3/0.48/1.42/2.2 | 8 簇距离/出生时间严格递增；56 碎片落地 z=0 静止；duration 空 | card |
 | 7 | `pixelfx:impacts/heavy-landing` | `.../heavy-landing` | 0.08/0.29/0.5/0.92/1.34 | 尘浪/冲击环起点=实际落脚点锚点（0.30px）；跳跃 z 0→46→0；场景预览状态 JSON 显示腾空帧 caster feet z=46 | card；`verify-batch1-anchors` 截图 |
-| 8 | `pixelfx:lightning/chain-lightning` | `.../chain-lightning` | 0.12/0.19/0.30/0.41/0.78 | **修正后**：按石柱地面深度把闪电拆成前/后运行项；repro 帧 (171,87) 由 bolt 白 `#ffffff` 恢复为柱石 `#5f7079`，前侧 (169,97) 仍有 bolt 白；后层项全部排在 `pillar` 前、前层项在其后；3 目标命中顺序/8 方向 1e-9 对齐不变 | card；预览页 `*chain-lightning*` 截图 |
+| 8 | `pixelfx:lightning/chain-lightning` | `.../chain-lightning` | 0.12/0.19/0.30/0.41/0.78 | 按石柱地面深度拆前/后运行项：(171,87) 柱石色、前侧仍有 bolt 白；三目标命中顺序/1e-9 对齐不变；返修二轮另断言真实目标像素与挂点同帧对齐 | card；预览页 `*chain-lightning*` 截图 |
 | 9 | `pixelfx:melee/uppercut` | `.../uppercut` | 0/0.076/0.2/0.56/0.3/0.72 | 弧起点屏幕 Y 远低于顶点（ΔY≈24px）；顶点=手部挂点 1e-9；hit-stop 冻结；顶点白闪 94px 后无残留 | card |
-| 10 | `pixelfx:moves/sword-combo` | `.../sword-combo` | 0/0.06/0.56/0.66/1.04/1.375/2.6 | **修正后**：8 方向 caster 脚点世界位移 == facing×33（此前东西北一律 (33,0)），目标沿 facing 摆位并击退 26，命中拍=目标挂点（1e-9），末段砸地 z=0，排序/足迹随朝向；上游 cue/时长不变 | card+detail |
+| 10 | `pixelfx:moves/sword-combo` | `.../sword-combo` | 0/0.06/0.56/0.66/1.04/1.375/2.6 | **返修二轮**：8 方向脚点世界位移 == facing×33、目标沿 facing 摆位/击退 26、命中拍=目标挂点（1e-9）、末段砸地 z=0；**真实目标胸口像素与命中挂点 8 方向最差 0.33px（修复前朝东 0.06s 为 33.68px）**、characterPixels 快照同帧对齐 | card+detail；预览页复跑朝东 0.06s |
 | 11 | `pixelfx:nature/root-snare` | `.../root-snare` | 0.12/0.45/0.62/1.1/1.74/1.95 | 5 根起点=目标脚点地面 z=0（≤0.6）；同帧前后层 ±1 夹住目标；崩解后仅剩碎屑；duration 空 | card |
 | 12 | `pixelfx:pickups/loot-beam` | `.../loot-beam` | 0.22/0.62/1.02/1.48/1.92/2.32 | 光柱所有高度投影 x 相同；地纹中心=固定掉落点；跨 2 周期一致 | card |
 | 13 | `pixelfx:projectiles/homing-missile` | `.../homing-missile` | 0.18/0.42/0.85/1.12/1.32/1.45 | 8 方向爆心=受击挂点（≤1e-9）；阶段单调各一次；烟迹留在经过位置 | card |
@@ -112,7 +114,7 @@ Windows / Node v25.8.1 / Chrome 160 headless（`--headless=new --no-sandbox --di
 | 17 | `pixelfx:status/stunned` | `.../stunned` | 0.08/0.5/0.95/1.4 | 环绕锚点=头部挂点（0px）；每帧 ±1 层并存；跨 2 周期一致 | card |
 | 18 | `pixelfx:ui/damage-number` | `.../damage-number` | 0.02/0.1/0.19/0.39/0.62/0.92 | screen 层正立字形（8 方向签名相同）；原点=受击点（0px）；duration 后 0；预览页 3 个 screen 项顺序命中<辉光<字形 | card+detail |
 | 19 | `pixelfx:water/waterfall` | `.../waterfall` | 0.18/0.46/0.78/1.12/1.56/1.92 | **修正后**：水潭/泡沫/雾/溅射/落点全部由 `resolveAnchor("waterfall-cliff",...)` 派生（崖台 x 55→135 时全部 +80px，修正前水潭/泡沫/雾仅 +15.7/0/0）；1.999→2.001s 水幕纹理 Jaccard 71.0%→21.7%（普通相邻帧 20.5%）；内部 flow wrap 同理；同相位哈希一致 | card+detail |
-| 20 | `pixelfx:weather/rain` | `.../rain` | 0.6/1.7/3.2/4.7/6.1/7.4 | **修正后**：落点 x/y 独立（修正前 corr=1.0、x==y；修正后 |corr|≤0.044、100% 唯一、3 seeds 三种布局）；每个溅射锚定产生它的那滴雨的 2-D 落点；远/近分层遮挡不变；跨 2 周期一致 | card+detail |
+| 20 | `pixelfx:weather/rain` | `.../rain` | 0.6/1.7/3.2/4.7/6.1/7.4 | **返修二轮**：落点 x/y 独立（\|corr\|≤0.044、3 seeds 三布局）、逐滴溅射锚定自身 2-D 落点；**rain-mist 漂移按 320 世界环绕宽度整周期对齐：8s/16s 边界 mist-only 像素距离 1.000→0.606（普通 4ms 中位 0.583，上限 0.72）**；同相位 (t,t+8,t+16) 逐位一致（8 seeds） | card+detail |
 | 21 | `pixelfx:transitions/iris` | **兼容入口：保留 `pixelfx:transitions/iris`** | 0/0.62/0.99/1.2/1.75 | 真实斜俯视场景上全屏关闭/停留/重开：t0 场景可见 99.8%、t1.05 100% 不透明、t1.5 恢复 93.8%；vendor 字节一致；keep-UID | `iris-compat.html` 相位截图 |
 
 ## 3. 横向验收证据
@@ -164,6 +166,15 @@ Windows / Node v25.8.1 / Chrome 160 headless（`--headless=new --no-sandbox --di
 | 预览页仍用旧双角色场景；挂点面板读快照 | 23 样板中多目标/道具/位移/screen/replaceActor 渲染错误或抛错；scene preview 面板/JSON 只用基础 caster/target 快照 | 预览页走官方场景宿主：chain@0.41 四角色可见（caster 113/target 86/target2 74/target3 21 px）、sword 位移 33、disintegrate replaceActor 292px、waterfall cliff 3299px；scene state JSON 显示 heavy-landing 腾空 feet z=46、chain 三目标 hit 挂点 | `verify-batch1-preview.mjs` 23/23、`verify-batch1-anchors.mjs` 12/12 |
 | 瀑布重播只测“之后恢复”；换帧证据 mixer 背景；循环名单硬编码 | 点击重播后立即读数为 0，旧断言只验证 220ms 后恢复，无法区分重置；卡片换帧哈希混入背景角色呼吸；循环名单写死 10 条 | 拆为「点击立即归零」+「其后恢复推进」：23/23 点击即 0、220ms 0.153–0.271s、380ms 0.410–0.479s（waterfall 0.243→0.417）；`measure()` 输出 effectHash/actorHash/fullHash 分别取证；循环由 manifest 数据驱动（首批 10 名单列回归）+ 夹具扩容 11 条 | `work/gallery-test.mjs`（50 checks）；模块探针 `work/tmp/fx-gallery-test/` |
 | 244 分发表口径错误 | 首轮已交付 2 条被当 pending（G2/G4）；合计不可对账；列错位 1 行 | 244 行×10 列 0 错位；2 已交付 + 20 本批 + 1 虹膜 + 221 待处理；221 条唯一归属（G2 45 / G3 37 / G4 32 / G5 22 / G6 24 / G7 19 / G8 9 / G9 8 / G10 18 / GP1 5 / GP2 2）；能力状态更新为 available/landed | `BATCH1-ADAPTATION-MATRIX.md` §6 校验输出 |
+
+### 3.5 返修二轮：四项复验证据
+
+| 复验项 | 修复前（实测） | 修复后（实测） | 断言/证据 |
+|---|---|---|---|
+| 角色绘制/挂点位置来源统一（场景施法朝向 vs 精灵朝向） | 受击者精灵面向施法者，宿主把精灵朝向也传给了 `moveAt`：sword-combo 朝东 0.06s 目标胸口像素距命中挂点 **33.68px**；arcane-beam 朝东 0.45s **125.80px**（8 方向均镜像错位，最大 126px） | `drawCharacter`/`recordCharacterPixels` 新增 `sceneFacing`，moveAt/锚点统一用场景施法朝向、view/mirror 才用精灵朝向：sword-combo 8 方向最差 **0.33px**、arcane-beam 8 方向最差 **0.46px**；characterPixels 快照与同一帧精灵/挂点一致；影子/本体/命中挂点同帧 | `scene/test.mjs` 42 checks（新增场景/精灵朝向分离用例）；`batch1-melee` 113 checks、`batch1-chain` 134 checks（八方向真实像素-挂点断言）；复跑朝东 sword 0.06s / beam 0.45s |
+| 真实扩容 | 首批 20 UID / 10 循环名单硬编码；额外注册样例会撞数量断言（20/23/10） | 全量集合由清单+注册表推导；首批名单只做子集回归。隔离工作树真实注册 1 循环 + 1 一次性夹具后：正式构建 **1,776 effects / 311 live / oblique 25 / additions 25**、覆盖门禁 **10/10**、画廊 Node 总测 **19/19**、样板通用测试 **1,374 checks 0 failures**（夹具自动进入八方向/确定性/循环连续驱动/参考播放器检查） | 隔离工作树运行输出（副本已清理）：`work/tmp/expand-evidence/expand-run.txt` |
+| 独立对照页火球原版尾部 | URL `t`/时间轴被钳到斜俯样板 2.9s，`?t=3.5` 不可达、无法跨 2.9s 播放（原版 6.81s 尾部丢失） | 共享时间轴 = max(样板 2.9s, 原版 6.81s)；URL t=3.5、拖轴 3.5、正常播放 2.7→3.095s 三条路径全部：t≈3.5/3.095、sampleEnded=true、refT 同步、refHash 非空、timelineEnd 6.81；29/29 checks | `node work/oblique/samples/tools/verify-batch1-preview.mjs`；截图 `work/tmp/oblique-batch1-preview/07-09-fireball-tail-*.png` |
+| rain-mist 周期跳变 | drift=300/loop 与 320 世界环绕宽度不对齐，8s/16s 边界 mist-only 像素集距离 **1.000**（整层跳变），普通 4ms 相邻帧仅 0.483 | drift = 320×整数圈/loop：边界 mist-only 距离 **0.606** 与普通帧同量级（8 seeds 最差比值 1.19 ≤ 上限），同相位 hash 逐位一致；2-D 落点/逐滴溅射回归仍绿 | `batch1-rain` 62 checks；before/after 探针 `work/tmp/mist-probe-before.mjs` / `work/tmp/mist-probe.mjs`；指标表 `work/tmp/expand-evidence/rain-mist-before-after.txt` |
 
 ## 4. 原版对照（横版原版）
 

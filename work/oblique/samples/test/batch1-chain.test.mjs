@@ -40,7 +40,7 @@ import {
   nonIntegerFills,
   pixelAt,
 } from "./scene-support.mjs";
-import { ACTORS, CHARACTER_PALETTES, PILLAR, SCENE_COLORS, createActorRegistry, resolveAnchor } from "../../scene/index.mjs";
+import { ACTORS, CHARACTER_PALETTES, PILLAR, SCENE_COLORS, createActorRegistry, recordCharacterPixels, resolveAnchor } from "../../scene/index.mjs";
 import { createFakeCanvas, hashBuffer, installDomStub, lastCompositedImage } from "./dom-stub.mjs";
 import * as chain from "../fx/chain-lightning.mjs";
 import * as beam from "../fx/arcane-beam.mjs";
@@ -826,11 +826,57 @@ async function runReferencePlayers() {
  * run
  * ============================================================================================== */
 
+// Real target pixels vs hit anchors for arcane-beam, 8 directions at the acceptance beat 0.45s.
+// The staged dummy target is moved along the casting facing; its sprite faces the caster, so the
+// project must use the scene facing for moveAt and the sprite facing only for the drawing orientation.
+function runBeamPixelAlignment() {
+  const host = createSceneHost();
+  const t = 0.45;
+  const registry = createActorRegistry(beam.scene ?? {});
+  let worst = 0;
+  let worstDir = "";
+  let east = null;
+  let snapshotOk = true;
+  for (const direction of EIGHT_DIRECTIONS) {
+    const facing = direction.facing;
+    const hit = resolveAnchor("target", "hit", t, { facing, registry });
+    const hitPx = host.api.project(hit);
+    const frame = host.render(beam, t, { seed: beam.defaultSeed, facing });
+    let best = Infinity;
+    for (const fill of frame.fills) {
+      if (fill.color !== CHARACTER_PALETTES.target.chest) continue;
+      const d = Math.hypot(fill.x + fill.w / 2 - hitPx.x, fill.y + fill.h / 2 - hitPx.y);
+      if (d < best) best = d;
+    }
+    if (!Number.isFinite(best)) best = 999;
+    if (best > worst) { worst = best; worstDir = direction.id; }
+    if (direction.id === "e") east = best;
+    const caster = resolveAnchor("caster", "feet", t, { facing, registry });
+    const dir = { x: caster.x - hit.x, y: caster.y - hit.y };
+    const len = Math.hypot(dir.x, dir.y) || 1;
+    const snapshot = recordCharacterPixels({
+      actorId: "target",
+      facing: { x: dir.x / len, y: dir.y / len },
+      sceneFacing: facing,
+      time: t,
+      registry,
+    });
+    const chestPixel = snapshot.pixels.find((pixel) => pixel.color === CHARACTER_PALETTES.target.chest);
+    if (!chestPixel) snapshotOk = false;
+    else if (Math.hypot(chestPixel.x + 0.5 - hitPx.x, chestPixel.y + 0.5 - hitPx.y) > 2.5) snapshotOk = false;
+  }
+  host.setFacing({ x: 1, y: 0 });
+  h.check(worst <= 1.5, `[arc-beam] 八方向真实目标胸口像素与 resolveAnchor(target,hit,0.45s) 对齐（最差 ${worstDir} ${worst.toFixed(2)}px ≤1.5px）`);
+  h.check(snapshotOk, `[arc-beam] 八方向 characterPixels 像素快照与同一帧精灵/命中挂点一致（允许 ≤2.5px 像素中心误差）`);
+  h.check(east !== null && east <= 1.5, `[arc-beam] 复跑朝东 0.45s：目标胸口像素距命中挂点 ${east === null ? "∞" : east.toFixed(2)}px（修复前 125.80px）`);
+}
+
 h.section("generic delivery contract (interface / determinism / 8 directions / lifecycle / perf)");
 runGenericContract();
 runChainCase();
 runChainOcclusionCase();
 runBeamCase();
+runBeamPixelAlignment();
 await runReferencePlayers();
 
 console.log(h.lines.join("\n"));

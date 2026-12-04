@@ -329,7 +329,7 @@ const state = {
   sampleId: initialSample.id,
   facingId: parseFacingId(params.get("facing")),
   seed: parseSeed(params.get("seed")),
-  t: clamp(Number.parseFloat(params.get("t") ?? "0") || 0, 0, initialSample.duration),
+  t: Math.max(0, Number.parseFloat(params.get("t") ?? "0") || 0),
   playing: params.get("paused") !== "1",
   debug: params.get("debug") === "1",
   showRef: params.get("ref") !== "0",
@@ -449,7 +449,12 @@ function refDuration() {
 function timelineEnd() {
   const sample = player.sample;
   if (sample.loop === true) return sample.duration;
-  return Math.max(sample.duration, state.showRef ? refDuration() : 0);
+  if (!state.showRef) return sample.duration;
+  const refReady = referenceView && referenceView.ready;
+  // Until the side-view original's meta is loaded we must not clamp an explicit URL tail time (e.g. ?t=3.5):
+  // allow the requested time through, then tighten to the real max(sample, original) once ready.
+  if (!refReady) return Math.max(sample.duration, Number.isFinite(state.t) ? state.t : 0);
+  return Math.max(sample.duration, refDuration());
 }
 
 function loadReference() {
@@ -678,8 +683,14 @@ function updateStatePayload() {
 function renderAll() {
   try {
     const sample = player.sample;
-    state.t = clamp(state.t, 0, sample.duration);
-    const plan = player.render(state.t);
+    // Shared timeline: one-shots may run past the oblique sample into the original's tail (e.g. fireball 2.9s vs 6.81s).
+    state.t = clamp(state.t, 0, timelineEnd());
+    // The oblique stage only owns [0, sample.duration]; afterwards the ended placeholder is shown while the
+    // side-view original keeps playing on the right.
+    const sampleT = sample.loop === true
+      ? state.t % sample.duration
+      : Math.min(state.t, Math.max(0, sample.duration - 1e-4));
+    const plan = player.render(sampleT);
     lastPlan = plan;
     if (referenceView) referenceView.render(state.t);
     const wantHash = state.forceHash || !state.playing || state.pixelProbe;
@@ -978,7 +989,7 @@ const api = {
     state.playing = false;
     cancelAnimationFrame(raf);
     raf = 0;
-    if (options.t !== undefined) state.t = clamp(Number(options.t), 0, player.sample.duration);
+    if (options.t !== undefined) state.t = Math.max(0, Number(options.t) || 0);
     updateControls();
     syncUrl();
     renderAll();

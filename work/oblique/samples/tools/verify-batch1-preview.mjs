@@ -56,6 +56,12 @@ function findChrome() {
 }
 
 const CHROME = findChrome();
+import { entries as obliqueEntries } from "../../../../gallery/sources/oblique.mjs";
+
+// Registered oblique samples (source of truth): the page must list every registry entry; first-batch history is
+// only a regression sub-set, so an extra registered sample must be accepted without editing this script.
+const REGISTERED_OBLIQUE_COUNT = obliqueEntries.length;
+
 const PAGE_URL = `http://127.0.0.1:${PORT}/work/oblique/samples/preview.html?sample=chain-lightning&t=0.41&paused=1&seed=3&facing=e&hash=1`;
 const sleep = (ms) => new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
 
@@ -284,18 +290,18 @@ async function main() {
     // ---- 1. boot on the official scene host ------------------------------------------------
     await waitFor("document.body.dataset.ready === '1' && !!window.__OBLIQUE_PREVIEW__ && window.__OBLIQUE_PREVIEW__.ready === true", 30000, "page boot");
     const boot = await payload();
-    expectCheck("页面在官方场景宿主上启动（23 个样板 / 0 JS 错误 / state JSON 可读）", () => {
+    expectCheck(`页面在官方场景宿主上启动（${REGISTERED_OBLIQUE_COUNT} 个注册样板 / 0 JS 错误 / state JSON 可读）`, () => {
       assert(boot, "payload missing");
       assert(boot.page === "oblique-samples-preview", `page=${boot.page}`);
       assert(boot.host === "work/oblique/scene/index.mjs", `host=${boot.host}`);
       assert(boot.errorsCount === 0, `errorsCount=${boot.errorsCount}: ${JSON.stringify(boot.errorMessages)}`);
-      assert(boot.availableSamples.length === 23, `availableSamples=${boot.availableSamples.length}`);
+      assert(boot.availableSamples.length === REGISTERED_OBLIQUE_COUNT, `availableSamples=${boot.availableSamples.length} != registry ${REGISTERED_OBLIQUE_COUNT}`);
       assert(boot.sampleId === "chain-lightning", `sampleId=${boot.sampleId}`);
       return `samples=${boot.availableSamples.length} sample=${boot.sampleId} t=${boot.t} host=${boot.host}`;
     });
     const selectorOptions = await cdp.evaluate("Array.from(document.querySelectorAll('#sample-select option')).map((option) => option.value)");
-    expectCheck("样板选择器由 samples 数组填充（23 项，含本批验收样板）", () => {
-      assert(Array.isArray(selectorOptions) && selectorOptions.length === 23, `options=${selectorOptions?.length}`);
+    expectCheck(`样板选择器由 samples 数组填充（${REGISTERED_OBLIQUE_COUNT} 项，含本批验收样板）`, () => {
+      assert(Array.isArray(selectorOptions) && selectorOptions.length === REGISTERED_OBLIQUE_COUNT, `options=${selectorOptions?.length} != registry ${REGISTERED_OBLIQUE_COUNT}`);
       for (const id of ["chain-lightning", "sword-combo", "disintegrate", "waterfall", "damage-number"]) {
         assert(selectorOptions.includes(id), `selector missing ${id}`);
       }
@@ -496,8 +502,8 @@ async function main() {
       }
       return out;
     })()`, 120000);
-    expectCheck("全部 23 个样板都能在官方场景宿主上渲染（多目标/道具/screen 描述符逐条生效）", () => {
-      assert(Array.isArray(sweep) && sweep.length === 23, `rendered=${sweep?.length}`);
+    expectCheck(`全部 ${REGISTERED_OBLIQUE_COUNT} 个注册样板都能在官方场景宿主上渲染（多目标/道具/screen 描述符逐条生效）`, () => {
+      assert(Array.isArray(sweep) && sweep.length === REGISTERED_OBLIQUE_COUNT, `rendered=${sweep?.length} != registry ${REGISTERED_OBLIQUE_COUNT}`);
       for (const entry of sweep) {
         assert(entry.errors === 0, `${entry.id}: errors=${entry.errors}`);
         const expectedAnchors = entry.actorIds.length * 3 + entry.propIds.length * 2;
@@ -513,6 +519,73 @@ async function main() {
       return `${sweep.length} samples, 0 render errors, extra targets/props/screen layers present`;
     });
     report.sweep = sweep;
+
+    // ---- 6. fireball side-view original tail on the shared timeline (6.81s vs oblique 2.9s) ----
+    const BASE_PAGE = PAGE_URL.split("?")[0];
+    const navigateAndBoot = async (url) => {
+      await cdp.send("Page.navigate", { url });
+      await sleep(250);
+      await waitFor("document.body.dataset.ready === '1' && !!window.__OBLIQUE_PREVIEW__ && window.__OBLIQUE_PREVIEW__.ready === true", 30000, `boot ${url}`);
+      await waitFor(
+        "window.__OBLIQUE_PREVIEW__.payload && window.__OBLIQUE_PREVIEW__.payload.reference && window.__OBLIQUE_PREVIEW__.payload.reference.ready === true",
+        30000,
+        `reference ready ${url}`,
+      );
+      return payload();
+    };
+    const tailBase = (extra) => `${BASE_PAGE}?sample=fireball-throw&paused=1&seed=1&hash=1&${extra}`;
+
+    const tailUrl = await navigateAndBoot(tailBase("t=3.5"));
+    expectCheck("URL ?t=3.5：共享时间轴 3.5s、斜俯视样板已结束、横版原版渲染 3.5s 尾部", () => {
+      assert(Math.abs(tailUrl.t - 3.5) < 0.02, `t=${tailUrl.t}`);
+      assert(tailUrl.sampleEnded === true, `sampleEnded=${tailUrl.sampleEnded}`);
+      assert(tailUrl.timelineEnd >= 6.8, `timelineEnd=${tailUrl.timelineEnd} (fireball original is 6.81s)`);
+      assert(tailUrl.reference && tailUrl.reference.ready === true, `reference=${JSON.stringify(tailUrl.reference)}`);
+      assert(Math.abs((tailUrl.reference.lastTime ?? -1) - 3.5) < 0.1, `reference.lastTime=${tailUrl.reference.lastTime}`);
+      assert(tailUrl.referenceHash && tailUrl.referenceHash !== "00000000", `referenceHash=${tailUrl.referenceHash}`);
+      return `t=${tailUrl.t} sampleEnded=${tailUrl.sampleEnded} refT=${tailUrl.reference.lastTime} timelineEnd=${tailUrl.timelineEnd} refHash=${tailUrl.referenceHash}`;
+    });
+    await screenshot("07-fireball-tail-url-350");
+
+    const tailDragBase = await navigateAndBoot(tailBase("t=1.2"));
+    const dragged = await cdp.evaluate(`(() => {
+      const slider = document.querySelector('#time');
+      slider.value = '3.5';
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      return window.__OBLIQUE_PREVIEW__.payload;
+    })()`);
+    expectCheck("拖轴到 3.5s：t≈3.5、斜俯视样板结束、原版尾部继续渲染", () => {
+      assert(dragged && Math.abs(dragged.t - 3.5) < 0.02, `t=${dragged?.t}`);
+      assert(dragged.sampleEnded === true, `sampleEnded=${dragged?.sampleEnded}`);
+      assert(Math.abs((dragged.reference?.lastTime ?? -1) - 3.5) < 0.1, `refT=${dragged?.reference?.lastTime}`);
+      assert(dragged.referenceHash && dragged.referenceHash !== "00000000", `referenceHash=${dragged?.referenceHash}`);
+      return `drag ${tailDragBase.t}→${dragged.t}s refT=${dragged.reference.lastTime} sampleEnded=${dragged.sampleEnded}`;
+    });
+    await screenshot("08-fireball-tail-drag-350");
+
+    const playbackStart = await navigateAndBoot(tailBase("t=2.7"));
+    await cdp.evaluate("document.querySelector('#btn-play').click()");
+    let crossed = null;
+    const playbackDeadline = Date.now() + 15000;
+    while (Date.now() < playbackDeadline) {
+      const snapshot = await payload();
+      if (snapshot && snapshot.t > 3.0 && snapshot.sampleEnded === true && (snapshot.reference?.lastTime ?? 0) > 3.0) {
+        crossed = snapshot;
+        break;
+      }
+      await sleep(120);
+    }
+    expectCheck("正常播放跨过 2.9s：斜俯样板结束占位、横版原版继续推进到 3.0s+", () => {
+      assert(crossed, `did not cross 2.9s within 15s (last=${JSON.stringify(playbackStart?.t)})`);
+      assert(crossed.t > 3.0, `t=${crossed.t}`);
+      assert(crossed.sampleEnded === true, `sampleEnded=${crossed.sampleEnded}`);
+      assert((crossed.reference?.lastTime ?? 0) > 3.0, `refT=${crossed.reference?.lastTime}`);
+      return `play ${playbackStart.t}s → t=${crossed.t}s refT=${crossed.reference.lastTime} timelineEnd=${crossed.timelineEnd}`;
+    });
+    await screenshot("09-fireball-tail-playback-crossed");
+    report.fireballTail = { tailUrl, drag: dragged, playback: crossed };
+    // Restore the primary page for the final no-error assertion.
+    await navigateAndBoot(PAGE_URL);
 
     const final = await payload();
     expectCheck("全流程无 JS 错误（页面 error badge / CDP exception 均为 0）", () => {

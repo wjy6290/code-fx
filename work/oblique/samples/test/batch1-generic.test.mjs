@@ -43,6 +43,30 @@ const loopFixture = await import("./fixtures/loop-fixture.mjs");
 export const title = "batch-1 oblique samples: shared delivery contract";
 
 const LEGACY_SAMPLES = new Set(["heal-aoe", "fireball-throw", "afterimage-recall"]);
+// 首批固定回归名单（历史）：只作为「这些首批交付必须仍在」的子集断言。完整 batch-1 集合由注册表推导，
+// 未来批次/扩容夹具只要注册进 samples 数组就会自动进入同一套通用契约检查，不需要改这里。
+const FIRST_BATCH_NEW_SAMPLES = Object.freeze([
+  "arcane-beam",
+  "bat",
+  "big-explosion",
+  "campfire",
+  "divine-shield",
+  "ice-spikes",
+  "heavy-landing",
+  "chain-lightning",
+  "uppercut",
+  "sword-combo",
+  "root-snare",
+  "loot-beam",
+  "homing-missile",
+  "laser-grid",
+  "black-hole",
+  "disintegrate",
+  "stunned",
+  "damage-number",
+  "waterfall",
+  "rain",
+]);
 // 首批循环样板的 loop 标记必须为 true（与画廊 loop 标记贯通）；其余为一次性。
 const BATCH1_LOOP = new Set([
   "arcane-beam",
@@ -169,7 +193,10 @@ function loopDrivingChecks(h, host, sample) {
 
 export async function run(h) {
   const batch1 = batch1Samples();
-  h.check(batch1.length === 20, `首批空间改编样板数量 ${batch1.length} (期望 20)`);
+  h.check(batch1.length >= FIRST_BATCH_NEW_SAMPLES.length, `首批空间改编样板数量 ${batch1.length} >= 首批回归 ${FIRST_BATCH_NEW_SAMPLES.length}（额外注册样板允许）`);
+  for (const sampleId of FIRST_BATCH_NEW_SAMPLES) {
+    h.check(batch1.some((sample) => sample.id === sampleId), `首批固定回归样板仍在注册表：${sampleId}`);
+  }
   const host = createSceneHost();
 
   for (const sample of batch1) {
@@ -180,7 +207,8 @@ export async function run(h) {
     h.check(/^pixelfx:[a-z-]+\/[a-z0-9-]+$/.test(sample.referenceEffectId || ""), `[${id}] referenceEffectId ${sample.referenceEffectId}`);
     h.check(Number.isFinite(sample.duration) && sample.duration > 0, `[${id}] duration ${sample.duration}s`);
     h.check(typeof sample.loop === "boolean", `[${id}] loop 标记是布尔`);
-    h.check(sample.loop === BATCH1_LOOP.has(id), `[${id}] loop=${sample.loop} 与首批循环清单一致`);
+    if (FIRST_BATCH_NEW_SAMPLES.includes(id)) h.check(sample.loop === BATCH1_LOOP.has(id), `[${id}] loop=${sample.loop} 与首批循环清单一致`);
+    else h.check(typeof sample.loop === "boolean", `[${id}] 额外注册样板 loop 标记为布尔（${sample.loop}）`);
     h.check(typeof sample.frameAt === "function" && typeof sample.createReferencePlayer === "function", `[${id}] frameAt/createReferencePlayer`);
     h.check(Array.isArray(sample.keyframes) && sample.keyframes.length >= 4, `[${id}] keyframes >= 4 (${sample.keyframes && sample.keyframes.length})`);
     const keyTimes = (sample.keyframes || []).map((key) => key.t);
@@ -267,13 +295,15 @@ export async function run(h) {
   // `sample.loop === true` data-driven list — no delivered id or count is hardcoded in this section, so a future
   // batch's loop samples (and the fixture) are accepted without touching a fixed name list.
   h.section("batch-1 loop acceptance: data-driven continuous driving + seam continuity (expansion fixture)");
-  const fixedLoopIds = batch1.filter((sample) => sample.loop).map((sample) => sample.id).sort();
-  // SEPARATE regression assertion: the first batch's fixed 10-loop-name delivery contract is unchanged.
-  h.check(fixedLoopIds.length === 10 && fixedLoopIds.every((id) => BATCH1_LOOP.has(id)), `回归：首批固定 10 个循环样板名清单不变（${fixedLoopIds.join(", ")}）`);
+  const fixedLoopIds = batch1.filter((sample) => sample.loop && FIRST_BATCH_NEW_SAMPLES.includes(sample.id)).map((sample) => sample.id).sort();
+  const deliveredLoopIds = batch1.filter((sample) => sample.loop).map((sample) => sample.id).sort();
+  // SEPARATE regression assertion: the first batch's fixed 10-loop-name delivery contract is still a subset.
+  h.check(fixedLoopIds.length === 10 && fixedLoopIds.every((id) => BATCH1_LOOP.has(id)), `回归：首批固定 10 个循环样板名清单仍在（${fixedLoopIds.join(", ")}）`);
+  h.check(deliveredLoopIds.length >= fixedLoopIds.length, `数据推导循环列表 ${deliveredLoopIds.length} >= 首批回归 ${fixedLoopIds.length}（额外循环样板允许）`);
   const loopSamples = [...batch1, loopFixture].filter((sample) => sample.loop === true);
   h.check(
-    loopSamples.length === fixedLoopIds.length + 1 && loopSamples[loopSamples.length - 1].id === loopFixture.id,
-    `扩容：循环校验列表由 sample.loop 数据驱动并自动纳入夹具（${loopSamples.length} 个 = 首批 ${fixedLoopIds.length} + 夹具 1，未改固定名单）`,
+    loopSamples.length === deliveredLoopIds.length + 1 && loopSamples.some((sample) => sample.id === loopFixture.id),
+    `扩容：循环校验列表由 sample.loop 数据驱动并自动纳入夹具（${loopSamples.length} 个 = 注册循环 ${deliveredLoopIds.length} + 夹具 1，未改固定名单）`,
   );
   h.check(
     !batch1.some((sample) => sample.id === loopFixture.id) && !BATCH1_LOOP.has(loopFixture.id),

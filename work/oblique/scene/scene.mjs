@@ -206,7 +206,7 @@ export function createScene(options = {}) {
         throw new TypeError(`characterPixels: 场景里没有角色 ${String(actorId)}（actors: ${registry.actorIds.join("/")}）`);
       }
       const at = Number.isFinite(time) ? time : t;
-      return recordCharacterPixels({ actorId, facing: facingAt(actorId, at), time: at, registry });
+      return recordCharacterPixels({ actorId, facing: facingAt(actorId, at), sceneFacing: facingSnapshot, time: at, registry });
     };
 
     let rawItems;
@@ -272,7 +272,7 @@ export function createScene(options = {}) {
         replaced: Boolean(replacement),
         draw(ctx) {
           if (replacement) replacement.draw(ctx, projectFn);
-          else drawCharacter(ctx, { actorId, facing: actorFace, time: t, registry });
+          else drawCharacter(ctx, { actorId, facing: actorFace, sceneFacing: facingSnapshot, time: t, registry });
         },
       };
       atoms.push(entry);

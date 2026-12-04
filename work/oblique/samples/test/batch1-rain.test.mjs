@@ -504,6 +504,64 @@ export async function run(h) {
     h.check(timingOk, "[case] every near splash starts only after its drop has landed (age = time since the ground contact)");
   }
 
+  // ---- rain-mist loop-boundary continuity (mist-only evidence) -----------------------------------
+  // The mist drifts horizontally across the 320-world wrap window; its drift must advance an exact integer
+  // number of wraps per 8 s loop, otherwise the whole mist layer jumps by the residue at the loop boundary
+  // (pre-fix: drift 300/loop left a 20-world-unit residue => mist-only pixel set changed 100% at 8s/16s while
+  // ordinary 4 ms frames change ~46-58%).  Metric: colour-aware pixel-set Jaccard distance, mist item only.
+  const mistEntryOf = (t, seed) => {
+    const plan = host.plan(rain, t, { seed });
+    const entry = plan.ground.find((item) => item.label === "rain-mist");
+    if (!entry) throw new Error("rain-mist ground entry missing");
+    return entry;
+  };
+  const mistPixelSet = (t, seed) => {
+    const ctx = createFakeCtx({ width: 320, height: 180 });
+    mistEntryOf(t, seed).draw(ctx, project(host));
+    return ctx.calls
+      .filter((call) => call.op === "fillRect")
+      .map((call) => `${call.x},${call.y}|${call.color}|${Math.round(call.alpha * 1000)}`);
+  };
+  const jaccardDist = (a, b) => {
+    const A = new Set(a);
+    const B = new Set(b);
+    let inter = 0;
+    for (const key of A) if (B.has(key)) inter += 1;
+    const union = A.size + B.size - inter;
+    return union ? 1 - inter / union : 0;
+  };
+  const mistDist = (t0, t1, seed) => jaccardDist(mistPixelSet(t0, seed), mistPixelSet(t1, seed));
+  const medianOf = (values) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  };
+
+  let mistBoundaryOk = true;
+  let mistSeamOk = true;
+  const mistEvidence = [];
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const baselines = [0.5, 0.9, 1.35, 1.8, 2.25, 2.7, 3.15, 3.6, 4.05, 4.5, 4.95, 5.4, 5.85, 6.3, 6.75, 7.2];
+    const ordinary4 = baselines.map((t) => mistDist(t, t + 0.004, seed));
+    const ordinary4Median = medianOf(ordinary4);
+    const ordinary4Max = Math.max(...ordinary4);
+    const boundary8 = mistDist(7.998, 8.002, seed);
+    const boundary16 = mistDist(15.998, 16.002, seed);
+    // Accept the boundary change as long as it is on the same order as ordinary adjacent-frame motion.
+    const limit = Math.max(ordinary4Median * 1.5, ordinary4Max * 1.2);
+    if (boundary8 > limit || boundary16 > limit) mistBoundaryOk = false;
+    const seam8 = mistPixelSet(3.3, seed);
+    const seam8b = mistPixelSet(3.3 + 8, seed);
+    const seam8c = mistPixelSet(3.3 + 16, seed);
+    if (JSON.stringify(seam8) !== JSON.stringify(seam8b) || JSON.stringify(seam8) !== JSON.stringify(seam8c)) mistSeamOk = false;
+    mistEvidence.push({ seed, ordinary4Median, ordinary4Max, boundary8, boundary16, limit });
+  }
+  const worstBoundary = Math.max(...mistEvidence.map((row) => Math.max(row.boundary8, row.boundary16)));
+  const worstLimit = Math.min(...mistEvidence.map((row) => row.limit));
+  const medianOrdinary = medianOf(mistEvidence.map((row) => row.ordinary4Median));
+  h.check(mistBoundaryOk, `[case] rain-mist 8s/16s 边界帧与普通相邻帧变化同量级（8 seeds；最差边界距离 ${worstBoundary.toFixed(3)}，最小上限 ${worstLimit.toFixed(3)}，普通 4ms 中位 ${medianOrdinary.toFixed(3)}；修复前边界 1.000 vs 普通 0.483）`);
+  h.check(mistSeamOk, "[case] rain-mist 同相位 (t, t+8, t+16) 像素集逐位一致（8 seeds）");
+
   // ---- reference player: the real side-view original through runtime/player.js ------------------
   const dom = installDomStub();
   try {

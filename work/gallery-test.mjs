@@ -44,7 +44,31 @@ const OBLIQUE_ORIGINALS = {
   "code-fx:oblique/afterimage-recall": "code-fx:melee/afterimage-recall",
 };
 // 首批（batch-1）斜俯视交付：3 条既有样板 + 20 条空间改编 = 23 张斜俯视卡。
-const EXPECTED_OBLIQUE_TOTAL = 23;
+// 这里的名单只作为「历史回归」：完整斜俯视/循环集合始终从清单 + 注册表推导，新增样板（未来批次或
+// 扩容夹具）只要真实注册 + 构建就会进入全量检查，不需要改这些固定名单。
+const FIRST_BATCH_NEW_OBLIQUE_SAMPLES = Object.freeze([
+  "arcane-beam",
+  "bat",
+  "big-explosion",
+  "campfire",
+  "divine-shield",
+  "ice-spikes",
+  "heavy-landing",
+  "chain-lightning",
+  "uppercut",
+  "sword-combo",
+  "root-snare",
+  "loot-beam",
+  "homing-missile",
+  "laser-grid",
+  "black-hole",
+  "disintegrate",
+  "stunned",
+  "damage-number",
+  "waterfall",
+  "rain",
+]);
+const FIRST_BATCH_OBLIQUE_TOTAL = FIRST_BATCH_NEW_OBLIQUE_SAMPLES.length + Object.keys(OBLIQUE_ORIGINALS).length;
 // 首批（batch-1）10 个循环样板的固定回归名单。
 // 注意：这只是「首批回归」的精确集合断言基线，不再是循环覆盖的推导来源——真实来源是样板导出并经构建
 // 写入清单的 loop 标记（见 deriveObliqueLoopCoverage）。未来新增循环样板时清单/推导会自动包含它，
@@ -452,7 +476,10 @@ await check("131 audited animation candidates each have a media-or-blocked concl
 });
 
 await check("全部斜俯视卡片：稳定 UID / 自研 / perspective / 横版原版关联（数量由清单推导）", () => {
-  assert(OBLIQUE_UIDS.length === EXPECTED_OBLIQUE_TOTAL, `斜俯视条目 ${OBLIQUE_UIDS.length} != 首批预期 ${EXPECTED_OBLIQUE_TOTAL}（3 既有 + 20 空间改编）`);
+  assert(OBLIQUE_UIDS.length >= FIRST_BATCH_OBLIQUE_TOTAL, `斜俯视条目 ${OBLIQUE_UIDS.length} 少于首批回归数 ${FIRST_BATCH_OBLIQUE_TOTAL}（3 既有 + 20 空间改编；额外注册条目允许）`);
+  for (const sampleId of FIRST_BATCH_NEW_OBLIQUE_SAMPLES) {
+    assert(OBLIQUE_UIDS.includes(`code-fx:oblique/${sampleId}`), `首批固定回归条目缺失：code-fx:oblique/${sampleId}`);
+  }
   assert(OBLIQUE_UIDS.length >= Object.keys(OBLIQUE_ORIGINALS).length, `斜俯视条目 ${OBLIQUE_UIDS.length} 少于已知三个 UID`);
   // loop 覆盖从「清单 loop 字段 + 注册表 entries」推导：注册表/清单样本一一对应，loop 名单只由数据决定。
   assert(OBLIQUE_LOOP_COVERAGE.missingFromManifest.length === 0, `清单缺少注册表样本：${OBLIQUE_LOOP_COVERAGE.missingFromManifest.join(", ")}`);
@@ -498,18 +525,19 @@ await check("全部斜俯视卡片：稳定 UID / 自研 / perspective / 横版�
   assert(manifest.inputs.oblique.scene === "work/oblique/scene/index.mjs", `inputs.oblique.scene ${manifest.inputs.oblique.scene}`);
   assert(manifest.inputs.oblique.entries === obliqueRegistry.entries.length, `inputs.oblique.entries ${manifest.inputs.oblique.entries} != 注册表 ${obliqueRegistry.entries.length}`);
   assert(OBLIQUE_UIDS.every((uid) => manifest.counts.additions.uids.includes(uid)), `counts.additions 缺少斜俯视 UID: ${JSON.stringify(manifest.counts.additions)}`);
-  return `${OBLIQUE_UIDS.length} oblique entries（registry ${obliqueRegistry.entries.length}）· originals kept · perspective=oblique`;
+  return `${OBLIQUE_UIDS.length} oblique entries（registry ${obliqueRegistry.entries.length}，首批回归 ${FIRST_BATCH_OBLIQUE_TOTAL}）· originals kept · perspective=oblique`;
 });
 
-await check("首批斜俯视循环回归：固定 10 个循环样板名精确集合（与数据推导分开锁定）", () => {
+await check("首批斜俯视循环回归：固定 10 个循环样板名是数据推导集合的子集（与数据推导分开锁定）", () => {
   const derived = [...OBLIQUE_LOOP_SAMPLE_IDS].sort();
   const fixed = [...FIRST_BATCH_LOOP_SAMPLES].sort();
   assert(FIRST_BATCH_LOOP_SAMPLES.length === 10, `首批固定回归名单 ${FIRST_BATCH_LOOP_SAMPLES.length} != 10`);
+  assert(derived.length >= FIRST_BATCH_LOOP_SAMPLES.length, `推导循环样本 ${derived.length} 少于首批回归 ${FIRST_BATCH_LOOP_SAMPLES.length}`);
   assert(
-    JSON.stringify(derived) === JSON.stringify(fixed),
-    `清单/注册表推导的循环样板 ${JSON.stringify(derived)} != 首批固定回归名单 ${JSON.stringify(fixed)}`,
+    fixed.every((sampleId) => derived.includes(sampleId)),
+    `数据推导缺少首批固定循环样板：${fixed.filter((sampleId) => !derived.includes(sampleId)).join(", ")}`,
   );
-  return `10 个首批循环样板名精确匹配 · 推导来源 perspective=oblique && loop===true（不读固定名单）`;
+  return `10 个首批循环样板全部包含在推导集合中（推导来源 perspective=oblique && loop===true，额外循环条目允许）`;
 });
 
 await check("斜俯视循环扩容证明：新循环夹具无需改固定名单即被推导并通过真实场景宿主接缝/连续性检查", async () => {
@@ -1242,10 +1270,10 @@ try {
 
   await check("首批新增斜俯视卡：逐条可搜索、详情可播、能打开对应横版原版", async () => {
     const newUids = OBLIQUE_UIDS.filter((uid) => !OBLIQUE_ORIGINALS[uid]);
-    assert(
-      newUids.length === EXPECTED_OBLIQUE_TOTAL - Object.keys(OBLIQUE_ORIGINALS).length,
-      `新增斜俯视卡 ${newUids.length} != 首批空间改编数 ${EXPECTED_OBLIQUE_TOTAL - Object.keys(OBLIQUE_ORIGINALS).length}`,
-    );
+    assert(newUids.length >= FIRST_BATCH_NEW_OBLIQUE_SAMPLES.length, `新增斜俯视卡 ${newUids.length} 少于首批回归数 ${FIRST_BATCH_NEW_OBLIQUE_SAMPLES.length}（额外注册条目允许）`);
+    for (const sampleId of FIRST_BATCH_NEW_OBLIQUE_SAMPLES) {
+      assert(newUids.includes(`code-fx:oblique/${sampleId}`), `首批新增卡缺失：code-fx:oblique/${sampleId}`);
+    }
     const records = [];
     for (const uid of newUids) {
       const e = byUid.get(uid);

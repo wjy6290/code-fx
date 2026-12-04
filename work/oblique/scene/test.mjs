@@ -1297,6 +1297,47 @@ test("样板 facing-relative moveAt：八方向位移/挂点随场景朝向旋�
   assert.equal(seen.size, 8, "八方向得到 8 个不同脚点");
 });
 
+test("真实目标像素与命中挂点对齐：场景施法朝向与精灵朝向分离（facing-relative moveAt）", () => {
+  const sample = syntheticSample([], 10);
+  // 受击者精灵面向施法者（≈ -facing），但它的 moveAt 使用场景施法朝向；两者必须分开，否则真实像素会镜像错位。
+  sample.scene = {
+    caster: { moveAt: (t, ctx) => ({ x: -70 + ctx.facing.x * 20 * t, y: 34 + ctx.facing.y * 20 * t, z: 0 }) },
+    target: {
+      moveAt: (t, ctx) => ({ x: -70 + ctx.facing.x * (32 + 6 * t), y: 34 + ctx.facing.y * (32 + 6 * t), z: 0 }),
+    },
+  };
+  const registry = createActorRegistry(sample.scene);
+  for (const direction of DIRECTIONS) {
+    const t = 0.5;
+    const { ctx, plan } = play(sample, t, { facing: direction.facing });
+    const hit = resolveAnchor("target", "hit", t, { registry, facing: direction.facing });
+    const hitPx = project(hit);
+    // 胸口标记像素：palette.chest 的 2×2 方块，中心必须落在命中挂点投影上（≤1px）。
+    const chestFills = ctx.ops.filter((op) => op.op === "fillRect" && op.style === CHARACTER_PALETTES.target.chest);
+    assert.ok(chestFills.length > 0, `${direction.id}: 目标胸口像素缺失`);
+    let best = Infinity;
+    for (const fill of chestFills) {
+      const d = Math.hypot(fill.x + fill.w / 2 - hitPx.x, fill.y + fill.h / 2 - hitPx.y);
+      if (d < best) best = d;
+    }
+    assert.ok(best <= 1.5, `${direction.id}: 目标胸口像素与命中挂点距离 ${best.toFixed(2)}px > 1.5px`);
+    // 目标排序锚点 = 当前场景朝向下的脚点投影（不是精灵朝向镜像的位置）。
+    const feet = resolveAnchor("target", "feet", t, { registry, facing: direction.facing });
+    const entry = plan.entries.find((item) => item.actorId === "target");
+    assert.ok(Math.abs(entry.sortY - projectGround(feet).y) < 1e-9, `${direction.id}: 目标排序锚点用当前场景朝向脚点`);
+    // 施法者手部像素同样必须落在手部挂点上（精灵朝向=场景朝向）。
+    const hand = resolveAnchor("caster", "hand", t, { registry, facing: direction.facing });
+    const handPx = project(hand);
+    const handFills = ctx.ops.filter((op) => op.op === "fillRect" && op.style === CHARACTER_PALETTES.caster.hand);
+    let handBest = Infinity;
+    for (const fill of handFills) {
+      const d = Math.hypot(fill.x + fill.w / 2 - handPx.x, fill.y + fill.h / 2 - handPx.y);
+      if (d < handBest) handBest = d;
+    }
+    assert.ok(handBest <= 2.5, `${direction.id}: 施法者手部像素与 hand 挂点距离 ${Number.isFinite(handBest) ? handBest.toFixed(2) : "∞"}px > 2.5px`);
+  }
+});
+
 // ---------------------------------------------------------------------------
 // 汇总
 // ---------------------------------------------------------------------------

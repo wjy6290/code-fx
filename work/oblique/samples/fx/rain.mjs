@@ -488,6 +488,10 @@ function drawWetFloor(ctx, project, p, seed) {
   }
 }
 
+const MIST_X = Object.freeze([-160, 160]);
+/** Width of the mist wrap window in world units (x projects 1:1 to design px, so 320 px = the whole screen). */
+const MIST_WRAP = MIST_X[1] - MIST_X[0]; // 320
+
 function drawMist(ctx, project, p, seed) {
   const S = sanitizeSeed(seed, defaultSeed) + 57;
   const bands = [
@@ -496,11 +500,17 @@ function drawMist(ctx, project, p, seed) {
     { y: 40, cycles: 1, n: 30, dense: 0.8 },
   ];
   bands.forEach((band, bi) => {
-    const drift = 300 * p * band.cycles;
+    // Horizontal drift must advance an EXACT integer number of wraps per 8 s loop, otherwise the sawtooth wrap
+    // of every mist point lands on a different offset at p=1 than at p=0 and the whole mist layer shifts by
+    // -20 / -40 world px at the loop boundary (a visible jump while every other layer is seamless). The wrap
+    // window is MIST_WRAP world units wide, so one full wrap per loop is MIST_WRAP * band.cycles; at p->1 the
+    // wrapped drift is exactly p=0's drift, and the same-phase frames (t, t+8, t+16) are bit-identical.
+    // (The old 300/loop speed left a 20-unit residue = 20 design px — x projects 1:1.)
+    const drift = MIST_WRAP * p * band.cycles;
     for (let k = 0; k < band.n; k += 1) {
       const noise = (salt) => rand(S, bi, k * 8 + salt); // distinct hash per property (rand takes 3 args)
       const base = -150 + noise(1) * 300;
-      const wx = wrapSpan(base + drift, -160, 160);
+      const wx = wrapSpan(base + drift, MIST_X[0], MIST_X[1]);
       const wy = band.y + (noise(2) - 0.5) * 26 + Math.sin(TAU * (band.cycles * p + noise(3))) * 3;
       const q = project({ x: wx, y: wy, z: 1 + noise(4) * 2 });
       const a = band.dense * (0.2 + 0.32 * noise(5));
