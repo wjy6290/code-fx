@@ -18,7 +18,7 @@ ordering) and verify it with `--check`, which fails unless every vendored byte, 
 sample import closure and row below agree. The document is generated with LF line endings; `--check`
 normalises a CRLF checkout before comparing.
 
-The tree currently holds **112 upstream files** (110 under `src/fx/` plus 2 upstream
+The tree currently holds **168 upstream files** (166 under `src/fx/` plus 2 upstream
 licence/notice files) and **1 local shim** (`src/core/index.js`), grouped by delivery batch below.
 
 ## Files
@@ -43,12 +43,12 @@ Upstream effect ids covered by this batch (2): spatial-adapt (2) — `holy/heal-
 
 | file | upstream path | blob bytes | SHA-256 (16) | samples | batches |
 |---|---|---:|---:|---:|---|
-| `src/fx/arcane/_lib.js` | `src/fx/arcane/_lib.js` | 8608 | `08615fc869f6b6a1` | 6 | round-1, batch-1, G3 |
-| `src/fx/arcane/spell-charge.js` | `src/fx/arcane/spell-charge.js` | 7036 | `cc424b77b0b989a8` | 2 | round-1, G3 |
-| `src/fx/explosions/small-explosion.js` | `src/fx/explosions/small-explosion.js` | 8733 | `86b8b0bc9ab75823` | 1 | round-1 |
-| `src/fx/fire/_lib.js` | `src/fx/fire/_lib.js` | 17250 | `ffa1d5e92b65c7bb` | 8 | round-1, batch-1, G3 |
-| `src/fx/fire/fireball.js` | `src/fx/fire/fireball.js` | 6070 | `22b286d263274221` | 1 | round-1 |
-| `src/fx/holy/_lib.js` | `src/fx/holy/_lib.js` | 8983 | `6768e3763ff7c5d5` | 4 | round-1, batch-1, G3 |
+| `src/fx/arcane/_lib.js` | `src/fx/arcane/_lib.js` | 8608 | `08615fc869f6b6a1` | 8 | round-1, batch-1, G3, G4 |
+| `src/fx/arcane/spell-charge.js` | `src/fx/arcane/spell-charge.js` | 7036 | `cc424b77b0b989a8` | 3 | round-1, G3, G4 |
+| `src/fx/explosions/small-explosion.js` | `src/fx/explosions/small-explosion.js` | 8733 | `86b8b0bc9ab75823` | 2 | round-1, G4 |
+| `src/fx/fire/_lib.js` | `src/fx/fire/_lib.js` | 17250 | `ffa1d5e92b65c7bb` | 13 | round-1, batch-1, G3, G4 |
+| `src/fx/fire/fireball.js` | `src/fx/fire/fireball.js` | 6070 | `22b286d263274221` | 2 | round-1, G4 |
+| `src/fx/holy/_lib.js` | `src/fx/holy/_lib.js` | 8983 | `6768e3763ff7c5d5` | 9 | round-1, batch-1, G3, G4, G5 |
 | `src/fx/holy/heal-aoe.js` | `src/fx/holy/heal-aoe.js` | 8071 | `f9e9d5523abdff4a` | 1 | round-1 |
 | `src/fx/moves/fireball-throw.js` | `src/fx/moves/fireball-throw.js` | 1941 | `7a8b4d21dd9fe702` | 1 | round-1 |
 
@@ -65,27 +65,27 @@ Upstream effect ids covered by this batch (21): spatial-adapt (20) — `arcane/a
 | `src/fx/explosions/big-explosion.js` | `src/fx/explosions/big-explosion.js` | 12462 | `3f0eea9e36abfd9d` | 1 | batch-1 |
 | `src/fx/fire/campfire.js` | `src/fx/fire/campfire.js` | 10240 | `9e406f69bac94a7a` | 1 | batch-1 |
 | `src/fx/holy/divine-shield.js` | `src/fx/holy/divine-shield.js` | 6593 | `cacb8e765140eb39` | 1 | batch-1 |
-| `src/fx/ice/_lib.js` | `src/fx/ice/_lib.js` | 16487 | `a81ae57b7f90a1e8` | 2 | batch-1, G3 |
+| `src/fx/ice/_lib.js` | `src/fx/ice/_lib.js` | 16487 | `a81ae57b7f90a1e8` | 4 | batch-1, G3, G4 |
 | `src/fx/ice/ice-spikes.js` | `src/fx/ice/ice-spikes.js` | 13387 | `7bb75052f982b28f` | 1 | batch-1 |
-| `src/fx/impacts/_lib.js` | `src/fx/impacts/_lib.js` | 10310 | `0f47f85f805295ea` | 1 | batch-1 |
+| `src/fx/impacts/_lib.js` | `src/fx/impacts/_lib.js` | 10310 | `0f47f85f805295ea` | 9 | batch-1, G4, G5 |
 | `src/fx/impacts/heavy-landing.js` | `src/fx/impacts/heavy-landing.js` | 6033 | `317027b70876cdbc` | 1 | batch-1 |
-| `src/fx/lightning/_lib.js` | `src/fx/lightning/_lib.js` | 10421 | `6fa0eba00e706590` | 4 | batch-1, G3 |
+| `src/fx/lightning/_lib.js` | `src/fx/lightning/_lib.js` | 10421 | `6fa0eba00e706590` | 5 | batch-1, G3, G4 |
 | `src/fx/lightning/chain-lightning.js` | `src/fx/lightning/chain-lightning.js` | 9704 | `da2b9b377af6339a` | 1 | batch-1 |
-| `src/fx/melee/_lib.js` | `src/fx/melee/_lib.js` | 11083 | `e81ce122e878fec4` | 2 | batch-1 |
-| `src/fx/melee/double-slash.js` | `src/fx/melee/double-slash.js` | 5713 | `22d5e8ac55c58cc6` | 1 | batch-1 |
-| `src/fx/melee/heavy-cleave.js` | `src/fx/melee/heavy-cleave.js` | 11914 | `86b8cba64882f09e` | 1 | batch-1 |
-| `src/fx/melee/sword-slash.js` | `src/fx/melee/sword-slash.js` | 6587 | `3abcde4466df41bd` | 1 | batch-1 |
+| `src/fx/melee/_lib.js` | `src/fx/melee/_lib.js` | 11083 | `e81ce122e878fec4` | 11 | batch-1, G5 |
+| `src/fx/melee/double-slash.js` | `src/fx/melee/double-slash.js` | 5713 | `22d5e8ac55c58cc6` | 2 | batch-1, G5 |
+| `src/fx/melee/heavy-cleave.js` | `src/fx/melee/heavy-cleave.js` | 11914 | `86b8cba64882f09e` | 2 | batch-1, G5 |
+| `src/fx/melee/sword-slash.js` | `src/fx/melee/sword-slash.js` | 6587 | `3abcde4466df41bd` | 3 | batch-1, G4, G5 |
 | `src/fx/melee/uppercut.js` | `src/fx/melee/uppercut.js` | 6130 | `349a45248305c333` | 1 | batch-1 |
 | `src/fx/moves/sword-combo.js` | `src/fx/moves/sword-combo.js` | 1560 | `1342b9372a171129` | 1 | batch-1 |
-| `src/fx/nature/_lib.js` | `src/fx/nature/_lib.js` | 15435 | `680109e1707dea41` | 3 | batch-1, G3 |
+| `src/fx/nature/_lib.js` | `src/fx/nature/_lib.js` | 15435 | `680109e1707dea41` | 6 | batch-1, G3, G4 |
 | `src/fx/nature/root-snare.js` | `src/fx/nature/root-snare.js` | 10135 | `47297ec71140bd63` | 1 | batch-1 |
 | `src/fx/pickups/_lib.js` | `src/fx/pickups/_lib.js` | 20925 | `85312a8df8ee5ae7` | 1 | batch-1 |
 | `src/fx/pickups/loot-beam.js` | `src/fx/pickups/loot-beam.js` | 9016 | `78d196e056ae2d55` | 1 | batch-1 |
-| `src/fx/projectiles/_lib.js` | `src/fx/projectiles/_lib.js` | 14155 | `d1211e9dc805ba6e` | 1 | batch-1 |
+| `src/fx/projectiles/_lib.js` | `src/fx/projectiles/_lib.js` | 14155 | `d1211e9dc805ba6e` | 15 | batch-1, G4 |
 | `src/fx/projectiles/homing-missile.js` | `src/fx/projectiles/homing-missile.js` | 10221 | `64bbdee4f09f9de2` | 1 | batch-1 |
 | `src/fx/scifi/_lib.js` | `src/fx/scifi/_lib.js` | 7000 | `3e2558e03980b319` | 7 | batch-1, G3 |
 | `src/fx/scifi/laser-grid.js` | `src/fx/scifi/laser-grid.js` | 7995 | `51d127848b6d6688` | 1 | batch-1 |
-| `src/fx/shadow/_lib.js` | `src/fx/shadow/_lib.js` | 15394 | `ed341e0aa203e465` | 3 | batch-1, G3 |
+| `src/fx/shadow/_lib.js` | `src/fx/shadow/_lib.js` | 15394 | `ed341e0aa203e465` | 5 | batch-1, G3, G4 |
 | `src/fx/shadow/black-hole.js` | `src/fx/shadow/black-hole.js` | 7933 | `ec0a19b590ba4bb9` | 1 | batch-1 |
 | `src/fx/spawn/_lib.js` | `src/fx/spawn/_lib.js` | 1848 | `3fc1e30b3e58e714` | 1 | batch-1 |
 | `src/fx/spawn/disintegrate.js` | `src/fx/spawn/disintegrate.js` | 9699 | `1e970c4983acef36` | 1 | batch-1 |
@@ -149,6 +149,76 @@ Upstream effect ids covered by this batch (37): spatial-adapt (37) — `arcane/a
 | `src/fx/water/water-jet.js` | `src/fx/water/water-jet.js` | 4643 | `63dbf2653cbb23eb` | 1 | G3 |
 | `src/fx/water/water-orb.js` | `src/fx/water/water-orb.js` | 5864 | `945e1a40366a3462` | 1 | G3 |
 
+#### G4
+
+Upstream effect ids covered by this batch (32): spatial-adapt (32) — `arcane/arcane-missiles`, `fire/fire-breath`, `fire/fireball`, `fire/flamethrower`, `fire/meteor`, `ice/ice-lance`, `moves/arrow-shot`, `moves/dash-strike`, `moves/earth-stomp`, `moves/ground-pound`, `moves/holy-smite`, `moves/ice-lance-throw`, `moves/lightning-call`, `moves/meteor-call`, `moves/pistol-shots`, `moves/rocket-launcher`, `nature/boulder`, `nature/vine-whip`, `projectiles/arrow`, `projectiles/bullet-tracer`, `projectiles/cannonball`, `projectiles/energy-disc`, `projectiles/flare`, `projectiles/laser-bolt`, `projectiles/magic-missile`, `projectiles/muzzle-pistol`, `projectiles/muzzle-shotgun`, `projectiles/muzzle-smg`, `projectiles/plasma-shot`, `projectiles/rocket`, `shadow/life-steal`, `shadow/soul-drain`.
+
+| file | upstream path | blob bytes | SHA-256 (16) | samples | batches |
+|---|---|---:|---:|---:|---|
+| `src/fx/arcane/arcane-missiles.js` | `src/fx/arcane/arcane-missiles.js` | 8322 | `44bd7deeb8437987` | 1 | G4 |
+| `src/fx/arcane/magic-circle-cast.js` | `src/fx/arcane/magic-circle-cast.js` | 15179 | `bbb2c41a4137040a` | 1 | G4 |
+| `src/fx/fire/fire-breath.js` | `src/fx/fire/fire-breath.js` | 6222 | `6ba420159eb18431` | 1 | G4 |
+| `src/fx/fire/flamethrower.js` | `src/fx/fire/flamethrower.js` | 7189 | `5d42831d42f50284` | 1 | G4 |
+| `src/fx/fire/meteor.js` | `src/fx/fire/meteor.js` | 11280 | `f41fb6b0f67e883c` | 2 | G4 |
+| `src/fx/holy/smite.js` | `src/fx/holy/smite.js` | 10001 | `f0958ff226cb9114` | 1 | G4 |
+| `src/fx/ice/ice-lance.js` | `src/fx/ice/ice-lance.js` | 5427 | `4d5168e7ce7a5fc1` | 2 | G4 |
+| `src/fx/ice/snowflake-burst.js` | `src/fx/ice/snowflake-burst.js` | 6534 | `7a7820355463f86b` | 1 | G4 |
+| `src/fx/impacts/crit-hit.js` | `src/fx/impacts/crit-hit.js` | 5684 | `c6af9303f0e46305` | 2 | G4, G5 |
+| `src/fx/impacts/ground-slam.js` | `src/fx/impacts/ground-slam.js` | 9506 | `5e62e89d63ae6892` | 1 | G4 |
+| `src/fx/impacts/hit-spark.js` | `src/fx/impacts/hit-spark.js` | 4254 | `b0f2d0e5337ab2ff` | 3 | G4, G5 |
+| `src/fx/lightning/lightning-strike.js` | `src/fx/lightning/lightning-strike.js` | 14169 | `bbb6485615807a74` | 1 | G4 |
+| `src/fx/moves/arrow-shot.js` | `src/fx/moves/arrow-shot.js` | 1563 | `8bda0609fe4bbf69` | 1 | G4 |
+| `src/fx/moves/dash-strike.js` | `src/fx/moves/dash-strike.js` | 2283 | `97dc3c75928505ae` | 1 | G4 |
+| `src/fx/moves/earth-stomp.js` | `src/fx/moves/earth-stomp.js` | 1254 | `b6c75ac793152734` | 1 | G4 |
+| `src/fx/moves/ground-pound.js` | `src/fx/moves/ground-pound.js` | 1887 | `cd1c4f1b592050a4` | 1 | G4 |
+| `src/fx/moves/holy-smite.js` | `src/fx/moves/holy-smite.js` | 1227 | `5ff0b2eaa5a787ee` | 1 | G4 |
+| `src/fx/moves/ice-lance-throw.js` | `src/fx/moves/ice-lance-throw.js` | 1753 | `bb2329e36623a11c` | 1 | G4 |
+| `src/fx/moves/lightning-call.js` | `src/fx/moves/lightning-call.js` | 1372 | `c60cc09c353c21fb` | 1 | G4 |
+| `src/fx/moves/meteor-call.js` | `src/fx/moves/meteor-call.js` | 1758 | `410312b2a6197bc2` | 1 | G4 |
+| `src/fx/moves/pistol-shots.js` | `src/fx/moves/pistol-shots.js` | 1629 | `563827b9df692477` | 1 | G4 |
+| `src/fx/moves/rocket-launcher.js` | `src/fx/moves/rocket-launcher.js` | 1897 | `3b90b3ec55f341ae` | 1 | G4 |
+| `src/fx/nature/boulder.js` | `src/fx/nature/boulder.js` | 8490 | `3df677e420c78b80` | 1 | G4 |
+| `src/fx/nature/earth-spike.js` | `src/fx/nature/earth-spike.js` | 14083 | `2d702ba98f099e42` | 1 | G4 |
+| `src/fx/nature/vine-whip.js` | `src/fx/nature/vine-whip.js` | 11671 | `054ac55151761024` | 1 | G4 |
+| `src/fx/projectiles/arrow.js` | `src/fx/projectiles/arrow.js` | 3356 | `eea09af0fcda7a75` | 2 | G4 |
+| `src/fx/projectiles/bullet-tracer.js` | `src/fx/projectiles/bullet-tracer.js` | 3747 | `55b4689ca6c48892` | 2 | G4 |
+| `src/fx/projectiles/cannonball.js` | `src/fx/projectiles/cannonball.js` | 5653 | `9106182596f7ffac` | 1 | G4 |
+| `src/fx/projectiles/energy-disc.js` | `src/fx/projectiles/energy-disc.js` | 3631 | `7f9185ee65846ce4` | 1 | G4 |
+| `src/fx/projectiles/flare.js` | `src/fx/projectiles/flare.js` | 5828 | `e365937f7b0381c9` | 1 | G4 |
+| `src/fx/projectiles/laser-bolt.js` | `src/fx/projectiles/laser-bolt.js` | 3097 | `f51c5a185184fccd` | 1 | G4 |
+| `src/fx/projectiles/magic-missile.js` | `src/fx/projectiles/magic-missile.js` | 5643 | `26d9785bf2fe2aef` | 1 | G4 |
+| `src/fx/projectiles/muzzle-pistol.js` | `src/fx/projectiles/muzzle-pistol.js` | 4153 | `895cb4834b95c0fb` | 2 | G4 |
+| `src/fx/projectiles/muzzle-shotgun.js` | `src/fx/projectiles/muzzle-shotgun.js` | 6106 | `efcbcb66c2155751` | 2 | G4 |
+| `src/fx/projectiles/muzzle-smg.js` | `src/fx/projectiles/muzzle-smg.js` | 4991 | `f7a87265eea89542` | 1 | G4 |
+| `src/fx/projectiles/plasma-shot.js` | `src/fx/projectiles/plasma-shot.js` | 5667 | `73a6f1722a9fffee` | 1 | G4 |
+| `src/fx/projectiles/rocket.js` | `src/fx/projectiles/rocket.js` | 7908 | `e657a3b5404ecd8e` | 2 | G4 |
+| `src/fx/shadow/life-steal.js` | `src/fx/shadow/life-steal.js` | 7067 | `64454a5b0352754a` | 1 | G4 |
+| `src/fx/shadow/soul-drain.js` | `src/fx/shadow/soul-drain.js` | 6390 | `c3f1a8b37cd19038` | 1 | G4 |
+
+#### G5
+
+Upstream effect ids covered by this batch (22): spatial-adapt (22) — `holy/blessing`, `holy/feather-burst`, `holy/halo`, `holy/heal`, `impacts/blunt-hit`, `impacts/bullet-impact`, `impacts/crit-hit`, `impacts/hit-spark`, `impacts/parry`, `impacts/ricochet`, `impacts/shield-block`, `melee/claw-swipe`, `melee/dagger-flurry`, `melee/double-slash`, `melee/hammer-smash`, `melee/heavy-cleave`, `melee/scythe-reap`, `melee/spear-sweep`, `melee/spin-slash`, `melee/sword-slash`, `melee/thrust`, `melee/whip-crack`.
+
+| file | upstream path | blob bytes | SHA-256 (16) | samples | batches |
+|---|---|---:|---:|---:|---|
+| `src/fx/holy/blessing.js` | `src/fx/holy/blessing.js` | 5077 | `93c8ffe12d7def0f` | 1 | G5 |
+| `src/fx/holy/feather-burst.js` | `src/fx/holy/feather-burst.js` | 4205 | `01919dee6a522cfc` | 1 | G5 |
+| `src/fx/holy/halo.js` | `src/fx/holy/halo.js` | 3553 | `e5e7b95ed0270b4c` | 1 | G5 |
+| `src/fx/holy/heal.js` | `src/fx/holy/heal.js` | 8798 | `534929f686943027` | 1 | G5 |
+| `src/fx/impacts/blunt-hit.js` | `src/fx/impacts/blunt-hit.js` | 6484 | `7fb2f0ce2990d4ad` | 1 | G5 |
+| `src/fx/impacts/bullet-impact.js` | `src/fx/impacts/bullet-impact.js` | 5087 | `aba76cf2a5a1e75b` | 1 | G5 |
+| `src/fx/impacts/parry.js` | `src/fx/impacts/parry.js` | 4266 | `ba31c0c5ee19e032` | 1 | G5 |
+| `src/fx/impacts/ricochet.js` | `src/fx/impacts/ricochet.js` | 5403 | `776de66636999f2b` | 1 | G5 |
+| `src/fx/impacts/shield-block.js` | `src/fx/impacts/shield-block.js` | 6319 | `04c5f971c93483e2` | 1 | G5 |
+| `src/fx/melee/claw-swipe.js` | `src/fx/melee/claw-swipe.js` | 5754 | `d24c6611f475e87e` | 1 | G5 |
+| `src/fx/melee/dagger-flurry.js` | `src/fx/melee/dagger-flurry.js` | 6353 | `d58ec0ed52330729` | 1 | G5 |
+| `src/fx/melee/hammer-smash.js` | `src/fx/melee/hammer-smash.js` | 12756 | `05172666b181af90` | 1 | G5 |
+| `src/fx/melee/scythe-reap.js` | `src/fx/melee/scythe-reap.js` | 7139 | `3ffe8d576b6f42f2` | 1 | G5 |
+| `src/fx/melee/spear-sweep.js` | `src/fx/melee/spear-sweep.js` | 4886 | `0b7c40a67b89f3b8` | 1 | G5 |
+| `src/fx/melee/spin-slash.js` | `src/fx/melee/spin-slash.js` | 7863 | `242a0ef74279a773` | 1 | G5 |
+| `src/fx/melee/thrust.js` | `src/fx/melee/thrust.js` | 7059 | `ac2f2257fafb9dec` | 1 | G5 |
+| `src/fx/melee/whip-crack.js` | `src/fx/melee/whip-crack.js` | 7550 | `fd602fe7287335d9` | 1 | G5 |
+
 #### G10
 
 Upstream effect ids covered by this batch (18): screen-compat (18) — `impacts/impact-frame`, `transitions/blinds`, `transitions/burn-away`, `transitions/crt-off`, `transitions/diamond-wipe`, `transitions/glitch-wipe`, `transitions/pixel-dissolve`, `transitions/shatter-wipe`, `transitions/slash-wipe`, `transitions/star-iris`, `ui/achievement`, `ui/coin-collect`, `ui/combo-counter`, `ui/confetti`, `ui/countdown`, `ui/health-bar-hit`, `ui/heart-lost`, `ui/quest-complete` (consumer: `matrix:keep-UID`, `work/oblique/scene/screen-compat/cases/transitions.mjs`, `work/oblique/scene/screen-compat/cases/ui.mjs`).
@@ -204,7 +274,7 @@ Upstream MIT licence and notice files, copied verbatim for attribution and not i
 | `LICENSE` | `LICENSE` | 1093 | `0a77565a50c34628` |
 | `NOTICE.md` | `NOTICE.md` | 620 | `d12932473f98b1a3` |
 
-Every one of the 112 upstream blobs above compares byte-for-byte `Buffer.compare === 0` against the
+Every one of the 168 upstream blobs above compares byte-for-byte `Buffer.compare === 0` against the
 pinned upstream commit after CRLF→LF normalisation; the 1 local shim is compared against its documented content.
 
 ### Local shim (`src/core/index.js`)
@@ -250,7 +320,9 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/core/index.js` | — | 769 | `d45dfeb9a548424362371b7612b97007abf8139a80c6b49c80b43a39244d4abc` | n/a (local file) |
 | `src/fx/arcane/_lib.js` | round-1 | 8768 | `bbfb38a6e83bcf5afba76609931e4a8f97a749062e5fe7cc47b4886b85167fba` | `08615fc869f6b6a171f630fdccc42696cb14639ec7ccb93bc350130549bcf37a` |
 | `src/fx/arcane/arcane-beam.js` | batch-1 | 6111 | `a1e8a9f8d32691b14e1d7861b1c441c916192eb8e715c47dbcd6941a3fbfd4eb` | `ddddbe158c663cf19abea746ac875299b720bfc0c1139e1808bd382e6291acb1` |
+| `src/fx/arcane/arcane-missiles.js` | G4 | 8322 | `44bd7deeb84379870ebcaa12ab1056a4e7f20a1ed1092c47e5fa6e175565461d` | `44bd7deeb84379870ebcaa12ab1056a4e7f20a1ed1092c47e5fa6e175565461d` |
 | `src/fx/arcane/arcane-orb.js` | G3 | 5952 | `22e7651d13482d9558b3ade048f86322ae0c116cf88f2834d7dd373499ebde9f` | `22e7651d13482d9558b3ade048f86322ae0c116cf88f2834d7dd373499ebde9f` |
+| `src/fx/arcane/magic-circle-cast.js` | G4 | 15179 | `bbb2c41a4137040aac88c4b76d1ba7af6306c240656f26a85cfb63b6a1364dc3` | `bbb2c41a4137040aac88c4b76d1ba7af6306c240656f26a85cfb63b6a1364dc3` |
 | `src/fx/arcane/portal.js` | G3 | 8931 | `e623a552ef6441bce613beecb7aa1f1c3417c6d4875ee91927144aaf632962af` | `e623a552ef6441bce613beecb7aa1f1c3417c6d4875ee91927144aaf632962af` |
 | `src/fx/arcane/rune-circle.js` | G3 | 5245 | `30ba86abbcc1e2bb2a35b94acb0e4f2830a1fe0b22b663ec9961a1e8bfceb062` | `30ba86abbcc1e2bb2a35b94acb0e4f2830a1fe0b22b663ec9961a1e8bfceb062` |
 | `src/fx/arcane/spell-charge.js` | round-1 | 7170 | `d77e5822c48b5d98fc092885385d8e1bfd2bf43a285efddbd4faed0c158f5af3` | `cc424b77b0b989a8dfc7fae793848c2be0966bde0248a14699ad2733d1e4bec0` |
@@ -266,45 +338,97 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/fx/fire/brazier.js` | G3 | 5498 | `8f2fc814817b27506f72bbd714edbf08297e409e9253fcb08e886b6e3c0878b4` | `8f2fc814817b27506f72bbd714edbf08297e409e9253fcb08e886b6e3c0878b4` |
 | `src/fx/fire/campfire.js` | batch-1 | 10427 | `53b8db45371cab69ead284738b17ac7b5e6fed05681796458fe7c75768033e0b` | `9e406f69bac94a7a81ebe37fb09860b909807b05be0d2fa562b65afcb213103b` |
 | `src/fx/fire/candle.js` | G3 | 5847 | `267fb6c01137a7040381a9ed2c6bed29cbe2eef283a51f9ac0ede473c21b8253` | `267fb6c01137a7040381a9ed2c6bed29cbe2eef283a51f9ac0ede473c21b8253` |
+| `src/fx/fire/fire-breath.js` | G4 | 6222 | `6ba420159eb18431c2cdbb4d45ddad7d153ea03e33d2fb3254481df725bf975d` | `6ba420159eb18431c2cdbb4d45ddad7d153ea03e33d2fb3254481df725bf975d` |
 | `src/fx/fire/fire-tornado.js` | G3 | 6175 | `679f2a0231fffa35a2b479aa8e1dc9b8bfde14ebb000b0a5e56abbe9549c3aa9` | `679f2a0231fffa35a2b479aa8e1dc9b8bfde14ebb000b0a5e56abbe9549c3aa9` |
 | `src/fx/fire/fireball.js` | round-1 | 6178 | `e2cb969ab03dc20f79e20b4344164b650ac475b93739e773b025caa7cc56535a` | `22b286d2632742216940e775a931a91d3bbe3ef914bc150b70b041dbe5e02bb4` |
 | `src/fx/fire/flame-pillar.js` | G3 | 11582 | `348910dcff7d5f69287912dd0b5a130cb31f03553884d50fc4eb07abc1aff659` | `348910dcff7d5f69287912dd0b5a130cb31f03553884d50fc4eb07abc1aff659` |
+| `src/fx/fire/flamethrower.js` | G4 | 7189 | `5d42831d42f502847958136b2cdb669be64aa1dc3ca73c010d0f669131f2713e` | `5d42831d42f502847958136b2cdb669be64aa1dc3ca73c010d0f669131f2713e` |
+| `src/fx/fire/meteor.js` | G4 | 11280 | `f41fb6b0f67e883c2d0b05f42381b1158ad72307e3ac5b9c51ebb8d0578c48d8` | `f41fb6b0f67e883c2d0b05f42381b1158ad72307e3ac5b9c51ebb8d0578c48d8` |
 | `src/fx/fire/spirit-flame.js` | G3 | 5240 | `fdf670cb1baeb7dac158fb3bcbb7743159ffb3413d549ed3a5c71117538c22a2` | `fdf670cb1baeb7dac158fb3bcbb7743159ffb3413d549ed3a5c71117538c22a2` |
 | `src/fx/fire/torch.js` | G3 | 3661 | `68050786ef0cbb9d188b70766bb1b28e514b1fdb3f835b70ffaf06361dec1caa` | `68050786ef0cbb9d188b70766bb1b28e514b1fdb3f835b70ffaf06361dec1caa` |
 | `src/fx/holy/_lib.js` | round-1 | 9171 | `05fb67fb1949a9bf893755f243640ee80c595f6bf06aca0bab324bd3ba024b95` | `6768e3763ff7c5d5294308cb92137319a979ff365881dc3b101f3f2a01e6ec27` |
+| `src/fx/holy/blessing.js` | G5 | 5077 | `93c8ffe12d7def0fd8d427128a598b912d85c0ee61442a2f03c860809b287018` | `93c8ffe12d7def0fd8d427128a598b912d85c0ee61442a2f03c860809b287018` |
 | `src/fx/holy/divine-shield.js` | batch-1 | 6729 | `2852deec2089497bb8875d5a8c3dce37899fc5e19dabe68e34d1663f7358b2cb` | `cacb8e765140eb39dcbbfc1d64771037d78dee60b6c4a7053e5cb6f6360ae0c5` |
+| `src/fx/holy/feather-burst.js` | G5 | 4205 | `01919dee6a522cfcc1d42216370ca57ea36e12e24ea3ec04ae3079f2f9b3efe8` | `01919dee6a522cfcc1d42216370ca57ea36e12e24ea3ec04ae3079f2f9b3efe8` |
+| `src/fx/holy/halo.js` | G5 | 3553 | `e5e7b95ed0270b4c3c0d20e7b968f0e61636f10bfec061c6bf359556076346fc` | `e5e7b95ed0270b4c3c0d20e7b968f0e61636f10bfec061c6bf359556076346fc` |
 | `src/fx/holy/heal-aoe.js` | round-1 | 8227 | `8db52919a670e15232fa933460d436d4812dd688e128876e433f782f202ba619` | `f9e9d5523abdff4a003d6661a2bcbca7432897018592b5c86a3c72efea8d6c3a` |
+| `src/fx/holy/heal.js` | G5 | 8798 | `534929f686943027954b5501e42e42b689db50483370a4a927e53e50c48a6bbc` | `534929f686943027954b5501e42e42b689db50483370a4a927e53e50c48a6bbc` |
 | `src/fx/holy/holy-pillar.js` | G3 | 10792 | `d65de3c0a32bf6c0816a5729248efcbb128290d6ce980ed8130eea8016d137e3` | `d65de3c0a32bf6c0816a5729248efcbb128290d6ce980ed8130eea8016d137e3` |
+| `src/fx/holy/smite.js` | G4 | 10001 | `f0958ff226cb9114de31722b917c50867f715b9029f210c251186565895ea69b` | `f0958ff226cb9114de31722b917c50867f715b9029f210c251186565895ea69b` |
 | `src/fx/holy/sunburst.js` | G3 | 3497 | `64c28225db3b858adc4cd2691ad659b2d1437e88843e8d4012fea17ff2f90b30` | `64c28225db3b858adc4cd2691ad659b2d1437e88843e8d4012fea17ff2f90b30` |
 | `src/fx/ice/_lib.js` | batch-1 | 16842 | `b1a3acfe7061f14bee85365ef6415c0aa435e4d2957e78693b21543b5f6dbdc9` | `a81ae57b7f90a1e8266cf2f7f6f11dd4551a088220ddeac03d4539dfb40e5782` |
 | `src/fx/ice/frost-breath.js` | G3 | 6119 | `3d9ef4563c1c8619c9d58231e7b81e25df6ab7e9d74fb926ab57fa6e786fd6cf` | `3d9ef4563c1c8619c9d58231e7b81e25df6ab7e9d74fb926ab57fa6e786fd6cf` |
 | `src/fx/ice/ice-crystal.js` | G3 | 6525 | `8872044281a9ed3134dddbe6b3c5ed56294126789b8d8cfe0505027e6b2d0e3b` | `8872044281a9ed3134dddbe6b3c5ed56294126789b8d8cfe0505027e6b2d0e3b` |
+| `src/fx/ice/ice-lance.js` | G4 | 5427 | `4d5168e7ce7a5fc1f37e150c6d8227258962833d47e7b42dcc3da792f2e063a4` | `4d5168e7ce7a5fc1f37e150c6d8227258962833d47e7b42dcc3da792f2e063a4` |
 | `src/fx/ice/ice-spikes.js` | batch-1 | 13606 | `0545bb9d8b92c891ae5b848e37b710653b1f59564005f327dec7d20b59428bfb` | `7bb75052f982b28f2f93c87b0473f2075a49f3c18314ee22f798eafbc7812912` |
 | `src/fx/ice/icicle-fall.js` | G3 | 12419 | `948d0632ac7e712c94355dc73cee8f18d9f23e5a9b57b645712631927d5cb359` | `948d0632ac7e712c94355dc73cee8f18d9f23e5a9b57b645712631927d5cb359` |
+| `src/fx/ice/snowflake-burst.js` | G4 | 6534 | `7a7820355463f86b0d77e9a60fa52006fb75e994de4d8b0d647c542ce653216c` | `7a7820355463f86b0d77e9a60fa52006fb75e994de4d8b0d647c542ce653216c` |
 | `src/fx/impacts/_lib.js` | batch-1 | 10507 | `43950b54c0c6de11254084366bef58940b673e7558359f7714207b6b6ec50872` | `0f47f85f805295eac267f159e27ce88a8766bbcd4e3b31c75359c97471861d9f` |
+| `src/fx/impacts/blunt-hit.js` | G5 | 6484 | `7fb2f0ce2990d4ade7f05b3473f03c56673e292f19e0c7c115670e8982a1556c` | `7fb2f0ce2990d4ade7f05b3473f03c56673e292f19e0c7c115670e8982a1556c` |
+| `src/fx/impacts/bullet-impact.js` | G5 | 5087 | `aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072` | `aba76cf2a5a1e75b96e55ed1738d684fa9f6e74f428facf5a69613d404716072` |
+| `src/fx/impacts/crit-hit.js` | G4 | 5684 | `c6af9303f0e463051696796a5886236d91182594e1d4fadee2067b9cf82ba857` | `c6af9303f0e463051696796a5886236d91182594e1d4fadee2067b9cf82ba857` |
+| `src/fx/impacts/ground-slam.js` | G4 | 9506 | `5e62e89d63ae68929b4e3ba5b1cf9e210866a5e0180107f9bc32b0cd9e344cc3` | `5e62e89d63ae68929b4e3ba5b1cf9e210866a5e0180107f9bc32b0cd9e344cc3` |
 | `src/fx/impacts/heavy-landing.js` | batch-1 | 6151 | `0999220f34a4c58fff25a3495b23747eff93a1f7e1ff1f5e226684fefab64ecf` | `317027b70876cdbc974d74c982935e698327215fdd98335ec5c98cf984aed6a7` |
+| `src/fx/impacts/hit-spark.js` | G4 | 4254 | `b0f2d0e5337ab2fff3a6a8995e6404fed72512bdcd1bc92838a60bf879bc732a` | `b0f2d0e5337ab2fff3a6a8995e6404fed72512bdcd1bc92838a60bf879bc732a` |
 | `src/fx/impacts/impact-frame.js` | G10 | 3679 | `501fdd9329a877c310d72c1b063d5df39ba3565deebd87397ce348347ad89475` | `09c52a74082d6626f04eee0e32bc7ff3df3e56bee6b44f50f9910d5e892d0a0b` |
+| `src/fx/impacts/parry.js` | G5 | 4266 | `ba31c0c5ee19e032ee3de7f1db57846200683529db52d383623ddc4b240941ca` | `ba31c0c5ee19e032ee3de7f1db57846200683529db52d383623ddc4b240941ca` |
+| `src/fx/impacts/ricochet.js` | G5 | 5403 | `776de66636999f2bc0d847b72f25927012eb711f73ce639cb320c7b4991eb22d` | `776de66636999f2bc0d847b72f25927012eb711f73ce639cb320c7b4991eb22d` |
+| `src/fx/impacts/shield-block.js` | G5 | 6319 | `04c5f971c93483e208655529a66e7fbbe39bd0f9c2d8a49947e8d49fda0a0df8` | `04c5f971c93483e208655529a66e7fbbe39bd0f9c2d8a49947e8d49fda0a0df8` |
 | `src/fx/lightning/_lib.js` | batch-1 | 10627 | `cedf88a1d8b8970feb310c3bba9af631fa2237fe3fcc118899a99a6cce710e42` | `6fa0eba00e706590865c0cadbcb0c79b07ae934f0f40dbf72426e45b51ccf487` |
 | `src/fx/lightning/ball-lightning.js` | G3 | 4393 | `559d1766a4833ceceae6110087855315d90d35ecf1cd11836cb0f0e70ae8dc17` | `559d1766a4833ceceae6110087855315d90d35ecf1cd11836cb0f0e70ae8dc17` |
 | `src/fx/lightning/chain-lightning.js` | batch-1 | 9897 | `2e5cd0818e7b7deb6592839fef34996643951b2f1f8ec5cb5dc7aa6d22292eab` | `da2b9b377af6339ac2020dee990f4fb8e1b128ac6af05456bea85655bd6c4879` |
+| `src/fx/lightning/lightning-strike.js` | G4 | 14169 | `bbb6485615807a740df19f5196a81c033f938fc7081deefeb750d941790fddec` | `bbb6485615807a740df19f5196a81c033f938fc7081deefeb750d941790fddec` |
 | `src/fx/lightning/plasma-ball.js` | G3 | 6030 | `f2f0a3f5f3964cf9a6c867b5d2359ab4f3ccacbe35a0523ffc76a312eb5a882c` | `f2f0a3f5f3964cf9a6c867b5d2359ab4f3ccacbe35a0523ffc76a312eb5a882c` |
 | `src/fx/lightning/spark-arc.js` | G3 | 5836 | `5e904fe8138dc30cfbd20ed69c5d759443bb2108c91d87fd84ad16f544ea844b` | `5e904fe8138dc30cfbd20ed69c5d759443bb2108c91d87fd84ad16f544ea844b` |
 | `src/fx/lightning/tesla-coil.js` | G3 | 10977 | `e75d420615852a7de210e41eb18bb3570c549efceb6be8772c67b7caaefff2c4` | `e75d420615852a7de210e41eb18bb3570c549efceb6be8772c67b7caaefff2c4` |
 | `src/fx/melee/_lib.js` | batch-1 | 11293 | `3f5a372c21ac442e1c3213893d9cc2b7ecc5bc751218192765b3526ef38d33f5` | `e81ce122e878fec4d510ae17e8849fa5b8e0c70aa96caa6350157bf0d87f31f9` |
+| `src/fx/melee/claw-swipe.js` | G5 | 5754 | `d24c6611f475e87e93da6538cb839d6e153a2566cf136ea48558c676c16c02ba` | `d24c6611f475e87e93da6538cb839d6e153a2566cf136ea48558c676c16c02ba` |
+| `src/fx/melee/dagger-flurry.js` | G5 | 6353 | `d58ec0ed5233072950077fd09a883b4f6df83680fdccf6ccce0bcc225c854190` | `d58ec0ed5233072950077fd09a883b4f6df83680fdccf6ccce0bcc225c854190` |
 | `src/fx/melee/double-slash.js` | batch-1 | 5835 | `71e385c45454bd9f1e1111403d0f723c61c1269c85144b633e0d9bf92523a0d6` | `22d5e8ac55c58cc65fb95c76ce561d964c01fe498351e3d866d9085b1b4dcf99` |
+| `src/fx/melee/hammer-smash.js` | G5 | 12756 | `05172666b181af90a50356307977341fb8314d7c89f01d8b773c9953d37384cd` | `05172666b181af90a50356307977341fb8314d7c89f01d8b773c9953d37384cd` |
 | `src/fx/melee/heavy-cleave.js` | batch-1 | 12123 | `fd3710f300de13e8facec10c511b86cf48b14f7ad05986eb4d81d68513085f25` | `86b8cba64882f09e6ce6a993d0b470e2588015d066a13bb72743557dc3919b27` |
+| `src/fx/melee/scythe-reap.js` | G5 | 7139 | `3ffe8d576b6f42f246d2c83631bbfa83ed76113e17ad7ba261b6b91c93c71ce9` | `3ffe8d576b6f42f246d2c83631bbfa83ed76113e17ad7ba261b6b91c93c71ce9` |
+| `src/fx/melee/spear-sweep.js` | G5 | 4886 | `0b7c40a67b89f3b880d2341e327ba9e978dbb7d1c74670901d201667f1e4d075` | `0b7c40a67b89f3b880d2341e327ba9e978dbb7d1c74670901d201667f1e4d075` |
+| `src/fx/melee/spin-slash.js` | G5 | 7863 | `242a0ef74279a7735339afe0452fe08aa2ac7d8c94c54d0144b94b5bc87c58d6` | `242a0ef74279a7735339afe0452fe08aa2ac7d8c94c54d0144b94b5bc87c58d6` |
 | `src/fx/melee/sword-slash.js` | batch-1 | 6725 | `8a5b90c9003e611e1af531897d870bd3cb412277ba0c924a659c98579af4de42` | `3abcde4466df41bddd1da0c9c9824aa2450185de39c61c3b7d156272dcc9327a` |
+| `src/fx/melee/thrust.js` | G5 | 7059 | `ac2f2257fafb9dec3bdcb8e75020db952e14810c700eea6b232be7b348eb261d` | `ac2f2257fafb9dec3bdcb8e75020db952e14810c700eea6b232be7b348eb261d` |
 | `src/fx/melee/uppercut.js` | batch-1 | 6247 | `9c39162d655103d16e46fd8ab038869fa32f37bdf7077115254e7495f5c07974` | `349a45248305c333ab9968de8fd678709d11b8b6a84b8e9f522dbd7a68c0bc35` |
+| `src/fx/melee/whip-crack.js` | G5 | 7550 | `fd602fe7287335d9a6f1655ba93e4e6afcf5a1446c220ecf7b6c4362e1376e16` | `fd602fe7287335d9a6f1655ba93e4e6afcf5a1446c220ecf7b6c4362e1376e16` |
+| `src/fx/moves/arrow-shot.js` | G4 | 1563 | `8bda0609fe4bbf69cbdcdb611c96afa3609b9e4e38536745166ca3f1205c6679` | `8bda0609fe4bbf69cbdcdb611c96afa3609b9e4e38536745166ca3f1205c6679` |
+| `src/fx/moves/dash-strike.js` | G4 | 2283 | `97dc3c75928505aece40aa1e53f3fb8f3d224f23873a480b441ef5752b013f81` | `97dc3c75928505aece40aa1e53f3fb8f3d224f23873a480b441ef5752b013f81` |
+| `src/fx/moves/earth-stomp.js` | G4 | 1254 | `b6c75ac793152734ae30178a33858fc0d6b3e94adc4db350a2a379e6e054fa07` | `b6c75ac793152734ae30178a33858fc0d6b3e94adc4db350a2a379e6e054fa07` |
 | `src/fx/moves/fireball-throw.js` | round-1 | 1992 | `bf6b517d7cf4e849a468f839bd67de4c3287e4965d210489123ec94ad9ef85cb` | `7a8b4d21dd9fe7023f70bf5545efb0919ccfe7606056fc71ccee4b747821a2bf` |
+| `src/fx/moves/ground-pound.js` | G4 | 1887 | `cd1c4f1b592050a42bf79732f565114db1aef371267ece29628e0e412139706b` | `cd1c4f1b592050a42bf79732f565114db1aef371267ece29628e0e412139706b` |
+| `src/fx/moves/holy-smite.js` | G4 | 1227 | `5ff0b2eaa5a787eec5cce58fc87195f41f60418957a6c6b20fd19f3125ea2953` | `5ff0b2eaa5a787eec5cce58fc87195f41f60418957a6c6b20fd19f3125ea2953` |
+| `src/fx/moves/ice-lance-throw.js` | G4 | 1753 | `bb2329e36623a11c5c33a8cc042e61e98202b3b01e8de2cdbba9d1625aa3a616` | `bb2329e36623a11c5c33a8cc042e61e98202b3b01e8de2cdbba9d1625aa3a616` |
+| `src/fx/moves/lightning-call.js` | G4 | 1372 | `c60cc09c353c21fb5f942617bd107e2d88f037c97979ed2ec27b9e2730a91761` | `c60cc09c353c21fb5f942617bd107e2d88f037c97979ed2ec27b9e2730a91761` |
+| `src/fx/moves/meteor-call.js` | G4 | 1758 | `410312b2a6197bc212c729da6a30a3bad31b0d85ec667b5e6bc48556bd4a59b3` | `410312b2a6197bc212c729da6a30a3bad31b0d85ec667b5e6bc48556bd4a59b3` |
+| `src/fx/moves/pistol-shots.js` | G4 | 1629 | `563827b9df69247794d460d3b013ec0ca5cdf88bb88265f0d42c4a0914e85fc2` | `563827b9df69247794d460d3b013ec0ca5cdf88bb88265f0d42c4a0914e85fc2` |
+| `src/fx/moves/rocket-launcher.js` | G4 | 1897 | `3b90b3ec55f341ae5543e49f31eb4ade3049feb92e89306a1921e45ef3024a8e` | `3b90b3ec55f341ae5543e49f31eb4ade3049feb92e89306a1921e45ef3024a8e` |
 | `src/fx/moves/sword-combo.js` | batch-1 | 1600 | `5e01f51ea8ce9982ee5befef8e955339ab8a98b50c7564051fac4f339377e597` | `1342b9372a171129c197f90ed07cb47b4b509b7126bd949bf135995eb26fefc0` |
 | `src/fx/nature/_lib.js` | batch-1 | 15777 | `e4f3e9b34a838a6f05bfd99cab7e6fa2a82694e7905bd0066322468864be0dfe` | `680109e1707dea41439ee1a632dc983336227c7834a83571452c124e0b37d322` |
+| `src/fx/nature/boulder.js` | G4 | 8490 | `3df677e420c78b80178ff5aeb7fd045d6f4738caaa2a066a74a10dee374124e9` | `3df677e420c78b80178ff5aeb7fd045d6f4738caaa2a066a74a10dee374124e9` |
+| `src/fx/nature/earth-spike.js` | G4 | 14083 | `2d702ba98f099e42270b4be16997b1eb6bdb81c3db3f3ed8f64526bb83eefceb` | `2d702ba98f099e42270b4be16997b1eb6bdb81c3db3f3ed8f64526bb83eefceb` |
 | `src/fx/nature/healing-bloom.js` | G3 | 10106 | `ae8d43690d723de9ce4a88211591a4de2c016ef6eee116638bb515dffc5cf013` | `ae8d43690d723de9ce4a88211591a4de2c016ef6eee116638bb515dffc5cf013` |
 | `src/fx/nature/root-snare.js` | batch-1 | 10321 | `388c52e3cafec1fb67b899a0e5c27fdb1f763406b3876124dce9829db69ff28c` | `47297ec71140bd63a4effefc6057d3ae5f4b40068c6c178bee3658dd86b45a54` |
 | `src/fx/nature/tornado.js` | G3 | 9496 | `3c001cf25bc81fa512189f77df0e61fd8b8e61216c0af15c1dde39ed176d5074` | `3c001cf25bc81fa512189f77df0e61fd8b8e61216c0af15c1dde39ed176d5074` |
+| `src/fx/nature/vine-whip.js` | G4 | 11671 | `054ac55151761024d6f4a3ab1535a098e59a38fa6310e9e76d21a7a65ca1f987` | `054ac55151761024d6f4a3ab1535a098e59a38fa6310e9e76d21a7a65ca1f987` |
 | `src/fx/pickups/_lib.js` | batch-1 | 21334 | `e3e8700dd4c82e78c41edbf78e6b91a3bd8058273a598226762985d63cc3b5cd` | `85312a8df8ee5ae76a296ebf6da73bb3ffa11db451db999013a960fc59e062de` |
 | `src/fx/pickups/loot-beam.js` | batch-1 | 9201 | `6dee1b51bc6090c06416c34c9d40609e3b8b055f17d794cd1577a89b97dd9ffd` | `78d196e056ae2d55f98a23d2a1c4d6cc2fe904029f0f62334223616b70b68916` |
 | `src/fx/projectiles/_lib.js` | batch-1 | 14459 | `8a4de1f310ac63d72e887a3a1170adff5ce889deee4bf8899d4ba4cee0ceda35` | `d1211e9dc805ba6e9c0d5545bb487129305fb578bb3f3d834ae021b03a91b2e6` |
+| `src/fx/projectiles/arrow.js` | G4 | 3356 | `eea09af0fcda7a753fb3601095214b4d763e279996dc1e5941322a17614d09b3` | `eea09af0fcda7a753fb3601095214b4d763e279996dc1e5941322a17614d09b3` |
+| `src/fx/projectiles/bullet-tracer.js` | G4 | 3747 | `55b4689ca6c48892ed75a35b1c57f7b4c369be68efe788f2918a8fb0d4860def` | `55b4689ca6c48892ed75a35b1c57f7b4c369be68efe788f2918a8fb0d4860def` |
+| `src/fx/projectiles/cannonball.js` | G4 | 5653 | `9106182596f7ffacbdd1484c5e35dd6912b398eb378be80369f9084b3d4a4e8a` | `9106182596f7ffacbdd1484c5e35dd6912b398eb378be80369f9084b3d4a4e8a` |
+| `src/fx/projectiles/energy-disc.js` | G4 | 3631 | `7f9185ee65846ce4147f014d67cd1e448932b85aea493bd34b6293dfd6a8cdd6` | `7f9185ee65846ce4147f014d67cd1e448932b85aea493bd34b6293dfd6a8cdd6` |
+| `src/fx/projectiles/flare.js` | G4 | 5828 | `e365937f7b0381c9a7b9e5bba00da2e348bea25b0e615b529ed54fb4a840cb55` | `e365937f7b0381c9a7b9e5bba00da2e348bea25b0e615b529ed54fb4a840cb55` |
 | `src/fx/projectiles/homing-missile.js` | batch-1 | 10395 | `12d4e8946a1b776fe8da9470545e79c78518d5ccbf690f139094e6e441e22c38` | `64bbdee4f09f9de24f6bbc8efde1dfe9809b894984f8c4fab5d4cbb4eb214825` |
+| `src/fx/projectiles/laser-bolt.js` | G4 | 3097 | `f51c5a185184fccdf431ba7ed8d9a8af4b55ed46134162d877c77555f23473b4` | `f51c5a185184fccdf431ba7ed8d9a8af4b55ed46134162d877c77555f23473b4` |
+| `src/fx/projectiles/magic-missile.js` | G4 | 5643 | `26d9785bf2fe2aef2922385e5cc769fe69220e9ec309a92e7f1033c2f760ff27` | `26d9785bf2fe2aef2922385e5cc769fe69220e9ec309a92e7f1033c2f760ff27` |
+| `src/fx/projectiles/muzzle-pistol.js` | G4 | 4153 | `895cb4834b95c0fb39f51607794037494f31eefcd7c378769de7bcb5f80b9eda` | `895cb4834b95c0fb39f51607794037494f31eefcd7c378769de7bcb5f80b9eda` |
+| `src/fx/projectiles/muzzle-shotgun.js` | G4 | 6106 | `efcbcb66c2155751e29ac120da690d9705947e05ccc950448ee81b05070cd729` | `efcbcb66c2155751e29ac120da690d9705947e05ccc950448ee81b05070cd729` |
+| `src/fx/projectiles/muzzle-smg.js` | G4 | 4991 | `f7a87265eea89542ba2f4d3a5323f56ff703b187d8472273f5c51377d92940ba` | `f7a87265eea89542ba2f4d3a5323f56ff703b187d8472273f5c51377d92940ba` |
+| `src/fx/projectiles/plasma-shot.js` | G4 | 5667 | `73a6f1722a9fffee413b20ad49123469e39996dadab5468bd716c687031f4036` | `73a6f1722a9fffee413b20ad49123469e39996dadab5468bd716c687031f4036` |
+| `src/fx/projectiles/rocket.js` | G4 | 7908 | `e657a3b5404ecd8e6773d544e79af9946703fa40d4d3d5550b2c9b8b2db86f10` | `e657a3b5404ecd8e6773d544e79af9946703fa40d4d3d5550b2c9b8b2db86f10` |
 | `src/fx/scifi/_lib.js` | batch-1 | 7167 | `435c02e07414bdf17374b213f50e6b58e9ad28fc1f465876fea0eb6b0f8b9ea2` | `3e2558e03980b319826efd20d47dc01a313fd8c6da5c9a9187c6b3f161e4ae67` |
 | `src/fx/scifi/energy-core.js` | G3 | 9725 | `536a7c7cd3b4a52983ec1d6697a36bdc68d5308b07d4238ef9ccdd221c50d4fe` | `536a7c7cd3b4a52983ec1d6697a36bdc68d5308b07d4238ef9ccdd221c50d4fe` |
 | `src/fx/scifi/hologram.js` | G3 | 7036 | `6f7e5ab05283ed71895db0841a0d07c7473c6c2cb4bfa8793569dddcb9034123` | `6f7e5ab05283ed71895db0841a0d07c7473c6c2cb4bfa8793569dddcb9034123` |
@@ -316,7 +440,9 @@ SHA-256 of the corresponding pinned upstream git blob, so each row can be checke
 | `src/fx/shadow/_lib.js` | batch-1 | 15745 | `16df0db78b54244c3a92c35e4e84cbac343dcf1ec6be9fd10978854f928bb7cd` | `ed341e0aa203e465fd3a7ada6faefc9aefbb161eac8bf836514bb6c12e79f7a0` |
 | `src/fx/shadow/black-hole.js` | batch-1 | 8086 | `e4265f664fc61f8031ffd9ef4b61f3a3380f5cf5fb0968cfa510b49801a6c28d` | `ec0a19b590ba4bb9c5aea9d1361146afcd6caf17f1225a5349a3edee58baf2c7` |
 | `src/fx/shadow/eclipse.js` | GP1 | 4566 | `a22833eea760c2be33ea759217f9dfb4803c714e96b1950a346ed5b00c13c954` | `98a5e82fc3847f21350b9bab3491bc9e527deb5fbf3e5b5aad39e515339f7b67` |
+| `src/fx/shadow/life-steal.js` | G4 | 7067 | `64454a5b0352754a11c27d9932ad1f4eda713ac71e938cecc0f6bce554fb8ece` | `64454a5b0352754a11c27d9932ad1f4eda713ac71e938cecc0f6bce554fb8ece` |
 | `src/fx/shadow/necro-skulls.js` | G3 | 5121 | `5798304bd71979cabd26834c3714856cbc47b9a4631cd267bd4f1e62ae62e765` | `5798304bd71979cabd26834c3714856cbc47b9a4631cd267bd4f1e62ae62e765` |
+| `src/fx/shadow/soul-drain.js` | G4 | 6390 | `c3f1a8b37cd19038e5033f15f39f28af993fb8f2c133c835f850a30f02415c66` | `c3f1a8b37cd19038e5033f15f39f28af993fb8f2c133c835f850a30f02415c66` |
 | `src/fx/shadow/void-orb.js` | G3 | 9180 | `db92a6c6bf55654b39cee74c233e30002dd2a55f6b1da973a4fa56bc972a5a94` | `db92a6c6bf55654b39cee74c233e30002dd2a55f6b1da973a4fa56bc972a5a94` |
 | `src/fx/spawn/_lib.js` | batch-1 | 1882 | `70223f20e6abaf100f2eda3ac94379bb9634a3d1814ca59fa8a0d2aa4f0c1489` | `3fc1e30b3e58e714941b11f09f11dfbcfb1207ef892d484f017224475e971e19` |
 | `src/fx/spawn/disintegrate.js` | batch-1 | 9904 | `f4f0179e1bf84d37c31f568141fe9438d92b41561f7ad936c866dc93550ac762` | `1e970c4983acef36dc56741f5bb12bf537e3efe31c1f26cab83c5bda8421e650` |

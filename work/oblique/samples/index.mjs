@@ -85,6 +85,60 @@ import * as tractorBeam from "./fx/tractor-beam.mjs";
 import * as voidOrb from "./fx/void-orb.mjs";
 import * as waterJet from "./fx/water-jet.mjs";
 import * as waterOrb from "./fx/water-orb.mjs";
+import * as arcaneMissiles from "./fx/arcane-missiles.mjs";
+import * as arrowShot from "./fx/arrow-shot.mjs";
+import * as arrow from "./fx/arrow.mjs";
+import * as blessing from "./fx/blessing.mjs";
+import * as bluntHit from "./fx/blunt-hit.mjs";
+import * as boulder from "./fx/boulder.mjs";
+import * as bulletImpact from "./fx/bullet-impact.mjs";
+import * as bulletTracer from "./fx/bullet-tracer.mjs";
+import * as cannonball from "./fx/cannonball.mjs";
+import * as clawSwipe from "./fx/claw-swipe.mjs";
+import * as critHit from "./fx/crit-hit.mjs";
+import * as daggerFlurry from "./fx/dagger-flurry.mjs";
+import * as dashStrike from "./fx/dash-strike.mjs";
+import * as doubleSlash from "./fx/double-slash.mjs";
+import * as earthStomp from "./fx/earth-stomp.mjs";
+import * as energyDisc from "./fx/energy-disc.mjs";
+import * as featherBurst from "./fx/feather-burst.mjs";
+import * as fireBreath from "./fx/fire-breath.mjs";
+import * as fireball from "./fx/fireball.mjs";
+import * as flamethrower from "./fx/flamethrower.mjs";
+import * as flare from "./fx/flare.mjs";
+import * as groundPound from "./fx/ground-pound.mjs";
+import * as halo from "./fx/halo.mjs";
+import * as hammerSmash from "./fx/hammer-smash.mjs";
+import * as heal from "./fx/heal.mjs";
+import * as heavyCleave from "./fx/heavy-cleave.mjs";
+import * as hitSpark from "./fx/hit-spark.mjs";
+import * as holySmite from "./fx/holy-smite.mjs";
+import * as iceLanceThrow from "./fx/ice-lance-throw.mjs";
+import * as iceLance from "./fx/ice-lance.mjs";
+import * as laserBolt from "./fx/laser-bolt.mjs";
+import * as lifeSteal from "./fx/life-steal.mjs";
+import * as lightningCall from "./fx/lightning-call.mjs";
+import * as magicMissile from "./fx/magic-missile.mjs";
+import * as meteorCall from "./fx/meteor-call.mjs";
+import * as meteor from "./fx/meteor.mjs";
+import * as muzzlePistol from "./fx/muzzle-pistol.mjs";
+import * as muzzleShotgun from "./fx/muzzle-shotgun.mjs";
+import * as muzzleSmg from "./fx/muzzle-smg.mjs";
+import * as parry from "./fx/parry.mjs";
+import * as pistolShots from "./fx/pistol-shots.mjs";
+import * as plasmaShot from "./fx/plasma-shot.mjs";
+import * as ricochet from "./fx/ricochet.mjs";
+import * as rocketLauncher from "./fx/rocket-launcher.mjs";
+import * as rocket from "./fx/rocket.mjs";
+import * as scytheReap from "./fx/scythe-reap.mjs";
+import * as shieldBlock from "./fx/shield-block.mjs";
+import * as soulDrain from "./fx/soul-drain.mjs";
+import * as spearSweep from "./fx/spear-sweep.mjs";
+import * as spinSlash from "./fx/spin-slash.mjs";
+import * as swordSlash from "./fx/sword-slash.mjs";
+import * as thrust from "./fx/thrust.mjs";
+import * as vineWhip from "./fx/vine-whip.mjs";
+import * as whipCrack from "./fx/whip-crack.mjs";
 export const samples = Object.freeze([
   // first-round samples (regression baseline)
   healAoe,
@@ -151,6 +205,60 @@ export const samples = Object.freeze([
   voidOrb,
   waterJet,
   waterOrb,
+  arcaneMissiles,
+  arrowShot,
+  arrow,
+  blessing,
+  bluntHit,
+  boulder,
+  bulletImpact,
+  bulletTracer,
+  cannonball,
+  clawSwipe,
+  critHit,
+  daggerFlurry,
+  dashStrike,
+  doubleSlash,
+  earthStomp,
+  energyDisc,
+  featherBurst,
+  fireBreath,
+  fireball,
+  flamethrower,
+  flare,
+  groundPound,
+  halo,
+  hammerSmash,
+  heal,
+  heavyCleave,
+  hitSpark,
+  holySmite,
+  iceLanceThrow,
+  iceLance,
+  laserBolt,
+  lifeSteal,
+  lightningCall,
+  magicMissile,
+  meteorCall,
+  meteor,
+  muzzlePistol,
+  muzzleShotgun,
+  muzzleSmg,
+  parry,
+  pistolShots,
+  plasmaShot,
+  ricochet,
+  rocketLauncher,
+  rocket,
+  scytheReap,
+  shieldBlock,
+  soulDrain,
+  spearSweep,
+  spinSlash,
+  swordSlash,
+  thrust,
+  vineWhip,
+  whipCrack,
 ]);
 
 /** Lookup by sample id (`heal-aoe`, `fireball-throw`, `afterimage-recall`, `campfire`, …). */

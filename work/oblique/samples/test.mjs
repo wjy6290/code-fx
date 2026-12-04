@@ -78,6 +78,8 @@ const GROUP_SUITES = [
   "batch1-attach",
   "grow-gp2",
   "grow-g3",
+  "batch1-grow-g4",
+  "batch1-grow-g5",
 ];
 const groupResults = [];
 for (const name of GROUP_SUITES) {
