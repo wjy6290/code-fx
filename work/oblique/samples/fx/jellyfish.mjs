@@ -50,7 +50,7 @@ export const WATER = Object.freeze({
   caustics: true,
   bubbles: true,
 });
-export const scene = Object.freeze({ water: WATER });
+export const scene = Object.freeze({ water: WATER, poseClock: true });
 const VOLUME = WATER.volume;
 
 /** Local fallback water query (same contract as the host-injected ctx.waterAt) for older hosts. */
@@ -119,7 +119,11 @@ const BUBBLES = 7;
 const TAU_D = TAU / DURATION;
 
 /** Complete jellyfish state at loop-local time `clock` (single source of truth for frame + tests). */
-export function jellyAt(clock) {
+export function jellyAt(rawClock) {
+  // Lagged strand samples query jellyAt(clock - lag), which is negative just after the loop wrap; wrap it
+  // back into [0, DURATION) first, otherwise `clock % BEAT` is negative and the squeeze/lift state (and the
+  // strand span) jumps at the seam.
+  const clock = ((rawClock % DURATION) + DURATION) % DURATION;
   const a = clock * TAU_D;
   const u = (clock % BEAT) / BEAT;
   const c = squeeze(u);
@@ -316,12 +320,15 @@ function clip(world, waterAtFn) {
 function drawSpecks(ctx, clock, seed) {
   const phase = clock / DURATION;
   for (let i = 0; i < SPECKS; i += 1) {
+    // 每个微粒每循环上升整数个行程（1–2），并在回绕两端淡出/淡入：周期位置闭合且无边界瞬移。
+    const cycles = 1 + Math.round(rand(seed, i, 35));
+    const progress = (phase * cycles + rand(seed, i, 33)) % 1;
     const x = 18 + Math.round(rand(seed, i, 31) * 284);
-    const yOff = (phase * (0.35 + rand(seed, i, 32) * 0.5) + rand(seed, i, 33)) % 1;
-    const y = 168 - Math.round(yOff * 150);
+    const y = 168 - Math.round(progress * 150);
+    const edgeFade = Math.min(1, progress * 8, (1 - progress) * 8);
     const tw = Math.sin(phase * TAU * 2.2 + rand(seed, i, 34) * TAU);
-    px(ctx, x + Math.round(Math.sin(phase * TAU + i) * 2), y, tw > 0.8 ? GLOW[3] : GLOW[2], 0.3 + 0.3 * tw);
-    if (tw > 0.6) glowPx(ctx, x, y, 3, GLOW[2], 0.12);
+    px(ctx, x + Math.round(Math.sin(phase * TAU + i) * 2), y, tw > 0.8 ? GLOW[3] : GLOW[2], (0.3 + 0.3 * tw) * edgeFade);
+    if (tw > 0.6 && edgeFade > 0.5) glowPx(ctx, x, y, 3, GLOW[2], 0.12 * edgeFade);
   }
 }
 
@@ -329,8 +336,9 @@ function drawSpecks(ctx, clock, seed) {
 function drawBubbles(ctx, clock, seed) {
   const phase = clock / DURATION;
   for (let i = 0; i < BUBBLES; i += 1) {
-    const speed = 0.7 + 0.5 * rand(seed, i, 41);
-    const progress = (phase * speed + rand(seed, i, 42)) % 1;
+    // 整数个完整行程/循环：progress 在 phase=0/1 连续；顶端/底端由下面的 alpha 边缘淡出淡入。
+    const cycles = 1 + Math.round(rand(seed, i, 41));
+    const progress = (phase * cycles + rand(seed, i, 42)) % 1;
     const x0 = 40 + Math.round(rand(seed, i, 43) * 240);
     const radius = 1 + Math.round(rand(seed, i, 44) * 1.4);
     const y = Math.round(170 - progress * 150 + Math.sin(progress * TAU * 3 + i) * 3);

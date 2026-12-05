@@ -99,6 +99,18 @@ export const scene = {
   建立在自己导出的 `scene` 上**。
 - 道具绘制由宿主完成（同一石柱美术），样板只画光束/火花等特效内容。
 
+### 3.1 可选：循环姿态时钟（`scene.poseClock`，接缝返修 2026-12-05）
+
+循环样板需要「角色绘制、手部挂点与效果共用可连续回绕的姿态时钟」时，声明：
+
+```js
+export const scene = Object.freeze({ poseClock: true });   // 可与 water/actors/props 共存
+```
+
+启用后宿主用 `poseTime = t mod duration` 绘制角色/解析锚点/`characterPixels`，`hand`/`hit` 的摆动取每循环
+整数周期、抬眼在回绕处平滑归零：`resolveAnchor(..., t)` 与 `t + duration` 逐位一致，边界相邻帧与普通相邻帧
+变化量同量级。一次性样板与未声明该字段的循环样板保持原有时序（既有 221 条样板不受影响）。
+
 ## 4. 绘制项契约（`frameAt` 返回数组）
 
 ```js

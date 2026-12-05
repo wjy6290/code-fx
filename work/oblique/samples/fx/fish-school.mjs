@@ -51,7 +51,7 @@ export const WATER = Object.freeze({
   caustics: true,
   bubbles: true,
 });
-export const scene = Object.freeze({ water: WATER });
+export const scene = Object.freeze({ water: WATER, poseClock: true });
 const VOLUME = WATER.volume;
 
 /** Local fallback water query (same contract as the host-injected ctx.waterAt) for older hosts. */
@@ -252,11 +252,15 @@ function drawLightShafts(ctx, phase) {
     }
   }
   ctx.globalAlpha = 1;
-  // rising specks in the shaft light
+  // rising specks in the shaft light: integer rise passes per loop + soft fade at the wrap edges
+  // (otherwise every speck teleports when the loop phase wraps, breaking the water seam).
   for (let i = 0; i < 12; i += 1) {
+    const cycles = 1 + Math.round(rand(7, i, 22));
+    const progress = (phase * cycles + rand(7, i, 23)) % 1;
     const x = 20 + Math.round(rand(7, i, 21) * 280);
-    const y = 150 - Math.round(((phase * (0.4 + rand(7, i, 22) * 0.5) + rand(7, i, 23)) % 1) * 130);
-    px(ctx, x, y, "#bfe8e6", 0.28 + 0.2 * rand(7, i, 24));
+    const y = 150 - Math.round(progress * 130);
+    const edgeFade = Math.min(1, progress * 8, (1 - progress) * 8);
+    px(ctx, x, y, "#bfe8e6", (0.28 + 0.2 * rand(7, i, 24)) * edgeFade);
   }
 }
 

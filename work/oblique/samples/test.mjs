@@ -104,6 +104,7 @@ const GROUP_SUITES = [
   "batch2-g2-lightning",
   "batch2-g2-shadow-nature",
   "batch2-g2-water-ice",
+  "grow-seam-repair",
 ];
 const groupResults = [];
 for (const name of GROUP_SUITES) {

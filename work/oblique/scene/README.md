@@ -81,6 +81,7 @@ screenY = 112 + y * 0.55 - z * 0.85
 
 - `feet` 恒为角色地面脚点（`z=0`，不随时间移动）——脚点和排序锚点因此稳定；
 - `hand` 在角色朝向前方 + 侧向偏移，带呼吸/施法抬手的连续函数；`hit` 在胸口高度并轻微呼吸；
+  **可选：可连续回绕的姿态时钟（`export const scene = { poseClock: true }`）**——启用后 `hand`/`hit` 的摆动取每循环整数个周期、抬眼在回绕处平滑归零，`t` 与 `t+duration` 的挂点/角色像素逐位一致；场景按 `poseTime = t mod duration` 绘制角色、解析锚点与 `characterPixels`，一次性样板与未启用的循环样板保持原有绝对时间时序（2026-12-05 接缝返修，G3 spell-charge/frost-breath/water-jet 与 GP2 fish-school/jellyfish 启用，见 `samples/test/grow-seam-repair.test.mjs`）；
 - **手部/武器握点/胸口与角色像素绘制共用同一套姿态数据**：`art.mjs` 的 `characterPose(actorId, facing, time)`
   直接对上述挂点做投影，`drawCharacter` 把 2×2 手部像素画在 `handPx`、胸口标记画在 `hitPx`、武器从 `handPx`
   起画；八方向 × 任意时刻手部挂点与绘制像素误差 ≤1 设计像素（§6.1 / §6.5 验证）；
@@ -417,6 +418,12 @@ world 项可带 `replaceActor: "<actorId>"`：宿主不再画该角色精灵，�
 《画廊》卡片/详情对 loop 条目按周期回绕；斜俯视播放器 `render(t)` 也按周期取模（跨任意周期边界得到同一帧）。
 - 驱动案例：10 条循环样板（campfire、arcane-beam、divine-shield、loot-beam、laser-grid、black-hole、stunned、
   waterfall、rain、bat），跨两次周期边界断言在样板组测试与 `work/gallery-test.mjs` 各有一道。
+- **姿态时钟接缝（opt-in）**：样板声明 `export const scene = { poseClock: true }` 后，角色绘制/挂点/
+  `characterPixels` 统一用 `poseTime = t mod duration`；`hand`/`hit` 取整数周期摆动并在回绕处平滑归零。
+  一次性样板与未启用的循环样板保持原绝对时间时序（兼容既有 221 条样板的验收断言）。
+  当前启用：G3 `spell-charge` / `frost-breath` / `water-jet` + GP2 `fish-school` / `jellyfish`。
+  共享水体前景气泡（water-bubbles screen 层）与 jellyfish/fish-school 自身微粒改为整数行程 + 边缘淡出/淡入。
+  专项回归 `node work/oblique/samples/test/grow-seam-repair.test.mjs`（34 checks：气泡/角色像素/挂点/效果体分区取证）。
 
 ### 9.5 新增测试
 

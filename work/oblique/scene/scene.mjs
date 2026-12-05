@@ -273,16 +273,20 @@ function createWaterPlan(water, { t, seed, sample, projectFn }) {
       label: WATER_ITEM_IDS.bubbles,
       kind: "water-screen",
       draw(ctx) {
-        // 近景气泡：确定性哈希起点 + 相位上升，整屏散落的水下气泡（屏幕层，体现「近景」）
+        // 近景气泡：确定性哈希起点 + 相位上升，整屏散落的水下气泡（屏幕层，体现「近景」）。
+        // 每个气泡的上升速率取整数个「每循环」行程，使 progress 在 phase=0/1 严格闭合；
+        // 否则非整数速率会在周期回绕时把所有气泡像素瞬移到另一位置（共享前景气泡接缝）。
         const count = 14;
         for (let i = 0; i < count; i += 1) {
-          const speed = 0.55 + 0.55 * waterRand(seed, i, 1);
-          const progress = (phase * speed + waterRand(seed, i, 2)) % 1;
+          const cycles = 1 + Math.round(waterRand(seed, i, 1)); // 1 或 2 个完整行程/循环
+          const progress = (phase * cycles + waterRand(seed, i, 2)) % 1;
           const x = 8 + Math.round(waterRand(seed, i, 3) * (DESIGN.width - 16));
           const bottom = DESIGN.height - 8;
           const y = Math.round(bottom - progress * (bottom - 26));
           const radius = 1 + Math.round(waterRand(seed, i, 4) * 1.4);
-          const alpha = 0.42 * (1 - progress * 0.55);
+          // 回绕处平滑退场/重生：到达顶端前淡出、从底端淡入，避免整层气泡在周期边界瞬移。
+          const edgeFade = Math.min(1, progress * 8, (1 - progress) * 8);
+          const alpha = 0.42 * (1 - progress * 0.55) * edgeFade;
           waterFill(ctx, palette.glow, alpha, x, y, 1, 1);
           if (radius > 1) {
             const ring = Math.max(8, Math.round(radius * 12));
@@ -471,7 +475,13 @@ export function createScene(options = {}) {
     const debug = planOptions.debug === true;
     const facingSnapshot = { ...facing };
     // 每个样板可选声明额外目标 / 道具锚点 / 角色位移 / 水下体积（`export const scene = {...}`），默认帧与首轮一致。
-    const registry = createActorRegistry(sample.scene ?? {});
+    // 循环样板可按需启用「可连续回绕的姿态时钟」：sample.scene.poseClock === true 时，角色绘制、手部挂点
+    // 与效果共用 poseTime = t mod duration（见 layout.mjs）；未启用的循环样板保持原有绝对时间时序，
+    // 一次性样板永远走绝对时间。
+    const loopPose =
+      sample.loop === true && sample.scene && sample.scene.poseClock === true && Number.isFinite(sample.duration) && sample.duration > 0;
+    const poseTime = loopPose ? ((t % sample.duration) + sample.duration) % sample.duration : t;
+    const registry = createActorRegistry(sample.scene ?? {}, { loop: loopPose, duration: sample.duration });
     // NEW-1：样板可选声明 `scene.water`（水下体积）。非法体积在这里抛带字段路径的 TypeError。
     const waterDescriptor =
       sample.scene && sample.scene.water !== undefined
@@ -482,11 +492,11 @@ export function createScene(options = {}) {
     const facingAt = (actorId, time) => actorFacingAt(actorId, time, { facing: facingSnapshot, registry });
 
     /** 角色可见像素（角色瓦解等逐像素样板用）：任意时刻可查询，含该时刻移动/朝向。 */
-    const characterPixels = (actorId, time = t) => {
+    const characterPixels = (actorId, time = poseTime) => {
       if (!registry.actors[actorId]) {
         throw new TypeError(`characterPixels: 场景里没有角色 ${String(actorId)}（actors: ${registry.actorIds.join("/")}）`);
       }
-      const at = Number.isFinite(time) ? time : t;
+      const at = Number.isFinite(time) ? time : poseTime;
       return recordCharacterPixels({ actorId, facing: facingAt(actorId, at), sceneFacing: facingSnapshot, time: at, registry });
     };
 
@@ -545,9 +555,9 @@ export function createScene(options = {}) {
 
     for (const actorId of registry.actorIds) {
       const actorDef = registry.actors[actorId];
-      const position = actorDef.positionAt(t, facingSnapshot);
+      const position = actorDef.positionAt(poseTime, facingSnapshot);
       const foot = projectFn({ x: position.x, y: position.y, z: 0 });
-      const actorFace = facingAt(actorId, t);
+      const actorFace = facingAt(actorId, poseTime);
       const replacement = replaceByActor.get(actorId) ?? null;
       const entry = {
         kind: "actor",
@@ -560,7 +570,7 @@ export function createScene(options = {}) {
         replaced: Boolean(replacement),
         draw(ctx) {
           if (replacement) replacement.draw(ctx, projectFn);
-          else drawCharacter(ctx, { actorId, facing: actorFace, sceneFacing: facingSnapshot, time: t, registry });
+          else drawCharacter(ctx, { actorId, facing: actorFace, sceneFacing: facingSnapshot, time: poseTime, registry });
         },
       };
       atoms.push(entry);
@@ -740,7 +750,7 @@ export function createScene(options = {}) {
     const anchors = [];
     for (const actorId of registry.actorIds) {
       for (const hook of HOOKS) {
-        anchors.push({ actor: actorId, hook, world: anchorFn(actorId, hook, t) });
+        anchors.push({ actor: actorId, hook, world: anchorFn(actorId, hook, poseTime) });
       }
     }
     for (const propId of registry.propIds) {
@@ -754,6 +764,7 @@ export function createScene(options = {}) {
       sampleName: sample.name,
       referenceEffectId: sample.referenceEffectId,
       t,
+      poseTime,
       seed,
       debug,
       facing: facingSnapshot,

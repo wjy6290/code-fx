@@ -58,7 +58,7 @@ work/oblique/samples/
   lib/actors.mjs               # 预览用地面网格 + 两个像素角色（非接口，仅供独立预览）
   lib/refplayer.mjs            # 横版原版播放器：runtime/player.js 的 seek+render 封装
   test.mjs                     # Node 验收（零依赖，按 runtime/test.mjs 风格输出 ok/FAIL）
-  test/*.test.mjs              # 既有 7 个套件 + batch1-generic + 8 个分组套件（loop/chain/melee/ui/rain/impact/space/attach）
+  test/*.test.mjs              # 既有 7 个套件 + batch1-generic + 37 个分组/线级套件（batch-1、G2–G9、GP2、接缝返修 grow-seam-repair）
   test/scene-support.mjs       # 分组套件共用的真实场景宿主驱动（录帧/哈希/像素探针）
   test/fixtures/loop-fixture.mjs # 循环扩容夹具（不注册；验证循环验收对新增样板自动生效）
   preview.html                 # 独立预览页（官方场景宿主：多目标/道具/位移/screen/replaceActor + 横版原版 + 状态 JSON）
@@ -152,6 +152,7 @@ node tools/setup.mjs                                      # 前置：拉取 refe
 node work/oblique/samples/tools/verify-matrix.mjs          # 12 组断言；OK 退出 0 / FAIL 退出 1 / 缺上游退出 2
 node work/oblique/samples/tools/verify-matrix.mjs --json   # CI 用 JSON 摘要
 node work/oblique/samples/tools/sync-vendor-provenance.mjs --check  # vendor 逐字节 + PROVENANCE 再生成校验（0/1/2；--write 重生成）
+node work/oblique/samples/tools/sync-vendor-provenance.mjs --self-test  # LF/CRLF 检出等价 + 非换行字节改动负例（PROVENANCE 只记录 git blob/LF 归一化字节）
 ```
 
 与 §2.1 的纯 Node 验收不同，本命令要读 `references/pixelfx/src/fx/index.js`（244 条上游特效的唯一清单）与
@@ -654,6 +655,7 @@ node work/oblique/samples/test.mjs                  # 全部样板门禁（分�
 
 - 矩阵：244 = 2 + 21 + 221 + 0；§3 每行 status 为最终验收值，逐批证据见 §4.4；全量校验命令见 §6.1（新检出可运行，12 组断言）。
 - 画廊：`gallery/manifest.json` **1,972 条 = 锁定基线 1,751 + 新增 221**；斜俯视视角轴 **221 条**（103 loop / 118 once，实时播放）；`code-fx:` 自研条目 232 条（221 斜俯视 + 7 像素 + 2 卡通 + 2 写实）。
-- 依赖与出处：`work/oblique/samples/vendor/pixelfx/PROVENANCE.md` 266 个上游文件 / 13 个批次（round-1、batch-1、G2–G10、GP1、GP2 共 244 个 effect id 全覆盖、0 unassigned），逐字节对 `pixelfx@5294518c`，由 `tools/sync-vendor-provenance.mjs` 生成/校验。
+- 依赖与出处：`work/oblique/samples/vendor/pixelfx/PROVENANCE.md` 266 个上游文件 / 13 个批次（round-1、batch-1、G2–G10、GP1、GP2 共 244 个 effect id 全覆盖、0 unassigned），逐字节对 `pixelfx@5294518c`；追踪文件只记录 **git blob / LF 归一化字节**（同一提交的 LF 与 CRLF 检出都通过 `--check` 且生成同一文档），原始本地字节哈希写入 gitignored 的 `work/tmp/vendor-provenance-diagnostics.log`。
+- 循环接缝返修（2026-12-05）：`work/oblique/samples/test/grow-seam-repair.test.mjs`（34 checks）分开取证共享水体前景气泡、角色实际像素、手部/命中挂点与效果本体：GP2 两样板与 G3 spell-charge/frost-breath/water-jet 连续跨两个周期，边界相邻帧的变化量不超过普通相邻帧范围；同相位帧在 t、t+D、t+2D 逐位一致；`spell-charge` 电弧 salt/相位与 mote/ring 辅助函数周期闭合。
 - 浏览器验收：每批用 `work/oblique/samples/tools/verify-delivery-browser.mjs` 按 UID 验证画廊搜索/可播/横版原版关联（G10/GP1 用 `--keep-uid` 验证既有横版卡片），阶段收口跑完整场景、样板、独立预览与画廊总测。
 - 集成修正记录：G6 的 `crit-number`/`resurrection` 两处在集成期修掉非整数像素（见 `GROW-D-HANDOFF.md` 集成收口补充）。

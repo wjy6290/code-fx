@@ -146,6 +146,34 @@ node work/oblique/scene/test/iris-compat.test.mjs  # 57 checks
 
 > 因为 G10 是 keep-UID（横版 pixelfx 卡片即交付条目），**不需要**在 `gallery/sources/oblique.mjs` 或 samples 索引里新增任何登记；上表仅用于矩阵/文档核对。
 
+### 5.2 G10 18 条一次性验收明细（阶段 / 确定性跳帧 / 结束清场 / 实景合成关键帧 / 原版入口）
+
+> 由 `node work/oblique/scene/test/screen-compat.test.mjs` 的 `screen-compat-record` 逐 UID 生成（19 案例 = 18 条 G10 + iris 回归）；
+> 关键帧统计 = 原始 effect 透明帧 source-over 到同一张真实斜俯视场景帧（sword-combo t=0.56 seed=6 facing=e）后的 320×180 全屏比例；
+> 确定性跳帧 = AC-SC-4 的「同 t 两次 / 乱序 seek 同 hash」逐案例断言；清场 = duration 时刻 overlay 透明度 0 且场景逐字节恢复。
+
+| # | 原版 UID（=兼容入口，keep-UID） | 生命周期 | 阶段表（源码常量派生） | 确定性跳帧 | 结束清场 | 实景合成关键帧（起手→中段→收尾） | 现有原版播放入口（gallery manifest） |
+|---:|---|---|---|---|---|---|---|
+| 1 | `pixelfx:transitions/blinds` | loop=false · 2s | settle:0–0.08 / shutters-close:0.08–0.918 / hold-closed:0.918–1.02 / uncover:1.02–1.75 / fade-out:1.75–2 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，68 checks） | t=2 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.08 遮罩6.7%/场景可见93.3%；t=1.02 遮罩100.0%/场景可见0.0%；t=1.94 遮罩6.7%/场景可见93.3% | `pixelfx:transitions/blinds`（横版 live 原样保留） |
+| 2 | `pixelfx:transitions/burn-away` | loop=false · 3s | burn-in:0–1.18 / seal:1.18–1.35 / hold:1.35–1.5 / smoulder:1.5–1.8 / burn-open:1.8–2.62 / afterglow:2.62–3 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，84 checks） | t=3 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.6 遮罩45.1%/场景可见28.0%；t=1.7 遮罩100.0%/场景可见0.0%；t=2.9 遮罩0.0%/场景可见100.0% | `pixelfx:transitions/burn-away`（横版 live 原样保留） |
+| 3 | `pixelfx:transitions/crt-off` | loop=false · 2s | standby:0–0.06 / squeeze:0.06–0.34 / line-to-dot:0.34–0.56 / dot:0.56–1.06 / dot-to-line:1.06–1.16 / reopen:1.16–1.42 / warm-up:1.42–2 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，83 checks） | t=2 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.2 遮罩12.2%/场景可见82.2%；t=0.7 遮罩100.0%/场景可见0.0%；t=1.06 遮罩99.5%/场景可见0.4% | `pixelfx:transitions/crt-off`（横版 live 原样保留） |
+| 4 | `pixelfx:transitions/diamond-wipe` | loop=false · 2s | wave-in:0–0.66 / settle:0.66–0.9 / hold:0.9–1.05 / wave-out:1.05–1.56 / settle-out:1.56–2 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，67 checks） | t=2 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.2 遮罩12.8%/场景可见84.8%；t=1.05 遮罩100.0%/场景可见0.0%；t=1.8 遮罩0.3%/场景可见96.9% | `pixelfx:transitions/diamond-wipe`（横版 live 原样保留） |
+| 5 | `pixelfx:transitions/glitch-wipe` | loop=false · 1.8s | armed:0–0.03 / tear-in:0.03–0.78 / black-hold:0.78–0.98 / tear-out:0.98–1.66 / done:1.66–1.8 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，70 checks） | t=1.8 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.18 遮罩1.2%/场景可见98.6%；t=0.78 遮罩100.0%/场景可见0.0%；t=1.35 遮罩73.4%/场景可见23.9% | `pixelfx:transitions/glitch-wipe`（横版 live 原样保留） |
+| 6 | `pixelfx:transitions/pixel-dissolve` | loop=false · 2.2s | armed:0–0.04 / wink-in:0.04–0.8 / lock:0.8–0.97 / hold:0.97–1.12 / wink-out:1.12–1.85 / tail:1.85–2.2 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，68 checks） | t=2.2 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.22 遮罩14.3%/场景可见75.9%；t=0.97 遮罩100.0%/场景可见0.0%；t=1.9 遮罩4.0%/场景可见80.8% | `pixelfx:transitions/pixel-dissolve`（横版 live 原样保留） |
+| 7 | `pixelfx:transitions/shatter-wipe` | loop=false · 2.8s | pane-fall:0–0.55 / pane-bounce:0.55–1.009 / rest:1.009–1.32 / cracks-race:1.32–1.62 / burst:1.62–2.326 / fall-away:2.326–2.8 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，79 checks） | t=2.8 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.3 遮罩29.5%/场景可见65.9%；t=1.32 遮罩100.0%/场景可见0.0%；t=2.5 遮罩5.4%/场景可见93.6% | `pixelfx:transitions/shatter-wipe`（横版 live 原样保留） |
+| 8 | `pixelfx:transitions/slash-wipe` | loop=false · 1.7s | wind-up:0–0.06 / blade-sweep:0.06–0.68 / cover:0.68–0.84 / second-cut:0.84–1.08 / split-apart:1.08–1.7 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，87 checks） | t=1.7 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.17 遮罩45.2%/场景可见50.6%；t=1.08 遮罩100.0%/场景可见0.0%；t=1.53 遮罩0.2%/场景可见99.8% | `pixelfx:transitions/slash-wipe`（横版 live 原样保留） |
+| 9 | `pixelfx:transitions/star-iris` | loop=false · 2.2s | closing:0–0.98 / shut:0.98–1.16 / reopening:1.16–2 / afterglow:2–2.2 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，81 checks） | t=2.2 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.22 遮罩0.4%/场景可见99.6%；t=0.98 遮罩100.0%/场景可见0.0%；t=1.9 遮罩0.0%/场景可见100.0% | `pixelfx:transitions/star-iris`（横版 live 原样保留） |
+| 10 | `pixelfx:ui/achievement` | loop=false · 2.4s | slide-in:0–0.2 / medal-pop:0.2–0.26 / toast-hold:0.26–0.95 / shine-sweep:0.95–1.31 / hold:1.31–1.92 / slide-out:1.92–2.4 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，56 checks） | t=2.4 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩14.0%/场景可见96.1%；t=0.95 遮罩27.8%/场景可见92.3%；t=2.16 遮罩2.7%/场景可见99.3% | `pixelfx:ui/achievement`（横版 live 原样保留） |
+| 11 | `pixelfx:impacts/impact-frame` | loop=false · 0.3s | white:0–0.067 / inverted:0.067–0.133 / pull-out:0.133–0.3 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，65 checks） | t=0.3 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩100.0%/场景可见0.0%；t=0.133 遮罩33.2%/场景可见66.8%；t=0.2 遮罩4.8%/场景可见95.2% | `pixelfx:impacts/impact-frame`（横版 live 原样保留） |
+| 12 | `pixelfx:ui/coin-collect` | loop=false · 2.45s | intro:0–0.3 / burst:0.3–0.58 / coins-fly:0.58–2 / fold:2–2.2 / after-fold:2.2–2.45 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，94 checks） | t=2.45 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩0.9%/场景可见98.8%；t=1.255 遮罩7.3%/场景可见96.0%；t=2 遮罩6.4%/场景可见97.7% | `pixelfx:ui/coin-collect`（横版 live 原样保留） |
+| 13 | `pixelfx:ui/combo-counter` | loop=false · 1.45s | rocket-in:0–0.1 / slam-flash:0.1–0.17 / hold-pulse:0.17–1.1 / whoosh-out:1.1–1.3 / after:1.3–1.45 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，63 checks） | t=1.45 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩8.8%/场景可见94.6%；t=0.5 遮罩13.0%/场景可见88.7%；t=1.3 遮罩2.7%/场景可见99.0% | `pixelfx:ui/combo-counter`（横版 live 原样保留） |
+| 14 | `pixelfx:ui/confetti` | loop=false · 3.4s | pop-left:0–0.1 / pop-right:0.1–0.26 / flutter:0.26–2.5 / fade:2.5–3.3 / after:3.3–3.4 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，81 checks） | t=3.4 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩0.5%/场景可见99.8%；t=0.26 遮罩2.0%/场景可见91.1%；t=2.5 遮罩2.4%/场景可见98.7% | `pixelfx:ui/confetti`（横版 live 原样保留） |
+| 15 | `pixelfx:ui/countdown` | loop=false · 3.1s | digit-3:0–0.62 / digit-2:0.62–1.24 / digit-1:1.24–1.86 / go:1.86–2.64 / exit:2.64–3.1 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，119 checks） | t=3.1 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩19.8%/场景可见92.8%；t=1.24 遮罩11.5%/场景可见94.8%；t=2.64 遮罩10.5%/场景可见94.4% | `pixelfx:ui/countdown`（横版 live 原样保留） |
+| 16 | `pixelfx:ui/health-bar-hit` | loop=false · 2s | unfold:0–0.2 / hit-flash:0.2–0.27 / chunk-hold:0.27–0.62 / drain:0.62–1.05 / hold:1.05–1.62 / fold:1.62–1.8 / after:1.8–2 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，98 checks） | t=2 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.2 遮罩22.7%/场景可见95.4%；t=0.62 遮罩22.7%/场景可见95.4%；t=1.62 遮罩22.7%/场景可见95.4% | `pixelfx:ui/health-bar-hit`（横版 live 原样保留） |
+| 17 | `pixelfx:ui/heart-lost` | loop=false · 1.5s | whole-beat:0–0.14 / white-flash:0.14–0.24 / crack:0.24–0.5 / tumble:0.5–0.95 / socket-fade:0.95–1.4 / after:1.4–1.5 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，95 checks） | t=1.5 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0 遮罩2.3%/场景可见99.2%；t=0.24 遮罩2.7%/场景可见97.5%；t=0.95 遮罩3.6%/场景可见99.4% | `pixelfx:ui/heart-lost`（横版 live 原样保留） |
+| 18 | `pixelfx:ui/quest-complete` | loop=false · 2.6s | unroll:0–0.32 / type-on:0.32–0.95 / hold-seal:0.95–2 / roll:2–2.34 / after:2.34–2.6 | 同 t 两次 + 乱序 seek 同 hash（AC-SC-4，125 checks） | t=2.6 遮罩 0.0% / 透光 0.0% / 场景恢复 100.0% | t=0.32 遮罩12.7%/场景可见94.0%；t=0.95 遮罩14.3%/场景可见87.2%；t=2.08 遮罩15.0%/场景可见85.7% | `pixelfx:ui/quest-complete`（横版 live 原样保留） |
+
+> iris 回归（`pixelfx:transitions/iris`，非 G10 18 条）沿用同一 harness：45 checks，keep-UID 与清场断言保持通过；原 iris 深测 `iris-compat.test.mjs` 57 checks 不回归。
 ## 6. GP1 逐条验收表（5 条 index-only）
 
 | # | 原版 UID（=交付条目，横版卡片） | 名称 | 上游 meta（原生画布/origin/bg/loop/duration） | 专项断言（检出"不可斜俯视重建"的违例） | 横版可播冒烟（保留卡片） |
@@ -156,6 +184,17 @@ node work/oblique/scene/test/iris-compat.test.mjs  # 57 checks
 | 22 | `pixelfx:weather/god-rays` | God rays | size [320,180] / origin [160,170] / bg sky / loop true / duration 10s | meta 320x180/origin[160,170]/loop 10s 与源码一致；origin 把地平线放在侧视帧底部，太阳在画面外 (-230,-300)、光柱在屏幕空间前后排布（相机空间天空光，无斜俯视地面承载面）；矩阵/注册/横版卡片同口径；横版可播两帧 100% 不透明、3470/4464 色、确定性/跨周期同相 | t=1s: 100.0% 不透明/3470 色；t=5.5s: 100.0% 不透明/4464 色 |
 | 23 | `pixelfx:weather/shooting-stars` | Shooting stars | size [320,180] / origin [160,180] / bg sky / loop true / duration 10s | meta 320x180/origin[160,180]/loop 10s 与源码一致；origin 为底部中心，银河带 + 130 星填满整片天空、7 颗流星在 y=-176..-150 掠过（效果即夜空本身，无地面平面）；矩阵/注册/横版卡片同口径；横版可播两帧 100% 不透明、1522/2210 色、确定性/跨周期同相 | t=1s: 100.0% 不透明/1522 色；t=5.5s: 100.0% 不透明/2210 色 |
 
+### 6.1 环境背景复用结论（逐条，GP1）
+
+> 逐条结论由 `sky-index-record` 生成：每条保留原 UID 的横版卡片、不做 oblique 空间映射；证据 = 注册表/清单不含 oblique UID + 横版卡片 live + 真实横版原版冒烟（两帧不透明、可复现、loop 跨周期同相）。
+
+- `pixelfx:shadow/eclipse`（shadow）— 环境背景复用：天空/背景美术本身就是画面（`bg:"sky"`、origin 位于侧视帧底部/画布中心），固定俯视机位没有天空承载面 → 保留横版卡片与源码索引，不新增 oblique UID、不编造空间映射（index-only）。 上游证据：origin [80,72] is the centre of its native 160x144 sky frame: the eclipse (black moon, corona, diamond bead) is painted around that centre with no ground-plane contact — a fixed top-down camera has no sky surface to carry it。 可复验：`node work/oblique/scene/test/sky-index.test.mjs` 中 `Eclipse` 案例（meta size 160×144 / bg `sky` / origin `[80, 72]` / loop true）；横版卡片 `pixelfx:shadow/eclipse` 保持 live 可播；冒烟帧：t=0.4 不透明100.0%/3152色/hash=1179094341；t=2.2 不透明100.0%/3341色/hash=1087547911。
+- `pixelfx:weather/aurora`（weather）— 环境背景复用：天空/背景美术本身就是画面（`bg:"sky"`、origin 位于侧视帧底部/画布中心），固定俯视机位没有天空承载面 → 保留横版卡片与源码索引，不新增 oblique UID、不编造空间映射（index-only）。 上游证据：origin [160,180] is the bottom centre of the 320x180 side-view frame: curtains hang from y=-132/-88/-38 up the whole sky and a 150-star field fills y=-180..-5 — the effect IS the sky backdrop, with no ground plane to project。 可复验：`node work/oblique/scene/test/sky-index.test.mjs` 中 `Aurora` 案例（meta size 320×180 / bg `sky` / origin `[160, 180]` / loop true）；横版卡片 `pixelfx:weather/aurora` 保持 live 可播；冒烟帧：t=1.2 不透明100.0%/5801色/hash=2519046634；t=6.6 不透明100.0%/6767色/hash=4057463685。
+- `pixelfx:weather/clouds`（weather）— 环境背景复用：天空/背景美术本身就是画面（`bg:"sky"`、origin 位于侧视帧底部/画布中心），固定俯视机位没有天空承载面 → 保留横版卡片与源码索引，不新增 oblique UID、不编造空间映射（index-only）。 上游证据：origin [160,180] is the bottom centre: the moon sits at (92,-128) and three cloud layers drift through y=-150..-30 of the side-view sky; it is a night-sky backdrop, not a world-plane effect。 可复验：`node work/oblique/scene/test/sky-index.test.mjs` 中 `Clouds` 案例（meta size 320×180 / bg `sky` / origin `[160, 180]` / loop true）；横版卡片 `pixelfx:weather/clouds` 保持 live 可播；冒烟帧：t=1.2 不透明100.0%/1151色/hash=1035840965；t=6.6 不透明100.0%/762色/hash=4007613167。
+- `pixelfx:weather/god-rays`（weather）— 环境背景复用：天空/背景美术本身就是画面（`bg:"sky"`、origin 位于侧视帧底部/画布中心），固定俯视机位没有天空承载面 → 保留横版卡片与源码索引，不新增 oblique UID、不编造空间映射（index-only）。 上游证据：origin [160,170] puts the horizon at the bottom of the 320x180 side-view frame; the sun is above the frame at (-230,-300) and the shafts fall front-to-back in screen space — the panel is camera-space sky light, so there is no oblique ground surface to rebuild it on。 可复验：`node work/oblique/scene/test/sky-index.test.mjs` 中 `God rays` 案例（meta size 320×180 / bg `sky` / origin `[160, 170]` / loop true）；横版卡片 `pixelfx:weather/god-rays` 保持 live 可播；冒烟帧：t=1 不透明100.0%/3470色/hash=834490067；t=5.5 不透明100.0%/4464色/hash=3762413310。
+- `pixelfx:weather/shooting-stars`（weather）— 环境背景复用：天空/背景美术本身就是画面（`bg:"sky"`、origin 位于侧视帧底部/画布中心），固定俯视机位没有天空承载面 → 保留横版卡片与源码索引，不新增 oblique UID、不编造空间映射（index-only）。 上游证据：origin [160,180] is the bottom centre of the side-view frame: a milky star band + 130 stars fill the whole sky and seven meteors burn through y=-176..-150 — the effect is the night sky itself, with no ground plane。 可复验：`node work/oblique/scene/test/sky-index.test.mjs` 中 `Shooting stars` 案例（meta size 320×180 / bg `sky` / origin `[160, 180]` / loop true）；横版卡片 `pixelfx:weather/shooting-stars` 保持 live 可播；冒烟帧：t=1 不透明100.0%/1522色/hash=1594081806；t=5.5 不透明100.0%/2210色/hash=1594681420。
+
+> GP1 共 5 条，全部保留原 UID；`sky-index.test.mjs` 129 checks 逐条通过；矩阵 §3 status = `verified-gp1`、handling = `not-spatial index-only`。
 ## 7. keep-UID 与画廊不变证据
 
 - `work/oblique/samples/index.mjs` 的 `samples`（id / referenceEffectId）不含 19 个 keep-UID 中任何一个；`gallery/sources/oblique.mjs` 的 `entries` 与去 `//` 注释后的源码同样不含。
@@ -166,11 +205,15 @@ node work/oblique/scene/test/iris-compat.test.mjs  # 57 checks
 
 | 命令 | 结果 |
 |---|---|
-| `node work/oblique/scene/test/screen-compat.test.mjs` | **ok 19/19 cases produced acceptance evidence；1554 checks，0 failures（9.42s）** |
-| `node work/oblique/scene/test/sky-index.test.mjs` | **129 checks，0 failures（0.49s）**；GP1 集合恰 5、与 G2..G10 无交集、矩阵/注册/横版卡片全部通过 |
-| `node work/oblique/samples/test.mjs` | 8 in-process + 8/8 batch-1 分组，1272 checks，0 failures |
-| `node work/oblique/scene/test.mjs` | 42 checks，0 failures |
+| `node work/oblique/scene/test/screen-compat.test.mjs` | **ok 19/19 cases produced acceptance evidence；1554 checks，0 failures（9.42s）**；§5.2 表由该 record 逐 UID 生成 |
+| `node work/oblique/scene/test/sky-index.test.mjs` | **129 checks，0 failures（0.49s）**；GP1 集合恰 5、与 G2..G10 无交集、矩阵/注册/横版卡片全部通过；§6.1 结论由该 record 生成 |
+| `node work/oblique/samples/test.mjs` | 8 in-process + 36/36 分组/线级套件，11368 checks，0 failures（扩充收口；新增 `grow-seam-repair`） |
+| `node work/oblique/scene/test.mjs` | 47 checks，0 failures（含 NEW-1 水体与循环姿态时钟） |
 | `node work/oblique/scene/test/iris-compat.test.mjs` | 57 checks，0 failures（原 iris 深测不回归） |
+| `node work/oblique/samples/test/grow-seam-repair.test.mjs` | 34 checks，0 failures（GP2 共享前景气泡、G3 角色像素/手部挂点/效果本体周期回绕；修复前气泡 0% 位置交叠、锚点跨周期漂移 3.2–4.2 世界单位） |
+| `node gallery/build.mjs` + `effect-coverage` + `audit-coverage --check` | 构建 1972 条 / oblique 221；交付门禁 10/10；历史审计 PASS（1751 基线保持） |
+| `node work/gallery-test.mjs` | 50/50 通过（全量画廊，221 张斜俯视卡；含 18 条 keep-UID 详情交互） |
+| `node gallery/test/offline-media.test.mjs` | 5/5 通过（与画廊总测串行复跑） |
 | 复跑一致性 | screen-compat 两次运行的确定性 ok 行逐行一致；各案例 elapsed 67–3637ms（纯函数快、含粒子模拟的 impact-frame/burn-away 较慢） |
 
 ## 9. 集成交接（共享文件与发布由集成会话处理）

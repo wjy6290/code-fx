@@ -154,7 +154,7 @@ function drawCharge(ctx, project, site, phase, table, hand, facing) {
     if (!on) continue;
     const th = phase * TAU * 3 + i * 2.1;
     const to = { x: hand.x + Math.cos(th) * (6 + 3 * swell), y: hand.y + Math.sin(th) * (4 + 2 * swell), z: hand.z + Math.sin(th * 1.7) * 4 };
-    drawBolt(ctx, boltPath(project, hand, to, table.seed, i * 7 + Math.round(phase * 14), { amp: 1.4, segments: 4, t: phase * DUR }), C, { glow: 0.2, alpha: 0.8 });
+    drawBolt(ctx, boltPath(project, hand, to, table.seed, i * 7 + (Math.round(phase * 14) % 14), { amp: 1.4, segments: 4, t: phase * DUR }), C, { glow: 0.2, alpha: 0.8 });
   }
   // the hand's own light on the palm
   lightHalo(ctx, project, hand, 8, table.GLOW, 0.28);
@@ -165,6 +165,9 @@ function drawLight(ctx, project, site, phase, table, hand) {
   lightHalo(ctx, project, hand, 14, table.GLOW, 0.2);
   lightHalo(ctx, project, { x: hand.x, y: hand.y, z: 1 }, 12, table.C[4], 0.08);
 }
+
+// Opt in to the wrappable loop pose clock (character drawing + hand anchors + effect share t mod duration).
+export const scene = Object.freeze({ poseClock: true });
 
 export function frameAt(t, options = {}) {
   const clock = loopClock(t, DUR);

@@ -319,6 +319,12 @@ function normalizeActorDefinition(id, spec = {}, defaults = {}) {
   const facingMode = fixedFacing ? "fixed" : spec.facingMode ?? defaults.facingMode ?? "caster";
   const palette = typeof spec.palette === "string" && spec.palette ? spec.palette : defaults.palette ?? "target";
   const phase = Number.isFinite(spec.phase) ? spec.phase : Number.isFinite(defaults.phase) ? defaults.phase : 0;
+  // 循环样板的「可连续回绕姿态时钟」：duration 存在时 hand/hit 用周期函数求值，
+  // 保证 t 与 t+duration 的姿态/挂点逐位一致；一次性样板不设置该字段，保持原有时序。
+  const poseClock =
+    defaults.poseClock && Number.isFinite(defaults.poseClock.duration) && defaults.poseClock.duration > 0
+      ? Object.freeze({ duration: defaults.poseClock.duration })
+      : null;
   return {
     id,
     name: typeof spec.name === "string" && spec.name ? spec.name : defaults.name ?? id,
@@ -326,6 +332,7 @@ function normalizeActorDefinition(id, spec = {}, defaults = {}) {
     world,
     palette,
     phase,
+    poseClock,
     facingMode,
     fixedFacing,
     moveAt,
@@ -367,10 +374,16 @@ function normalizePropDefinition(spec = {}, index = 0, seen = new Set()) {
  *     props: [{ id, name, world, halfWidth, height }],           // 场景锚点柱（激光栅栏等）
  *   };
  */
-export function createActorRegistry(sampleScene = {}) {
+export function createActorRegistry(sampleScene = {}, options = {}) {
   const spec = sampleScene && typeof sampleScene === "object" ? sampleScene : {};
   const seen = new Set();
   const actors = {};
+  // 可选：循环样板（sample.scene.poseClock === true）让角色姿态/手部/命中点共用一个可连续回绕的姿态时钟
+  // （duration = sample.duration）；未声明的样板保持旧公式（绝对时间），一次性样板不受影响。
+  const poseClock =
+    options.loop === true && Number.isFinite(options.duration) && options.duration > 0
+      ? { duration: options.duration }
+      : null;
   const registerActor = (definition) => {
     if (seen.has(definition.id)) throw new TypeError(`sample.scene 的 actor/prop id 重复：${definition.id}`);
     seen.add(definition.id);
@@ -380,14 +393,14 @@ export function createActorRegistry(sampleScene = {}) {
     normalizeActorDefinition(
       "caster",
       { ...(spec.caster || {}), world: ACTORS.caster.world, name: ACTORS.caster.name, palette: "caster" },
-      { facingMode: "scene", phase: 0 },
+      { facingMode: "scene", phase: 0, poseClock },
     ),
   );
   registerActor(
     normalizeActorDefinition(
       "target",
       { ...(spec.target || {}), world: ACTORS.target.world, name: ACTORS.target.name, palette: "target" },
-      { facingMode: "caster", phase: 1.7 },
+      { facingMode: "caster", phase: 1.7, poseClock },
     ),
   );
   const extras = Array.isArray(spec.actors) ? spec.actors : [];
@@ -399,7 +412,7 @@ export function createActorRegistry(sampleScene = {}) {
       throw new TypeError(`sample.scene.actors 不能覆盖场景内置角色 ${entry.id}（用 caster/target 字段覆盖运动）`);
     }
     registerActor(
-      normalizeActorDefinition(entry.id, entry, { facingMode: "caster", phase: 2.6 + index * 1.37, palette: "target" }),
+      normalizeActorDefinition(entry.id, entry, { facingMode: "caster", phase: 2.6 + index * 1.37, palette: "target", poseClock }),
     );
   });
   const props = {};
@@ -509,6 +522,20 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
     if (hook === "hand") {
       // 手部：面向前方 + 侧向偏移；轻微呼吸/施法抬手的连续函数，任意时刻可求值。
       // 与 art.mjs 的 drawCharacter 共用：角色手掌/武器握点直接画在这个挂点的投影上。
+      if (actor.poseClock) {
+        // 循环姿态时钟：所有摆动取整数个周期/循环，抬手下压在回绕处平滑归零，t 与 t+duration 严格一致。
+        const p = (((time % actor.poseClock.duration) + actor.poseClock.duration) % actor.poseClock.duration) / actor.poseClock.duration;
+        const sway = Math.sin(TAU * 2 * p + phase);
+        const reach = 5.6 + 0.9 * sway;
+        const side = 2.4;
+        const breathe = 1.0 * Math.sin(TAU * 3 * p + phase * 1.3);
+        const cast = 2.4 * Math.sin(Math.PI * p); // 起手抬到 +2.4，回绕处平滑归零（无跳变）
+        return {
+          x: base.x + direction.x * reach + right.x * side,
+          y: base.y + direction.y * reach + right.y * side,
+          z: baseZ + 16.2 + breathe + cast,
+        };
+      }
       const sway = Math.sin(time * 1.9 + phase);
       const reach = 5.6 + 0.9 * sway;
       const side = 2.4;
@@ -521,7 +548,9 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
       };
     }
     // hit：受击点 / 命中点（胸口高度），有轻微呼吸，方便样板按指定时刻取样。
-    const breath = 0.9 * Math.sin(time * 1.7 + phase);
+    const breath = actor.poseClock
+      ? 0.9 * Math.sin(TAU * 2 * ((((time % actor.poseClock.duration) + actor.poseClock.duration) % actor.poseClock.duration) / actor.poseClock.duration) + phase)
+      : 0.9 * Math.sin(time * 1.7 + phase);
     return {
       x: base.x + direction.x * 1.2,
       y: base.y + direction.y * 1.2,

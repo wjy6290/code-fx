@@ -246,6 +246,9 @@ function drawLight(ctx, project, site, phase, table, hand, facing) {
   lightHalo(ctx, project, { x: end.x, y: end.y, z: Math.max(1, end.z - 2) }, 10, table.C[5], 0.12);
 }
 
+// Opt in to the wrappable loop pose clock (character drawing + hand anchors + effect share t mod duration).
+export const scene = Object.freeze({ poseClock: true });
+
 export function frameAt(t, options = {}) {
   const clock = loopClock(t, DUR);
   const seed = sanitizeSeed(options.seed, defaultSeed);
