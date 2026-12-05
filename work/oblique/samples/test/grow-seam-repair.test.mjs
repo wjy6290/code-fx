@@ -308,6 +308,312 @@ export async function run(h) {
     });
   }
 
+  // ================================================================ round-5: arc layer / jelly particles /
+  // poseClock + custom moveAt combination. Each block keeps its own evidence so a regression points at one layer.
+  const spellSample = await import(new URL("../fx/spell-charge.mjs", import.meta.url).href);
+  const spellDuration = spellSample.duration;
+  const spellDebug = spellSample.debug;
+  h.check(
+    typeof spellDebug.arcStateAt === "function" && typeof spellDebug.drawArcLayer === "function",
+    "[spell-charge] arc layer helpers are exported separately (arcStateAt/drawArcLayer)",
+  );
+  const spellRegistry = createActorRegistry(spellSample.scene ?? {}, { loop: true, duration: spellDuration });
+  const spellHand = (t) =>
+    spellSample.handAt((actorId, hook, time) => resolveAnchor(actorId, hook, time, { registry: spellRegistry, facing: DEFAULT_FACING }), t, DEFAULT_FACING);
+  const spellSwell = (phase) => 0.55 + 0.45 * Math.sin(phase * Math.PI);
+  const arcClosure = [];
+  for (const fraction of [0.13, 0.37, 0.61, 0.89]) {
+    for (let i = 0; i < 3; i += 1) {
+      const hand = { x: -70, y: 34, z: 16 };
+      const a = spellDebug.arcStateAt(fraction, i, hand, spellSwell(fraction), 1);
+      const b = spellDebug.arcStateAt(fraction + 1, i, hand, spellSwell(fraction), 1);
+      arcClosure.push(Math.abs(a.to.z - b.to.z));
+    }
+  }
+  const arcClosureMax = Math.max(...arcClosure);
+  h.check(arcClosureMax <= 1e-9, `[spell-charge] every arc tip height closes over one loop (max Δz ${arcClosureMax.toExponential(2)} world)`);
+  const spellStep = spellDuration / 240;
+  const arcTipStep = (tA, tB) => {
+    const phaseA = wrap(tA, spellDuration) / spellDuration;
+    const phaseB = wrap(tB, spellDuration) / spellDuration;
+    const handA = spellHand(wrap(tA, spellDuration));
+    const handB = spellHand(wrap(tB, spellDuration));
+    let maxDz = 0;
+    for (let i = 0; i < 3; i += 1) {
+      const a = spellDebug.arcStateAt(phaseA, i, handA, spellSwell(phaseA), 1);
+      const b = spellDebug.arcStateAt(phaseB, i, handB, spellSwell(phaseB), 1);
+      if (!a.on || !b.on) continue;
+      maxDz = Math.max(maxDz, Math.abs(a.to.z - b.to.z));
+    }
+    return maxDz;
+  };
+  const arcNormalSteps = [];
+  for (let index = 0; index < 13; index += 1) {
+    const fraction = 0.05 + index * 0.075;
+    arcNormalSteps.push(arcTipStep(fraction * spellDuration - spellStep, fraction * spellDuration + spellStep));
+  }
+  const arcOrdinaryMaxDz = Math.max(...arcNormalSteps);
+  const arcBoundaryMaxDz = Math.max(arcTipStep(spellDuration - spellStep, spellDuration + spellStep), arcTipStep(2 * spellDuration - spellStep, 2 * spellDuration + spellStep));
+  h.check(
+    arcBoundaryMaxDz <= arcOrdinaryMaxDz * 1.2 + 1e-3,
+    `[spell-charge] boundary arc tip height step stays within ordinary steps (boundary ${arcBoundaryMaxDz.toFixed(3)} vs ordinary max ${arcOrdinaryMaxDz.toFixed(3)} world)`,
+  );
+  const arcSaltClosure = [];
+  for (const fraction of [0.13, 0.37, 0.61, 0.89]) {
+    for (let i = 0; i < 3; i += 1) {
+      const a = spellDebug.arcStateAt(fraction, i, { x: 0, y: 0, z: 0 }, 0.7, 1);
+      const b = spellDebug.arcStateAt(fraction + 1, i, { x: 0, y: 0, z: 0 }, 0.7, 1);
+      arcSaltClosure.push(a.salt === b.salt && a.on === b.on ? 0 : 1);
+    }
+  }
+  h.check(Math.max(...arcSaltClosure) === 0, "[spell-charge] arc perturbation salt and on/off phase close over one loop");
+  const arcTable = spellDebug.tablesFor(1);
+  const arcLayerFills = (t) => {
+    const phase = wrap(t, spellDuration) / spellDuration;
+    const ctx = createFakeCtx({ width: 320, height: 180 });
+    spellDebug.drawArcLayer(ctx, project, spellHand(wrap(t, spellDuration)), phase, arcTable, spellSwell(phase));
+    return ctx.calls.filter((call) => call.op === "fillRect");
+  };
+  const arcLayerNormal = [];
+  for (let index = 0; index < 13; index += 1) {
+    const fraction = 0.05 + index * 0.075;
+    arcLayerNormal.push(compareFrames(arcLayerFills(fraction * spellDuration - spellStep), arcLayerFills(fraction * spellDuration + spellStep)));
+  }
+  const arcLayerOrdinaryMax = Math.max(...arcLayerNormal.map((item) => item.onlyA + item.onlyB + item.changedCommon));
+  const arcLayerBoundary = [
+    compareFrames(arcLayerFills(spellDuration - spellStep), arcLayerFills(spellDuration + spellStep)),
+    compareFrames(arcLayerFills(2 * spellDuration - spellStep), arcLayerFills(2 * spellDuration + spellStep)),
+  ];
+  const arcLayerBoundaryMax = Math.max(...arcLayerBoundary.map((item) => item.onlyA + item.onlyB + item.changedCommon));
+  h.check(
+    arcLayerBoundaryMax <= arcLayerOrdinaryMax * 1.25 + 2,
+    `[spell-charge] arc layer boundary frame delta stays within ordinary steps (boundary ${arcLayerBoundaryMax} vs ordinary max ${arcLayerOrdinaryMax} changed pixels)`,
+  );
+  const arcSamePhase = compareFrames(arcLayerFills(0.37 * spellDuration), arcLayerFills(0.37 * spellDuration + spellDuration));
+  h.check(
+    arcSamePhase.positionsA > 0 && arcSamePhase.onlyA === 0 && arcSamePhase.onlyB === 0 && arcSamePhase.changedCommon === 0,
+    "[spell-charge] arc layer is bit-identical at the same phase one period later",
+  );
+
+  const jellySample = await import(new URL("../fx/jellyfish.mjs", import.meta.url).href);
+  const jellyDuration = jellySample.duration;
+  const jellyDebug = jellySample.debug;
+  h.check(
+    typeof jellyDebug.speckStates === "function" && typeof jellyDebug.strandPoint === "function",
+    "[jellyfish] speck/depth state helpers are exported separately (speckStates/strandPoint)",
+  );
+  let speckAlphaClosure = 0;
+  let speckColorFlips = 0;
+  let speckGlowFlips = 0;
+  for (const fraction of [0.13, 0.37, 0.61, 0.89]) {
+    const statesA = jellyDebug.speckStates(fraction * jellyDuration, 1);
+    const statesB = jellyDebug.speckStates(fraction * jellyDuration + jellyDuration, 1);
+    statesA.forEach((state, index) => {
+      const later = statesB[index];
+      speckAlphaClosure = Math.max(speckAlphaClosure, Math.abs(state.alpha - later.alpha));
+      if (state.color !== later.color) speckColorFlips += 1;
+      if (state.glow !== later.glow) speckGlowFlips += 1;
+    });
+  }
+  h.check(
+    speckAlphaClosure <= 1e-9 && speckColorFlips === 0 && speckGlowFlips === 0,
+    `[jellyfish] plankton brightness/colour/glow closes over one loop (max Δalpha ${speckAlphaClosure.toExponential(2)}, colour flips ${speckColorFlips}, glow flips ${speckGlowFlips})`,
+  );
+  const speckLayerFills = (t) => {
+    const plan = host.plan(jellySample, t, { seed: 1 });
+    const entry = plan.items.all.find((item) => item.id === "jelly-specks");
+    const ctx = createFakeCtx({ width: 320, height: 180 });
+    if (entry) entry.draw(ctx, project);
+    return ctx.calls.filter((call) => call.op === "fillRect");
+  };
+  const speckAlphaDelta = (fillsA, fillsB) => {
+    const a = paintMap(fillsA);
+    const b = paintMap(fillsB);
+    let maxDelta = 0;
+    for (const [key, valueA] of a) {
+      if (!b.has(key)) continue;
+      const alphaA = Number(valueA.slice(valueA.lastIndexOf("@") + 1));
+      const alphaB = Number(b.get(key).slice(b.get(key).lastIndexOf("@") + 1));
+      maxDelta = Math.max(maxDelta, Math.abs(alphaA - alphaB));
+    }
+    return maxDelta;
+  };
+  const jellyStep = jellyDuration / 240;
+  const speckNormal = [];
+  for (let index = 0; index < 13; index += 1) {
+    const fraction = 0.05 + index * 0.075;
+    speckNormal.push(speckAlphaDelta(speckLayerFills(fraction * jellyDuration - jellyStep), speckLayerFills(fraction * jellyDuration + jellyStep)));
+  }
+  const speckOrdinaryMax = Math.max(...speckNormal);
+  const speckBoundaryMax = Math.max(
+    speckAlphaDelta(speckLayerFills(jellyDuration - jellyStep), speckLayerFills(jellyDuration + jellyStep)),
+    speckAlphaDelta(speckLayerFills(2 * jellyDuration - jellyStep), speckLayerFills(2 * jellyDuration + jellyStep)),
+  );
+  h.check(
+    speckBoundaryMax <= speckOrdinaryMax * 1.25 + 0.01,
+    `[jellyfish] specks layer alpha step at the boundary stays within ordinary steps (boundary ${speckBoundaryMax.toFixed(3)} vs ordinary max ${speckOrdinaryMax.toFixed(3)})`,
+  );
+  const strandArgs = [-6, -2, 0, 3, 7].map((lateral) => ({ lateral, drop: 10, wave: 0.7, pull: 1 }));
+  const strandClosure = Math.max(
+    ...strandArgs.map((args) => {
+      const a = jellyDebug.strandPoint(0, args.lateral, args.drop, args.wave, args.pull);
+      const b = jellyDebug.strandPoint(jellyDuration, args.lateral, args.drop, args.wave, args.pull);
+      return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y), Math.abs(a.z - b.z));
+    }),
+  );
+  h.check(strandClosure <= 1e-9, `[jellyfish] tentacle depth sway closes over one loop (max Δ ${strandClosure.toExponential(2)} world)`);
+  const strandDepthStep = (tA, tB) => {
+    let maxDelta = 0;
+    for (const args of strandArgs) {
+      const a = jellyDebug.strandPoint(wrap(tA, jellyDuration), args.lateral, args.drop, args.wave, args.pull);
+      const b = jellyDebug.strandPoint(wrap(tB, jellyDuration), args.lateral, args.drop, args.wave, args.pull);
+      maxDelta = Math.max(maxDelta, Math.abs(a.y - b.y));
+    }
+    return maxDelta;
+  };
+  const strandNormal = [];
+  for (let index = 0; index < 13; index += 1) {
+    const fraction = 0.05 + index * 0.075;
+    strandNormal.push(strandDepthStep(fraction * jellyDuration - jellyStep, fraction * jellyDuration + jellyStep));
+  }
+  const strandOrdinaryMax = Math.max(...strandNormal);
+  const strandBoundaryMax = Math.max(strandDepthStep(jellyDuration - jellyStep, jellyDuration + jellyStep), strandDepthStep(2 * jellyDuration - jellyStep, 2 * jellyDuration + jellyStep));
+  h.check(
+    strandBoundaryMax <= strandOrdinaryMax * 1.25 + 1e-3,
+    `[jellyfish] tentacle depth step at the boundary stays within ordinary steps (boundary ${strandBoundaryMax.toFixed(4)} vs ordinary max ${strandOrdinaryMax.toFixed(4)} world)`,
+  );
+
+  // tentacle layers (back/front) rendered separately: boundary delta must stay inside ordinary steps
+  const tentacleLayerFills = (t, id) => {
+    const plan = host.plan(jellySample, t, { seed: 1 });
+    const entry = plan.items.all.find((item) => item.id === id);
+    const ctx = createFakeCtx({ width: 320, height: 180 });
+    if (entry) entry.draw(ctx, project);
+    return ctx.calls.filter((call) => call.op === "fillRect");
+  };
+  const tentacleBoundaryChanged = Math.max(
+    ...["jelly-tentacles-back", "jelly-tentacles-front"].flatMap((id) => {
+      const boundary = [
+        compareFrames(tentacleLayerFills(jellyDuration - jellyStep, id), tentacleLayerFills(jellyDuration + jellyStep, id)),
+        compareFrames(tentacleLayerFills(2 * jellyDuration - jellyStep, id), tentacleLayerFills(2 * jellyDuration + jellyStep, id)),
+      ];
+      return boundary.map((item) => item.onlyA + item.onlyB + item.changedCommon);
+    }),
+  );
+  const tentacleOrdinaryChanged = Math.max(
+    ...["jelly-tentacles-back", "jelly-tentacles-front"].flatMap((id) => {
+      const rows = [];
+      for (let index = 0; index < 13; index += 1) {
+        const fraction = 0.05 + index * 0.075;
+        const stat = compareFrames(
+          tentacleLayerFills(fraction * jellyDuration - jellyStep, id),
+          tentacleLayerFills(fraction * jellyDuration + jellyStep, id),
+        );
+        rows.push(stat.onlyA + stat.onlyB + stat.changedCommon);
+      }
+      return rows;
+    }),
+  );
+  h.check(
+    tentacleBoundaryChanged <= tentacleOrdinaryChanged * 1.25 + 5,
+    `[jellyfish] tentacle layers boundary frame delta stays within ordinary steps (boundary ${tentacleBoundaryChanged} vs ordinary max ${tentacleOrdinaryChanged} changed pixels)`,
+  );
+
+  // ---- poseClock + custom moveAt must share one periodic time for drawing / anchors / pixels / attached sort ----
+  const comboDuration = 2;
+  const comboMoveAt = (time) => ({ x: -70 + 10 * time, y: 34, z: 0 });
+  const comboSample = {
+    id: "pose-move-combo",
+    name: "pose move combo",
+    duration: comboDuration,
+    loop: true,
+    scene: { poseClock: true, caster: { moveAt: comboMoveAt } },
+    frameAt() {
+      return [{ layer: "world", actor: "caster", relativeOrder: -1, id: "attached-probe", draw() {} }];
+    },
+  };
+  const comboRegistry = createActorRegistry(comboSample.scene, { loop: true, duration: comboDuration });
+  const comboPixelsByTime = new Map();
+  comboSample.frameAt = function frameAt(time, options = {}) {
+    if (typeof options.characterPixels === "function") comboPixelsByTime.set(time, options.characterPixels("caster"));
+    return [{ layer: "world", actor: "caster", relativeOrder: -1, id: "attached-probe", draw() {} }];
+  };
+  const comboFrame = host.render(comboSample, 2.25, { seed: 1 });
+  const comboPlan = comboFrame.plan;
+  const comboActor = comboPlan.entries.find((entry) => entry.kind === "actor" && entry.actorId === "caster");
+  const comboAttached = comboPlan.entries.find((entry) => typeof entry.label === "string" && entry.label.startsWith("attached-probe"));
+  const comboFeetAbs = resolveAnchor("caster", "feet", 2.25, { registry: comboRegistry });
+  const comboFeetLocal = resolveAnchor("caster", "feet", 0.25, { registry: comboRegistry });
+  h.check(
+    Math.abs(comboFeetAbs.x - -67.5) < 1e-9 && Math.abs(comboFeetLocal.x - -67.5) < 1e-9,
+    `[poseClock+moveAt] resolveAnchor wraps absolute and local time to the same phase (absolute ${comboFeetAbs.x.toFixed(2)}, local ${comboFeetLocal.x.toFixed(2)}, expected -67.5)`,
+  );
+  h.check(
+    comboPlan.poseTime === 0.25 && Math.abs(comboActor.anchorX - 160 - -67.5) < 1e-9,
+    `[poseClock+moveAt] drawn foot uses poseTime (poseTime ${comboPlan.poseTime}, drawn x ${(comboActor.anchorX - 160).toFixed(2)})`,
+  );
+  h.check(
+    comboAttached &&
+      Math.abs(comboAttached.groundPoint.x - -67.5) < 1e-9 &&
+      comboAttached.anchorX === comboActor.anchorX &&
+      comboAttached.sortY === comboActor.sortY,
+    "[poseClock+moveAt] attached item depth/ground uses the same poseTime as the character",
+  );
+  h.check(
+    comboPlan.entries.indexOf(comboAttached) === comboPlan.entries.indexOf(comboActor) - 1,
+    "[poseClock+moveAt] attached item stays in the character's depth slot (relativeOrder -1)",
+  );
+  const comboFrameSamePhase = host.render(comboSample, 0.25, { seed: 1 });
+  const comboPixelsAbs = comboPixelsByTime.get(2.25);
+  const comboPixelsLocal = comboPixelsByTime.get(0.25);
+  h.check(
+    comboFrame.hash === comboFrameSamePhase.hash &&
+      comboPixelsAbs &&
+      comboPixelsLocal &&
+      JSON.stringify(comboPixelsAbs) === JSON.stringify(comboPixelsLocal),
+    "[poseClock+moveAt] t=2.25 and t=0.25 share frame pixels and characterPixels",
+  );
+  const comboFramePeriod2 = host.render(comboSample, 4.25, { seed: 1 });
+  const comboActor2 = comboFramePeriod2.plan.entries.find((entry) => entry.kind === "actor" && entry.actorId === "caster");
+  const comboAttached2 = comboFramePeriod2.plan.entries.find((entry) => typeof entry.label === "string" && entry.label.startsWith("attached-probe"));
+  h.check(
+    Math.abs(comboActor2.anchorX - comboActor.anchorX) < 1e-9 &&
+      comboAttached2 &&
+      comboAttached2.anchorX === comboAttached.anchorX &&
+      comboFramePeriod2.hash === comboFrame.hash,
+    "[poseClock+moveAt] second loop period keeps the same foot/attached anchors and frame hash",
+  );
+
+  records.push({
+    round: 5,
+    arc: {
+      tipClosureMax: arcClosureMax,
+      boundaryTipStep: arcBoundaryMaxDz,
+      ordinaryTipStepMax: arcOrdinaryMaxDz,
+      saltClosureOk: true,
+      layerBoundaryChanged: arcLayerBoundaryMax,
+      layerOrdinaryChangedMax: arcLayerOrdinaryMax,
+    },
+    jellyfish: {
+      speckAlphaClosureMax: speckAlphaClosure,
+      speckColorFlips,
+      speckGlowFlips,
+      speckBoundaryAlphaStep: speckBoundaryMax,
+      speckOrdinaryAlphaStepMax: speckOrdinaryMax,
+      strandDepthClosureMax: strandClosure,
+      strandBoundaryDepthStep: strandBoundaryMax,
+      strandOrdinaryDepthStepMax: strandOrdinaryMax,
+    },
+    poseClockMoveAt: {
+      poseTime: comboPlan.poseTime,
+      drawnFootX: comboActor.anchorX - 160,
+      anchorAbsoluteX: comboFeetAbs.x,
+      anchorLocalX: comboFeetLocal.x,
+      attachedGroundX: comboAttached ? comboAttached.groundPoint.x : null,
+      samePhaseHashOk: comboFrame.hash === comboFrameSamePhase.hash,
+    },
+  });
+
   console.log(`seam-record ${JSON.stringify(records)}`);
 }
 

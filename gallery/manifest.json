@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T06:56:55.505Z",
+ "generated": "2026-12-05T09:56:20.833Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -100099,7 +100099,7 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 9519548
+   "bytes": 9520014
   },
   "gallery/manifest.json": {
    "bytes": 2554027

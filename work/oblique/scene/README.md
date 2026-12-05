@@ -81,7 +81,7 @@ screenY = 112 + y * 0.55 - z * 0.85
 
 - `feet` 恒为角色地面脚点（`z=0`，不随时间移动）——脚点和排序锚点因此稳定；
 - `hand` 在角色朝向前方 + 侧向偏移，带呼吸/施法抬手的连续函数；`hit` 在胸口高度并轻微呼吸；
-  **可选：可连续回绕的姿态时钟（`export const scene = { poseClock: true }`）**——启用后 `hand`/`hit` 的摆动取每循环整数个周期、抬眼在回绕处平滑归零，`t` 与 `t+duration` 的挂点/角色像素逐位一致；场景按 `poseTime = t mod duration` 绘制角色、解析锚点与 `characterPixels`，一次性样板与未启用的循环样板保持原有绝对时间时序（2026-12-05 接缝返修，G3 spell-charge/frost-breath/water-jet 与 GP2 fish-school/jellyfish 启用，见 `samples/test/grow-seam-repair.test.mjs`）；
+  **可选：可连续回绕的姿态时钟（`export const scene = { poseClock: true }`）**——启用后 `hand`/`hit` 的摆动取每循环整数个周期、抬眼在回绕处平滑归零，`t` 与 `t+duration` 的挂点/角色像素逐位一致；场景按 `poseTime = t mod duration` 绘制角色、解析锚点与 `characterPixels`，**自定义 `moveAt` 的位置查询、贴身项 groundPoint/深度排序也统一使用同一周期时刻**（`resolveAnchor(..., 绝对时间)` 与局部时间等价），一次性样板与未启用的循环样板保持原有绝对时间时序（2026-12-05 接缝返修，G3 spell-charge/frost-breath/water-jet 与 GP2 fish-school/jellyfish 启用，见 `samples/test/grow-seam-repair.test.mjs`）；
 - **手部/武器握点/胸口与角色像素绘制共用同一套姿态数据**：`art.mjs` 的 `characterPose(actorId, facing, time)`
   直接对上述挂点做投影，`drawCharacter` 把 2×2 手部像素画在 `handPx`、胸口标记画在 `hitPx`、武器从 `handPx`
   起画；八方向 × 任意时刻手部挂点与绘制像素误差 ≤1 设计像素（§6.1 / §6.5 验证）；
@@ -423,7 +423,7 @@ world 项可带 `replaceActor: "<actorId>"`：宿主不再画该角色精灵，�
   一次性样板与未启用的循环样板保持原绝对时间时序（兼容既有 221 条样板的验收断言）。
   当前启用：G3 `spell-charge` / `frost-breath` / `water-jet` + GP2 `fish-school` / `jellyfish`。
   共享水体前景气泡（water-bubbles screen 层）与 jellyfish/fish-school 自身微粒改为整数行程 + 边缘淡出/淡入。
-  专项回归 `node work/oblique/samples/test/grow-seam-repair.test.mjs`（34 checks：气泡/角色像素/挂点/效果体分区取证）。
+  专项回归 `node work/oblique/samples/test/grow-seam-repair.test.mjs`（52 checks：气泡/角色像素/挂点/效果体、spell-charge 电弧层端点与扰动、jellyfish 微粒亮度/颜色/发光与触手纵深、poseClock+自定义 moveAt 组合分区取证）。
 
 ### 9.5 新增测试
 

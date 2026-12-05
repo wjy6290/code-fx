@@ -109,7 +109,9 @@ export const scene = Object.freeze({ poseClock: true });   // 可与 water/actor
 
 启用后宿主用 `poseTime = t mod duration` 绘制角色/解析锚点/`characterPixels`，`hand`/`hit` 的摆动取每循环
 整数周期、抬眼在回绕处平滑归零：`resolveAnchor(..., t)` 与 `t + duration` 逐位一致，边界相邻帧与普通相邻帧
-变化量同量级。一次性样板与未声明该字段的循环样板保持原有时序（既有 221 条样板不受影响）。
+变化量同量级。**自定义 `moveAt` 的位置也按同一 `poseTime` 求值**：`resolveAnchor(actor, hook, 绝对 t)`、样板
+局部时间查询、实际绘制、`characterPixels` 与贴身项 groundPoint/深度排序必须得到同一脚点/挂点，不允许一半用
+绝对时间、一半用周期时间。一次性样板与未声明该字段的循环样板保持原有时序（既有 221 条样板不受影响）。
 
 ## 4. 绘制项契约（`frameAt` 返回数组）
 

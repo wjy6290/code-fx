@@ -111,6 +111,33 @@ function loopAge(phase, born, life) {
   return age < life ? age : null;
 }
 
+/**
+ * One crackling arc at loop phase `phase` — pure, loop-periodic state (screen the tip height uses an
+ * integer number of vertical wobble cycles per loop, so the tip z closes exactly at phase 0/1; the old
+ * `sin(th * 1.7)` accumulated 5.1 cycles per loop and left a ~1.0 design-px tip height jump at the seam).
+ */
+export function arcStateAt(phase, i, hand, swell, seed) {
+  const on = Math.sin(phase * TAU * 4 + i * 2.1) > 0.35;
+  const theta = phase * TAU * 3 + i * 2.1;
+  const to = {
+    x: hand.x + Math.cos(theta) * (6 + 3 * swell),
+    y: hand.y + Math.sin(theta) * (4 + 2 * swell),
+    z: hand.z + Math.sin(phase * TAU * 5 + i * 3.57) * 4,
+  };
+  // Perturbation seed / bolt jitter must also be loop-periodic: the modulo keeps salt in 0..13.
+  const salt = i * 7 + (Math.round(phase * 14) % 14);
+  return { i, on, theta, to, salt, swell, seed };
+}
+
+/** Draw only the crackling arcs (separate layer for seam evidence / tests). */
+export function drawArcLayer(ctx, project, hand, phase, table, swell) {
+  for (let i = 0; i < 3; i += 1) {
+    const arc = arcStateAt(phase, i, hand, swell, table.seed);
+    if (!arc.on) continue;
+    drawBolt(ctx, boltPath(project, hand, arc.to, table.seed, arc.salt, { amp: 1.4, segments: 4, t: phase * DUR }), table.C, { glow: 0.2, alpha: 0.8 });
+  }
+}
+
 function drawCharge(ctx, project, site, phase, table, hand, facing) {
   const C = table.C;
   const f = normalizeFacing(facing);
@@ -148,14 +175,8 @@ function drawCharge(ctx, project, site, phase, table, hand, facing) {
       glowPx(ctx, p.x, p.y, 2.5, C[5], 0.2 * st.alpha);
     }
   }
-  // crackling arcs off the orb
-  for (let i = 0; i < 3; i++) {
-    const on = Math.sin(phase * TAU * 4 + i * 2.1) > 0.35;
-    if (!on) continue;
-    const th = phase * TAU * 3 + i * 2.1;
-    const to = { x: hand.x + Math.cos(th) * (6 + 3 * swell), y: hand.y + Math.sin(th) * (4 + 2 * swell), z: hand.z + Math.sin(th * 1.7) * 4 };
-    drawBolt(ctx, boltPath(project, hand, to, table.seed, i * 7 + (Math.round(phase * 14) % 14), { amp: 1.4, segments: 4, t: phase * DUR }), C, { glow: 0.2, alpha: 0.8 });
-  }
+  // crackling arcs off the orb (separate layer helper: arc tip height uses integer wobble cycles)
+  drawArcLayer(ctx, project, hand, phase, table, swell);
   // the hand's own light on the palm
   lightHalo(ctx, project, hand, 8, table.GLOW, 0.28);
   void f;
@@ -198,6 +219,8 @@ export const debug = Object.freeze({
   handAt,
   moteAt,
   ringAt,
+  arcStateAt,
+  drawArcLayer,
   tablesFor,
   particles: Object.freeze({ motes: MOTE_COUNT }),
 });

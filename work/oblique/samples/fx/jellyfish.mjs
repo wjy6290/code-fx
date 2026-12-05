@@ -162,12 +162,13 @@ function halfW(h, B) {
 const scallop = (dx, B) => 1.1 * Math.max(0, Math.sin((dx / (B.W / 2)) * Math.PI * 4 + Math.PI / 2));
 
 /** Design-space curtain point of one strand joint at lag `age`: lateral offset + world z drop. */
-function strandPoint(clock, lateral, drop, wave, pull) {
+export function strandPoint(clock, lateral, drop, wave, pull) {
   const past = jellyAt(clock);
   const B = past.bell;
   const sway = Math.sin(TAU_D * clock * 2 - drop * 0.11 + wave) * (0.3 + drop * 0.065);
   const x = B.x + lateral * (0.55 + 0.65 * (1 - clamp(B.c))) + sway + lateral * drop * (0.009 * (1 - clamp(B.c)) - 0.005 * pull * B.c);
-  const y = past.world.y + 0.4 + Math.sin(TAU_D * clock * 1.3 + lateral) * 0.4;
+  // Depth sway: integer turns per loop (1) so world y / projected depth closes at the seam.
+  const y = past.world.y + 0.4 + Math.sin(TAU_D * clock * 1 + lateral) * 0.4;
   const z = past.world.z - drop * 0.42;
   return { x, y, z };
 }
@@ -316,19 +317,44 @@ function clip(world, waterAtFn) {
   return constrainToWater(world);
 }
 
-/** Drifting plankton specks (screen layer, drawn under the near-camera water tint). */
-function drawSpecks(ctx, clock, seed) {
+/**
+ * Drifting plankton speck states at loop-local `clock` (position + brightness + colour + glow), pure and
+ * loop-periodic. Every cycle-dependent factor is an integer number of turns per loop:
+ *   * rise: 1–2 full passes (position closes);
+ *   * `tw` twinkle: exactly 2 cycles/loop (brightness/colour/glow phase closes; the old 2.2 cycles left a
+ *     boundary alpha step up to ~0.3 on lit specks).
+ */
+export function speckStates(clock, seed = defaultSeed) {
   const phase = clock / DURATION;
+  const out = [];
   for (let i = 0; i < SPECKS; i += 1) {
-    // 每个微粒每循环上升整数个行程（1–2），并在回绕两端淡出/淡入：周期位置闭合且无边界瞬移。
     const cycles = 1 + Math.round(rand(seed, i, 35));
     const progress = (phase * cycles + rand(seed, i, 33)) % 1;
     const x = 18 + Math.round(rand(seed, i, 31) * 284);
     const y = 168 - Math.round(progress * 150);
     const edgeFade = Math.min(1, progress * 8, (1 - progress) * 8);
-    const tw = Math.sin(phase * TAU * 2.2 + rand(seed, i, 34) * TAU);
-    px(ctx, x + Math.round(Math.sin(phase * TAU + i) * 2), y, tw > 0.8 ? GLOW[3] : GLOW[2], (0.3 + 0.3 * tw) * edgeFade);
-    if (tw > 0.6 && edgeFade > 0.5) glowPx(ctx, x, y, 3, GLOW[2], 0.12 * edgeFade);
+    const tw = Math.sin(phase * TAU * 2 + rand(seed, i, 34) * TAU);
+    out.push({
+      i,
+      x: x + Math.round(Math.sin(phase * TAU + i) * 2),
+      y,
+      progress,
+      edgeFade,
+      twinkle: tw,
+      alpha: (0.3 + 0.3 * tw) * edgeFade,
+      color: tw > 0.8 ? GLOW[3] : GLOW[2],
+      glow: tw > 0.6 && edgeFade > 0.5,
+      glowAlpha: 0.12 * edgeFade,
+    });
+  }
+  return out;
+}
+
+/** Drifting plankton specks (screen layer, drawn under the near-camera water tint). */
+function drawSpecks(ctx, clock, seed) {
+  for (const speck of speckStates(clock, seed)) {
+    px(ctx, speck.x, speck.y, speck.color, speck.alpha);
+    if (speck.glow) glowPx(ctx, speck.x, speck.y, 3, GLOW[2], speck.glowAlpha);
   }
 }
 
@@ -456,6 +482,8 @@ export const debug = Object.freeze({
   phaseTime,
   jellyAt,
   squeeze,
+  speckStates,
+  strandPoint,
   lift,
   waterAt,
   constrainToWater,

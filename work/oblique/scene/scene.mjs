@@ -644,7 +644,8 @@ export function createScene(options = {}) {
       };
       if (attached) {
         // 贴身项：钉在某角色深度槽，-1 紧贴角色前一层（先画/被角色遮挡），+1 紧贴角色后一层（后画/遮挡角色）
-        entry.groundPoint = { ...registry.actors[item.actor].positionAt(t, facingSnapshot) };
+        // 贴身项与角色绘制/挂点共用同一周期时刻（自定义 moveAt 的循环样板不能一半 t、一半 poseTime）。
+        entry.groundPoint = { ...registry.actors[item.actor].positionAt(poseTime, facingSnapshot) };
         entry.anchorX = owner.anchorX;
         entry.sortY = owner.sortY;
         entry.tier = item.relativeOrder;

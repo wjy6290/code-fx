@@ -461,14 +461,21 @@ function registryFromOptions(options = {}) {
   return { actors, props, actorIds: Object.keys(actors), propIds: Object.keys(props) };
 }
 
+/** 循环姿态时钟的周期时刻：查询绝对时间与样板局部时间都必须得到同一个相位。 */
+function wrappedPoseTime(actor, time) {
+  if (!actor || !actor.poseClock) return time;
+  const duration = actor.poseClock.duration;
+  return ((time % duration) + duration) % duration;
+}
+
 function actorFacingFromRegistry(actorId, time, registry, sceneFacing) {
   const actor = registry.actors[actorId];
   if (!actor) throw new TypeError(`未知 actor：${String(actorId)}（可选 ${registry.actorIds.join("/")}）`);
   if (actor.facingMode === "fixed") return { ...actor.fixedFacing };
   if (actor.facingMode === "scene") return { ...sceneFacing };
   const caster = registry.actors.caster;
-  const self = actor.positionAt(time, sceneFacing);
-  const casterNow = caster.positionAt(time, sceneFacing);
+  const self = actor.positionAt(wrappedPoseTime(actor, time), sceneFacing);
+  const casterNow = caster.positionAt(wrappedPoseTime(caster, time), sceneFacing);
   const dx = casterNow.x - self.x;
   const dy = casterNow.y - self.y;
   if (!(Math.hypot(dx, dy) > 1e-6)) return { ...sceneFacing };
@@ -513,10 +520,13 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
     if (!HOOKS.includes(hook)) {
       throw new TypeError(`resolveAnchor: hook 必须是 ${HOOKS.join("/")}（角色挂点），收到 ${String(hook)}`);
     }
-    const base = actor.positionAt(time, sceneFacing);
+    // 绘制/挂点/characterPixels 共用同一个周期时刻：poseClock 角色无论传入绝对时间还是样板局部
+    // 时间，feet/hand/hit 都按 t mod duration 求值（自定义 moveAt 也必须走同一周期时刻）。
+    const actorTime = wrappedPoseTime(actor, time);
+    const base = actor.positionAt(actorTime, sceneFacing);
     const baseZ = Number.isFinite(base.z) ? base.z : 0;
     if (hook === "feet") return { x: base.x, y: base.y, z: baseZ };
-    const direction = actorFacingFromRegistry(actorId, time, registry, sceneFacing);
+    const direction = actorFacingFromRegistry(actorId, actorTime, registry, sceneFacing);
     const right = { x: -direction.y, y: direction.x };
     const phase = actor.phase;
     if (hook === "hand") {
@@ -524,7 +534,7 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
       // 与 art.mjs 的 drawCharacter 共用：角色手掌/武器握点直接画在这个挂点的投影上。
       if (actor.poseClock) {
         // 循环姿态时钟：所有摆动取整数个周期/循环，抬手下压在回绕处平滑归零，t 与 t+duration 严格一致。
-        const p = (((time % actor.poseClock.duration) + actor.poseClock.duration) % actor.poseClock.duration) / actor.poseClock.duration;
+        const p = actorTime / actor.poseClock.duration;
         const sway = Math.sin(TAU * 2 * p + phase);
         const reach = 5.6 + 0.9 * sway;
         const side = 2.4;
@@ -536,11 +546,11 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
           z: baseZ + 16.2 + breathe + cast,
         };
       }
-      const sway = Math.sin(time * 1.9 + phase);
+      const sway = Math.sin(actorTime * 1.9 + phase);
       const reach = 5.6 + 0.9 * sway;
       const side = 2.4;
-      const breathe = 1.0 * Math.sin(time * 2.3 + phase * 1.3);
-      const cast = 2.4 * bump01(Math.min(1, Math.max(0, time / 0.85)));
+      const breathe = 1.0 * Math.sin(actorTime * 2.3 + phase * 1.3);
+      const cast = 2.4 * bump01(Math.min(1, Math.max(0, actorTime / 0.85)));
       return {
         x: base.x + direction.x * reach + right.x * side,
         y: base.y + direction.y * reach + right.y * side,
@@ -549,8 +559,8 @@ export function resolveAnchor(actorId, hook, time = 0, options = {}) {
     }
     // hit：受击点 / 命中点（胸口高度），有轻微呼吸，方便样板按指定时刻取样。
     const breath = actor.poseClock
-      ? 0.9 * Math.sin(TAU * 2 * ((((time % actor.poseClock.duration) + actor.poseClock.duration) % actor.poseClock.duration) / actor.poseClock.duration) + phase)
-      : 0.9 * Math.sin(time * 1.7 + phase);
+      ? 0.9 * Math.sin(TAU * 2 * (actorTime / actor.poseClock.duration) + phase)
+      : 0.9 * Math.sin(actorTime * 1.7 + phase);
     return {
       x: base.x + direction.x * 1.2,
       y: base.y + direction.y * 1.2,

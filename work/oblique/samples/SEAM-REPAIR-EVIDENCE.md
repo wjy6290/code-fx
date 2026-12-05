@@ -1,7 +1,7 @@
 # 循环接缝返修证据（GP2 + G3，2026-12-05）
 
 分支：`codex/fx-oblique-full` ｜ 基线：`15d79c1`（验收轮）→ 返修提交 `986343e`
-专项回归：`node work/oblique/samples/test/grow-seam-repair.test.mjs`（34 checks，0 failures）
+专项回归：`node work/oblique/samples/test/grow-seam-repair.test.mjs`（52 checks，0 failures）
 
 ## 1. 复现条件
 
@@ -53,15 +53,58 @@
 | 效果本体边界变化 vs 普通最大 | 3.6% vs 49.6% | 71.5% vs 75.2% | 82.5% vs 93.0% | 65.4% vs 72.0% | 56.5% vs 65.2% |
 | 水母触手层边界像素（back/front） | — | 217→215 / 235→259（普通 203→204 / 264→267） | — | — | — |
 
-全部 34 条断言通过（`ok 1 suite, 34 checks, 0 failures`）；同相位确定性、跨两个周期、边界相邻帧与普通相邻帧
+全部 51 条断言通过（`ok 1 suite, 52 checks, 0 failures`）；同相位确定性、跨两个周期、边界相邻帧与普通相邻帧
 比较均按图层分别取证；可视化帧证据见 `work/tmp/seam-after.log` 以及 `node ... grow-seam-repair.test.mjs` 输出的
 `seam-record` JSON（逐样本每层 boundary1/boundary2 的 positions/common/onlyA/onlyB/changed 数值）。
+
+## 6. 二轮返修（2026-12-05，接缝收口）
+
+### 6.1 spell-charge 电弧层：尖端高度相位闭合 + 端点/扰动单独取证
+
+- 根因：电弧尖端高度 `z = hand.z + sin(th * 1.7) * 4`，`th = phase·TAU·3 + i·2.1`；每循环 `1.7×3 = 5.1`
+  个垂直摆动周期，回绕时残留 0.1 周期 → 同相位一周后尖端高度差 **1.1–2.1 设计像素**；跨边界活跃电弧
+  端点屏幕差 **1.589px**（其中 z 分量 1.007px，用户实测约 1.55px 一致）。
+- 修复：尖端高度改为每循环 **整数 5 个周期**（`sin(phase·TAU·5 + i·3.57)`），相位/扰动 salt 与开关保持周期；
+  抽出纯函数 `arcStateAt()` 与独立绘制层 `drawArcLayer()`。
+- 修复后：同相位一周后尖端高度差 **2.84e-14**；第一/第二边界相邻帧尖端高度步进 0.785 世界单位
+  （普通相邻帧最大 1.219，处于普通范围）；电弧层边界变化 8 像素 vs 普通最大 20；同相位电弧层逐位一致；
+  salt/开关周期翻转 0 次。
+
+### 6.2 jellyfish：微粒亮度/颜色/发光相位闭合 + 触手纵深摆动
+
+- 根因：微粒闪烁 `tw = sin(phase·TAU·2.2 + …)` 每循环 2.2 个周期、触手纵深 `sin(TAU_D·clock·1.3 + …)` 每循环
+  1.3 个周期，回绕时相位不闭合。
+- 修复：`tw` 改 2 个整数周期；触手纵深改 1 个整数周期；抽出纯函数 `speckStates()`（位置/透明度/颜色/发光）
+  与 `strandPoint()`，逐层回归。
+- 修复后：微粒逐粒子一周后 **max Δalpha 4.33e-15（修复前 0.353，与用户实测 ~0.31 一致）**、颜色翻转 24→0、
+  发光翻转 24→0；jellyfish 边界微粒层透明度步进 0.000（普通范围 0.000）；触手纵深一周闭合 1.78e-15
+  （修复前 0.4505 世界单位 ≈0.248px），边界深度步进 1.0617 vs 普通最大 1.3782，处于普通范围。
+
+### 6.3 poseClock 与自定义 moveAt 组合对齐
+
+- 复现：`duration=2`、`moveAt(t) = { x: -70 + 10t }`、`scene.poseClock=true`；t=2.25 时画面脚点 x=-67.5，
+  但 `resolveAnchor(...,2.25)` 返回 -47.5（绝对值），贴身项 groundPoint 同样 -47.5。
+- 修复：`resolveAnchor`/`actorFacingFromRegistry` 对 poseClock 角色先做 `t mod duration` 再取位置/朝向；
+  贴身项 groundPoint 改用 `poseTime`（深度排序已用 poseTime）。绘制、挂点、`characterPixels`、贴身项排序
+  现在共用同一周期时刻。
+- 修复后：t=2.25 与 t=0.25 的 `resolveAnchor` 均为 -67.5，画面脚点 -67.5，贴身项 groundPoint/anchorX/sortY
+  与角色一致，t=2.25 与 t=0.25 帧 hash/characterPixels 逐位相同，第二周期 t=4.25 同样一致。
+
+### 6.4 二轮命令与日志
+
+- `node work/oblique/samples/test/grow-seam-repair.test.mjs` → **52 checks，0 failures**
+- `work/tmp/seam-round5-before-layout.log`（旧宿主 moveAt 组合失败证据：absolute -47.50 / attached -47.50）
+- `work/tmp/r5-gp2.log`（179）、`work/tmp/r5-g3.log`（1503）、`work/tmp/r5-g4.log`（1741）、`work/tmp/r5-scene.log`（47）
+- `work/tmp/r5-samples.log`（8 in-process + 37/37 组套件 / 11368 checks）
+- `work/tmp/r5-gallery-test.log` / `work/tmp/r5-offline-media.log` / 预览日志（最终门禁）
 
 ## 5. 证据文件
 
 - `work/tmp/seam-before-host.log` — 修复前记录（含每层数值与失败断言）
-- `work/tmp/seam-after.log` — 修复后 34 checks 全绿输出
+- `work/tmp/seam-after.log` — 首轮修复后 34 checks 全绿输出（二轮见 `work/tmp/r5-*.log`）
 - `work/tmp/repair-seam.log`、`work/tmp/repair-gp2b.log`、`work/tmp/repair-g3b.log` — 受影响专项复跑
 - `work/tmp/repair-samples2.log` — 样板总测（8 in-process + 37/37 组套件 / 11368 checks）
 - `work/tmp/repair-gallery-test2.log` — 画廊总测（headless Chrome）
 - `work/tmp/prov-evidence/` — 出处门禁 LF/CRLF 双检出与负例日志
+- `work/tmp/round5-repro2.mjs` / `work/tmp/arc-before-measure.mjs` — 二轮修复前后数值复现脚本
+- `work/tmp/r5-*.log` — 二轮受影响专项/总测/画廊门禁日志
