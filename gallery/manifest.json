@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-05T06:15:33.913Z",
+ "generated": "2026-12-05T06:56:55.505Z",
  "upstream": {
   "repo": "https://github.com/patch-gg/pixelfx",
   "license": "MIT"
@@ -4953,7 +4953,7 @@
   },
   {
    "title": "pixelfx（斜俯视样板 vendor 源码，MIT）—— 任务 23 横版原版对照",
-   "chars": 43660
+   "chars": 43793
   },
   {
    "title": "beanfx —— MIT（动画媒体来源）",
@@ -100099,7 +100099,7 @@
  ],
  "files": {
   "gallery/index.html": {
-   "bytes": 9519414
+   "bytes": 9519548
   },
   "gallery/manifest.json": {
    "bytes": 2554027
