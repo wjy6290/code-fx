@@ -64,10 +64,12 @@ node gallery/build.mjs                                    # 涉及 fx/ 或画廊
 node gallery/test/effect-coverage.test.mjs                # 新增特效交付覆盖门禁（10 checks，含故意漏登记/无效引用等失败用例）
 node gallery/test/offline-media.test.mjs                  # 正式构建回归：真实两帧图集可构建并在浏览器换帧；未知关键块/文件头坏图集/内嵌损坏被拦截
 node gallery/tools/audit-coverage.mjs --check             # 历史覆盖审计：锁定 1,751 条基线 UID + 当前完整清单的新增 UID（逐条理由/来源/哈希）
-node work/oblique/samples/test.mjs                        # 221 条斜俯视样板：接口/渲染/横版原版播放器 + batch1 通用契约 + 36 个分组/线级套件（数量随 samples 数组增长）
+node work/oblique/samples/test.mjs                        # 221 条斜俯视样板：接口/渲染/横版原版播放器 + batch1 通用契约 + 37 个分组/线级套件（8 in-process + 37 套件，11368 checks；数量随 samples 数组增长）
+node work/oblique/samples/test/grow-seam-repair.test.mjs  # 循环接缝返修：GP2 共享气泡/水母微粒 + G3 姿态时钟/手部挂点/效果本体（34 checks）
 node work/oblique/scene/test.mjs                          # 斜俯视场景播放器/排序/挂点/八方向/多目标/位移/道具锚点/screen 层/水下体积（47 checks）
 node work/oblique/samples/tools/verify-matrix.mjs         # 244 条适配矩阵全量校验（12 组断言；新检出可运行，先跑 tools/setup.mjs 取上游检出）
 node work/oblique/samples/tools/sync-vendor-provenance.mjs --check  # vendor 逐字节 + PROVENANCE 再生成校验（0/1/2；--write 重生成）
+node work/oblique/samples/tools/sync-vendor-provenance.mjs --self-test # 出处门禁自检：LF/CRLF 检出等价 + 非换行字节改动负例
 node work/oblique/samples/tools/verify-delivery-browser.mjs --uids-file <uids>  # 交付批次无头 Chrome：画廊搜索/可播/横版原版关联（keep-UID 批次加 --keep-uid）
 node work/oblique/scene/test/screen-compat.test.mjs       # G10 keep-UID 屏幕兼容 19 cases/1554 checks（含 iris 回归）
 node work/oblique/scene/test/sky-index.test.mjs           # GP1 天空 index-only 5 条/129 checks

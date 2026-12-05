@@ -607,7 +607,7 @@
 | 批次 | 初始 pending | 已交付 | 剩余 | 证据/说明 |
 |---|---:|---:|---:|---|
 | G2 | 45 | 45 | 0 | 交接 `work/oblique/samples/GROW-A-HANDOFF.md`；专项 `work/oblique/samples/test/batch2-g2-core.test.mjs`（+ `-explosions`/`-arcane`/`-lightning`/`-shadow-nature`/`-water-ice` 五个 part 套件）；报告见 A 线交接 §2 与 `work/oblique/samples/README.md` §12；2026-12-05 |
-| G3 | 37 | 37 | 0 | 交接 `work/oblique/samples/GROW-G3-HANDOFF.md`；专项 `work/oblique/samples/test/grow-g3.test.mjs`（1503 checks）；接缝返修 `work/oblique/samples/test/grow-seam-repair.test.mjs`（spell-charge/frost-breath/water-jet 手部挂点与效果本体周期回绕）；报告见交接 §1/§4；2026-12-05 |
+| G3 | 37 | 37 | 0 | 交接 `work/oblique/samples/GROW-G3-HANDOFF.md`；专项 `work/oblique/samples/test/grow-g3.test.mjs`（1503 checks）；接缝返修 `work/oblique/samples/test/grow-seam-repair.test.mjs`（spell-charge/frost-breath/water-jet 手部挂点与效果本体周期回绕）；返修前后数值证据 `work/oblique/samples/SEAM-REPAIR-EVIDENCE.md`；报告见交接 §1/§4；2026-12-05 |
 | G4 | 32 | 32 | 0 | 交接 `work/oblique/samples/GROW-C-HANDOFF.md`；专项 `work/oblique/samples/test/batch1-grow-g4.test.mjs`（1741 checks，含 10 个 part 套件）；报告见交接 §2；2026-12-05 |
 | G5 | 22 | 22 | 0 | 交接 `work/oblique/samples/GROW-C-HANDOFF.md`；专项 `work/oblique/samples/test/batch1-grow-g5.test.mjs`（1409 checks，含 7 个 part 套件）；报告见交接 §2；2026-12-05 |
 | G6 | 24 | 24 | 0 | 交接 `work/oblique/samples/GROW-D-HANDOFF.md`；专项 `work/oblique/samples/test/grow-d-conformance.test.mjs` + `grow-d-r/reps/s/t/u/v/w/x.test.mjs`（2633 checks）；报告见交接 §0/§7 与集成收口补充；2026-12-05 |
@@ -616,7 +616,7 @@
 | G9 | 8 | 8 | 0 | 交接 `work/oblique/samples/GROW-E-HANDOFF.md`（+ `GROW-E-INVENTORY.md`）；专项 `grow-weather-a/weather-b/storm`；报告见 E 线交接 §3；2026-12-05 |
 | G10 | 18 | 18 | 0 | 交接/报告 `work/oblique/samples/SCREEN-COMPAT-ACCEPTANCE.md`（§5 逐 UID 阶段/跳帧/清场/实景合成，§5.2 一次性验收明细）；专项 `work/oblique/scene/test/screen-compat.test.mjs`（19 cases/1554 checks）；按 UID 合成预览 `work/oblique/scene/tools/screen-compat-preview.mjs`；2026-12-05 |
 | GP1 | 5 | 5 | 0 | 交接/报告 `work/oblique/samples/SCREEN-COMPAT-ACCEPTANCE.md`（§6 + §6.1 逐条环境背景复用结论）；专项 `work/oblique/scene/test/sky-index.test.mjs`（129 checks）；横版可播冒烟见 §6 最后一列；2026-12-05 |
-| GP2 | 2 | 2 | 0 | 专项 `work/oblique/samples/test/grow-gp2.test.mjs`（179 checks，AC-UW-1..6）+ `work/oblique/scene/test.mjs`（NEW-1 5 checks）；能力文档 `work/oblique/scene/README.md` §9.7；接缝返修 `work/oblique/samples/test/grow-seam-repair.test.mjs`（共享前景气泡/水母浮游颗粒）；报告 `work/oblique/samples/GROW-E-HANDOFF.md`（GP2 归集成会话）；2026-12-05 |
+| GP2 | 2 | 2 | 0 | 专项 `work/oblique/samples/test/grow-gp2.test.mjs`（179 checks，AC-UW-1..6）+ `work/oblique/scene/test.mjs`（NEW-1 5 checks）；能力文档 `work/oblique/scene/README.md` §9.7；接缝返修 `work/oblique/samples/test/grow-seam-repair.test.mjs`（共享前景气泡/水母浮游颗粒）；返修前后数值证据 `work/oblique/samples/SEAM-REPAIR-EVIDENCE.md`；报告 `work/oblique/samples/GROW-E-HANDOFF.md`（GP2 归集成会话）；2026-12-05 |
 
 ---
 

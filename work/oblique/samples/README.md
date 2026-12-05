@@ -155,6 +155,13 @@ node work/oblique/samples/tools/sync-vendor-provenance.mjs --check  # vendor 逐
 node work/oblique/samples/tools/sync-vendor-provenance.mjs --self-test  # LF/CRLF 检出等价 + 非换行字节改动负例（PROVENANCE 只记录 git blob/LF 归一化字节）
 ```
 
+**跨换行可复现（2026-12-05 返修）**：同一提交的 **LF 与 CRLF 两份独立检出**实测 `--check`/`--write` 均
+exit 0 且 `git status` 干净，生成文档的 Git blob 哈希一致（`2affe5774d1dca01a22fa6f6929a89a8b976b993`，归一化
+sha256 相同；`--self-test` 在两种检出下均 PASS）。负例：把 `src/fx/holy/heal-aoe.js` 翻转一个**非换行字节**后
+`--check` exit 1（`on-disk bytes differ from pinned upstream blob`）；仅把该文件改成 CRLF（纯行尾变化）后
+`--check` 仍 exit 0。追踪文档只含 git blob / LF 归一化字节；原始本地字节哈希在 gitignored 的
+`work/tmp/vendor-provenance-diagnostics.log`。证据日志：`work/tmp/prov-evidence/`。
+
 与 §2.1 的纯 Node 验收不同，本命令要读 `references/pixelfx/src/fx/index.js`（244 条上游特效的唯一清单）与
 `gallery/manifest.json`；`references/pixelfx` 由 `tools/setup.mjs` 拉取且不入库，缺失时脚本打印
 `run node tools/setup.mjs first` 并以退出码 2 结束。校验内容：§3 的 244 行覆盖/唯一性/10 列与全文列对齐、
@@ -658,4 +665,7 @@ node work/oblique/samples/test.mjs                  # 全部样板门禁（分�
 - 依赖与出处：`work/oblique/samples/vendor/pixelfx/PROVENANCE.md` 266 个上游文件 / 13 个批次（round-1、batch-1、G2–G10、GP1、GP2 共 244 个 effect id 全覆盖、0 unassigned），逐字节对 `pixelfx@5294518c`；追踪文件只记录 **git blob / LF 归一化字节**（同一提交的 LF 与 CRLF 检出都通过 `--check` 且生成同一文档），原始本地字节哈希写入 gitignored 的 `work/tmp/vendor-provenance-diagnostics.log`。
 - 循环接缝返修（2026-12-05）：`work/oblique/samples/test/grow-seam-repair.test.mjs`（34 checks）分开取证共享水体前景气泡、角色实际像素、手部/命中挂点与效果本体：GP2 两样板与 G3 spell-charge/frost-breath/water-jet 连续跨两个周期，边界相邻帧的变化量不超过普通相邻帧范围；同相位帧在 t、t+D、t+2D 逐位一致；`spell-charge` 电弧 salt/相位与 mote/ring 辅助函数周期闭合。
 - 浏览器验收：每批用 `work/oblique/samples/tools/verify-delivery-browser.mjs` 按 UID 验证画廊搜索/可播/横版原版关联（G10/GP1 用 `--keep-uid` 验证既有横版卡片），阶段收口跑完整场景、样板、独立预览与画廊总测。
+- 循环接缝返修（2026-12-05 返修轮）：GP2 共享前景气泡 + 水母浮游颗粒/气泡、G3 `spell-charge`/`frost-breath`/`water-jet`
+  的角色绘制/手部挂点/效果本体统一到可连续回绕的姿态时钟（`scene.poseClock`），电弧 salt/相位周期闭合；
+  专项 `grow-seam-repair.test.mjs` 34 checks，修复前后数值见 [`SEAM-REPAIR-EVIDENCE.md`](SEAM-REPAIR-EVIDENCE.md)。
 - 集成修正记录：G6 的 `crit-number`/`resurrection` 两处在集成期修掉非整数像素（见 `GROW-D-HANDOFF.md` 集成收口补充）。
